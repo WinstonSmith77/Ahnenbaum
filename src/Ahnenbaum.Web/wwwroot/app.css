@@ -141,8 +141,20 @@ input, select, textarea {
 .graph path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .graph path.spouse-line { stroke: var(--accent); stroke-width: 2; }
 .graph path.dashed { stroke-dasharray: 5 4; }
-.graph-card { position: absolute; overflow: hidden; justify-content: center; }
+.graph { min-height: 190px; }
+.graph-card { position: absolute; justify-content: center; }
+.graph-card .text { display: flex; flex-direction: column; min-width: 0; }
 .graph-card .name, .graph-card .dates { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A miniature photo that grows while the mouse is on it. */
+.graph-card.with-photo { flex-direction: row; align-items: center; gap: .45rem; padding-left: .35rem; }
+.graph-card .thumb {
+    flex: none; width: 32px; height: 40px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line);
+    background: var(--surface); transition: transform .15s ease-out, box-shadow .15s ease-out;
+}
+.graph-card .thumb.grow-down { transform-origin: left top; }
+.graph-card .thumb.grow-up { transform-origin: left bottom; }
+.graph-card .thumb:hover { transform: scale(3.5); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
+.graph-card:has(.thumb:hover) { z-index: 10; }
 .graph-card.root { box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 4px var(--accent); }
 
 /* Last name picker */

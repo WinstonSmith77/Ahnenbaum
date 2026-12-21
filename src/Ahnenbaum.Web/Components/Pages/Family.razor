@@ -41,12 +41,21 @@ else
             </svg>
             @foreach (var card in layout.Cards)
             {
-                <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "")"
+                var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
+                <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id"
                    title="@L["Show the family of {0}", card.Person.FullName]"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
-                    <span class="name">@card.Person.FullName</span>
-                    <span class="dates">@card.Person.LifeDates</span>
+                    @if (hasPhoto)
+                    {
+                        @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
+                        <img class="thumb @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")"
+                             src="photos/@card.Person.Id?v=@photoDate.Ticks" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                    }
+                    <span class="text">
+                        <span class="name">@card.Person.FullName</span>
+                        <span class="dates">@card.Person.LifeDates</span>
+                    </span>
                 </a>
             }
         </div>
@@ -61,6 +70,7 @@ else
     private Person? root;
     private FamilyGraphLayout layout = FamilyGraphLayout.Empty;
     private int notConnected;
+    private Dictionary<int, DateTime> photoDates = [];
     private bool loaded;
 
     protected override async Task OnParametersSetAsync()
@@ -72,6 +82,7 @@ else
         root = people.FirstOrDefault(p => p.Id == rootId);
         layout = root is null ? FamilyGraphLayout.Empty : FamilyGraph.Build(people, marriages, root.Id);
         notConnected = people.Count - layout.Cards.Count;
+        photoDates = await People.GetPhotoDatesAsync();
         loaded = true;
     }
 

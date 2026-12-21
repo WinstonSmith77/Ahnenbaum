@@ -257,6 +257,20 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Lists_when_each_photo_was_set()
+    {
+        var john = await Add("John");
+        var jane = await Add("Jane");
+        Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
+
+        var dates = await service.GetPhotoDatesAsync();
+
+        Assert.Equal([jane.Id], dates.Keys);
+        Assert.Equal(await service.GetPhotoDateAsync(jane.Id), dates[jane.Id]);
+        Assert.False(dates.ContainsKey(john.Id));
+    }
+
+    [Fact]
     public async Task Deleting_a_person_deletes_their_photo()
     {
         var john = await Add("John");

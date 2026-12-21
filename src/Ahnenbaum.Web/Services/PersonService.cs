@@ -111,6 +111,13 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         return await db.Photos.Where(p => p.PersonId == personId).Select(p => (DateTime?)p.UpdatedAt).FirstOrDefaultAsync();
     }
 
+    /// <summary>When each photo was set, by person id, for everyone with a photo. Does not load the images.</summary>
+    public async Task<Dictionary<int, DateTime>> GetPhotoDatesAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await db.Photos.ToDictionaryAsync(p => p.PersonId, p => p.UpdatedAt);
+    }
+
     /// <summary>Sets the person's photo, or removes it when <paramref name="jpeg"/> is null. Returns an error message, or null.</summary>
     public async Task<string?> SetPhotoAsync(int personId, byte[]? jpeg)
     {
