@@ -50,6 +50,6 @@ Shows all ancestors of a person (see README.md).
 ## Notes
 
 - Talk to the user in Englisch.
-- Ask the user before every commit and push; never commit or push without their go-ahead.
+- Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
 - Never commit real family data, especially of living people. Use made-up data for tests.
 
