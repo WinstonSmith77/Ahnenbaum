@@ -91,4 +91,18 @@ public class FamilyGraphTests
         // Children with parents in the graph: 3 (one line from the couple), 4 (from 5), 6 (from the couple).
         Assert.Equal(3, layout.Lines.Count(l => !l.IsSpouse));
     }
+
+    [Fact]
+    public void Puts_rings_in_the_middle_between_spouses()
+    {
+        var layout = FamilyGraph.Build(People, [M(1, 1, 2, divorced: true), M(2, 3, 4)], 1);
+        var card = layout.Cards.ToDictionary(c => c.Person.Id);
+
+        Assert.Equal(2, layout.Rings.Count);
+        var ring = layout.Rings.Single(r => r.Marriage.Id == 1);
+        Assert.True(ring.Marriage.Divorced);
+        var (left, right) = card[1].X < card[2].X ? (card[1], card[2]) : (card[2], card[1]);
+        Assert.Equal((left.X + FamilyGraph.CardWidth + right.X) / 2, ring.X);
+        Assert.Equal(left.Y + FamilyGraph.CardHeight / 2, ring.Y);
+    }
 }

@@ -38,6 +38,7 @@ Shows all ancestors of a person (see README.md).
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
+  Each marriage line carries two rings (`GraphRing`, struck through after a divorce) with the marriage as tooltip.
 - JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 2):
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.

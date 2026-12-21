@@ -141,6 +141,12 @@ input, select, textarea {
 .graph path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .graph path.spouse-line { stroke: var(--accent); stroke-width: 2; }
 .graph path.dashed { stroke-dasharray: 5 4; }
+/* Two rings on each marriage line, struck through after a divorce. */
+.graph svg.rings { pointer-events: none; }
+.graph .ring { pointer-events: auto; cursor: default; }
+.graph .ring circle, .graph .ring line { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.graph .ring-background { fill: var(--surface); stroke: none; }
+.graph .ring.divorced circle, .graph .ring.divorced line { stroke: var(--muted); }
 .graph { min-height: 190px; }
 .graph-card { position: absolute; justify-content: center; }
 .graph-card .text { display: flex; flex-direction: column; min-width: 0; }

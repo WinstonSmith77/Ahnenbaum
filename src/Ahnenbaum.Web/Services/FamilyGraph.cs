@@ -9,9 +9,13 @@ public record GraphCard(Person Person, int Generation, double X, double Y);
 /// <summary>A line of the family graph as an SVG path.</summary>
 public record GraphLine(string Path, bool IsSpouse, bool Dashed);
 
-public record FamilyGraphLayout(IReadOnlyList<GraphCard> Cards, IReadOnlyList<GraphLine> Lines, double Width, double Height)
+/// <summary>The marriage rings drawn on a spouse line; X and Y are their centre.</summary>
+public record GraphRing(Marriage Marriage, double X, double Y);
+
+public record FamilyGraphLayout(
+    IReadOnlyList<GraphCard> Cards, IReadOnlyList<GraphLine> Lines, IReadOnlyList<GraphRing> Rings, double Width, double Height)
 {
-    public static readonly FamilyGraphLayout Empty = new([], [], 0, 0);
+    public static readonly FamilyGraphLayout Empty = new([], [], [], 0, 0);
 }
 
 /// <summary>
@@ -136,8 +140,13 @@ public static class FamilyGraph
         var rowOf = rows.SelectMany((row, r) => row.SelectMany(c => c).Select(id => (id, r))).ToDictionary(t => t.id, t => t.r);
         var position = rows.SelectMany(row => row.SelectMany(c => c).Select((id, i) => (id, i))).ToDictionary(t => t.id, t => t.i);
 
+        var rings = new List<GraphRing>();
         foreach (var m in shown)
-            lines.Add(new GraphLine(SpousePath(m.Person1Id, m.Person2Id), true, m.Divorced));
+        {
+            var (path, ringX, ringY) = SpousePath(m.Person1Id, m.Person2Id);
+            lines.Add(new GraphLine(path, true, m.Divorced));
+            rings.Add(new GraphRing(m, ringX, ringY));
+        }
 
         // Children drawn as a family: below their parents' row, from the middle of the couple (or the single parent).
         var families = new Dictionary<string, (double StartX, double StartY, int Row, List<int> Children)>();
@@ -206,23 +215,27 @@ public static class FamilyGraph
 
         var width = cards.Max(c => c.X) + CardWidth + Margin;
         var height = cards.Max(c => c.Y) + CardHeight + Margin;
-        return new FamilyGraphLayout(cards, lines, width, height);
+        return new FamilyGraphLayout(cards, lines, rings, width, height);
 
         bool Adjacent(int a, int b) => rowOf[a] == rowOf[b] && Math.Abs(position[a] - position[b]) == 1;
 
-        string SpousePath(int a, int b)
+        // The path of a spouse line, and the middle of it, where the rings go.
+        (string Path, double MiddleX, double MiddleY) SpousePath(int a, int b)
         {
             if (x[a] > x[b]) (a, b) = (b, a);
             var middle = y[a] + CardHeight / 2;
             if (Adjacent(a, b))
-                return $"M {N(x[a] + CardWidth)} {N(middle)} H {N(x[b])}";
+                return ($"M {N(x[a] + CardWidth)} {N(middle)} H {N(x[b])}", (x[a] + CardWidth + x[b]) / 2, middle);
+            var (centerA, centerB) = (x[a] + CardWidth / 2, x[b] + CardWidth / 2);
             if (rowOf[a] == rowOf[b])
             {
-                // Not next to each other: an arc above the cards in between.
+                // Not next to each other: an arc above the cards in between, its highest point 3/4 of the way up.
                 var top = y[a];
-                return $"M {N(x[a] + CardWidth / 2)} {N(top)} C {N(x[a] + CardWidth / 2)} {N(top - 28)} {N(x[b] + CardWidth / 2)} {N(top - 28)} {N(x[b] + CardWidth / 2)} {N(top)}";
+                return ($"M {N(centerA)} {N(top)} C {N(centerA)} {N(top - 28)} {N(centerB)} {N(top - 28)} {N(centerB)} {N(top)}",
+                    (centerA + centerB) / 2, top - 21);
             }
-            return $"M {N(x[a] + CardWidth / 2)} {N(y[a] + CardHeight / 2)} L {N(x[b] + CardWidth / 2)} {N(y[b] + CardHeight / 2)}";
+            var (middleA, middleB) = (y[a] + CardHeight / 2, y[b] + CardHeight / 2);
+            return ($"M {N(centerA)} {N(middleA)} L {N(centerB)} {N(middleB)}", (centerA + centerB) / 2, (middleA + middleB) / 2);
         }
     }
 

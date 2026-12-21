@@ -39,6 +39,22 @@ else
                     <path d="@line.Path" class="@(line.IsSpouse ? "spouse-line" : "child-line") @(line.Dashed ? "dashed" : "")" />
                 }
             </svg>
+            @* Above the lines (the children's line starts where the rings are), but below the cards. *@
+            <svg class="rings" width="@Px(layout.Width)" height="@Px(layout.Height)">
+                @foreach (var ring in layout.Rings)
+                {
+                    <g class="ring @(ring.Marriage.Divorced ? "divorced" : "")" transform="translate(@Num(ring.X) @Num(ring.Y))">
+                        <title>@RingText(ring.Marriage)</title>
+                        <rect class="ring-background" x="-10" y="-7" width="20" height="14" rx="7" />
+                        <circle cx="-3" cy="0" r="4.5" />
+                        <circle cx="3" cy="0" r="4.5" />
+                        @if (ring.Marriage.Divorced)
+                        {
+                            <line x1="-7" y1="6" x2="7" y2="-6" />
+                        }
+                    </g>
+                }
+            </svg>
             @foreach (var card in layout.Cards)
             {
                 var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
@@ -84,6 +100,18 @@ else
         notConnected = people.Count - layout.Cards.Count;
         photoDates = await People.GetPhotoDatesAsync();
         loaded = true;
+    }
+
+    private static string Num(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The tooltip of the rings: e.g. "married 1878 in Springfield", and the divorce.</summary>
+    private string RingText(Marriage m)
+    {
+        var married = string.Join(" in ", new[] { GenealogyDate.Format(m.Date), m.Place }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        var text = married.Length > 0 ? L["married {0}", married].Value : L["Married"].Value;
+        if (m.Divorced)
+            text += ", " + (string.IsNullOrWhiteSpace(m.DivorceDate) ? L["Divorced"].Value.ToLower(System.Globalization.CultureInfo.CurrentCulture) : L["divorced {0}", GenealogyDate.Format(m.DivorceDate) ?? ""].Value);
+        return text;
     }
 
     private static string Px(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "px";
