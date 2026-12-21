@@ -1,0 +1,144 @@
+@page "/marriage/new"
+@page "/marriage/{Id:int}/edit"
+@inject PersonService People
+@inject NavigationManager Navigation
+
+<PageTitle>@Heading – Ahnenbaum</PageTitle>
+
+@if (marriage is null || person is null)
+{
+    <p>@(notFound ? "This marriage or person does not exist." : "Loading …")</p>
+}
+else
+{
+    <h1>@Heading</h1>
+
+    <EditForm Model="marriage" OnValidSubmit="SaveAsync" FormName="marriage" class="form">
+        <fieldset>
+            <legend>Spouses</legend>
+            <p><strong>@person.FullName</strong> @(string.IsNullOrEmpty(person.LifeDates) ? "" : $"({person.LifeDates})")</p>
+            <label>married to
+                <InputSelect @bind-Value="spouseId">
+                    <option value="0">– please choose –</option>
+                    @foreach (var p in possibleSpouses)
+                    {
+                        <option value="@p.Id">@Display(p)</option>
+                    }
+                </InputSelect>
+            </label>
+            @if (Id is null)
+            {
+                <p class="muted">Spouse not recorded yet? <a href="person/new?spouseOf=@person.Id">Add a new person as spouse</a>.</p>
+            }
+        </fieldset>
+
+        <fieldset>
+            <legend>Marriage</legend>
+            <div class="two-columns">
+                <label>Date of marriage <InputText @bind-Value="marriage.Date" placeholder="e.g. 12 Mar 1850 or about 1850" /></label>
+                <label>Place of marriage <InputText @bind-Value="marriage.Place" /></label>
+            </div>
+            <label class="checkbox"><InputCheckbox @bind-Value="marriage.Divorced" /> Divorced</label>
+            @if (marriage.Divorced)
+            {
+                <label>Date of divorce <InputText @bind-Value="marriage.DivorceDate" /></label>
+            }
+        </fieldset>
+
+        @if (error is not null)
+        {
+            <p class="error">@error</p>
+        }
+
+        <div class="actions">
+            <button type="submit" class="button primary">Save</button>
+            <a class="button" href="person/@person.Id">Cancel</a>
+            @if (Id is not null)
+            {
+                <span class="right">
+                    @if (confirmDelete)
+                    {
+                        <span>Really remove this marriage? Both people are kept.</span>
+                        <button type="button" class="button danger" @onclick="DeleteAsync">Yes, remove</button>
+                        <button type="button" class="button" @onclick="() => confirmDelete = false">No</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="button danger" @onclick="() => confirmDelete = true">Remove marriage</button>
+                    }
+                </span>
+            }
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    /// <summary>The person whose page we came from; their spouse is the one to choose.</summary>
+    [SupplyParameterFromQuery] public int? PersonId { get; set; }
+
+    private Marriage? marriage;
+    private Person? person;
+    private int spouseId;
+    private List<Person> possibleSpouses = [];
+    private bool notFound;
+    private bool confirmDelete;
+    private string? error;
+
+    private string Heading => Id is null ? "New marriage" : "Edit marriage";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        error = null;
+        confirmDelete = false;
+
+        if (Id is int id)
+        {
+            marriage = await People.FindMarriageAsync(id);
+            if (marriage is not null && PersonId is int pid && !marriage.Involves(pid))
+                marriage = null;
+        }
+        else
+        {
+            marriage = PersonId is int pid ? new Marriage { Person1Id = pid } : null;
+        }
+
+        var personId = PersonId ?? marriage?.Person1Id;
+        person = personId is int p ? await People.FindAsync(p) : null;
+        notFound = marriage is null || person is null;
+        if (notFound)
+            return;
+
+        spouseId = marriage!.Id == 0 ? 0 : marriage.SpouseOf(person!.Id);
+        possibleSpouses = await People.GetPossibleSpousesAsync(person!.Id, marriage.Id);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (spouseId == 0)
+        {
+            error = "Please choose a spouse.";
+            return;
+        }
+
+        // Keep the stored order of the two spouses; only the chosen spouse can change.
+        if (marriage!.Person1Id == person!.Id)
+            marriage.Person2Id = spouseId;
+        else
+            marriage.Person1Id = spouseId;
+
+        error = await People.SaveMarriageAsync(marriage);
+        if (error is null)
+            Navigation.NavigateTo($"person/{person.Id}");
+    }
+
+    private async Task DeleteAsync()
+    {
+        await People.DeleteMarriageAsync(Id!.Value);
+        Navigation.NavigateTo($"person/{person!.Id}");
+    }
+
+    private static string Display(Person p) =>
+        string.IsNullOrEmpty(p.LifeDates) ? p.FullName : $"{p.FullName} ({p.LifeDates})";
+}

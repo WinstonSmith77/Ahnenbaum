@@ -65,6 +65,48 @@ public sealed class PersonServiceTests : IDisposable
         Assert.Null((await service.FindAsync(child.Id))!.FatherId);
     }
 
+    [Fact]
+    public async Task Saves_marriage_and_lists_spouses_on_both_sides()
+    {
+        var john = await Add("John");
+        var mary = await Add("Mary");
+
+        var marriage = new Marriage { Person1Id = john.Id, Person2Id = mary.Id, Date = "1985", Place = "Springfield" };
+        Assert.Null(await service.SaveMarriageAsync(marriage));
+
+        var ofJohn = Assert.Single(await service.GetSpousesAsync(john.Id));
+        var ofMary = Assert.Single(await service.GetSpousesAsync(mary.Id));
+        Assert.Equal(mary.Id, ofJohn.Person.Id);
+        Assert.Equal(john.Id, ofMary.Person.Id);
+        Assert.Equal("Springfield", ofMary.Marriage.Place);
+    }
+
+    [Fact]
+    public async Task Rejects_invalid_marriages()
+    {
+        var john = await Add("John");
+        var mary = await Add("Mary");
+        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = mary.Id }));
+
+        Assert.NotNull(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = john.Id }));
+        Assert.NotNull(await service.SaveMarriageAsync(new Marriage { Person1Id = mary.Id, Person2Id = john.Id }));
+        Assert.NotNull(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = 999 }));
+        Assert.DoesNotContain(await service.GetPossibleSpousesAsync(john.Id), p => p.Id == mary.Id || p.Id == john.Id);
+    }
+
+    [Fact]
+    public async Task Deleting_a_person_removes_their_marriages()
+    {
+        var john = await Add("John");
+        var mary = await Add("Mary");
+        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = mary.Id }));
+
+        await service.DeleteAsync(john.Id);
+
+        Assert.Empty(await service.GetSpousesAsync(mary.Id));
+        Assert.Empty(await service.GetAllMarriagesAsync());
+    }
+
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
     {
         public FamilyTreeDbContext CreateDbContext() => new(options);

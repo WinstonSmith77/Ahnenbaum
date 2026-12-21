@@ -16,6 +16,10 @@ else
     {
         <p class="note">Will be added as the @(Role == "mother" ? "mother" : "father") of <strong>@child.FullName</strong>.</p>
     }
+    else if (spouseOf is not null)
+    {
+        <p class="note">Will be added as the spouse of <strong>@spouseOf.FullName</strong>.</p>
+    }
 
     <EditForm Model="person" OnValidSubmit="SaveAsync" FormName="person" class="form">
         <DataAnnotationsValidator />
@@ -114,21 +118,26 @@ else
     /// <summary>"father" or "mother", together with <see cref="ChildOf"/>.</summary>
     [SupplyParameterFromQuery] public string? Role { get; set; }
 
+    /// <summary>When adding a spouse: the id of the person they are married to.</summary>
+    [SupplyParameterFromQuery] public int? SpouseOf { get; set; }
+
     private Person? person;
     private Person? child;
+    private Person? spouseOf;
     private List<Person> possibleParents = [];
     private bool notFound;
     private bool confirmDelete;
     private string? error;
 
     private string Heading => Id is null ? "New person" : $"Edit {person?.FullName}";
-    private string BackUrl => Id is not null ? $"person/{Id}" : child is not null ? $"person/{child.Id}" : "";
+    private string BackUrl => Id is not null ? $"person/{Id}" : child is not null ? $"person/{child.Id}" : spouseOf is not null ? $"person/{spouseOf.Id}" : "";
 
     protected override async Task OnParametersSetAsync()
     {
         error = null;
         confirmDelete = false;
         child = ChildOf is int childId ? await People.FindAsync(childId) : null;
+        spouseOf = child is null && SpouseOf is int spouseId ? await People.FindAsync(spouseId) : null;
 
         if (Id is int id)
         {
@@ -160,6 +169,17 @@ else
             if (error is not null)
                 return;
             Navigation.NavigateTo($"person/{child.Id}");
+            return;
+        }
+
+        if (Id is null && spouseOf is not null)
+        {
+            // Continue with the marriage, so that its date and place can be entered right away.
+            var marriage = new Marriage { Person1Id = spouseOf.Id, Person2Id = person!.Id };
+            error = await People.SaveMarriageAsync(marriage);
+            if (error is not null)
+                return;
+            Navigation.NavigateTo($"marriage/{marriage.Id}/edit?personId={spouseOf.Id}");
             return;
         }
 

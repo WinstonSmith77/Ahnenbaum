@@ -127,3 +127,9 @@ input, select, textarea {
     .blazor-error-boundary::after {
         content: "An error has occurred."
     }
+
+/* Spouses */
+.spouse { margin-bottom: .2rem; }
+.small-link { font-size: .85rem; margin-left: .4rem; }
+.facts dd > .small-link { margin-left: 0; }
+.form label.checkbox { flex-direction: row; align-items: center; gap: .4rem; color: var(--text); }

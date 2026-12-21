@@ -33,7 +33,7 @@ app.UseHttpsRedirection();
 
 app.MapStaticAssets();
 app.MapGet("/export/gedcom", async (PersonService people) => Results.File(
-    GedcomExporter.ExportFile(await people.GetAllAsync()),
+    GedcomExporter.ExportFile(await people.GetAllAsync(), await people.GetAllMarriagesAsync()),
     "application/x-gedcom",
     $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.ged"));
 app.MapRazorComponents<App>()

@@ -128,4 +128,38 @@ public class GedcomExporterTests
     [InlineData("1850?", "(1850?)")]
     public void Converts_dates(string text, string expected) =>
         Assert.Equal(expected, GedcomDate.Convert(text));
+
+    [Fact]
+    public void Marriage_joins_the_family_of_the_couples_children()
+    {
+        var father = new Person { Id = 1, FirstName = "John", Sex = Sex.Male };
+        var mother = new Person { Id = 2, FirstName = "Mary", Sex = Sex.Female };
+        var marriage = new Marriage { Id = 1, Person1Id = 2, Person2Id = 1, Date = "about 1850", Place = "Springfield" };
+
+        var lines = GedcomExporter.Export([father, mother, P(3, 1, 2)], [marriage]).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal(
+            new[] { "1 HUSB @I1@", "1 WIFE @I2@", "1 CHIL @I3@", "1 MARR", "2 DATE ABT 1850", "2 PLAC Springfield" },
+            Record(lines, "0 @F1@ FAM"));
+        Assert.DoesNotContain("0 @F2@ FAM", lines);
+    }
+
+    [Fact]
+    public void Childless_and_divorced_marriages_get_their_own_family()
+    {
+        var john = new Person { Id = 1, FirstName = "John", Sex = Sex.Male };
+        var mary = new Person { Id = 2, FirstName = "Mary", Sex = Sex.Female };
+        var ann = new Person { Id = 3, FirstName = "Ann" };
+        Marriage[] marriages =
+        [
+            new() { Id = 1, Person1Id = 1, Person2Id = 2, Divorced = true },
+            new() { Id = 2, Person1Id = 1, Person2Id = 3, Divorced = true, DivorceDate = "1990" },
+        ];
+
+        var lines = GedcomExporter.Export([john, mary, ann], marriages).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal(new[] { "1 HUSB @I1@", "1 WIFE @I2@", "1 MARR Y", "1 DIV Y" }, Record(lines, "0 @F1@ FAM"));
+        Assert.Equal(new[] { "1 HUSB @I1@", "1 WIFE @I3@", "1 MARR Y", "1 DIV", "2 DATE 1990" }, Record(lines, "0 @F2@ FAM"));
+        Assert.Equal(new[] { "1 FAMS @F1@", "1 FAMS @F2@" }, Record(lines, "0 @I1@ INDI").Where(l => l.Contains("FAMS")));
+    }
 }

@@ -10,14 +10,15 @@ public static class GedcomExporter
     private const int MaxNoteLength = 200;
 
     /// <summary>Returns the file content as UTF-8 with BOM, so that other programs detect the encoding.</summary>
-    public static byte[] ExportFile(IEnumerable<Person> people) =>
-        [.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(Export(people))];
+    public static byte[] ExportFile(IEnumerable<Person> people, IEnumerable<Marriage>? marriages = null) =>
+        [.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(Export(people, marriages))];
 
-    public static string Export(IEnumerable<Person> people)
+    public static string Export(IEnumerable<Person> people, IEnumerable<Marriage>? marriages = null)
     {
         var all = people.OrderBy(p => p.Id).ToList();
         var ids = all.Select(p => p.Id).ToHashSet();
         var families = FindFamilies(all, ids);
+        AddMarriages(families, all, marriages ?? []);
         var familyOfChild = families.SelectMany(f => f.Children, (f, child) => (f, child)).ToDictionary(x => x.child, x => x.f);
         var familiesOfParent = families
             .SelectMany(f => new[] { f.FatherId, f.MotherId }, (f, parent) => (f, parent))
@@ -62,13 +63,17 @@ public static class GedcomExporter
                 Line(output, 1, "WIFE", $"@I{mother}@");
             foreach (var child in family.Children)
                 Line(output, 1, "CHIL", $"@I{child}@");
+            WriteMarriage(output, family.Marriage);
         }
 
         Line(output, 0, "TRLR");
         return output.ToString();
     }
 
-    private record Family(int Number, int? FatherId, int? MotherId, List<int> Children);
+    private record Family(int Number, int? FatherId, int? MotherId, List<int> Children)
+    {
+        public Marriage? Marriage { get; set; }
+    }
 
     /// <summary>GEDCOM links parents and children through families: one for each distinct pair of parents.</summary>
     private static List<Family> FindFamilies(List<Person> people, HashSet<int> ids)
@@ -81,6 +86,52 @@ public static class GedcomExporter
             .ToList();
 
         int? Known(int? id) => id is int value && ids.Contains(value) ? id : null;
+    }
+
+    /// <summary>
+    /// Attaches each marriage to the family of the couple's children, or adds a family of its own.
+    /// GEDCOM 5.5.1 only knows husband and wife, so the roles follow the spouses' sex where it is known.
+    /// </summary>
+    private static void AddMarriages(List<Family> families, List<Person> people, IEnumerable<Marriage> marriages)
+    {
+        var byId = people.ToDictionary(p => p.Id);
+        foreach (var marriage in marriages.OrderBy(m => m.Id))
+        {
+            if (!byId.TryGetValue(marriage.Person1Id, out var first) || !byId.TryGetValue(marriage.Person2Id, out var second))
+                continue;
+
+            if (first.Sex == Sex.Female || first.Sex != Sex.Male && second.Sex == Sex.Male)
+                (first, second) = (second, first);
+
+            var family = families.FirstOrDefault(f => f.FatherId == first.Id && f.MotherId == second.Id && f.Marriage is null);
+            if (family is null)
+            {
+                family = new Family(families.Count + 1, first.Id, second.Id, []);
+                families.Add(family);
+            }
+
+            family.Marriage = marriage;
+        }
+    }
+
+    private static void WriteMarriage(StringBuilder output, Marriage? marriage)
+    {
+        if (marriage is null)
+            return;
+
+        // "Y" states that the event happened even though nothing more is known about it.
+        if (string.IsNullOrWhiteSpace(marriage.Date) && string.IsNullOrWhiteSpace(marriage.Place))
+            Line(output, 1, "MARR", "Y");
+        else
+            WriteEvent(output, "MARR", marriage.Date, marriage.Place);
+
+        if (marriage.Divorced)
+        {
+            if (string.IsNullOrWhiteSpace(marriage.DivorceDate))
+                Line(output, 1, "DIV", "Y");
+            else
+                WriteEvent(output, "DIV", marriage.DivorceDate, null);
+        }
     }
 
     private static void WriteNames(StringBuilder output, Person person)

@@ -18,6 +18,18 @@ else
         @if (!string.IsNullOrEmpty(person.BirthName)) { <dt>Birth name</dt><dd>@person.BirthName</dd> }
         @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace) is { Length: > 0 } birth) { <dt>Born</dt><dd>@birth</dd> }
         @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace) is { Length: > 0 } death) { <dt>Died</dt><dd>@death</dd> }
+        <dt>Spouses</dt>
+        <dd>
+            @foreach (var spouse in spouses)
+            {
+                <div class="spouse">
+                    <a href="person/@spouse.Person.Id">@spouse.Person.FullName</a>
+                    @if (MarriageText(spouse.Marriage) is { Length: > 0 } text) { <span class="muted"> · @text</span> }
+                    <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">edit</a>
+                </div>
+            }
+            <a class="small-link" href="marriage/new?personId=@person.Id">+ Add spouse</a>
+        </dd>
         @if (children.Count > 0)
         {
             <dt>Children</dt>
@@ -82,6 +94,7 @@ else
 
     private Person? person;
     private List<Person> children = [];
+    private List<Spouse> spouses = [];
     private IReadOnlyList<Ancestor> ancestors = [];
     private int generations = 4;
     private bool loaded;
@@ -90,8 +103,18 @@ else
     {
         person = await People.FindAsync(Id);
         children = person is null ? [] : await People.GetChildrenAsync(Id);
+        spouses = person is null ? [] : await People.GetSpousesAsync(Id);
         ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);
         loaded = true;
+    }
+
+    private static string MarriageText(Marriage m)
+    {
+        var married = Home.DateAndPlace(m.Date, m.Place);
+        var parts = new List<string>();
+        if (married.Length > 0) parts.Add($"married {married}");
+        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate) ? "divorced" : $"divorced {m.DivorceDate}");
+        return string.Join(", ", parts);
     }
 
     private static string Count(int n, string singular, string plural) => $"{n} {(n == 1 ? singular : plural)}";
