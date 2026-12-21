@@ -5,7 +5,13 @@
 
 <div class="title-row">
     <h1>People</h1>
-    <a class="button primary" href="person/new">+ New person</a>
+    <div class="actions">
+        @if (all is { Count: > 0 })
+        {
+            <a class="button" href="export/gedcom" download title="Download all people as a GEDCOM 5.5.1 file for other genealogy programs">Export GEDCOM</a>
+        }
+        <a class="button primary" href="person/new">+ New person</a>
+    </div>
 </div>
 
 @if (all is null)

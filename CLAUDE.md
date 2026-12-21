@@ -11,6 +11,7 @@ Shows all ancestors of a person (see README.md).
 - The schema is created with `EnsureCreated`; there are no migrations yet. Switch to migrations before changing the schema once real data exists.
 - Data model: `Person` with `FatherId`/`MotherId`; dates are free text (e.g. "about 1850").
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
+- GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); free-text dates are converted in `Services/GedcomDate.cs`, unclear ones become date phrases. There is no import yet.
 
 ## Commands
 

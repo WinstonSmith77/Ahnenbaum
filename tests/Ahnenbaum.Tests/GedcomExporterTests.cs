@@ -1,0 +1,131 @@
+using Ahnenbaum.Web.Data;
+using Ahnenbaum.Web.Services;
+
+namespace Ahnenbaum.Tests;
+
+public class GedcomExporterTests
+{
+    private static Person P(int id, int? father = null, int? mother = null) =>
+        new() { Id = id, FirstName = $"Person{id}", LastName = "Doe", FatherId = father, MotherId = mother };
+
+    private static string[] Export(params Person[] people) =>
+        GedcomExporter.Export(people).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>Returns the lines of one record, without its first line.</summary>
+    private static string[] Record(string[] lines, string start) =>
+        lines.SkipWhile(l => l != start).Skip(1).TakeWhile(l => !l.StartsWith('0')).ToArray();
+
+    [Fact]
+    public void Writes_header_and_trailer()
+    {
+        var lines = Export();
+
+        Assert.Equal("0 HEAD", lines[0]);
+        Assert.Contains("2 VERS 5.5.1", lines);
+        Assert.Contains("2 FORM LINEAGE-LINKED", lines);
+        Assert.Contains("1 CHAR UTF-8", lines);
+        Assert.Contains("0 @U1@ SUBM", lines);
+        Assert.Equal("0 TRLR", lines[^1]);
+    }
+
+    [Fact]
+    public void Writes_all_data_of_a_person()
+    {
+        var lines = Export(new Person
+        {
+            Id = 7,
+            FirstName = "Anna",
+            LastName = "Example",
+            BirthName = "Sample",
+            Sex = Sex.Female,
+            BirthDate = "about 1850",
+            BirthPlace = "Köln",
+            DeathPlace = "Hamburg",
+            Notes = "First line\nSecond line",
+        });
+
+        Assert.Equal(
+            new[]
+            {
+                "1 NAME Anna /Sample/", "2 TYPE birth",
+                "1 NAME Anna /Example/", "2 TYPE married",
+                "1 SEX F",
+                "1 BIRT", "2 DATE ABT 1850", "2 PLAC Köln",
+                "1 DEAT", "2 PLAC Hamburg",
+                "1 NOTE First line", "2 CONT Second line",
+            },
+            Record(lines, "0 @I7@ INDI"));
+    }
+
+    [Fact]
+    public void Siblings_share_a_family_and_half_siblings_do_not()
+    {
+        var lines = Export(P(1, 3, 4), P(2, 3, 4), P(3), P(4), P(5, 3));
+
+        Assert.Equal(new[] { "1 HUSB @I3@", "1 WIFE @I4@", "1 CHIL @I1@", "1 CHIL @I2@" }, Record(lines, "0 @F1@ FAM"));
+        Assert.Equal(new[] { "1 HUSB @I3@", "1 CHIL @I5@" }, Record(lines, "0 @F2@ FAM"));
+        Assert.Contains("1 FAMC @F1@", Record(lines, "0 @I2@ INDI"));
+        Assert.Contains("1 FAMS @F1@", Record(lines, "0 @I3@ INDI"));
+        Assert.Contains("1 FAMS @F2@", Record(lines, "0 @I3@ INDI"));
+    }
+
+    [Fact]
+    public void Ignores_parents_that_do_not_exist() =>
+        Assert.DoesNotContain(Export(P(1, 99)), l => l.Contains("FAM"));
+
+    [Fact]
+    public void Escapes_special_characters()
+    {
+        var person = P(1);
+        person.LastName = "Doe/Roe";
+        person.BirthPlace = "a@b\n0 TRLR";
+
+        var record = Record(Export(person), "0 @I1@ INDI");
+
+        Assert.Contains("1 NAME Person1 /Doe-Roe/", record);
+        Assert.Contains("2 PLAC a@@b 0 TRLR", record);
+    }
+
+    [Fact]
+    public void Splits_long_notes_without_losing_text()
+    {
+        var person = P(1);
+        person.Notes = string.Concat(Enumerable.Repeat("Some words, me@example.org and 🌳. ", 40)) + "End";
+
+        var lines = Export(person);
+        var text = string.Concat(lines
+            .Where(l => l.StartsWith("1 NOTE ") || l.StartsWith("2 CONC "))
+            .Select(l => l["1 NOTE ".Length..]));
+
+        Assert.All(lines, l => Assert.True(l.Length <= 253));
+        Assert.DoesNotContain(lines, l => l.EndsWith(' '));
+        Assert.Equal(person.Notes, text.Replace("@@", "@"));
+    }
+
+    [Fact]
+    public void File_starts_with_utf8_bom() =>
+        Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF, (byte)'0' }, GedcomExporter.ExportFile([]).Take(4));
+
+    [Theory]
+    [InlineData("1850", "1850")]
+    [InlineData("12 Mar 1850", "12 MAR 1850")]
+    [InlineData("March 12, 1850", "12 MAR 1850")]
+    [InlineData("12.03.1850", "12 MAR 1850")]
+    [InlineData("3. Oktober 1850", "3 OCT 1850")]
+    [InlineData("1850-03-12", "12 MAR 1850")]
+    [InlineData("May 1850", "MAY 1850")]
+    [InlineData("about 1850", "ABT 1850")]
+    [InlineData("ca.1850", "ABT 1850")]
+    [InlineData("~1850", "ABT 1850")]
+    [InlineData("um 1850", "ABT 1850")]
+    [InlineData("before March 1850", "BEF MAR 1850")]
+    [InlineData("nach 1850", "AFT 1850")]
+    [InlineData("between 1850 and 1855", "BET 1850 AND 1855")]
+    [InlineData("1850 – 1855", "BET 1850 AND 1855")]
+    [InlineData("03/12/1850", "(03/12/1850)")]
+    [InlineData("31 Feb 1850", "(31 Feb 1850)")]
+    [InlineData("around Easter", "(around Easter)")]
+    [InlineData("1850?", "(1850?)")]
+    public void Converts_dates(string text, string expected) =>
+        Assert.Equal(expected, GedcomDate.Convert(text));
+}

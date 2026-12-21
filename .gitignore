@@ -61,3 +61,4 @@ App_Data/
 *.db
 *.db-shm
 *.db-wal
+*.ged

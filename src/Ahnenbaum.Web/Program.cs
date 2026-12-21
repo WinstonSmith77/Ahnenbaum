@@ -32,6 +32,10 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.MapStaticAssets();
+app.MapGet("/export/gedcom", async (PersonService people) => Results.File(
+    GedcomExporter.ExportFile(await people.GetAllAsync()),
+    "application/x-gedcom",
+    $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.ged"));
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
