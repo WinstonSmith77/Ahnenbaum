@@ -65,7 +65,7 @@ else
                 var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
                 <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
-                   title="@($"{L["Show the family of {0}", card.Person.FullName]} – {L["Double-click to edit"]}")"
+                   title="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     @if (hasPhoto)
                     {
@@ -94,12 +94,15 @@ else
     private FamilyGraphLayout layout = FamilyGraphLayout.Empty;
     private int notConnected;
     private Dictionary<int, DateTime> photoDates = [];
+    private List<Marriage> marriages = [];
+    private Dictionary<int, Person> byId = [];
     private bool loaded;
 
     protected override async Task OnParametersSetAsync()
     {
         var people = await People.GetAllAsync();
-        var marriages = await People.GetAllMarriagesAsync();
+        marriages = await People.GetAllMarriagesAsync();
+        byId = people.ToDictionary(p => p.Id);
 
         var rootId = Id ?? (people.Count == 0 ? 0 : people.Min(p => p.Id));
         root = people.FirstOrDefault(p => p.Id == rootId);
@@ -114,11 +117,8 @@ else
     /// <summary>The tooltip of the rings: e.g. "married 1878 in Springfield", and the divorce.</summary>
     private string RingText(Marriage m)
     {
-        var married = string.Join(" in ", new[] { GenealogyDate.Format(m.Date), m.Place }.Where(s => !string.IsNullOrWhiteSpace(s)));
-        var text = married.Length > 0 ? L["married {0}", married].Value : L["Married"].Value;
-        if (m.Divorced)
-            text += ", " + (string.IsNullOrWhiteSpace(m.DivorceDate) ? L["Divorced"].Value.ToLower(System.Globalization.CultureInfo.CurrentCulture) : L["divorced {0}", GenealogyDate.Format(m.DivorceDate) ?? ""].Value);
-        return text;
+        var text = PersonHoverText.MarriageText(m, L);
+        return text.Length > 0 ? text : L["Married"];
     }
 
     private static string Px(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "px";

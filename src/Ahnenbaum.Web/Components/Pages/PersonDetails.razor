@@ -65,7 +65,7 @@ else
                 </select>
             </label>
         </div>
-        <AncestorChart Ancestors="ancestors" Generations="generations" />
+        <AncestorChart Ancestors="ancestors" Generations="generations" People="everyone" Marriages="allMarriages" />
     </section>
 
     <section>
@@ -106,6 +106,8 @@ else
     private List<Person> children = [];
     private List<Spouse> spouses = [];
     private IReadOnlyList<Ancestor> ancestors = [];
+    private Dictionary<int, Person> everyone = [];
+    private List<Marriage> allMarriages = [];
     private int generations = 4;
     private bool loaded;
 
@@ -118,18 +120,13 @@ else
         children = person is null ? [] : await People.GetChildrenAsync(Id);
         spouses = person is null ? [] : await People.GetSpousesAsync(Id);
         ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);
+        // For the hover texts of the chart.
+        everyone = person is null ? [] : (await People.GetAllAsync()).ToDictionary(p => p.Id);
+        allMarriages = person is null ? [] : await People.GetAllMarriagesAsync();
         loaded = true;
     }
 
-    private string MarriageText(Marriage m)
-    {
-        var married = Home.DateAndPlace(m.Date, m.Place);
-        var parts = new List<string>();
-        if (married.Length > 0) parts.Add(L["married {0}", married]);
-        // Same word as the checkbox; resource keys ignore case, so the lower-case form is derived.
-        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate) ? L["Divorced"].Value.ToLower(CultureInfo.CurrentCulture) : L["divorced {0}", GenealogyDate.Format(m.DivorceDate)!]);
-        return string.Join(", ", parts);
-    }
+    private string MarriageText(Marriage m) => PersonHoverText.MarriageText(m, L);
 
     /// <summary>The relationship in the current language; beyond the great-great-grandparents it is counted, e.g. "3× great-grandfather".</summary>
     private string Relationship(long number)

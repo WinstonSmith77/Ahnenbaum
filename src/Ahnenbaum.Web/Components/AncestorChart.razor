@@ -12,7 +12,8 @@
                     @if (byNumber.TryGetValue(n, out var ancestor))
                     {
                         <a class="card @CssClass(ancestor.Person)" href="person/@ancestor.Person.Id"
-                           data-edit-url="person/@ancestor.Person.Id/edit" title="@L["Double-click to edit"]">
+                           data-edit-url="person/@ancestor.Person.Id/edit"
+                           title="@PersonHoverText.Build(ancestor.Person, Marriages, People, L, L["Click to open, double-click to edit."])">
                             <span class="name">@ancestor.Person.FullName</span>
                             <span class="dates">@ancestor.Person.LifeDates</span>
                         </a>
@@ -33,6 +34,10 @@
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<Ancestor> Ancestors { get; set; } = [];
     [Parameter] public int Generations { get; set; } = 4;
+
+    /// <summary>Everyone and all marriages, for the hover texts (spouses).</summary>
+    [Parameter] public IReadOnlyDictionary<int, Person> People { get; set; } = new Dictionary<int, Person>();
+    [Parameter] public IReadOnlyList<Marriage> Marriages { get; set; } = [];
 
     private Dictionary<long, Ancestor> byNumber = [];
 

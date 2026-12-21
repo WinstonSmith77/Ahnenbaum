@@ -34,6 +34,8 @@
   <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Wähle eine von Ahnenbaum exportierte JSON-Datei. Der Import ersetzt alle Personen, Nachnamen, Ehen und Fotos.</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
+  <data name="Click to open, double-click to edit." xml:space="preserve"><value>Klick: öffnen, Doppelklick: bearbeiten.</value></data>
+  <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klick: Familie anzeigen, Doppelklick: bearbeiten.</value></data>
   <data name="Date and place of a marriage can be added on the person's page after saving." xml:space="preserve"><value>Datum und Ort einer Ehe kannst du nach dem Speichern auf der Seite der Person ergänzen.</value></data>
   <data name="Date of birth" xml:space="preserve"><value>Geburtsdatum</value></data>
   <data name="Date of death" xml:space="preserve"><value>Sterbedatum</value></data>
@@ -42,7 +44,6 @@
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Died" xml:space="preserve"><value>Gestorben</value></data>
   <data name="Divorced" xml:space="preserve"><value>Geschieden</value></data>
-  <data name="Double-click to edit" xml:space="preserve"><value>Doppelklick zum Bearbeiten</value></data>
   <data name="Download all data with photos as a JSON file, to keep as a backup or to import again" xml:space="preserve"><value>Alle Daten mit Fotos als JSON-Datei herunterladen, als Sicherung oder zum späteren Import</value></data>
   <data name="Download all people as a GEDCOM 5.5.1 file for other genealogy programs" xml:space="preserve"><value>Alle Personen als GEDCOM-5.5.1-Datei für andere Genealogie-Programme herunterladen</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
@@ -141,7 +142,6 @@
   <data name="Show family" xml:space="preserve"><value>Familie anzeigen</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Familienbaum anzeigen</value></data>
   <data name="Show people" xml:space="preserve"><value>Personen anzeigen</value></data>
-  <data name="Show the family of {0}" xml:space="preserve"><value>Familie von {0} anzeigen</value></data>
   <data name="Spouse not recorded yet?" xml:space="preserve"><value>Ehepartner noch nicht erfasst?</value></data>
   <data name="Spouses" xml:space="preserve"><value>Ehepartner</value></data>
   <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Beginne mit dir selbst (oder der Person, deren Ahnen du sehen willst) und füge dann Schritt für Schritt Eltern hinzu.</value></data>
