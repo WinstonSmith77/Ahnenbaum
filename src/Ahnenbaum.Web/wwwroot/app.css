@@ -144,3 +144,6 @@ input, select, textarea {
 .graph-card { position: absolute; overflow: hidden; justify-content: center; }
 .graph-card .name, .graph-card .dates { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .graph-card.root { box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 4px var(--accent); }
+
+/* Last name picker */
+.form label .new-name { margin-top: .3rem; }

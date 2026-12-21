@@ -6,6 +6,7 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
 {
     public DbSet<Person> People => Set<Person>();
     public DbSet<Marriage> Marriages => Set<Marriage>();
+    public DbSet<LastName> LastNames => Set<LastName>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -17,6 +18,15 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         // When a person is deleted, their children only lose the reference to them.
         person.HasOne(p => p.Father).WithMany().HasForeignKey(p => p.FatherId).OnDelete(DeleteBehavior.SetNull);
         person.HasOne(p => p.Mother).WithMany().HasForeignKey(p => p.MotherId).OnDelete(DeleteBehavior.SetNull);
+
+        // A name in use cannot be deleted.
+        person.HasOne(p => p.LastName).WithMany().HasForeignKey(p => p.LastNameId).OnDelete(DeleteBehavior.Restrict);
+        person.HasOne(p => p.BirthName).WithMany().HasForeignKey(p => p.BirthNameId).OnDelete(DeleteBehavior.Restrict);
+
+        var lastName = modelBuilder.Entity<LastName>();
+        lastName.ToTable("LastNames");
+        lastName.Property(n => n.Name).UseCollation("NOCASE");
+        lastName.HasIndex(n => n.Name).IsUnique();
 
         // A marriage only exists as long as both spouses do.
         var marriage = modelBuilder.Entity<Marriage>();

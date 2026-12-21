@@ -14,12 +14,32 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221154433_AddMarriages";
+    public override string LastMigrationId => "20261221160403_AddLastNames";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
+
+        modelBuilder.Entity("Ahnenbaum.Web.Data.LastName", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT")
+                    .UseCollation("NOCASE");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique();
+
+                b.ToTable("LastNames");
+            });
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.Marriage", b =>
             {
@@ -67,9 +87,8 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("TEXT");
 
-                b.Property<string>("BirthName")
-                    .HasMaxLength(200)
-                    .HasColumnType("TEXT");
+                b.Property<int?>("BirthNameId")
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("BirthPlace")
                     .HasMaxLength(200)
@@ -91,10 +110,8 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("TEXT");
 
-                b.Property<string>("LastName")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("TEXT");
+                b.Property<int?>("LastNameId")
+                    .HasColumnType("INTEGER");
 
                 b.Property<int?>("MotherId")
                     .HasColumnType("INTEGER");
@@ -107,7 +124,11 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("BirthNameId");
+
                 b.HasIndex("FatherId");
+
+                b.HasIndex("LastNameId");
 
                 b.HasIndex("MotherId");
 
@@ -135,17 +156,31 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.Person", b =>
             {
+                b.HasOne("Ahnenbaum.Web.Data.LastName", "BirthName")
+                    .WithMany()
+                    .HasForeignKey("BirthNameId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Ahnenbaum.Web.Data.Person", "Father")
                     .WithMany()
                     .HasForeignKey("FatherId")
                     .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Ahnenbaum.Web.Data.LastName", "LastName")
+                    .WithMany()
+                    .HasForeignKey("LastNameId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 b.HasOne("Ahnenbaum.Web.Data.Person", "Mother")
                     .WithMany()
                     .HasForeignKey("MotherId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.Navigation("BirthName");
+
                 b.Navigation("Father");
+
+                b.Navigation("LastName");
 
                 b.Navigation("Mother");
             });

@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -10,7 +11,34 @@ public static class DatabaseMigrator
     public static void Migrate(FamilyTreeDbContext db)
     {
         AdoptDatabaseWithoutHistory(db);
+        BackUpBeforeMigrating(db);
         db.Database.Migrate();
+    }
+
+    /// <summary>
+    /// Copies an existing database file before new migrations change it, e.g. "ahnenbaum.before-AddLastNames.db".
+    /// Migrations that rebuild tables in SQLite cannot run in a single transaction, so this is the way back.
+    /// </summary>
+    private static void BackUpBeforeMigrating(FamilyTreeDbContext db)
+    {
+        var pending = db.Database.GetPendingMigrations().ToList();
+        if (pending.Count == 0 || db.Database.GetAppliedMigrations().FirstOrDefault() is null)
+            return;
+
+        var path = new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource;
+        if (string.IsNullOrEmpty(path) || path == ":memory:" || !File.Exists(path))
+            return;
+
+        var name = pending[^1][(pending[^1].IndexOf('_') + 1)..];
+        var backup = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,
+            $"{Path.GetFileNameWithoutExtension(path)}.before-{name}{Path.GetExtension(path)}");
+        if (File.Exists(backup))
+            return;
+
+        using var source = new SqliteConnection($"Data Source={path};Mode=ReadOnly;Pooling=False");
+        using var target = new SqliteConnection($"Data Source={backup};Pooling=False");
+        source.Open();
+        source.BackupDatabase(target);
     }
 
     /// <summary>

@@ -10,8 +10,12 @@ Shows all ancestors of a person (see README.md).
   by default `src/Ahnenbaum.Web/App_Data/ahnenbaum.db` (setting `Database:Path`, excluded via `.gitignore`).
 - The schema is managed with EF Core migrations (`src/Ahnenbaum.Web/Data/Migrations`), applied at startup by `Data/DatabaseMigrator.cs`.
   It also adopts databases created by the old `EnsureCreated` (no history table) by marking the migrations their tables already match.
+  Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.db`.
 - Every schema change needs a new migration; never edit an applied one. Real data exists.
 - Data model: `Person` with `FatherId`/`MotherId`; dates are free text (e.g. "about 1850").
+- Last names live in the `LastNames` table (unique, case-insensitive); `Person.LastNameId` and `Person.BirthNameId` point to it.
+  The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
+  Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce); it is deleted together with either spouse.
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).

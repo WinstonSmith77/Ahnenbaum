@@ -6,7 +6,7 @@ namespace Ahnenbaum.Tests;
 public class GedcomExporterTests
 {
     private static Person P(int id, int? father = null, int? mother = null) =>
-        new() { Id = id, FirstName = $"Person{id}", LastName = "Doe", FatherId = father, MotherId = mother };
+        new() { Id = id, FirstName = $"Person{id}", LastName = new LastName { Name = "Doe" }, FatherId = father, MotherId = mother };
 
     private static string[] Export(params Person[] people) =>
         GedcomExporter.Export(people).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
@@ -35,8 +35,8 @@ public class GedcomExporterTests
         {
             Id = 7,
             FirstName = "Anna",
-            LastName = "Example",
-            BirthName = "Sample",
+            LastName = new LastName { Name = "Example" },
+            BirthName = new LastName { Name = "Sample" },
             Sex = Sex.Female,
             BirthDate = "about 1850",
             BirthPlace = "Köln",
@@ -77,7 +77,7 @@ public class GedcomExporterTests
     public void Escapes_special_characters()
     {
         var person = P(1);
-        person.LastName = "Doe/Roe";
+        person.LastName = new LastName { Name = "Doe/Roe" };
         person.BirthPlace = "a@b\n0 TRLR";
 
         var record = Record(Export(person), "0 @I1@ INDI");

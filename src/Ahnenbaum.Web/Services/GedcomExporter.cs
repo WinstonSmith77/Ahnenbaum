@@ -136,18 +136,20 @@ public static class GedcomExporter
 
     private static void WriteNames(StringBuilder output, Person person)
     {
-        if (string.IsNullOrWhiteSpace(person.BirthName))
+        var lastName = person.LastName?.Name ?? "";
+        var birthName = person.BirthName?.Name;
+        if (string.IsNullOrWhiteSpace(birthName))
         {
-            Line(output, 1, "NAME", Name(person.FirstName, person.LastName));
+            Line(output, 1, "NAME", Name(person.FirstName, lastName));
             return;
         }
 
         // Genealogy programs treat the first name as the main one, which by convention is the birth name.
-        Line(output, 1, "NAME", Name(person.FirstName, person.BirthName));
+        Line(output, 1, "NAME", Name(person.FirstName, birthName));
         Line(output, 2, "TYPE", "birth");
-        if (!string.IsNullOrWhiteSpace(person.LastName))
+        if (!string.IsNullOrWhiteSpace(lastName))
         {
-            Line(output, 1, "NAME", Name(person.FirstName, person.LastName));
+            Line(output, 1, "NAME", Name(person.FirstName, lastName));
             Line(output, 2, "TYPE", "married");
         }
     }

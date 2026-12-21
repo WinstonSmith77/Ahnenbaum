@@ -1,0 +1,45 @@
+@* Picks a last name from the LastNames table, or switches to a text field for a new one. *@
+
+<select value="@Selected" @onchange="ChangedAsync" aria-label="@Label">
+    <option value="">@EmptyText</option>
+    @foreach (var name in Names)
+    {
+        <option value="@name.Id">@name.Name</option>
+    }
+    <option value="new">+ New last name…</option>
+</select>
+@if (NewName is not null)
+{
+    <input class="new-name" value="@NewName" @oninput="e => NewNameChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
+           placeholder="Type the new last name" aria-label="New @Label" />
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<LastName> Names { get; set; } = [];
+
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+
+    /// <summary>Not null while a new name is being typed.</summary>
+    [Parameter] public string? NewName { get; set; }
+    [Parameter] public EventCallback<string?> NewNameChanged { get; set; }
+
+    [Parameter] public string EmptyText { get; set; } = "– none –";
+    [Parameter] public string Label { get; set; } = "Last name";
+
+    private string Selected => NewName is not null ? "new" : Value?.ToString() ?? "";
+
+    private async Task ChangedAsync(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString();
+        if (value == "new")
+        {
+            await ValueChanged.InvokeAsync(null);
+            await NewNameChanged.InvokeAsync(string.Empty);
+            return;
+        }
+
+        await NewNameChanged.InvokeAsync(null);
+        await ValueChanged.InvokeAsync(int.TryParse(value, out var id) ? id : null);
+    }
+}

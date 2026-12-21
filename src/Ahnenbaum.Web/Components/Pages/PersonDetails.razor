@@ -18,7 +18,7 @@ else
     </div>
 
     <dl class="facts">
-        @if (!string.IsNullOrEmpty(person.BirthName)) { <dt>Birth name</dt><dd>@person.BirthName</dd> }
+        @if (person.BirthName is not null) { <dt>Birth name</dt><dd>@person.BirthName.Name</dd> }
         @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace) is { Length: > 0 } birth) { <dt>Born</dt><dd>@birth</dd> }
         @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace) is { Length: > 0 } death) { <dt>Died</dt><dd>@death</dd> }
         <dt>Spouses</dt>

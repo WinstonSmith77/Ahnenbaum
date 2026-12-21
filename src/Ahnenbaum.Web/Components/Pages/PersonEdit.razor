@@ -28,8 +28,15 @@ else
             <legend>Name</legend>
             <label>First name <InputText @bind-Value="person.FirstName" autofocus /></label>
             <ValidationMessage For="() => person.FirstName" />
-            <label>Last name <InputText @bind-Value="person.LastName" /></label>
-            <label>Birth name <InputText @bind-Value="person.BirthName" placeholder="if different" /></label>
+            <div class="two-columns">
+                <label>Last name
+                    <LastNameSelect Names="lastNames" @bind-Value="person.LastNameId" @bind-NewName="newLastName" />
+                </label>
+                <label>Birth name
+                    <LastNameSelect Names="lastNames" @bind-Value="person.BirthNameId" @bind-NewName="newBirthName"
+                                    EmptyText="– same as last name –" Label="Birth name" />
+                </label>
+            </div>
             <label>Sex
                 <InputSelect @bind-Value="person.Sex">
                     <option value="@Sex.Unknown">unknown</option>
@@ -125,6 +132,9 @@ else
     private Person? child;
     private Person? spouseOf;
     private List<Person> possibleParents = [];
+    private List<LastName> lastNames = [];
+    private string? newLastName;
+    private string? newBirthName;
     private bool notFound;
     private bool confirmDelete;
     private string? error;
@@ -149,15 +159,34 @@ else
             person = new Person
             {
                 Sex = Role == "mother" ? Sex.Female : Role == "father" ? Sex.Male : Sex.Unknown,
-                LastName = Role == "father" ? child?.LastName ?? "" : "",
+                LastNameId = Role == "father" ? child?.LastNameId : null,
             };
         }
 
         possibleParents = await People.GetPossibleParentsAsync(Id);
+        lastNames = await People.GetLastNamesAsync();
+        newLastName = null;
+        newBirthName = null;
     }
 
     private async Task SaveAsync()
     {
+        if (string.IsNullOrWhiteSpace(newLastName) && newLastName is not null ||
+            string.IsNullOrWhiteSpace(newBirthName) && newBirthName is not null)
+        {
+            error = "Please type the new last name, or choose one from the list.";
+            return;
+        }
+
+        // New names are added to the list first; an existing spelling is reused.
+        if (newLastName is not null || newBirthName is not null)
+        {
+            if (newLastName is not null) person!.LastNameId = await People.GetOrAddLastNameAsync(newLastName);
+            if (newBirthName is not null) person!.BirthNameId = await People.GetOrAddLastNameAsync(newBirthName);
+            newLastName = newBirthName = null;
+            lastNames = await People.GetLastNamesAsync();
+        }
+
         error = await People.SaveAsync(person!);
         if (error is not null)
             return;

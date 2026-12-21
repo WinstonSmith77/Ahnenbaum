@@ -40,7 +40,7 @@ else
             {
                 <tr>
                     <td><a href="person/@p.Id"><span class="symbol">@Symbol(p)</span> @p.FullName</a>
-                        @if (!string.IsNullOrEmpty(p.BirthName)) { <span class="muted"> née @p.BirthName</span> }</td>
+                        @if (p.BirthName is not null) { <span class="muted"> née @p.BirthName.Name</span> }</td>
                     <td>@DateAndPlace(p.BirthDate, p.BirthPlace)</td>
                     <td>@DateAndPlace(p.DeathDate, p.DeathPlace)</td>
                     <td class="muted">@ParentsText(p)</td>
@@ -64,7 +64,7 @@ else
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)
         ? all!
-        : all!.Where(p => new[] { p.FullName, p.BirthName, p.BirthPlace, p.DeathPlace }
+        : all!.Where(p => new[] { p.FullName, p.BirthName?.Name, p.BirthPlace, p.DeathPlace }
             .Any(s => s?.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase) == true));
 
     private string ParentsText(Person p)

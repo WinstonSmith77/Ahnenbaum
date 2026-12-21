@@ -1,6 +1,8 @@
 using Ahnenbaum.Web.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Ahnenbaum.Tests;
 
@@ -58,49 +60,114 @@ public sealed class DatabaseMigratorTests : IDisposable
         Assert.Equal(first, AppliedMigrations());
     }
 
+    // The schema as EnsureCreated made it before migrations existed, without and with marriages.
+    private const string OldPeopleTable = """
+        CREATE TABLE "People" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_People" PRIMARY KEY AUTOINCREMENT,
+            "FirstName" TEXT NOT NULL, "LastName" TEXT NOT NULL, "BirthName" TEXT NULL, "Sex" INTEGER NOT NULL,
+            "BirthDate" TEXT NULL, "BirthPlace" TEXT NULL, "DeathDate" TEXT NULL, "DeathPlace" TEXT NULL, "Notes" TEXT NULL,
+            "FatherId" INTEGER NULL, "MotherId" INTEGER NULL,
+            CONSTRAINT "FK_People_People_FatherId" FOREIGN KEY ("FatherId") REFERENCES "People" ("Id") ON DELETE SET NULL,
+            CONSTRAINT "FK_People_People_MotherId" FOREIGN KEY ("MotherId") REFERENCES "People" ("Id") ON DELETE SET NULL);
+        CREATE INDEX "IX_People_FatherId" ON "People" ("FatherId");
+        CREATE INDEX "IX_People_MotherId" ON "People" ("MotherId");
+        """;
+
+    private const string OldMarriagesTable = """
+        CREATE TABLE "Marriages" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_Marriages" PRIMARY KEY AUTOINCREMENT,
+            "Person1Id" INTEGER NOT NULL, "Person2Id" INTEGER NOT NULL, "Date" TEXT NULL, "Place" TEXT NULL,
+            "Divorced" INTEGER NOT NULL, "DivorceDate" TEXT NULL,
+            CONSTRAINT "FK_Marriages_People_Person1Id" FOREIGN KEY ("Person1Id") REFERENCES "People" ("Id") ON DELETE CASCADE,
+            CONSTRAINT "FK_Marriages_People_Person2Id" FOREIGN KEY ("Person2Id") REFERENCES "People" ("Id") ON DELETE CASCADE);
+        CREATE INDEX "IX_Marriages_Person1Id" ON "Marriages" ("Person1Id");
+        CREATE INDEX "IX_Marriages_Person2Id" ON "Marriages" ("Person2Id");
+        """;
+
+    private const string OldPeople = """
+        INSERT INTO "People" ("FirstName", "LastName", "BirthName", "Sex") VALUES
+            ('John', 'Doe', NULL, 1), ('Mary', 'doe ', 'Smith', 2), ('Baby', '', NULL, 0);
+        """;
+
+    private void AssertNamesMoved()
+    {
+        using var db = Context();
+        var people = db.People.Include(p => p.LastName).Include(p => p.BirthName).OrderBy(p => p.Id).ToList();
+        Assert.Equal(new[] { "John Doe", "Mary Doe", "Baby" }, people.Select(p => p.FullName));
+        Assert.Equal(people[0].LastNameId, people[1].LastNameId);
+        Assert.Equal("Smith", people[1].BirthName!.Name);
+        Assert.Null(people[2].LastNameId);
+        Assert.Equal(new[] { "Doe", "Smith" }, db.LastNames.OrderBy(n => n.Name).Select(n => n.Name));
+    }
+
     [Fact]
     public void Adopts_database_created_before_migrations_with_spouses()
     {
-        using (var db = Context())
-        {
-            db.Database.EnsureCreated();
-            db.People.AddRange(new Person { Id = 1, FirstName = "John" }, new Person { Id = 2, FirstName = "Mary" });
-            db.Marriages.Add(new Marriage { Person1Id = 1, Person2Id = 2 });
-            db.SaveChanges();
-        }
+        Sql(OldPeopleTable + OldMarriagesTable + OldPeople + """
+            INSERT INTO "Marriages" ("Person1Id", "Person2Id", "Divorced") VALUES (1, 2, 0);
+            """);
 
         Migrate();
 
         using var after = Context();
         Assert.Empty(after.Database.GetPendingMigrations());
-        Assert.Equal(2, after.People.Count());
         Assert.Single(after.Marriages);
+        AssertNamesMoved();
     }
 
     [Fact]
-    public void Adds_marriages_to_database_from_before_spouses()
+    public void Adds_marriages_and_last_names_to_database_from_before_spouses()
     {
-        // The schema as EnsureCreated made it before marriages existed.
-        Sql("""
-            CREATE TABLE "People" (
-                "Id" INTEGER NOT NULL CONSTRAINT "PK_People" PRIMARY KEY AUTOINCREMENT,
-                "FirstName" TEXT NOT NULL, "LastName" TEXT NOT NULL, "BirthName" TEXT NULL, "Sex" INTEGER NOT NULL,
-                "BirthDate" TEXT NULL, "BirthPlace" TEXT NULL, "DeathDate" TEXT NULL, "DeathPlace" TEXT NULL, "Notes" TEXT NULL,
-                "FatherId" INTEGER NULL, "MotherId" INTEGER NULL,
-                CONSTRAINT "FK_People_People_FatherId" FOREIGN KEY ("FatherId") REFERENCES "People" ("Id") ON DELETE SET NULL,
-                CONSTRAINT "FK_People_People_MotherId" FOREIGN KEY ("MotherId") REFERENCES "People" ("Id") ON DELETE SET NULL);
-            CREATE INDEX "IX_People_FatherId" ON "People" ("FatherId");
-            CREATE INDEX "IX_People_MotherId" ON "People" ("MotherId");
-            INSERT INTO "People" ("FirstName", "LastName", "Sex") VALUES ('John', 'Doe', 1), ('Mary', 'Doe', 2);
-            """);
+        Sql(OldPeopleTable + OldPeople);
 
         Migrate();
 
         using var db = Context();
         Assert.Empty(db.Database.GetPendingMigrations());
-        Assert.Equal(new[] { "John", "Mary" }, db.People.OrderBy(p => p.Id).Select(p => p.FirstName));
         db.Marriages.Add(new Marriage { Person1Id = 1, Person2Id = 2 });
         db.SaveChanges();
         Assert.Single(db.Marriages);
+        AssertNamesMoved();
+    }
+
+    [Fact]
+    public void Moves_names_of_a_migrated_database_and_keeps_a_backup()
+    {
+        using (var db = Context())
+            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddMarriages")));
+        Sql(OldPeople);
+
+        Migrate();
+
+        AssertNamesMoved();
+        var backup = Path.ChangeExtension(path, null) + ".before-AddLastNames.db";
+        try
+        {
+            using var connection = new SqliteConnection($"Data Source={backup};Pooling=False");
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT group_concat(\"LastName\", ',') FROM \"People\"";
+            Assert.Equal("Doe,doe ,", command.ExecuteScalar());
+        }
+        finally
+        {
+            File.Delete(backup);
+        }
+    }
+
+    [Fact]
+    public void Migrating_down_restores_the_names()
+    {
+        Sql(OldPeopleTable + OldMarriagesTable + OldPeople);
+        Migrate();
+
+        using (var db = Context())
+            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddMarriages")));
+
+        using var connection = new SqliteConnection(ConnectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT group_concat(\"LastName\" || '/' || coalesce(\"BirthName\", '-'), ',') FROM \"People\"";
+        Assert.Equal("Doe/-,Doe/Smith,/-", command.ExecuteScalar());
     }
 }

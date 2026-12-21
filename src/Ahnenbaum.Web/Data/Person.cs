@@ -17,11 +17,12 @@ public class Person
     [MaxLength(200)]
     public string FirstName { get; set; } = "";
 
-    [MaxLength(200)]
-    public string LastName { get; set; } = "";
+    public int? LastNameId { get; set; }
+    public LastName? LastName { get; set; }
 
-    [MaxLength(200)]
-    public string? BirthName { get; set; }
+    /// <summary>The last name at birth, if it differs from <see cref="LastName"/>.</summary>
+    public int? BirthNameId { get; set; }
+    public LastName? BirthName { get; set; }
 
     public Sex Sex { get; set; }
 
@@ -46,7 +47,7 @@ public class Person
     public int? MotherId { get; set; }
     public Person? Mother { get; set; }
 
-    public string FullName => string.IsNullOrWhiteSpace(LastName) ? FirstName : $"{FirstName} {LastName}";
+    public string FullName => LastName is null ? FirstName : $"{FirstName} {LastName.Name}";
 
     public string LifeDates
     {

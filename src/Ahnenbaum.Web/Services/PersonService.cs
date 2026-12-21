@@ -11,21 +11,21 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task<List<Person>> GetAllAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.People.AsNoTracking()
-            .OrderBy(p => p.LastName).ThenBy(p => p.FirstName)
+        return await WithNames(db.People)
+            .OrderBy(p => p.LastName!.Name).ThenBy(p => p.FirstName)
             .ToListAsync();
     }
 
     public async Task<Person?> FindAsync(int id)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        return await WithNames(db.People).FirstOrDefaultAsync(p => p.Id == id);
     }
 
     public async Task<List<Person>> GetChildrenAsync(int id)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.People.AsNoTracking()
+        return await WithNames(db.People)
             .Where(p => p.FatherId == id || p.MotherId == id)
             .OrderBy(p => p.FirstName)
             .ToListAsync();
@@ -79,6 +79,32 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         await db.People.Where(p => p.Id == id).ExecuteDeleteAsync();
     }
 
+    public async Task<List<LastName>> GetLastNamesAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await db.LastNames.AsNoTracking().OrderBy(n => n.Name).ToListAsync();
+    }
+
+    /// <summary>Returns the id of the last name, adding it if it is new. Spelling is matched ignoring case.</summary>
+    public async Task<int?> GetOrAddLastNameAsync(string? name)
+    {
+        name = NullIfBlank(name);
+        if (name is null)
+            return null;
+
+        // Collapse inner whitespace, so that "van  der Berg" and "van der Berg" are the same name.
+        name = string.Join(' ', name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var existing = await db.LastNames.FirstOrDefaultAsync(n => n.Name == name);
+        if (existing is not null)
+            return existing.Id;
+
+        var added = new LastName { Name = name };
+        db.LastNames.Add(added);
+        await db.SaveChangesAsync();
+        return added.Id;
+    }
+
     public async Task<List<Marriage>> GetAllMarriagesAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
@@ -99,7 +125,7 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             .OrderBy(m => m.Id)
             .ToListAsync();
         var spouseIds = marriages.Select(m => m.SpouseOf(personId)).ToList();
-        var spouses = await db.People.AsNoTracking().Where(p => spouseIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
+        var spouses = await WithNames(db.People).Where(p => spouseIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
         return marriages.Select(m => new Spouse(m, spouses[m.SpouseOf(personId)])).ToList();
     }
 
@@ -184,8 +210,8 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     {
         Id = p.Id,
         FirstName = p.FirstName.Trim(),
-        LastName = p.LastName.Trim(),
-        BirthName = NullIfBlank(p.BirthName),
+        LastNameId = p.LastNameId,
+        BirthNameId = p.BirthNameId,
         Sex = p.Sex,
         BirthDate = NullIfBlank(p.BirthDate),
         BirthPlace = NullIfBlank(p.BirthPlace),
@@ -195,6 +221,9 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         FatherId = p.FatherId,
         MotherId = p.MotherId,
     };
+
+    private static IQueryable<Person> WithNames(IQueryable<Person> people) =>
+        people.AsNoTracking().Include(p => p.LastName).Include(p => p.BirthName);
 
     private static string? NullIfBlank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

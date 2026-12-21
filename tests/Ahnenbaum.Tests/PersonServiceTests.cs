@@ -21,7 +21,7 @@ public sealed class PersonServiceTests : IDisposable
 
     private async Task<Person> Add(string firstName, int? father = null, int? mother = null)
     {
-        var p = new Person { FirstName = firstName, LastName = "Doe", FatherId = father, MotherId = mother };
+        var p = new Person { FirstName = firstName, LastNameId = await service.GetOrAddLastNameAsync("Doe"), FatherId = father, MotherId = mother };
         Assert.Null(await service.SaveAsync(p));
         return p;
     }
@@ -105,6 +105,35 @@ public sealed class PersonServiceTests : IDisposable
 
         Assert.Empty(await service.GetSpousesAsync(mary.Id));
         Assert.Empty(await service.GetAllMarriagesAsync());
+    }
+
+    [Fact]
+    public async Task Last_names_are_shared_and_matched_ignoring_case()
+    {
+        var first = await service.GetOrAddLastNameAsync("van der Berg");
+        var second = await service.GetOrAddLastNameAsync("  Van  der berg ");
+
+        Assert.NotNull(first);
+        Assert.Equal(first, second);
+        Assert.Null(await service.GetOrAddLastNameAsync("   "));
+        Assert.Equal(new[] { "van der Berg" }, (await service.GetLastNamesAsync()).Select(n => n.Name));
+    }
+
+    [Fact]
+    public async Task People_are_loaded_with_their_names()
+    {
+        var mary = new Person
+        {
+            FirstName = "Mary",
+            LastNameId = await service.GetOrAddLastNameAsync("Smith"),
+            BirthNameId = await service.GetOrAddLastNameAsync("Doe"),
+        };
+        Assert.Null(await service.SaveAsync(mary));
+
+        var loaded = (await service.FindAsync(mary.Id))!;
+        Assert.Equal("Mary Smith", loaded.FullName);
+        Assert.Equal("Doe", loaded.BirthName!.Name);
+        Assert.Equal("Mary Smith", (await service.GetAllAsync()).Single().FullName);
     }
 
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
