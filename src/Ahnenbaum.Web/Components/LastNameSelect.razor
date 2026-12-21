@@ -1,6 +1,6 @@
 @* Picks a last name from the LastNames table, or switches to a text field for a new one. *@
 
-<select value="@Selected" @onchange="ChangedAsync" aria-label="@Label">
+<select value="@Selected" @onchange="ChangedAsync" aria-label="@Label" form="@Form">
     <option value="">@EmptyText</option>
     @foreach (var name in Names)
     {
@@ -10,7 +10,7 @@
 </select>
 @if (NewName is not null)
 {
-    <input class="new-name" value="@NewName" @oninput="e => NewNameChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
+    <input class="new-name" form="@Form" value="@NewName" @oninput="e => NewNameChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
            placeholder="@L["Type the new last name"]" aria-label="@L["New: {0}", Label ?? ""]" />
 }
 
@@ -26,6 +26,9 @@
 
     [Parameter] public string? EmptyText { get; set; }
     [Parameter] public string? Label { get; set; }
+
+    /// <summary>Optional form id for the fields, e.g. to keep them out of the surrounding form.</summary>
+    [Parameter] public string? Form { get; set; }
 
     protected override void OnParametersSet()
     {

@@ -11,6 +11,7 @@
   <data name="+ Add spouse…" xml:space="preserve"><value>+ Ehepartner hinzufügen …</value></data>
   <data name="+ New last name…" xml:space="preserve"><value>+ Neuer Nachname …</value></data>
   <data name="+ New person" xml:space="preserve"><value>+ Neue Person</value></data>
+  <data name="+ New person…" xml:space="preserve"><value>+ Neue Person …</value></data>
   <data name="A person cannot be a child of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Kind von sich selbst oder ihren Nachkommen sein.</value></data>
   <data name="A person cannot be a parent of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Elternteil von sich selbst oder ihren Nachkommen sein.</value></data>
   <data name="A person cannot marry themselves." xml:space="preserve"><value>Eine Person kann nicht mit sich selbst verheiratet sein.</value></data>
@@ -18,6 +19,7 @@
   <data name="A selected child already has a mother." xml:space="preserve"><value>Ein gewähltes Kind hat bereits eine Mutter.</value></data>
   <data name="A selected child no longer exists." xml:space="preserve"><value>Ein gewähltes Kind existiert nicht mehr.</value></data>
   <data name="A selected parent no longer exists." xml:space="preserve"><value>Ein gewählter Elternteil existiert nicht mehr.</value></data>
+  <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="Add a new person as spouse" xml:space="preserve"><value>Neue Person als Ehepartner anlegen</value></data>
   <data name="Add the first person" xml:space="preserve"><value>Erste Person anlegen</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten.</value></data>
@@ -28,6 +30,7 @@
   <data name="Born" xml:space="preserve"><value>Geboren</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Children" xml:space="preserve"><value>Kinder</value></data>
+  <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
   <data name="Date and place of a marriage can be added on the person's page after saving." xml:space="preserve"><value>Datum und Ort einer Ehe kannst du nach dem Speichern auf der Seite der Person ergänzen.</value></data>
   <data name="Date of birth" xml:space="preserve"><value>Geburtsdatum</value></data>
@@ -69,8 +72,12 @@
   <data name="Marriage" xml:space="preserve"><value>Ehe</value></data>
   <data name="Mother" xml:space="preserve"><value>Mutter</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="New child" xml:space="preserve"><value>Neues Kind</value></data>
+  <data name="New father" xml:space="preserve"><value>Neuer Vater</value></data>
   <data name="New marriage" xml:space="preserve"><value>Neue Ehe</value></data>
+  <data name="New mother" xml:space="preserve"><value>Neue Mutter</value></data>
   <data name="New person" xml:space="preserve"><value>Neue Person</value></data>
+  <data name="New spouse" xml:space="preserve"><value>Neuer Ehepartner</value></data>
   <data name="New: {0}" xml:space="preserve"><value>Neu: {0}</value></data>
   <data name="No" xml:space="preserve"><value>Nein</value></data>
   <data name="No ancestors recorded yet. Add a father or mother in the family tree above." xml:space="preserve"><value>Noch keine Ahnen erfasst. Lege oben im Stammbaum Vater oder Mutter an.</value></data>
@@ -81,7 +88,6 @@
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
   <data name="Parents" xml:space="preserve"><value>Eltern</value></data>
-  <data name="Parents not yet recorded can be added directly from the family tree after saving." xml:space="preserve"><value>Noch nicht erfasste Eltern kannst du nach dem Speichern direkt im Stammbaum anlegen.</value></data>
   <data name="People" xml:space="preserve"><value>Personen</value></data>
   <data name="Person" xml:space="preserve"><value>Person</value></data>
   <data name="Place of birth" xml:space="preserve"><value>Geburtsort</value></data>
@@ -135,6 +141,7 @@
   <data name="male" xml:space="preserve"><value>männlich</value></data>
   <data name="married to" xml:space="preserve"><value>verheiratet mit</value></data>
   <data name="married {0}" xml:space="preserve"><value>verheiratet {0}</value></data>
+  <data name="new" xml:space="preserve"><value>neu</value></data>
   <data name="née {0}" xml:space="preserve"><value>geb. {0}</value></data>
   <data name="seconds." xml:space="preserve"><value>Sekunden.</value></data>
   <data name="unknown" xml:space="preserve"><value>unbekannt</value></data>

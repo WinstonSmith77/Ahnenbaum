@@ -64,26 +64,43 @@ else
             <fieldset>
                 <legend>@L["Parents"]</legend>
                 <div class="two-columns">
-                    <label>@L["Father"]
-                        <InputSelect @bind-Value="person.FatherId">
-                            <option value="">@L["– unknown –"]</option>
-                            @foreach (var p in possibleParents.Where(p => p.Sex != Sex.Female))
-                            {
-                                <option value="@p.Id">@Display(p)</option>
-                            }
-                        </InputSelect>
-                    </label>
-                    <label>@L["Mother"]
-                        <InputSelect @bind-Value="person.MotherId">
-                            <option value="">@L["– unknown –"]</option>
-                            @foreach (var p in possibleParents.Where(p => p.Sex != Sex.Male))
-                            {
-                                <option value="@p.Id">@Display(p)</option>
-                            }
-                        </InputSelect>
-                    </label>
+                    <div>
+                        <label>@L["Father"]
+                            <select @key="parentVersion" value="@person.FatherId" @onchange="e => ParentChosen(e, father: true)">
+                                <option value="">@L["– unknown –"]</option>
+                                @foreach (var p in ParentOptions(father: true))
+                                {
+                                    <option value="@p.Id">@Display(p)</option>
+                                }
+                                <option value="new">@L["+ New person…"]</option>
+                            </select>
+                        </label>
+                        @if (newParent == "father")
+                        {
+                            <NewPersonForm Title="@L["New father"]" LastNames="lastNames" FixedSex="Sex.Male"
+                                           DefaultLastNameId="person.LastNameId"
+                                           OnAdd="d => ParentAdded(d, father: true)" OnCancel="CancelNewParent" />
+                        }
+                    </div>
+                    <div>
+                        <label>@L["Mother"]
+                            <select @key="parentVersion" value="@person.MotherId" @onchange="e => ParentChosen(e, father: false)">
+                                <option value="">@L["– unknown –"]</option>
+                                @foreach (var p in ParentOptions(father: false))
+                                {
+                                    <option value="@p.Id">@Display(p)</option>
+                                }
+                                <option value="new">@L["+ New person…"]</option>
+                            </select>
+                        </label>
+                        @if (newParent == "mother")
+                        {
+                            <NewPersonForm Title="@L["New mother"]" LastNames="lastNames" FixedSex="Sex.Female"
+                                           OnAdd="d => ParentAdded(d, father: false)" OnCancel="CancelNewParent" />
+                        }
+                    </div>
                 </div>
-                <p class="muted">@L["Parents not yet recorded can be added directly from the family tree after saving."]</p>
+                <p class="muted">@L["Choose “+ New person…” to add someone not recorded yet."]</p>
             </fieldset>
         }
 
@@ -93,13 +110,17 @@ else
                 <fieldset>
                     <legend>@L["Spouses"]</legend>
                     <PeoplePicker Selected="spouses" Candidates="possibleSpouses.Where(p => p.Id != person.Id)"
-                                  AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouses recorded."]" />
+                                  AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouses recorded."]"
+                                  CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New spouse"]"
+                                  NewDefaultSex="@(person.Sex == Sex.Male ? Sex.Female : person.Sex == Sex.Female ? Sex.Male : Sex.Unknown)" />
                     <p class="muted">@L["Date and place of a marriage can be added on the person's page after saving."]</p>
                 </fieldset>
                 <fieldset>
                     <legend>@L["Children"]</legend>
                     <PeoplePicker Selected="children" Candidates="PossibleChildren"
                                   AddText="@L["+ Add child…"]" EmptyText="@L["No children recorded."]"
+                                  CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New child"]"
+                                  NewDefaultLastNameId="@(person.Sex == Sex.Male ? person.LastNameId : null)"
                                   DisabledText="@(person.Sex == Sex.Unknown ? L["Set the sex to male or female to add children."].Value : null)" />
                 </fieldset>
             </div>
@@ -216,6 +237,10 @@ else
             lastNames = await People.GetLastNamesAsync();
         }
 
+        error = await SaveDraftsAsync();
+        if (error is not null)
+            return;
+
         error = await People.SaveAsync(person!);
         if (error is not null)
             return;
@@ -263,6 +288,98 @@ else
         Navigation.NavigateTo("");
     }
 
-    private static string Display(Person p) =>
-        string.IsNullOrEmpty(p.LifeDates) ? p.FullName : $"{p.FullName} ({p.LifeDates})";
+    private string Display(Person p) => PersonEditDisplay.Format(p, L);
+
+    // People typed in with "+ New person…" get negative ids until they are saved together with this person.
+    private readonly Dictionary<int, (Person Person, string? NewLastName)> drafts = [];
+    private int nextDraftId = -1;
+    private string? newParent;
+
+    // Bumped to rebuild the parent dropdowns, so that they show the chosen parent again after "+ New person…".
+    private int parentVersion;
+
+    private void CancelNewParent()
+    {
+        newParent = null;
+        parentVersion++;
+    }
+
+    private Person CreateDraft(NewPersonDraft d)
+    {
+        var draft = new Person
+        {
+            Id = nextDraftId--,
+            FirstName = d.FirstName,
+            LastNameId = d.LastNameId,
+            Sex = d.Sex,
+            BirthDate = d.BirthDate,
+            // Only for showing the name until it is saved.
+            LastName = d.NewLastName is not null ? new LastName { Name = d.NewLastName } : lastNames.FirstOrDefault(n => n.Id == d.LastNameId),
+        };
+        drafts[draft.Id] = (draft, d.NewLastName);
+        return draft;
+    }
+
+    private IEnumerable<Person> ParentOptions(bool father)
+    {
+        var chosen = father ? person!.FatherId : person!.MotherId;
+        var saved = possibleParents.Where(p => father ? p.Sex != Sex.Female : p.Sex != Sex.Male);
+        return chosen is int id && drafts.TryGetValue(id, out var draft) ? saved.Append(draft.Person) : saved;
+    }
+
+    private void ParentChosen(ChangeEventArgs e, bool father)
+    {
+        var value = e.Value?.ToString();
+        if (value == "new")
+        {
+            newParent = father ? "father" : "mother";
+            return;
+        }
+
+        int? id = int.TryParse(value, out var parsed) ? parsed : null;
+        if (father) person!.FatherId = id; else person!.MotherId = id;
+    }
+
+    private void ParentAdded(NewPersonDraft d, bool father)
+    {
+        var draft = CreateDraft(d);
+        if (father) person!.FatherId = draft.Id; else person!.MotherId = draft.Id;
+        newParent = null;
+        parentVersion++;
+    }
+
+    /// <summary>Saves the new people this person refers to and puts their real ids in place of the temporary ones.</summary>
+    private async Task<string?> SaveDraftsAsync()
+    {
+        var used = new[] { person!.FatherId, person.MotherId }.OfType<int>()
+            .Concat(spouses.Select(s => s.Id)).Concat(children.Select(c => c.Id))
+            .Where(drafts.ContainsKey).Distinct().ToList();
+
+        foreach (var tempId in used)
+        {
+            var (draft, newLastName) = drafts[tempId];
+            if (newLastName is not null)
+                draft.LastNameId = await People.GetOrAddLastNameAsync(newLastName);
+
+            draft.Id = 0;
+            var error = await People.SaveAsync(draft);
+            if (error is not null)
+            {
+                draft.Id = tempId;
+                return error;
+            }
+
+            // The spouse and child lists hold the same objects, so only the parent ids need replacing.
+            drafts.Remove(tempId);
+            if (person.FatherId == tempId) person.FatherId = draft.Id;
+            if (person.MotherId == tempId) person.MotherId = draft.Id;
+        }
+
+        if (used.Count > 0)
+        {
+            lastNames = await People.GetLastNamesAsync();
+            possibleParents = await People.GetPossibleParentsAsync(Id);
+        }
+        return null;
+    }
 }

@@ -24,6 +24,8 @@ Shows all ancestors of a person (see README.md).
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
 - The person form has Spouses and Children boxes (`Components/PeoplePicker.razor`), applied on save by
   `PersonService.SetSpousesAsync` / `SetChildrenAsync`; a new child gets the person as father or mother by their sex.
+- "+ New person…" in the Father/Mother dropdowns and both boxes opens `Components/NewPersonForm.razor` inline.
+  The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).

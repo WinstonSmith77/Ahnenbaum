@@ -22,6 +22,11 @@ else
 {
     <p class="muted">@DisabledText</p>
 }
+else if (showNew)
+{
+    <NewPersonForm Title="@NewTitle" LastNames="LastNames" DefaultSex="NewDefaultSex" DefaultLastNameId="NewDefaultLastNameId"
+                   OnAdd="AddNewAsync" OnCancel="() => showNew = false" />
+}
 else
 {
     @* Recreated after each choice, so that it shows the "add" entry again. *@
@@ -30,6 +35,10 @@ else
         @foreach (var person in Candidates.Where(c => Selected.All(s => s.Id != c.Id)))
         {
             <option value="@person.Id">@Display(person)</option>
+        }
+        @if (CreateDraft is not null)
+        {
+            <option value="new">@L["+ New person…"]</option>
         }
     </select>
 }
@@ -45,16 +54,37 @@ else
 
     [Parameter] public EventCallback SelectedChanged { get; set; }
 
+    /// <summary>When set, "+ New person…" opens a small form; the draft becomes a person to save later.</summary>
+    [Parameter] public Func<NewPersonDraft, Person>? CreateDraft { get; set; }
+    [Parameter] public IReadOnlyList<LastName> LastNames { get; set; } = [];
+    [Parameter] public string NewTitle { get; set; } = "";
+    [Parameter] public Sex NewDefaultSex { get; set; }
+    [Parameter] public int? NewDefaultLastNameId { get; set; }
+
+    private bool showNew;
+
     private int version;
 
     private async Task AddAsync(ChangeEventArgs e)
     {
         version++;
+        if (e.Value?.ToString() == "new")
+        {
+            showNew = true;
+            return;
+        }
         if (int.TryParse(e.Value?.ToString(), out var id) && Candidates.FirstOrDefault(c => c.Id == id) is { } person)
         {
             Selected.Add(person);
             await SelectedChanged.InvokeAsync();
         }
+    }
+
+    private async Task AddNewAsync(NewPersonDraft draft)
+    {
+        showNew = false;
+        Selected.Add(CreateDraft!(draft));
+        await SelectedChanged.InvokeAsync();
     }
 
     private async Task RemoveAsync(Person person)
@@ -63,6 +93,5 @@ else
         await SelectedChanged.InvokeAsync();
     }
 
-    private static string Display(Person p) =>
-        string.IsNullOrEmpty(p.LifeDates) ? p.FullName : $"{p.FullName} ({p.LifeDates})";
+    private string Display(Person p) => PersonEditDisplay.Format(p, L);
 }

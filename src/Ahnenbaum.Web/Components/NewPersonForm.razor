@@ -1,0 +1,80 @@
+@* A small form inside the person form for a new relative. Its fields belong to no form, so Enter does not save the page. *@
+
+<div class="new-person">
+    <div class="new-person-title">@Title</div>
+    <label>@L["First name"]
+        <input form="@DetachedForm" value="@firstName" @oninput="e => firstName = e.Value?.ToString() ?? string.Empty" />
+    </label>
+    @if (error is not null)
+    {
+        <div class="validation-message">@L[error]</div>
+    }
+    <label>@L["Last name"]
+        <LastNameSelect Names="LastNames" @bind-Value="lastNameId" @bind-NewName="newLastName" Form="@DetachedForm" />
+    </label>
+    @if (FixedSex is null)
+    {
+        <label>@L["Sex"]
+            <select form="@DetachedForm" value="@sex" @onchange="e => sex = Enum.Parse<Sex>(e.Value?.ToString() ?? nameof(Sex.Unknown))">
+                <option value="@Sex.Unknown">@L["unknown"]</option>
+                <option value="@Sex.Male">@L["male"]</option>
+                <option value="@Sex.Female">@L["female"]</option>
+            </select>
+        </label>
+    }
+    <label>@L["Date of birth"]
+        <input form="@DetachedForm" value="@birthDate" @oninput="e => birthDate = e.Value?.ToString()"
+               placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" />
+    </label>
+    <div class="actions">
+        <button type="button" class="button primary" @onclick="AddAsync">@L["Add"]</button>
+        <button type="button" class="button" @onclick="() => OnCancel.InvokeAsync()">@L["Cancel"]</button>
+    </div>
+</div>
+
+@code {
+    /// <summary>The id of a form that does not exist, so that the fields are not part of the page's form.</summary>
+    private const string DetachedForm = "new-person-detached";
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<LastName> LastNames { get; set; } = [];
+
+    /// <summary>Set for a father or mother; then the sex is not asked.</summary>
+    [Parameter] public Sex? FixedSex { get; set; }
+    [Parameter] public Sex DefaultSex { get; set; }
+    [Parameter] public int? DefaultLastNameId { get; set; }
+
+    [Parameter] public EventCallback<NewPersonDraft> OnAdd { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private string firstName = "";
+    private int? lastNameId;
+    private string? newLastName;
+    private Sex sex;
+    private string? birthDate;
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        lastNameId = DefaultLastNameId;
+        sex = FixedSex ?? DefaultSex;
+    }
+
+    private async Task AddAsync()
+    {
+        if (string.IsNullOrWhiteSpace(firstName))
+        {
+            error = "Please enter a first name.";
+            return;
+        }
+        if (newLastName is not null && string.IsNullOrWhiteSpace(newLastName))
+        {
+            error = "Please type the new last name, or choose one from the list.";
+            return;
+        }
+
+        await OnAdd.InvokeAsync(new NewPersonDraft(
+            firstName.Trim(), newLastName is null ? lastNameId : null, newLastName?.Trim(), FixedSex ?? sex,
+            string.IsNullOrWhiteSpace(birthDate) ? null : birthDate.Trim()));
+    }
+}
