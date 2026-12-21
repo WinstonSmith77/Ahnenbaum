@@ -13,7 +13,7 @@ public sealed class PersonServiceTests : IDisposable
     {
         var options = new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options;
         var factory = new Factory(options);
-        factory.CreateDbContext().Database.EnsureCreated();
+        using (var db = factory.CreateDbContext()) DatabaseMigrator.Migrate(db);
         service = new PersonService(factory);
     }
 

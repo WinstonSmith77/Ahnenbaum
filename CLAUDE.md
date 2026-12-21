@@ -8,7 +8,9 @@ Shows all ancestors of a person (see README.md).
 - UI and code are in English.
 - People are added in the UI and stored via EF Core in SQLite,
   by default `src/Ahnenbaum.Web/App_Data/ahnenbaum.db` (setting `Database:Path`, excluded via `.gitignore`).
-- The schema is created with `EnsureCreated`; there are no migrations yet. Switch to migrations before changing the schema once real data exists.
+- The schema is managed with EF Core migrations (`src/Ahnenbaum.Web/Data/Migrations`), applied at startup by `Data/DatabaseMigrator.cs`.
+  It also adopts databases created by the old `EnsureCreated` (no history table) by marking the migrations their tables already match.
+- Every schema change needs a new migration; never edit an applied one. Real data exists.
 - Data model: `Person` with `FatherId`/`MotherId`; dates are free text (e.g. "about 1850").
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce); it is deleted together with either spouse.
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
@@ -22,6 +24,7 @@ Shows all ancestors of a person (see README.md).
 - Build: `dotnet build`
 - Test: `dotnet test`
 - Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096
+- New migration after a model change: `dotnet ef migrations add <Name> --project src/Ahnenbaum.Web --output-dir Data/Migrations` (`dotnet tool restore` first)
 - With a separate DB: `... -- --Database:Path=/path/to/test.db`
 
 ## Notes

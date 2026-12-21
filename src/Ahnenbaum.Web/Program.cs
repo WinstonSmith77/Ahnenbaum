@@ -19,8 +19,8 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FamilyTreeDbContext>>().CreateDbContext();
-    db.Database.EnsureCreated();
+    using var db = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FamilyTreeDbContext>>().CreateDbContext();
+    DatabaseMigrator.Migrate(db);
 }
 
 if (!app.Environment.IsDevelopment())
