@@ -1,4 +1,5 @@
 @* A small form inside the person form for a new relative. Its fields belong to no form, so Enter does not save the page. *@
+@implements IDisposable
 
 <div class="new-person">
     <div class="new-person-title">@Title</div>
@@ -54,11 +55,24 @@
     private string? birthDate;
     private string? error;
 
+    /// <summary>Told while something is typed or chosen here, so that the page asks before it is left.</summary>
+    [CascadingParameter] public PendingInput? Pending { get; set; }
+
     protected override void OnInitialized()
     {
         lastNameId = DefaultLastNameId;
         sex = FixedSex ?? DefaultSex;
     }
+
+    private bool HasInput =>
+        !string.IsNullOrWhiteSpace(firstName) || !string.IsNullOrWhiteSpace(birthDate) || !string.IsNullOrWhiteSpace(newLastName)
+        || lastNameId != DefaultLastNameId || sex != (FixedSex ?? DefaultSex);
+
+    // Every change of a field renders the form again.
+    protected override void OnAfterRender(bool firstRender) => Pending?.Set(this, HasInput);
+
+    // Added or cancelled: the form goes away, and with it its input.
+    public void Dispose() => Pending?.Set(this, false);
 
     private async Task AddAsync()
     {

@@ -23,6 +23,7 @@ else
 
     <UnsavedChangesGuard HasChanges="HasChanges" />
 
+    <CascadingValue Value="pendingInput" IsFixed="true">
     <EditForm Model="person" OnValidSubmit="SaveAsync" FormName="person" class="form" Context="form">
         <DataAnnotationsValidator />
 
@@ -181,6 +182,7 @@ else
             }
         </div>
     </EditForm>
+    </CascadingValue>
 }
 
 @code {
@@ -260,7 +262,12 @@ else
     private string? savedState;
     private bool leaving;
 
-    private bool HasChanges() => !leaving && savedState is not null && State() != savedState;
+    // Input typed into an inline "+ New person…" form that was not added yet.
+    private readonly PendingInput pendingInput = new();
+
+    protected override void OnInitialized() => pendingInput.Changed += () => _ = InvokeAsync(StateHasChanged);
+
+    private bool HasChanges() => !leaving && savedState is not null && (pendingInput.Any || State() != savedState);
 
     private string State() => string.Join('\u001f', new object?[]
     {

@@ -31,6 +31,7 @@ Shows all ancestors of a person (see README.md).
   `PersonService.SetSpousesAsync` / `SetChildrenAsync`; a new child gets the person as father or mother by their sex.
 - The person and marriage forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`):
   each form compares `State()` with the state it was opened with, and leaves through `Leave(url)` after saving or deleting.
+  Inline `NewPersonForm`s report typed input that was not added yet through the cascading `PendingInput`.
 - "+ New person…" in the Father/Mother dropdowns and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
 - Photos: one JPEG per person as a blob in the `Photos` table (`PersonPhoto`, key `PersonId`, deleted with the person),
