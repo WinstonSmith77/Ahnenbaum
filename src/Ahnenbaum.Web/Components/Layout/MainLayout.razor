@@ -1,19 +1,19 @@
 @inherits LayoutComponentBase
 
-<header class="kopf">
-    <a class="marke" href="">🌳 Ahnenbaum</a>
+<header class="header">
+    <a class="brand" href="">🌳 Ahnenbaum</a>
     <nav>
-        <NavLink href="" Match="NavLinkMatch.All">Personen</NavLink>
-        <NavLink href="person/neu">Neue Person</NavLink>
+        <NavLink href="" Match="NavLinkMatch.All">People</NavLink>
+        <NavLink href="person/new">New person</NavLink>
     </nav>
 </header>
 
-<main class="inhalt">
+<main class="content">
     @Body
 </main>
 
 <div id="blazor-error-ui" data-nosnippet>
-    Es ist ein Fehler aufgetreten.
-    <a href="." class="reload">Neu laden</a>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>

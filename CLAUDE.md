@@ -1,24 +1,26 @@
 # Ahnenbaum
 
-Anzeige aller Ahnen (siehe README.md).
+Shows all ancestors of a person (see README.md).
 
-## Stand
+## Status
 
-- Blazor Web App (.NET 11, Interactive Server) in `src/Ahnenbaum.Web`, Tests (xUnit) in `tests/Ahnenbaum.Tests`.
-- Daten werden in der Oberfläche angelegt und per EF Core in SQLite gespeichert,
-  standardmäßig `src/Ahnenbaum.Web/App_Data/ahnenbaum.db` (Einstellung `Datenbank:Pfad`, per `.gitignore` ausgeschlossen).
-- Schema wird mit `EnsureCreated` angelegt, es gibt noch keine Migrations. Bei Schemaänderungen auf Migrations umstellen.
-- Datenmodell: `Person` mit `VaterId`/`MutterId`; Daten als Freitext (z. B. „um 1850“).
-- Ahnen werden nach Kekulé nummeriert (`Services/Ahnentafel.cs`).
+- Blazor Web App (.NET 11, Interactive Server) in `src/Ahnenbaum.Web`, tests (xUnit) in `tests/Ahnenbaum.Tests`.
+- UI and code are in English.
+- People are added in the UI and stored via EF Core in SQLite,
+  by default `src/Ahnenbaum.Web/App_Data/ahnenbaum.db` (setting `Database:Path`, excluded via `.gitignore`).
+- The schema is created with `EnsureCreated`; there are no migrations yet. Switch to migrations before changing the schema once real data exists.
+- Data model: `Person` with `FatherId`/`MotherId`; dates are free text (e.g. "about 1850").
+- Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 
-## Befehle
+## Commands
 
-- Bauen: `dotnet build`
-- Testen: `dotnet test`
-- Starten: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096
-- Mit eigener DB: `... -- --Datenbank:Pfad=/pfad/zur/test.db`
+- Build: `dotnet build`
+- Test: `dotnet test`
+- Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096
+- With a separate DB: `... -- --Database:Path=/path/to/test.db`
 
-## Hinweise
+## Notes
 
-- Mit dem Benutzer Deutsch sprechen.
-- Echte Familiendaten, besonders von lebenden Personen, nicht committen. Für Tests erfundene Daten verwenden.
+- Talk to the user in Englisch.
+- Never commit real family data, especially of living people. Use made-up data for tests.
+

@@ -3,116 +3,116 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Web.Services;
 
-public class PersonService(IDbContextFactory<AhnenbaumDbContext> dbFactory)
+public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 {
-    public async Task<List<Person>> AlleAsync()
+    public async Task<List<Person>> GetAllAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.Personen.AsNoTracking()
-            .OrderBy(p => p.Nachname).ThenBy(p => p.Vorname)
+        return await db.People.AsNoTracking()
+            .OrderBy(p => p.LastName).ThenBy(p => p.FirstName)
             .ToListAsync();
     }
 
-    public async Task<Person?> FindeAsync(int id)
+    public async Task<Person?> FindAsync(int id)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.Personen.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        return await db.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
     }
 
-    public async Task<List<Person>> KinderAsync(int id)
+    public async Task<List<Person>> GetChildrenAsync(int id)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.Personen.AsNoTracking()
-            .Where(p => p.VaterId == id || p.MutterId == id)
-            .OrderBy(p => p.Vorname)
+        return await db.People.AsNoTracking()
+            .Where(p => p.FatherId == id || p.MotherId == id)
+            .OrderBy(p => p.FirstName)
             .ToListAsync();
     }
 
-    public async Task<IReadOnlyList<Ahn>> AhnenAsync(int id)
+    public async Task<IReadOnlyList<Ancestor>> GetAncestorsAsync(int id)
     {
-        var personen = (await AlleAsync()).ToDictionary(p => p.Id);
-        return Ahnentafel.Erstelle(personen, id);
+        var people = (await GetAllAsync()).ToDictionary(p => p.Id);
+        return Pedigree.Build(people, id);
     }
 
-    /// <summary>Personen, die als Elternteil von <paramref name="personId"/> in Frage kommen.</summary>
-    public async Task<List<Person>> MoeglicheElternAsync(int? personId)
+    /// <summary>People who can be chosen as a parent of <paramref name="personId"/>.</summary>
+    public async Task<List<Person>> GetPossibleParentsAsync(int? personId)
     {
-        var alle = await AlleAsync();
+        var all = await GetAllAsync();
         if (personId is not int id)
-            return alle;
+            return all;
 
-        var ausgeschlossen = Ahnentafel.Nachkommen(alle, id);
-        ausgeschlossen.Add(id);
-        return alle.Where(p => !ausgeschlossen.Contains(p.Id)).ToList();
+        var excluded = Pedigree.Descendants(all, id);
+        excluded.Add(id);
+        return all.Where(p => !excluded.Contains(p.Id)).ToList();
     }
 
-    /// <summary>Legt die Person an oder ändert sie. Liefert eine Fehlermeldung oder null.</summary>
-    public async Task<string?> SpeichernAsync(Person person)
+    /// <summary>Creates or updates the person. Returns an error message, or null on success.</summary>
+    public async Task<string?> SaveAsync(Person person)
     {
-        var fehler = await PruefeElternAsync(person);
-        if (fehler is not null)
-            return fehler;
+        var error = await CheckParentsAsync(person);
+        if (error is not null)
+            return error;
 
         await using var db = await dbFactory.CreateDbContextAsync();
-        var daten = Kopie(person);
+        var data = Copy(person);
         if (person.Id == 0)
-            db.Personen.Add(daten);
+            db.People.Add(data);
         else
-            db.Personen.Update(daten);
+            db.People.Update(data);
 
         await db.SaveChangesAsync();
-        person.Id = daten.Id;
+        person.Id = data.Id;
         return null;
     }
 
-    public async Task LoeschenAsync(int id)
+    public async Task DeleteAsync(int id)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        // SQLite setzt die Verweise der Kinder per ON DELETE SET NULL zurück,
-        // EF tut das aber nur für geladene Kinder: deshalb erst diese lösen.
-        await db.Personen.Where(p => p.VaterId == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.VaterId, (int?)null));
-        await db.Personen.Where(p => p.MutterId == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.MutterId, (int?)null));
-        await db.Personen.Where(p => p.Id == id).ExecuteDeleteAsync();
+        // SQLite clears the children's references via ON DELETE SET NULL,
+        // but EF only does so for loaded children: so detach them first.
+        await db.People.Where(p => p.FatherId == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.FatherId, (int?)null));
+        await db.People.Where(p => p.MotherId == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.MotherId, (int?)null));
+        await db.People.Where(p => p.Id == id).ExecuteDeleteAsync();
     }
 
-    private async Task<string?> PruefeElternAsync(Person person)
+    private async Task<string?> CheckParentsAsync(Person person)
     {
-        if (person.VaterId is null && person.MutterId is null)
+        if (person.FatherId is null && person.MotherId is null)
             return null;
-        if (person.VaterId is not null && person.VaterId == person.MutterId)
-            return "Vater und Mutter können nicht dieselbe Person sein.";
+        if (person.FatherId is not null && person.FatherId == person.MotherId)
+            return "Father and mother cannot be the same person.";
 
-        var alle = await AlleAsync();
-        var ids = alle.Select(p => p.Id).ToHashSet();
-        if (person.VaterId is int v && !ids.Contains(v) || person.MutterId is int m && !ids.Contains(m))
-            return "Ein gewählter Elternteil existiert nicht mehr.";
+        var all = await GetAllAsync();
+        var ids = all.Select(p => p.Id).ToHashSet();
+        if (person.FatherId is int f && !ids.Contains(f) || person.MotherId is int m && !ids.Contains(m))
+            return "A selected parent no longer exists.";
 
         if (person.Id != 0)
         {
-            var verboten = Ahnentafel.Nachkommen(alle, person.Id);
-            verboten.Add(person.Id);
-            if (person.VaterId is int vater && verboten.Contains(vater) || person.MutterId is int mutter && verboten.Contains(mutter))
-                return "Eine Person kann nicht Elternteil von sich selbst oder ihren Nachkommen sein.";
+            var forbidden = Pedigree.Descendants(all, person.Id);
+            forbidden.Add(person.Id);
+            if (person.FatherId is int father && forbidden.Contains(father) || person.MotherId is int mother && forbidden.Contains(mother))
+                return "A person cannot be a parent of themselves or of their descendants.";
         }
 
         return null;
     }
 
-    private static Person Kopie(Person p) => new()
+    private static Person Copy(Person p) => new()
     {
         Id = p.Id,
-        Vorname = p.Vorname.Trim(),
-        Nachname = p.Nachname.Trim(),
-        Geburtsname = Leer(p.Geburtsname),
-        Geschlecht = p.Geschlecht,
-        Geburtsdatum = Leer(p.Geburtsdatum),
-        Geburtsort = Leer(p.Geburtsort),
-        Sterbedatum = Leer(p.Sterbedatum),
-        Sterbeort = Leer(p.Sterbeort),
-        Notizen = Leer(p.Notizen),
-        VaterId = p.VaterId,
-        MutterId = p.MutterId,
+        FirstName = p.FirstName.Trim(),
+        LastName = p.LastName.Trim(),
+        BirthName = NullIfBlank(p.BirthName),
+        Sex = p.Sex,
+        BirthDate = NullIfBlank(p.BirthDate),
+        BirthPlace = NullIfBlank(p.BirthPlace),
+        DeathDate = NullIfBlank(p.DeathDate),
+        DeathPlace = NullIfBlank(p.DeathPlace),
+        Notes = NullIfBlank(p.Notes),
+        FatherId = p.FatherId,
+        MotherId = p.MotherId,
     };
 
-    private static string? Leer(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+    private static string? NullIfBlank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

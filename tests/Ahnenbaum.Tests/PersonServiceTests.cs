@@ -6,67 +6,67 @@ namespace Ahnenbaum.Tests;
 
 public sealed class PersonServiceTests : IDisposable
 {
-    private readonly string pfad = Path.Combine(Path.GetTempPath(), $"ahnenbaum-test-{Guid.NewGuid()}.db");
+    private readonly string path = Path.Combine(Path.GetTempPath(), $"ahnenbaum-test-{Guid.NewGuid()}.db");
     private readonly PersonService service;
 
     public PersonServiceTests()
     {
-        var options = new DbContextOptionsBuilder<AhnenbaumDbContext>().UseSqlite($"Data Source={pfad};Pooling=False").Options;
+        var options = new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options;
         var factory = new Factory(options);
         factory.CreateDbContext().Database.EnsureCreated();
         service = new PersonService(factory);
     }
 
-    public void Dispose() => File.Delete(pfad);
+    public void Dispose() => File.Delete(path);
 
-    private async Task<Person> Neu(string vorname, int? vater = null, int? mutter = null)
+    private async Task<Person> Add(string firstName, int? father = null, int? mother = null)
     {
-        var p = new Person { Vorname = vorname, Nachname = "Muster", VaterId = vater, MutterId = mutter };
-        Assert.Null(await service.SpeichernAsync(p));
+        var p = new Person { FirstName = firstName, LastName = "Doe", FatherId = father, MotherId = mother };
+        Assert.Null(await service.SaveAsync(p));
         return p;
     }
 
     [Fact]
-    public async Task Speichert_und_liefert_Ahnen()
+    public async Task Saves_and_returns_ancestors()
     {
-        var opa = await Neu("Otto");
-        var vater = await Neu("Hans", opa.Id);
-        var kind = await Neu("Erika", vater.Id);
+        var grandpa = await Add("Otto");
+        var father = await Add("John", grandpa.Id);
+        var child = await Add("Jane", father.Id);
 
-        var ahnen = await service.AhnenAsync(kind.Id);
+        var ancestors = await service.GetAncestorsAsync(child.Id);
 
-        Assert.Equal(new[] { "Erika", "Hans", "Otto" }, ahnen.Select(a => a.Person.Vorname));
-        Assert.Equal(new long[] { 1, 2, 4 }, ahnen.Select(a => a.Nummer));
+        Assert.Equal(new[] { "Jane", "John", "Otto" }, ancestors.Select(a => a.Person.FirstName));
+        Assert.Equal(new long[] { 1, 2, 4 }, ancestors.Select(a => a.Number));
     }
 
     [Fact]
-    public async Task Verhindert_Nachkommen_als_Elternteil()
+    public async Task Prevents_descendant_as_parent()
     {
-        var vater = await Neu("Hans");
-        var kind = await Neu("Erika", vater.Id);
+        var father = await Add("John");
+        var child = await Add("Jane", father.Id);
 
-        vater.VaterId = kind.Id;
-        var fehler = await service.SpeichernAsync(vater);
+        father.FatherId = child.Id;
+        var error = await service.SaveAsync(father);
 
-        Assert.NotNull(fehler);
-        Assert.Null((await service.FindeAsync(vater.Id))!.VaterId);
-        Assert.DoesNotContain(await service.MoeglicheElternAsync(vater.Id), p => p.Id == kind.Id || p.Id == vater.Id);
+        Assert.NotNull(error);
+        Assert.Null((await service.FindAsync(father.Id))!.FatherId);
+        Assert.DoesNotContain(await service.GetPossibleParentsAsync(father.Id), p => p.Id == child.Id || p.Id == father.Id);
     }
 
     [Fact]
-    public async Task Loeschen_entfernt_Verweise_der_Kinder()
+    public async Task Delete_clears_childrens_references()
     {
-        var vater = await Neu("Hans");
-        var kind = await Neu("Erika", vater.Id);
+        var father = await Add("John");
+        var child = await Add("Jane", father.Id);
 
-        await service.LoeschenAsync(vater.Id);
+        await service.DeleteAsync(father.Id);
 
-        Assert.Null(await service.FindeAsync(vater.Id));
-        Assert.Null((await service.FindeAsync(kind.Id))!.VaterId);
+        Assert.Null(await service.FindAsync(father.Id));
+        Assert.Null((await service.FindAsync(child.Id))!.FatherId);
     }
 
-    private sealed class Factory(DbContextOptions<AhnenbaumDbContext> options) : IDbContextFactory<AhnenbaumDbContext>
+    private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
     {
-        public AhnenbaumDbContext CreateDbContext() => new(options);
+        public FamilyTreeDbContext CreateDbContext() => new(options);
     }
 }

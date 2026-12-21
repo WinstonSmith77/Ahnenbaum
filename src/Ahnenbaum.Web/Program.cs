@@ -8,18 +8,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Die Datenbank liegt standardmäßig in App_Data/ahnenbaum.db neben dem Projekt.
-var dbPfad = builder.Configuration["Datenbank:Pfad"] ?? "App_Data/ahnenbaum.db";
-dbPfad = Path.Combine(builder.Environment.ContentRootPath, dbPfad);
-Directory.CreateDirectory(Path.GetDirectoryName(dbPfad)!);
-builder.Services.AddDbContextFactory<AhnenbaumDbContext>(o => o.UseSqlite($"Data Source={dbPfad}"));
+// By default the database lives in App_Data/ahnenbaum.db next to the project.
+var dbPath = builder.Configuration["Database:Path"] ?? "App_Data/ahnenbaum.db";
+dbPath = Path.Combine(builder.Environment.ContentRootPath, dbPath);
+Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
+builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<PersonService>();
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AhnenbaumDbContext>>().CreateDbContext();
+    var db = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FamilyTreeDbContext>>().CreateDbContext();
     db.Database.EnsureCreated();
 }
 

@@ -1,41 +1,41 @@
 @page "/person/{Id:int}"
-@inject PersonService Personen
+@inject PersonService People
 
-<PageTitle>@(person?.VollerName ?? "Person") – Ahnenbaum</PageTitle>
+<PageTitle>@(person?.FullName ?? "Person") – Ahnenbaum</PageTitle>
 
 @if (person is null)
 {
-    <p>@(geladen ? "Diese Person gibt es nicht." : "Lade …")</p>
+    <p>@(loaded ? "This person does not exist." : "Loading …")</p>
 }
 else
 {
-    <div class="titelzeile">
-        <h1><span class="symbol">@Home.Symbol(person)</span> @person.VollerName</h1>
-        <a class="knopf" href="person/@person.Id/bearbeiten">Bearbeiten</a>
+    <div class="title-row">
+        <h1><span class="symbol">@Home.Symbol(person)</span> @person.FullName</h1>
+        <a class="button" href="person/@person.Id/edit">Edit</a>
     </div>
 
-    <dl class="angaben">
-        @if (!string.IsNullOrEmpty(person.Geburtsname)) { <dt>Geburtsname</dt><dd>@person.Geburtsname</dd> }
-        @if (Home.Ort(person.Geburtsdatum, person.Geburtsort) is { Length: > 0 } geburt) { <dt>Geboren</dt><dd>@geburt</dd> }
-        @if (Home.Ort(person.Sterbedatum, person.Sterbeort) is { Length: > 0 } tod) { <dt>Gestorben</dt><dd>@tod</dd> }
-        @if (kinder.Count > 0)
+    <dl class="facts">
+        @if (!string.IsNullOrEmpty(person.BirthName)) { <dt>Birth name</dt><dd>@person.BirthName</dd> }
+        @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace) is { Length: > 0 } birth) { <dt>Born</dt><dd>@birth</dd> }
+        @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace) is { Length: > 0 } death) { <dt>Died</dt><dd>@death</dd> }
+        @if (children.Count > 0)
         {
-            <dt>Kinder</dt>
+            <dt>Children</dt>
             <dd>
-                @foreach (var k in kinder)
+                @foreach (var c in children)
                 {
-                    <a class="chip" href="person/@k.Id">@k.VollerName</a>
+                    <a class="chip" href="person/@c.Id">@c.FullName</a>
                 }
             </dd>
         }
-        @if (!string.IsNullOrEmpty(person.Notizen)) { <dt>Notizen</dt><dd class="notizen">@person.Notizen</dd> }
+        @if (!string.IsNullOrEmpty(person.Notes)) { <dt>Notes</dt><dd class="notes">@person.Notes</dd> }
     </dl>
 
     <section>
-        <div class="titelzeile">
-            <h2>Stammbaum</h2>
-            <label class="neben">Generationen
-                <select @bind="generationen">
+        <div class="title-row">
+            <h2>Family tree</h2>
+            <label class="muted">Generations
+                <select @bind="generations">
                     @for (var g = 2; g <= 6; g++)
                     {
                         <option value="@g">@g</option>
@@ -43,31 +43,31 @@ else
                 </select>
             </label>
         </div>
-        <AhnenChart Ahnen="ahnen" Generationen="generationen" />
+        <AncestorChart Ancestors="ancestors" Generations="generations" />
     </section>
 
     <section>
-        <h2>Ahnenliste</h2>
-        @if (ahnen.Count <= 1)
+        <h2>List of ancestors</h2>
+        @if (ancestors.Count <= 1)
         {
-            <p class="neben">Noch keine Ahnen erfasst. Lege im Stammbaum oben Vater oder Mutter an.</p>
+            <p class="muted">No ancestors recorded yet. Add a father or mother in the family tree above.</p>
         }
         else
         {
-            <p class="neben">@Anzahl(ahnen.Count - 1, "Eintrag", "Einträge") über @Anzahl(ahnen.Max(a => a.Generation), "Generation", "Generationen"),nummeriert nach Kekulé (Vater = 2·n, Mutter = 2·n+1).</p>
-            <table class="tabelle">
-                <thead><tr><th>Nr.</th><th>Beziehung</th><th>Name</th><th>Lebensdaten</th></tr></thead>
+            <p class="muted">@Count(ancestors.Count - 1, "entry", "entries") across @Count(ancestors.Max(a => a.Generation), "generation", "generations"), numbered by the Ahnentafel system (father = 2·n, mother = 2·n+1).</p>
+            <table class="table">
+                <thead><tr><th>No.</th><th>Relationship</th><th>Name</th><th>Life dates</th></tr></thead>
                 <tbody>
-                    @foreach (var gruppe in ahnen.Skip(1).GroupBy(a => a.Generation))
+                    @foreach (var group in ancestors.Skip(1).GroupBy(a => a.Generation))
                     {
-                        <tr class="generation"><td colspan="4">Generation @gruppe.Key</td></tr>
-                        @foreach (var ahn in gruppe)
+                        <tr class="generation"><td colspan="4">Generation @group.Key</td></tr>
+                        @foreach (var ancestor in group)
                         {
                             <tr>
-                                <td>@ahn.Nummer</td>
-                                <td>@Ahnentafel.Bezeichnung(ahn.Nummer)</td>
-                                <td><a href="person/@ahn.Person.Id">@ahn.Person.VollerName</a></td>
-                                <td>@ahn.Person.Lebensdaten</td>
+                                <td>@ancestor.Number</td>
+                                <td>@Pedigree.Relationship(ancestor.Number)</td>
+                                <td><a href="person/@ancestor.Person.Id">@ancestor.Person.FullName</a></td>
+                                <td>@ancestor.Person.LifeDates</td>
                             </tr>
                         }
                     }
@@ -81,18 +81,18 @@ else
     [Parameter] public int Id { get; set; }
 
     private Person? person;
-    private List<Person> kinder = [];
-    private IReadOnlyList<Ahn> ahnen = [];
-    private int generationen = 4;
-    private bool geladen;
+    private List<Person> children = [];
+    private IReadOnlyList<Ancestor> ancestors = [];
+    private int generations = 4;
+    private bool loaded;
 
     protected override async Task OnParametersSetAsync()
     {
-        person = await Personen.FindeAsync(Id);
-        kinder = person is null ? [] : await Personen.KinderAsync(Id);
-        ahnen = person is null ? [] : await Personen.AhnenAsync(Id);
-        geladen = true;
+        person = await People.FindAsync(Id);
+        children = person is null ? [] : await People.GetChildrenAsync(Id);
+        ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);
+        loaded = true;
     }
 
-    private static string Anzahl(int n, string einzahl, string mehrzahl) => $"{n} {(n == 1 ? einzahl : mehrzahl)}";
+    private static string Count(int n, string singular, string plural) => $"{n} {(n == 1 ? singular : plural)}";
 }

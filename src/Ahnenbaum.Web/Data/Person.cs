@@ -2,59 +2,59 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Ahnenbaum.Web.Data;
 
-public enum Geschlecht
+public enum Sex
 {
-    Unbekannt = 0,
-    Maennlich = 1,
-    Weiblich = 2,
+    Unknown = 0,
+    Male = 1,
+    Female = 2,
 }
 
 public class Person
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Bitte einen Vornamen angeben.")]
+    [Required(ErrorMessage = "Please enter a first name.")]
     [MaxLength(200)]
-    public string Vorname { get; set; } = "";
-
-    [MaxLength(200)]
-    public string Nachname { get; set; } = "";
+    public string FirstName { get; set; } = "";
 
     [MaxLength(200)]
-    public string? Geburtsname { get; set; }
+    public string LastName { get; set; } = "";
 
-    public Geschlecht Geschlecht { get; set; }
+    [MaxLength(200)]
+    public string? BirthName { get; set; }
 
-    /// <summary>Freitext, damit auch ungenaue Angaben wie "um 1850" möglich sind.</summary>
+    public Sex Sex { get; set; }
+
+    /// <summary>Free text, so that vague dates like "about 1850" are possible.</summary>
     [MaxLength(100)]
-    public string? Geburtsdatum { get; set; }
+    public string? BirthDate { get; set; }
 
     [MaxLength(200)]
-    public string? Geburtsort { get; set; }
+    public string? BirthPlace { get; set; }
 
     [MaxLength(100)]
-    public string? Sterbedatum { get; set; }
+    public string? DeathDate { get; set; }
 
     [MaxLength(200)]
-    public string? Sterbeort { get; set; }
+    public string? DeathPlace { get; set; }
 
-    public string? Notizen { get; set; }
+    public string? Notes { get; set; }
 
-    public int? VaterId { get; set; }
-    public Person? Vater { get; set; }
+    public int? FatherId { get; set; }
+    public Person? Father { get; set; }
 
-    public int? MutterId { get; set; }
-    public Person? Mutter { get; set; }
+    public int? MotherId { get; set; }
+    public Person? Mother { get; set; }
 
-    public string VollerName => string.IsNullOrWhiteSpace(Nachname) ? Vorname : $"{Vorname} {Nachname}";
+    public string FullName => string.IsNullOrWhiteSpace(LastName) ? FirstName : $"{FirstName} {LastName}";
 
-    public string Lebensdaten
+    public string LifeDates
     {
         get
         {
-            var geburt = string.IsNullOrWhiteSpace(Geburtsdatum) ? null : $"* {Geburtsdatum}";
-            var tod = string.IsNullOrWhiteSpace(Sterbedatum) ? null : $"† {Sterbedatum}";
-            return string.Join("  ", new[] { geburt, tod }.Where(s => s is not null));
+            var birth = string.IsNullOrWhiteSpace(BirthDate) ? null : $"* {BirthDate}";
+            var death = string.IsNullOrWhiteSpace(DeathDate) ? null : $"† {DeathDate}";
+            return string.Join("  ", new[] { birth, death }.Where(s => s is not null));
         }
     }
 }

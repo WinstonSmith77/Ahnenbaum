@@ -1,0 +1,177 @@
+@page "/person/new"
+@page "/person/{Id:int}/edit"
+@inject PersonService People
+@inject NavigationManager Navigation
+
+<PageTitle>@Heading – Ahnenbaum</PageTitle>
+
+@if (person is null)
+{
+    <p>@(notFound ? "This person does not exist." : "Loading …")</p>
+}
+else
+{
+    <h1>@Heading</h1>
+    @if (child is not null)
+    {
+        <p class="note">Will be added as the @(Role == "mother" ? "mother" : "father") of <strong>@child.FullName</strong>.</p>
+    }
+
+    <EditForm Model="person" OnValidSubmit="SaveAsync" FormName="person" class="form">
+        <DataAnnotationsValidator />
+
+        <fieldset>
+            <legend>Name</legend>
+            <label>First name <InputText @bind-Value="person.FirstName" autofocus /></label>
+            <ValidationMessage For="() => person.FirstName" />
+            <label>Last name <InputText @bind-Value="person.LastName" /></label>
+            <label>Birth name <InputText @bind-Value="person.BirthName" placeholder="if different" /></label>
+            <label>Sex
+                <InputSelect @bind-Value="person.Sex">
+                    <option value="@Sex.Unknown">unknown</option>
+                    <option value="@Sex.Male">male</option>
+                    <option value="@Sex.Female">female</option>
+                </InputSelect>
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Life dates</legend>
+            <div class="two-columns">
+                <label>Date of birth <InputText @bind-Value="person.BirthDate" placeholder="e.g. 12 Mar 1850 or about 1850" /></label>
+                <label>Place of birth <InputText @bind-Value="person.BirthPlace" /></label>
+                <label>Date of death <InputText @bind-Value="person.DeathDate" /></label>
+                <label>Place of death <InputText @bind-Value="person.DeathPlace" /></label>
+            </div>
+        </fieldset>
+
+        @if (child is null)
+        {
+            <fieldset>
+                <legend>Parents</legend>
+                <div class="two-columns">
+                    <label>Father
+                        <InputSelect @bind-Value="person.FatherId">
+                            <option value="">– unknown –</option>
+                            @foreach (var p in possibleParents.Where(p => p.Sex != Sex.Female))
+                            {
+                                <option value="@p.Id">@Display(p)</option>
+                            }
+                        </InputSelect>
+                    </label>
+                    <label>Mother
+                        <InputSelect @bind-Value="person.MotherId">
+                            <option value="">– unknown –</option>
+                            @foreach (var p in possibleParents.Where(p => p.Sex != Sex.Male))
+                            {
+                                <option value="@p.Id">@Display(p)</option>
+                            }
+                        </InputSelect>
+                    </label>
+                </div>
+                <p class="muted">Parents not yet recorded can be added directly from the family tree after saving.</p>
+            </fieldset>
+        }
+
+        <fieldset>
+            <legend>Notes</legend>
+            <InputTextArea @bind-Value="person.Notes" rows="4" />
+        </fieldset>
+
+        @if (error is not null)
+        {
+            <p class="error">@error</p>
+        }
+
+        <div class="actions">
+            <button type="submit" class="button primary">Save</button>
+            <a class="button" href="@BackUrl">Cancel</a>
+            @if (Id is not null)
+            {
+                <span class="right">
+                    @if (confirmDelete)
+                    {
+                        <span>Really delete? Children will lose their link to this person.</span>
+                        <button type="button" class="button danger" @onclick="DeleteAsync">Yes, delete</button>
+                        <button type="button" class="button" @onclick="() => confirmDelete = false">No</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="button danger" @onclick="() => confirmDelete = true">Delete</button>
+                    }
+                </span>
+            }
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    /// <summary>When adding a parent: the id of the child.</summary>
+    [SupplyParameterFromQuery] public int? ChildOf { get; set; }
+
+    /// <summary>"father" or "mother", together with <see cref="ChildOf"/>.</summary>
+    [SupplyParameterFromQuery] public string? Role { get; set; }
+
+    private Person? person;
+    private Person? child;
+    private List<Person> possibleParents = [];
+    private bool notFound;
+    private bool confirmDelete;
+    private string? error;
+
+    private string Heading => Id is null ? "New person" : $"Edit {person?.FullName}";
+    private string BackUrl => Id is not null ? $"person/{Id}" : child is not null ? $"person/{child.Id}" : "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        error = null;
+        confirmDelete = false;
+        child = ChildOf is int childId ? await People.FindAsync(childId) : null;
+
+        if (Id is int id)
+        {
+            person = await People.FindAsync(id);
+            notFound = person is null;
+        }
+        else
+        {
+            person = new Person
+            {
+                Sex = Role == "mother" ? Sex.Female : Role == "father" ? Sex.Male : Sex.Unknown,
+                LastName = Role == "father" ? child?.LastName ?? "" : "",
+            };
+        }
+
+        possibleParents = await People.GetPossibleParentsAsync(Id);
+    }
+
+    private async Task SaveAsync()
+    {
+        error = await People.SaveAsync(person!);
+        if (error is not null)
+            return;
+
+        if (Id is null && child is not null)
+        {
+            if (Role == "mother") child.MotherId = person!.Id; else child.FatherId = person!.Id;
+            error = await People.SaveAsync(child);
+            if (error is not null)
+                return;
+            Navigation.NavigateTo($"person/{child.Id}");
+            return;
+        }
+
+        Navigation.NavigateTo($"person/{person!.Id}");
+    }
+
+    private async Task DeleteAsync()
+    {
+        await People.DeleteAsync(Id!.Value);
+        Navigation.NavigateTo("");
+    }
+
+    private static string Display(Person p) =>
+        string.IsNullOrEmpty(p.LifeDates) ? p.FullName : $"{p.FullName} ({p.LifeDates})";
+}
