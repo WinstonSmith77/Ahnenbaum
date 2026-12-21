@@ -194,3 +194,5 @@ input, select, textarea {
 .photo-edit .button { margin-top: .5rem; }
 .portrait-preview { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 @media (max-width: 600px) { .person-head { flex-direction: column-reverse; } }
+
+.import-summary { margin-top: 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }

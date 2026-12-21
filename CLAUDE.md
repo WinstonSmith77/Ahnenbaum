@@ -37,6 +37,9 @@ Shows all ancestors of a person (see README.md).
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
+- JSON dump of all data (last names, people, marriages, photos as base64, with ids): `GET /export/json`;
+  the page `/import` reads such a file (`Services/JsonDump.cs`), checks it completely and then replaces all data in one transaction,
+  after a backup like `ahnenbaum.before-Import-2026-12-21-153000.db`. Bump `JsonDump.CurrentVersion` when the format changes.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
 
 ## Commands

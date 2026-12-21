@@ -69,22 +69,26 @@ public static class DatabaseMigrator
         BackUp(db, pending[0][(pending[0].IndexOf('_') + 1)..]);
     }
 
-    /// <summary>Copies the database file to e.g. "ahnenbaum.before-AddLastNames.db", unless that copy exists already.</summary>
-    private static void BackUp(FamilyTreeDbContext db, string name)
+    /// <summary>
+    /// Copies the database file to e.g. "ahnenbaum.before-AddLastNames.db", unless that copy exists already.
+    /// Returns the path of the copy, or null for a database without a file.
+    /// </summary>
+    public static string? BackUp(FamilyTreeDbContext db, string name)
     {
         var path = new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource;
         if (string.IsNullOrEmpty(path) || path == ":memory:" || !File.Exists(path))
-            return;
+            return null;
 
         var backup = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,
             $"{Path.GetFileNameWithoutExtension(path)}.before-{name}{Path.GetExtension(path)}");
         if (File.Exists(backup))
-            return;
+            return backup;
 
         using var source = new SqliteConnection($"Data Source={path};Mode=ReadOnly;Pooling=False");
         using var target = new SqliteConnection($"Data Source={backup};Pooling=False");
         source.Open();
         source.BackupDatabase(target);
+        return backup;
     }
 
     /// <summary>

@@ -45,6 +45,10 @@ public partial class LocalizationTests
         var german = GermanKeys();
         var messages = Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", "PersonService.cs")), "return \"([^\"]+)\";")
             .Select(m => m.Groups[1].Value)
+            .Concat(Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", "JsonDump.cs")), "\\(null, \"([^\"]+)\"\\)")
+                .Select(m => m.Groups[1].Value))
+            .Concat(Directory.EnumerateFiles(Path.Combine(WebProject, "Components"), "*.razor", SearchOption.AllDirectories)
+                .SelectMany(f => Regex.Matches(File.ReadAllText(f), "[eE]rror = \"([^\"]+)\";").Select(m => m.Groups[1].Value)))
             .Concat(Enumerable.Range(1, 30).Select(n => Ahnenbaum.Web.Services.Pedigree.Relationship(n)).Where(r => !r.Contains('×')))
             .Append("Please enter a first name.")
             .Concat(Ahnenbaum.Web.Data.GenealogyDate.TextKeys)

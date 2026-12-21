@@ -31,6 +31,7 @@
   <data name="Born" xml:space="preserve"><value>Geboren</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Children" xml:space="preserve"><value>Kinder</value></data>
+  <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Wähle eine von Ahnenbaum exportierte JSON-Datei. Der Import ersetzt alle Personen, Nachnamen, Ehen und Fotos.</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
   <data name="Date and place of a marriage can be added on the person's page after saving." xml:space="preserve"><value>Datum und Ort einer Ehe kannst du nach dem Speichern auf der Seite der Person ergänzen.</value></data>
@@ -41,6 +42,7 @@
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Died" xml:space="preserve"><value>Gestorben</value></data>
   <data name="Divorced" xml:space="preserve"><value>Geschieden</value></data>
+  <data name="Download all data with photos as a JSON file, to keep as a backup or to import again" xml:space="preserve"><value>Alle Daten mit Fotos als JSON-Datei herunterladen, als Sicherung oder zum späteren Import</value></data>
   <data name="Download all people as a GEDCOM 5.5.1 file for other genealogy programs" xml:space="preserve"><value>Alle Personen als GEDCOM-5.5.1-Datei für andere Genealogie-Programme herunterladen</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="Edit marriage" xml:space="preserve"><value>Ehe bearbeiten</value></data>
@@ -48,6 +50,7 @@
   <data name="Error" xml:space="preserve"><value>Fehler</value></data>
   <data name="Everyone connected to {0} through parents, children and marriages: {1}." xml:space="preserve"><value>Alle, die über Eltern, Kinder und Ehen mit {0} verbunden sind: {1}.</value></data>
   <data name="Export GEDCOM" xml:space="preserve"><value>GEDCOM exportieren</value></data>
+  <data name="Export JSON" xml:space="preserve"><value>JSON exportieren</value></data>
   <data name="Failed to rejoin." xml:space="preserve"><value>Verbindung konnte nicht wiederhergestellt werden.</value></data>
   <data name="Failed to resume the session." xml:space="preserve"><value>Die Sitzung konnte nicht fortgesetzt werden.</value></data>
   <data name="Family" xml:space="preserve"><value>Familie</value></data>
@@ -65,6 +68,9 @@
   <data name="Great-grandmother" xml:space="preserve"><value>Urgroßmutter</value></data>
   <data name="Great-great-grandfather" xml:space="preserve"><value>Ururgroßvater</value></data>
   <data name="Great-great-grandmother" xml:space="preserve"><value>Ururgroßmutter</value></data>
+  <data name="Import" xml:space="preserve"><value>Importieren</value></data>
+  <data name="Import JSON" xml:space="preserve"><value>JSON importieren</value></data>
+  <data name="Imported {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} Personen, {1} Ehen und {2} Fotos importiert.</value></data>
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Last name" xml:space="preserve"><value>Nachname</value></data>
   <data name="Life dates" xml:space="preserve"><value>Lebensdaten</value></data>
@@ -117,6 +123,8 @@
   <data name="Remove marriage" xml:space="preserve"><value>Ehe entfernen</value></data>
   <data name="Remove photo" xml:space="preserve"><value>Foto entfernen</value></data>
   <data name="Remove {0}" xml:space="preserve"><value>{0} entfernen</value></data>
+  <data name="Replace all data" xml:space="preserve"><value>Alle Daten ersetzen</value></data>
+  <data name="Replace all data with a JSON file exported before" xml:space="preserve"><value>Alle Daten durch eine früher exportierte JSON-Datei ersetzen</value></data>
   <data name="Resume" xml:space="preserve"><value>Fortsetzen</value></data>
   <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
@@ -127,19 +135,27 @@
   <data name="Show everyone connected to {0}" xml:space="preserve"><value>Alle anzeigen, die mit {0} verbunden sind</value></data>
   <data name="Show family" xml:space="preserve"><value>Familie anzeigen</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Familienbaum anzeigen</value></data>
+  <data name="Show people" xml:space="preserve"><value>Personen anzeigen</value></data>
   <data name="Show the family of {0}" xml:space="preserve"><value>Familie von {0} anzeigen</value></data>
   <data name="Spouse not recorded yet?" xml:space="preserve"><value>Ehepartner noch nicht erfasst?</value></data>
   <data name="Spouses" xml:space="preserve"><value>Ehepartner</value></data>
   <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Beginne mit dir selbst (oder der Person, deren Ahnen du sehen willst) und füge dann Schritt für Schritt Eltern hinzu.</value></data>
   <data name="Starting from the first person entered." xml:space="preserve"><value>Ausgehend von der zuerst erfassten Person.</value></data>
   <data name="Subject" xml:space="preserve"><value>Proband</value></data>
+  <data name="The file contains invalid data and was not imported." xml:space="preserve"><value>Die Datei enthält ungültige Daten und wurde nicht importiert.</value></data>
+  <data name="The file is too large (at most 200 MB)." xml:space="preserve"><value>Die Datei ist zu groß (höchstens 200 MB).</value></data>
+  <data name="The file was exported on {0} and contains {1} people, {2} marriages and {3} photos." xml:space="preserve"><value>Die Datei wurde am {0} exportiert und enthält {1} Personen, {2} Ehen und {3} Fotos.</value></data>
   <data name="The photo is too large (at most 5 MB)." xml:space="preserve"><value>Das Foto ist zu groß (höchstens 5 MB).</value></data>
+  <data name="The previous data was saved as {0} next to the database." xml:space="preserve"><value>Die bisherigen Daten wurden als {0} neben der Datenbank gesichert.</value></data>
   <data name="The session has been paused by the server." xml:space="preserve"><value>Die Sitzung wurde vom Server pausiert.</value></data>
   <data name="These dates could not be read. Please correct them:" xml:space="preserve"><value>Diese Daten konnten nicht gelesen werden. Bitte korrigiere sie:</value></data>
   <data name="These two people are already recorded as spouses." xml:space="preserve"><value>Diese beiden Personen sind bereits als Ehepartner erfasst.</value></data>
+  <data name="This file is not an Ahnenbaum JSON dump." xml:space="preserve"><value>Diese Datei ist kein JSON-Export von Ahnenbaum.</value></data>
+  <data name="This file was made by a newer version of Ahnenbaum." xml:space="preserve"><value>Diese Datei stammt von einer neueren Version von Ahnenbaum.</value></data>
   <data name="This marriage or person does not exist." xml:space="preserve"><value>Diese Ehe oder Person gibt es nicht.</value></data>
   <data name="This page does not exist." xml:space="preserve"><value>Diese Seite gibt es nicht.</value></data>
   <data name="This person does not exist." xml:space="preserve"><value>Diese Person gibt es nicht.</value></data>
+  <data name="This replaces the {0} people in the database now. A copy of the database is saved first." xml:space="preserve"><value>Das ersetzt die {0} Personen, die jetzt in der Datenbank sind. Vorher wird eine Kopie der Datenbank gesichert.</value></data>
   <data name="Type the new last name" xml:space="preserve"><value>Neuen Nachnamen eingeben</value></data>
   <data name="Will be added as the father of" xml:space="preserve"><value>Wird eingetragen als Vater von</value></data>
   <data name="Will be added as the mother of" xml:space="preserve"><value>Wird eingetragen als Mutter von</value></data>

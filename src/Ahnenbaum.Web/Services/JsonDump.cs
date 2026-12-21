@@ -1,0 +1,215 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Ahnenbaum.Web.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ahnenbaum.Web.Services;
+
+/// <summary>
+/// All data as one JSON file: last names, people, marriages and photos (base64), with their ids,
+/// so that references stay intact. Importing it replaces everything in the database.
+/// </summary>
+public record JsonDump
+{
+    public const string FormatName = "ahnenbaum";
+    public const int CurrentVersion = 1;
+
+    public string Format { get; init; } = FormatName;
+    public int Version { get; init; } = CurrentVersion;
+    public DateTime ExportedAt { get; init; }
+    public List<DumpLastName> LastNames { get; init; } = [];
+    public List<DumpPerson> People { get; init; } = [];
+    public List<DumpMarriage> Marriages { get; init; } = [];
+    public List<DumpPhoto> Photos { get; init; } = [];
+}
+
+public record DumpLastName(int Id, string Name);
+
+public record DumpPerson(
+    int Id, string FirstName, int? LastNameId, int? BirthNameId, Sex Sex,
+    string? BirthDate, string? BirthPlace, string? DeathDate, string? DeathPlace, string? Notes,
+    int? FatherId, int? MotherId);
+
+public record DumpMarriage(
+    int Id, int Person1Id, int Person2Id, string? Date, string? Place, bool Divorced, string? DivorceDate);
+
+public record DumpPhoto(int PersonId, DateTime UpdatedAt, byte[] Data);
+
+public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
+{
+    /// <summary>The largest file accepted for import.</summary>
+    public const long MaxFileBytes = 200 * 1024 * 1024;
+
+    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public async Task<JsonDump> CreateAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return new JsonDump
+        {
+            ExportedAt = DateTime.UtcNow,
+            LastNames = await db.LastNames.OrderBy(n => n.Id).Select(n => new DumpLastName(n.Id, n.Name)).ToListAsync(),
+            People = await db.People.OrderBy(p => p.Id).Select(p => new DumpPerson(
+                p.Id, p.FirstName, p.LastNameId, p.BirthNameId, p.Sex,
+                p.BirthDate, p.BirthPlace, p.DeathDate, p.DeathPlace, p.Notes,
+                p.FatherId, p.MotherId)).ToListAsync(),
+            Marriages = await db.Marriages.OrderBy(m => m.Id).Select(m => new DumpMarriage(
+                m.Id, m.Person1Id, m.Person2Id, m.Date, m.Place, m.Divorced, m.DivorceDate)).ToListAsync(),
+            // SQLite returns the times without a kind; they are stored as UTC.
+            Photos = (await db.Photos.OrderBy(p => p.PersonId).ToListAsync())
+                .Select(p => new DumpPhoto(p.PersonId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), p.Data)).ToList(),
+        };
+    }
+
+    public async Task<byte[]> ExportAsync() => JsonSerializer.SerializeToUtf8Bytes(await CreateAsync(), Options);
+
+    /// <summary>Reads and checks a dump. Returns it, or an error message (a UI text key).</summary>
+    public static async Task<(JsonDump? Dump, string? Error)> ReadAsync(Stream stream)
+    {
+        JsonDump? dump;
+        try
+        {
+            dump = await JsonSerializer.DeserializeAsync<JsonDump>(stream, Options);
+        }
+        catch (JsonException)
+        {
+            return (null, "This file is not an Ahnenbaum JSON dump.");
+        }
+
+        if (dump is null || dump.Format != JsonDump.FormatName)
+            return (null, "This file is not an Ahnenbaum JSON dump.");
+        if (dump.Version > JsonDump.CurrentVersion)
+            return (null, "This file was made by a newer version of Ahnenbaum.");
+        return IsValid(dump) ? (dump, null) : (null, "The file contains invalid data and was not imported.");
+    }
+
+    /// <summary>
+    /// Replaces all data in the database with the dump, in one transaction,
+    /// after copying the database to e.g. "ahnenbaum.before-Import-2026-12-21-153000.db".
+    /// Returns the file name of that copy, or null if there is none.
+    /// </summary>
+    public async Task<string?> ImportAsync(JsonDump dump)
+    {
+        if (!IsValid(dump))
+            throw new ArgumentException("The dump is not valid.", nameof(dump));
+
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var backup = DatabaseMigrator.BackUp(db, $"Import-{DateTime.Now:yyyy-MM-dd-HHmmss}");
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        await db.Photos.ExecuteDeleteAsync();
+        await db.Marriages.ExecuteDeleteAsync();
+        await db.People.ExecuteUpdateAsync(s => s.SetProperty(p => p.FatherId, (int?)null).SetProperty(p => p.MotherId, (int?)null));
+        await db.People.ExecuteDeleteAsync();
+        await db.LastNames.ExecuteDeleteAsync();
+
+        db.LastNames.AddRange(dump.LastNames.Select(n => new LastName { Id = n.Id, Name = n.Name.Trim() }));
+        await db.SaveChangesAsync();
+
+        // Parents are set in a second step, so that the order of the people does not matter.
+        var people = dump.People.Select(p => new Person
+        {
+            Id = p.Id, FirstName = p.FirstName.Trim(), LastNameId = p.LastNameId, BirthNameId = p.BirthNameId, Sex = p.Sex,
+            BirthDate = p.BirthDate, BirthPlace = p.BirthPlace, DeathDate = p.DeathDate, DeathPlace = p.DeathPlace, Notes = p.Notes,
+        }).ToList();
+        db.People.AddRange(people);
+        await db.SaveChangesAsync();
+        foreach (var (person, source) in people.Zip(dump.People))
+        {
+            person.FatherId = source.FatherId;
+            person.MotherId = source.MotherId;
+        }
+
+        db.Marriages.AddRange(dump.Marriages.Select(m => new Marriage
+        {
+            Id = m.Id, Person1Id = m.Person1Id, Person2Id = m.Person2Id,
+            Date = m.Date, Place = m.Place, Divorced = m.Divorced, DivorceDate = m.DivorceDate,
+        }));
+        db.Photos.AddRange(dump.Photos.Select(p => new PersonPhoto
+        {
+            PersonId = p.PersonId, Data = p.Data,
+            UpdatedAt = p.UpdatedAt.Kind == DateTimeKind.Unspecified ? p.UpdatedAt : p.UpdatedAt.ToUniversalTime(),
+        }));
+        await db.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+        return backup is null ? null : Path.GetFileName(backup);
+    }
+
+    /// <summary>Whether every id is unique and positive, every reference points into the dump, and the rules of the app hold.</summary>
+    public static bool IsValid(JsonDump dump)
+    {
+        if (dump.LastNames is null || dump.People is null || dump.Marriages is null || dump.Photos is null)
+            return false;
+
+        if (dump.LastNames.Any(n => n is null || n.Id <= 0 || string.IsNullOrWhiteSpace(n.Name) || n.Name.Trim().Length > 200)
+            || dump.LastNames.Select(n => n.Id).Distinct().Count() != dump.LastNames.Count
+            || dump.LastNames.Select(n => n.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dump.LastNames.Count)
+            return false;
+        var names = dump.LastNames.Select(n => n.Id).ToHashSet();
+        if (dump.People.Any(p => p is null) || dump.Marriages.Any(m => m is null) || dump.Photos.Any(p => p is null))
+            return false;
+
+        var people = new Dictionary<int, DumpPerson>();
+        foreach (var p in dump.People)
+        {
+            if (p.Id <= 0 || !people.TryAdd(p.Id, p))
+                return false;
+        }
+
+        foreach (var p in dump.People)
+        {
+            if (string.IsNullOrWhiteSpace(p.FirstName) || p.FirstName.Trim().Length > 200
+                || !Enum.IsDefined(p.Sex)
+                || p.LastNameId is int l && !names.Contains(l)
+                || p.BirthNameId is int b && !names.Contains(b)
+                || p.FatherId is int f && !people.ContainsKey(f)
+                || p.MotherId is int m && !people.ContainsKey(m)
+                || p.FatherId is not null && p.FatherId == p.MotherId
+                || TooLong(p.BirthDate, 100) || TooLong(p.DeathDate, 100)
+                || TooLong(p.BirthPlace, 200) || TooLong(p.DeathPlace, 200))
+                return false;
+        }
+        if (HasCycle(people))
+            return false;
+
+        if (dump.Marriages.Any(m => m.Id <= 0 || m.Person1Id == m.Person2Id
+                || !people.ContainsKey(m.Person1Id) || !people.ContainsKey(m.Person2Id)
+                || TooLong(m.Date, 100) || TooLong(m.DivorceDate, 100) || TooLong(m.Place, 200))
+            || dump.Marriages.Select(m => m.Id).Distinct().Count() != dump.Marriages.Count)
+            return false;
+
+        return dump.Photos.All(p => people.ContainsKey(p.PersonId) && p.Data is not null
+                && p.Data.Length <= PersonService.MaxPhotoBytes && PersonService.IsJpeg(p.Data))
+            && dump.Photos.Select(p => p.PersonId).Distinct().Count() == dump.Photos.Count;
+    }
+
+    private static bool TooLong(string? text, int max) => text is not null && text.Length > max;
+
+    /// <summary>Whether someone is their own ancestor.</summary>
+    private static bool HasCycle(Dictionary<int, DumpPerson> people)
+    {
+        var done = new HashSet<int>();
+        var onPath = new HashSet<int>();
+
+        bool Visit(int id)
+        {
+            if (done.Contains(id))
+                return false;
+            if (!onPath.Add(id))
+                return true;
+            var p = people[id];
+            if (p.FatherId is int f && Visit(f) || p.MotherId is int m && Visit(m))
+                return true;
+            onPath.Remove(id);
+            done.Add(id);
+            return false;
+        }
+
+        return people.Keys.Any(Visit);
+    }
+}

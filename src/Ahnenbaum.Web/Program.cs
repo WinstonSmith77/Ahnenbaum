@@ -17,6 +17,7 @@ dbPath = Path.Combine(builder.Environment.ContentRootPath, dbPath);
 Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<PersonService>();
+builder.Services.AddScoped<JsonDumpService>();
 
 var app = builder.Build();
 
@@ -58,6 +59,11 @@ app.MapGet("/export/gedcom", async (PersonService people) => Results.File(
     GedcomExporter.ExportFile(await people.GetAllAsync(), await people.GetAllMarriagesAsync()),
     "application/x-gedcom",
     $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.ged"));
+// All data with photos, for backups or moving to another computer; imported again on the page /import.
+app.MapGet("/export/json", async (JsonDumpService dump) => Results.File(
+    await dump.ExportAsync(),
+    "application/json",
+    $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.json"));
 // Called by the language picker; the page is then reloaded in the new language.
 app.MapGet("/culture/set", (string culture, string? redirectUri, HttpContext context) =>
 {
