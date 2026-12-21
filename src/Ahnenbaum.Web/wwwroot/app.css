@@ -214,3 +214,21 @@ input, select, textarea {
 @media (max-width: 600px) { .person-head { flex-direction: column-reverse; } }
 
 .import-summary { margin-top: 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+
+/* Printing the family view: landscape, the whole graph scaled to the page width (see print.js), no navigation. */
+.print-only { display: none; }
+.family-page { page: family; }
+@page family { size: landscape; margin: 1cm; }
+@media print {
+    body { background: #fff; }
+    .header, .no-print, #blazor-error-ui, #components-reconnect-modal { display: none !important; }
+    .print-only { display: block; }
+    .content { max-width: none; padding: 0; }
+    .family-page h1 a { color: inherit; text-decoration: none; }
+    .family-page .title-row { margin-bottom: .3rem; }
+    .graph-scroll { overflow: visible; max-height: none; border: none; background: none; }
+    .graph { zoom: var(--print-scale, 1); break-inside: avoid; }
+    .graph, .graph * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .graph-card { background: #fff; }
+    .graph-card .thumb { transform: none !important; box-shadow: none !important; }
+}

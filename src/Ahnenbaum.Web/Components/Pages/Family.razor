@@ -15,9 +15,14 @@ else if (root is null)
 }
 else
 {
+    <div class="family-page">
     <div class="title-row">
         <h1>@L["Family of"] <a href="person/@root.Id">@root.FullName</a></h1>
-        <a class="button" href="person/@root.Id">@L["Back to {0}", root.FirstName]</a>
+        <div class="actions no-print">
+            @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
+            <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
+            <a class="button" href="person/@root.Id">@L["Back to {0}", root.FirstName]</a>
+        </div>
     </div>
     <p class="muted">
         @L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, Count(layout.Cards.Count, "{0} person", "{0} people")]
@@ -76,7 +81,9 @@ else
             }
         </div>
     </div>
-    <p class="muted">@L["Click a person to centre the family on them. Dashed lines mark divorces."]</p>
+    <p class="muted no-print">@L["Click a person to centre the family on them. Dashed lines mark divorces."]</p>
+    <p class="muted print-only">@L["Printed on {0}", DateTime.Now.ToString("d")] – Ahnenbaum</p>
+    </div>
 }
 
 @code {

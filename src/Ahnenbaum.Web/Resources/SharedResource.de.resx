@@ -115,6 +115,9 @@
   <data name="Please retry or reload the page." xml:space="preserve"><value>Bitte erneut versuchen oder die Seite neu laden.</value></data>
   <data name="Please set the sex to male or female before adding children." xml:space="preserve"><value>Bitte vor dem Hinzufügen von Kindern das Geschlecht auf männlich oder weiblich setzen.</value></data>
   <data name="Please type the new last name, or choose one from the list." xml:space="preserve"><value>Bitte den neuen Nachnamen eingeben oder einen aus der Liste wählen.</value></data>
+  <data name="Print" xml:space="preserve"><value>Drucken</value></data>
+  <data name="Print the family tree on one page width" xml:space="preserve"><value>Den Familienbaum auf eine Seitenbreite verkleinert drucken</value></data>
+  <data name="Printed on {0}" xml:space="preserve"><value>Gedruckt am {0}</value></data>
   <data name="Really delete? Children will lose their link to this person." xml:space="preserve"><value>Wirklich löschen? Kinder verlieren dabei die Verknüpfung zu dieser Person.</value></data>
   <data name="Really remove this marriage? Both people are kept." xml:space="preserve"><value>Diese Ehe wirklich entfernen? Beide Personen bleiben erhalten.</value></data>
   <data name="Rejoin failed, trying again in" xml:space="preserve"><value>Verbindung fehlgeschlagen, neuer Versuch in</value></data>
