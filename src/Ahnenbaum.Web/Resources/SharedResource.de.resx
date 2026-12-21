@@ -166,6 +166,7 @@
   <data name="Write dates like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Schreibe Daten etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
   <data name="Yes, delete" xml:space="preserve"><value>Ja, löschen</value></data>
   <data name="Yes, remove" xml:space="preserve"><value>Ja, entfernen</value></data>
+  <data name="You have unsaved changes. Leave this page without saving?" xml:space="preserve"><value>Es gibt ungespeicherte Änderungen. Diese Seite ohne Speichern verlassen?</value></data>
   <data name="about {0}" xml:space="preserve"><value>um {0}</value></data>
   <data name="after {0}" xml:space="preserve"><value>nach {0}</value></data>
   <data name="before {0}" xml:space="preserve"><value>vor {0}</value></data>

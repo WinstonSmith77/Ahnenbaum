@@ -21,6 +21,8 @@ else
         <p class="note">@L["Will be added as the spouse of"] <strong>@spouseOf.FullName</strong>.</p>
     }
 
+    <UnsavedChangesGuard HasChanges="HasChanges" />
+
     <EditForm Model="person" OnValidSubmit="SaveAsync" FormName="person" class="form" Context="form">
         <DataAnnotationsValidator />
 
@@ -250,6 +252,30 @@ else
         lastNames = await People.GetLastNamesAsync();
         newLastName = null;
         newBirthName = null;
+        leaving = false;
+        savedState = person is null ? null : State();
+    }
+
+    // What the form showed when it was opened, to tell whether anything was changed since.
+    private string? savedState;
+    private bool leaving;
+
+    private bool HasChanges() => !leaving && savedState is not null && State() != savedState;
+
+    private string State() => string.Join('\u001f', new object?[]
+    {
+        person!.FirstName, person.LastNameId, person.BirthNameId, person.Sex,
+        person.BirthDate, person.BirthPlace, person.DeathDate, person.DeathPlace, person.Notes,
+        person.FatherId, person.MotherId, newLastName, newBirthName,
+        string.Join(',', spouses.Select(p => p.Id)), string.Join(',', children.Select(p => p.Id)),
+        newPhoto is not null, removePhoto,
+    });
+
+    /// <summary>Leaves the form after saving or deleting, without asking.</summary>
+    private void Leave(string url)
+    {
+        leaving = true;
+        Navigation.NavigateTo(url);
     }
 
     private async Task SaveAsync()
@@ -288,7 +314,7 @@ else
             error = await People.SaveAsync(child);
             if (error is not null)
                 return;
-            Navigation.NavigateTo($"person/{child.Id}");
+            Leave($"person/{child.Id}");
             return;
         }
 
@@ -299,7 +325,7 @@ else
             error = await People.SaveMarriageAsync(marriage);
             if (error is not null)
                 return;
-            Navigation.NavigateTo($"marriage/{marriage.Id}/edit?personId={spouseOf.Id}");
+            Leave($"marriage/{marriage.Id}/edit?personId={spouseOf.Id}");
             return;
         }
 
@@ -308,7 +334,7 @@ else
         if (error is not null)
             return;
 
-        Navigation.NavigateTo($"person/{person!.Id}");
+        Leave($"person/{person!.Id}");
     }
 
     /// <summary>
@@ -322,7 +348,7 @@ else
     private async Task DeleteAsync()
     {
         await People.DeleteAsync(Id!.Value);
-        Navigation.NavigateTo("");
+        Leave("");
     }
 
     private string Display(Person p) => PersonEditDisplay.Format(p, L);

@@ -13,6 +13,8 @@ else
 {
     <h1>@Heading</h1>
 
+    <UnsavedChangesGuard HasChanges="HasChanges" />
+
     <EditForm Model="marriage" OnValidSubmit="SaveAsync" FormName="marriage" class="form">
         <fieldset>
             <legend>@L["Spouses"]</legend>
@@ -118,6 +120,26 @@ else
 
         spouseId = marriage!.Id == 0 ? 0 : marriage.SpouseOf(person!.Id);
         possibleSpouses = await People.GetPossibleSpousesAsync(person!.Id, marriage.Id);
+        leaving = false;
+        savedState = State();
+    }
+
+    // What the form showed when it was opened, to tell whether anything was changed since.
+    private string? savedState;
+    private bool leaving;
+
+    private bool HasChanges() => !leaving && savedState is not null && marriage is not null && State() != savedState;
+
+    private string State() => string.Join('\u001f', new object?[]
+    {
+        spouseId, marriage!.Date, marriage.Place, marriage.Divorced, marriage.DivorceDate,
+    });
+
+    /// <summary>Leaves the form after saving or deleting, without asking.</summary>
+    private void Leave(string url)
+    {
+        leaving = true;
+        Navigation.NavigateTo(url);
     }
 
     private async Task SaveAsync()
@@ -136,13 +158,13 @@ else
 
         error = await People.SaveMarriageAsync(marriage);
         if (error is null)
-            Navigation.NavigateTo($"person/{person.Id}");
+            Leave($"person/{person.Id}");
     }
 
     private async Task DeleteAsync()
     {
         await People.DeleteMarriageAsync(Id!.Value);
-        Navigation.NavigateTo($"person/{person!.Id}");
+        Leave($"person/{person!.Id}");
     }
 
     private static string Display(Person p) =>

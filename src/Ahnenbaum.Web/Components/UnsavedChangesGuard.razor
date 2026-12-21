@@ -1,0 +1,18 @@
+@* Asks before leaving a form with unsaved changes: in the app by a dialog with our text,
+   when closing or reloading the tab by the browser's own question. *@
+@inject IJSRuntime JS
+
+<NavigationLock OnBeforeInternalNavigation="ConfirmAsync" ConfirmExternalNavigation="@HasChanges()" />
+
+@code {
+    /// <summary>Whether the form has changes that would be lost.</summary>
+    [Parameter, EditorRequired] public Func<bool> HasChanges { get; set; } = () => false;
+
+    private async Task ConfirmAsync(LocationChangingContext context)
+    {
+        if (!HasChanges())
+            return;
+        if (!await JS.InvokeAsync<bool>("confirm", L["You have unsaved changes. Leave this page without saving?"].Value))
+            context.PreventNavigation();
+    }
+}

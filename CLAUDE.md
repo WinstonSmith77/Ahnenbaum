@@ -29,6 +29,8 @@ Shows all ancestors of a person (see README.md).
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
 - The person form has Spouses and Children boxes (`Components/PeoplePicker.razor`), applied on save by
   `PersonService.SetSpousesAsync` / `SetChildrenAsync`; a new child gets the person as father or mother by their sex.
+- The person and marriage forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`):
+  each form compares `State()` with the state it was opened with, and leaves through `Leave(url)` after saving or deleting.
 - "+ New person…" in the Father/Mother dropdowns and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
 - Photos: one JPEG per person as a blob in the `Photos` table (`PersonPhoto`, key `PersonId`, deleted with the person),
