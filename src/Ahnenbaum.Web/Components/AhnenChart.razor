@@ -1,0 +1,46 @@
+@* Stammbaum als Ahnentafel: links der Proband, nach rechts je eine Spalte pro Generation. *@
+
+<div class="baum" style="--zeilen: @(1 << (Generationen - 1))">
+    @for (var g = 0; g < Generationen; g++)
+    {
+        var start = 1L << g;
+        <div class="spalte">
+            @for (var nummer = start; nummer < start * 2; nummer++)
+            {
+                var n = nummer;
+                <div class="platz">
+                    @if (nachNummer.TryGetValue(n, out var ahn))
+                    {
+                        <a class="karte @Klasse(ahn.Person)" href="person/@ahn.Person.Id">
+                            <span class="name">@ahn.Person.VollerName</span>
+                            <span class="daten">@ahn.Person.Lebensdaten</span>
+                        </a>
+                    }
+                    else if (n > 1 && nachNummer.TryGetValue(n / 2, out var kind))
+                    {
+                        var rolle = n % 2 == 0 ? "vater" : "mutter";
+                        <a class="karte fehlt" href="person/neu?kindVon=@kind.Person.Id&rolle=@rolle">
+                            + @(n % 2 == 0 ? "Vater" : "Mutter") anlegen
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Ahn> Ahnen { get; set; } = [];
+    [Parameter] public int Generationen { get; set; } = 4;
+
+    private Dictionary<long, Ahn> nachNummer = [];
+
+    protected override void OnParametersSet() => nachNummer = Ahnen.ToDictionary(a => a.Nummer);
+
+    private static string Klasse(Person p) => p.Geschlecht switch
+    {
+        Geschlecht.Maennlich => "m",
+        Geschlecht.Weiblich => "w",
+        _ => "",
+    };
+}

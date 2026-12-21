@@ -1,0 +1,98 @@
+@page "/person/{Id:int}"
+@inject PersonService Personen
+
+<PageTitle>@(person?.VollerName ?? "Person") – Ahnenbaum</PageTitle>
+
+@if (person is null)
+{
+    <p>@(geladen ? "Diese Person gibt es nicht." : "Lade …")</p>
+}
+else
+{
+    <div class="titelzeile">
+        <h1><span class="symbol">@Home.Symbol(person)</span> @person.VollerName</h1>
+        <a class="knopf" href="person/@person.Id/bearbeiten">Bearbeiten</a>
+    </div>
+
+    <dl class="angaben">
+        @if (!string.IsNullOrEmpty(person.Geburtsname)) { <dt>Geburtsname</dt><dd>@person.Geburtsname</dd> }
+        @if (Home.Ort(person.Geburtsdatum, person.Geburtsort) is { Length: > 0 } geburt) { <dt>Geboren</dt><dd>@geburt</dd> }
+        @if (Home.Ort(person.Sterbedatum, person.Sterbeort) is { Length: > 0 } tod) { <dt>Gestorben</dt><dd>@tod</dd> }
+        @if (kinder.Count > 0)
+        {
+            <dt>Kinder</dt>
+            <dd>
+                @foreach (var k in kinder)
+                {
+                    <a class="chip" href="person/@k.Id">@k.VollerName</a>
+                }
+            </dd>
+        }
+        @if (!string.IsNullOrEmpty(person.Notizen)) { <dt>Notizen</dt><dd class="notizen">@person.Notizen</dd> }
+    </dl>
+
+    <section>
+        <div class="titelzeile">
+            <h2>Stammbaum</h2>
+            <label class="neben">Generationen
+                <select @bind="generationen">
+                    @for (var g = 2; g <= 6; g++)
+                    {
+                        <option value="@g">@g</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <AhnenChart Ahnen="ahnen" Generationen="generationen" />
+    </section>
+
+    <section>
+        <h2>Ahnenliste</h2>
+        @if (ahnen.Count <= 1)
+        {
+            <p class="neben">Noch keine Ahnen erfasst. Lege im Stammbaum oben Vater oder Mutter an.</p>
+        }
+        else
+        {
+            <p class="neben">@Anzahl(ahnen.Count - 1, "Eintrag", "Einträge") über @Anzahl(ahnen.Max(a => a.Generation), "Generation", "Generationen"),nummeriert nach Kekulé (Vater = 2·n, Mutter = 2·n+1).</p>
+            <table class="tabelle">
+                <thead><tr><th>Nr.</th><th>Beziehung</th><th>Name</th><th>Lebensdaten</th></tr></thead>
+                <tbody>
+                    @foreach (var gruppe in ahnen.Skip(1).GroupBy(a => a.Generation))
+                    {
+                        <tr class="generation"><td colspan="4">Generation @gruppe.Key</td></tr>
+                        @foreach (var ahn in gruppe)
+                        {
+                            <tr>
+                                <td>@ahn.Nummer</td>
+                                <td>@Ahnentafel.Bezeichnung(ahn.Nummer)</td>
+                                <td><a href="person/@ahn.Person.Id">@ahn.Person.VollerName</a></td>
+                                <td>@ahn.Person.Lebensdaten</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Person? person;
+    private List<Person> kinder = [];
+    private IReadOnlyList<Ahn> ahnen = [];
+    private int generationen = 4;
+    private bool geladen;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        person = await Personen.FindeAsync(Id);
+        kinder = person is null ? [] : await Personen.KinderAsync(Id);
+        ahnen = person is null ? [] : await Personen.AhnenAsync(Id);
+        geladen = true;
+    }
+
+    private static string Anzahl(int n, string einzahl, string mehrzahl) => $"{n} {(n == 1 ? einzahl : mehrzahl)}";
+}

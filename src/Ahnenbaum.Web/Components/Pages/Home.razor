@@ -1,0 +1,80 @@
+@page "/"
+@inject PersonService Personen
+
+<PageTitle>Personen – Ahnenbaum</PageTitle>
+
+<div class="titelzeile">
+    <h1>Personen</h1>
+    <a class="knopf primaer" href="person/neu">+ Neue Person</a>
+</div>
+
+@if (alle is null)
+{
+    <p>Lade …</p>
+}
+else if (alle.Count == 0)
+{
+    <div class="leer">
+        <p>Noch keine Personen erfasst.</p>
+        <p>Beginne mit dir selbst (oder der Person, deren Ahnen du sehen willst) und füge dann Schritt für Schritt Eltern hinzu.</p>
+        <a class="knopf primaer" href="person/neu">Erste Person anlegen</a>
+    </div>
+}
+else
+{
+    <input class="suche" type="search" placeholder="Suchen nach Name oder Ort …" @bind="suche" @bind:event="oninput" />
+
+    <table class="tabelle">
+        <thead>
+            <tr><th>Name</th><th>Geboren</th><th>Gestorben</th><th>Eltern</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Gefiltert)
+            {
+                <tr>
+                    <td><a href="person/@p.Id"><span class="symbol">@Symbol(p)</span> @p.VollerName</a>
+                        @if (!string.IsNullOrEmpty(p.Geburtsname)) { <span class="neben"> geb. @p.Geburtsname</span> }</td>
+                    <td>@Ort(p.Geburtsdatum, p.Geburtsort)</td>
+                    <td>@Ort(p.Sterbedatum, p.Sterbeort)</td>
+                    <td class="neben">@ElternText(p)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="neben">@Gefiltert.Count() von @alle.Count Personen</p>
+}
+
+@code {
+    private List<Person>? alle;
+    private Dictionary<int, Person> nachId = [];
+    private string suche = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        alle = await Personen.AlleAsync();
+        nachId = alle.ToDictionary(p => p.Id);
+    }
+
+    private IEnumerable<Person> Gefiltert => string.IsNullOrWhiteSpace(suche)
+        ? alle!
+        : alle!.Where(p => new[] { p.VollerName, p.Geburtsname, p.Geburtsort, p.Sterbeort }
+            .Any(s => s?.Contains(suche.Trim(), StringComparison.CurrentCultureIgnoreCase) == true));
+
+    private string ElternText(Person p)
+    {
+        var namen = new[] { p.VaterId, p.MutterId }
+            .Where(id => id is not null && nachId.ContainsKey(id.Value))
+            .Select(id => nachId[id!.Value].VollerName);
+        return string.Join(" & ", namen);
+    }
+
+    internal static string Symbol(Person p) => p.Geschlecht switch
+    {
+        Geschlecht.Maennlich => "♂",
+        Geschlecht.Weiblich => "♀",
+        _ => "○",
+    };
+
+    internal static string Ort(string? datum, string? ort) =>
+        string.Join(" in ", new[] { datum, ort }.Where(s => !string.IsNullOrWhiteSpace(s)));
+}

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ahnenbaum.Web/Ahnenbaum.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ahnenbaum.Tests/Ahnenbaum.Tests.csproj" />
+  </Folder>
+</Solution>
