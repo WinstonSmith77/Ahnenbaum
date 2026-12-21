@@ -41,6 +41,8 @@ Shows all ancestors of a person (see README.md).
 - JSON dump of all data (last names, people, marriages, photos as base64, with ids): `GET /export/json`;
   the page `/import` reads such a file (`Services/JsonDump.cs`), checks it completely and then replaces all data in one transaction,
   after a backup like `ahnenbaum.before-Import-2026-12-21-153000.db`. Bump `JsonDump.CurrentVersion` when the format changes.
+- In both trees (ancestor chart, family view) a double click on a person opens their edit form: cards carry `data-edit-url`,
+  handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
 
 ## Commands

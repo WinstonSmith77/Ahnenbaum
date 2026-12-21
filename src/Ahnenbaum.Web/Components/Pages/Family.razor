@@ -43,8 +43,8 @@ else
             {
                 var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
                 <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
-                   href="family/@card.Person.Id"
-                   title="@L["Show the family of {0}", card.Person.FullName]"
+                   href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
+                   title="@($"{L["Show the family of {0}", card.Person.FullName]} – {L["Double-click to edit"]}")"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     @if (hasPhoto)
                     {

@@ -42,6 +42,7 @@
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Died" xml:space="preserve"><value>Gestorben</value></data>
   <data name="Divorced" xml:space="preserve"><value>Geschieden</value></data>
+  <data name="Double-click to edit" xml:space="preserve"><value>Doppelklick zum Bearbeiten</value></data>
   <data name="Download all data with photos as a JSON file, to keep as a backup or to import again" xml:space="preserve"><value>Alle Daten mit Fotos als JSON-Datei herunterladen, als Sicherung oder zum späteren Import</value></data>
   <data name="Download all people as a GEDCOM 5.5.1 file for other genealogy programs" xml:space="preserve"><value>Alle Personen als GEDCOM-5.5.1-Datei für andere Genealogie-Programme herunterladen</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>

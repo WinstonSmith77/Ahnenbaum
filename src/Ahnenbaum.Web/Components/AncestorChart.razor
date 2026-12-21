@@ -11,7 +11,8 @@
                 <div class="slot">
                     @if (byNumber.TryGetValue(n, out var ancestor))
                     {
-                        <a class="card @CssClass(ancestor.Person)" href="person/@ancestor.Person.Id">
+                        <a class="card @CssClass(ancestor.Person)" href="person/@ancestor.Person.Id"
+                           data-edit-url="person/@ancestor.Person.Id/edit" title="@L["Double-click to edit"]">
                             <span class="name">@ancestor.Person.FullName</span>
                             <span class="dates">@ancestor.Person.LifeDates</span>
                         </a>
