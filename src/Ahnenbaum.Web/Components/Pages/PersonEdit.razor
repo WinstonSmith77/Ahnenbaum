@@ -50,6 +50,29 @@ else
         </fieldset>
 
         <fieldset>
+            <legend>@L["Photo"]</legend>
+            <div class="photo-edit">
+                @if (PhotoSource is { } source)
+                {
+                    <img class="portrait-preview" src="@source" alt="@L["Photo"]" />
+                }
+                <div>
+                    @* Recreated after each choice, so that the same file can be chosen again. *@
+                    <InputFile @key="photoInputVersion" OnChange="PhotoChosenAsync" accept=".jpg,.jpeg,image/jpeg" />
+                    @if (PhotoSource is not null)
+                    {
+                        <button type="button" class="button" @onclick="RemovePhoto">@L["Remove photo"]</button>
+                    }
+                    @if (photoError is not null)
+                    {
+                        <div class="validation-message">@L[photoError]</div>
+                    }
+                    <p class="muted">@L["A JPEG image of at most 5 MB. It is stored when you save."]</p>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
             <legend>@L["Life dates"]</legend>
             <div class="two-columns">
                 <label>@L["Date of birth"] <InputText @bind-Value="person.BirthDate" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
@@ -215,6 +238,11 @@ else
         }
 
         possibleParents = await People.GetPossibleParentsAsync(Id);
+        photoDate = Id is int photoOf ? await People.GetPhotoDateAsync(photoOf) : null;
+        newPhoto = null;
+        newPhotoSource = null;
+        removePhoto = false;
+        photoError = null;
         possibleSpouses = await People.GetAllAsync();
         possibleChildren = await People.GetPossibleChildrenAsync(Id);
         spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];
@@ -247,6 +275,10 @@ else
             return;
 
         error = await People.SaveAsync(person!);
+        if (error is not null)
+            return;
+
+        error = await SavePhotoAsync(person!.Id);
         if (error is not null)
             return;
 
@@ -299,6 +331,61 @@ else
     private readonly Dictionary<int, (Person Person, string? NewLastName)> drafts = [];
     private int nextDraftId = -1;
     private string? newParent;
+
+    // The photo: the saved one (by its date), or a newly chosen one, or removed. Applied on Save.
+    private DateTime? photoDate;
+    private byte[]? newPhoto;
+    private string? newPhotoSource;
+    private bool removePhoto;
+    private string? photoError;
+    private int photoInputVersion;
+
+    private string? PhotoSource =>
+        newPhotoSource ?? (!removePhoto && photoDate is DateTime date ? $"photos/{Id}?v={date.Ticks}" : null);
+
+    private async Task PhotoChosenAsync(InputFileChangeEventArgs e)
+    {
+        photoError = null;
+        photoInputVersion++;
+        try
+        {
+            using var stream = e.File.OpenReadStream(PersonService.MaxPhotoBytes);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            var data = buffer.ToArray();
+            if (!PersonService.IsJpeg(data))
+            {
+                photoError = "Please choose a JPEG image.";
+                return;
+            }
+
+            newPhoto = data;
+            newPhotoSource = $"data:image/jpeg;base64,{Convert.ToBase64String(data)}";
+            removePhoto = false;
+        }
+        catch (IOException)
+        {
+            // OpenReadStream refuses files above the limit.
+            photoError = "The photo is too large (at most 5 MB).";
+        }
+    }
+
+    private void RemovePhoto()
+    {
+        newPhoto = null;
+        newPhotoSource = null;
+        removePhoto = true;
+        photoError = null;
+    }
+
+    private async Task<string?> SavePhotoAsync(int personId)
+    {
+        if (newPhoto is not null)
+            return await People.SetPhotoAsync(personId, newPhoto);
+        if (removePhoto)
+            return await People.SetPhotoAsync(personId, null);
+        return null;
+    }
 
     // Bumped to rebuild the parent dropdowns, so that they show the chosen parent again after "+ New person…".
     private int parentVersion;

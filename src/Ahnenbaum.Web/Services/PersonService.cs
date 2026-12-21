@@ -87,7 +87,54 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         await db.People.Where(p => p.FatherId == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.FatherId, (int?)null));
         await db.People.Where(p => p.MotherId == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.MotherId, (int?)null));
         await db.Marriages.Where(m => m.Person1Id == id || m.Person2Id == id).ExecuteDeleteAsync();
+        await db.Photos.Where(p => p.PersonId == id).ExecuteDeleteAsync();
         await db.People.Where(p => p.Id == id).ExecuteDeleteAsync();
+    }
+
+    /// <summary>The largest photo accepted, in bytes.</summary>
+    public const int MaxPhotoBytes = 5 * 1024 * 1024;
+
+    /// <summary>JPEG files start with the bytes FF D8 FF, whatever their file name says.</summary>
+    public static bool IsJpeg(ReadOnlySpan<byte> data) =>
+        data.Length > 3 && data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF;
+
+    public async Task<PersonPhoto?> GetPhotoAsync(int personId)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.PersonId == personId);
+    }
+
+    /// <summary>When the person's photo was set, or null without a photo. Does not load the image.</summary>
+    public async Task<DateTime?> GetPhotoDateAsync(int personId)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await db.Photos.Where(p => p.PersonId == personId).Select(p => (DateTime?)p.UpdatedAt).FirstOrDefaultAsync();
+    }
+
+    /// <summary>Sets the person's photo, or removes it when <paramref name="jpeg"/> is null. Returns an error message, or null.</summary>
+    public async Task<string?> SetPhotoAsync(int personId, byte[]? jpeg)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        if (jpeg is null)
+        {
+            await db.Photos.Where(p => p.PersonId == personId).ExecuteDeleteAsync();
+            return null;
+        }
+
+        if (!IsJpeg(jpeg))
+            return "Please choose a JPEG image.";
+        if (jpeg.Length > MaxPhotoBytes)
+            return "The photo is too large (at most 5 MB).";
+        if (!await db.People.AnyAsync(p => p.Id == personId))
+            return "This person does not exist.";
+
+        var photo = await db.Photos.FirstOrDefaultAsync(p => p.PersonId == personId);
+        if (photo is null)
+            db.Photos.Add(photo = new PersonPhoto { PersonId = personId });
+        photo.Data = jpeg;
+        photo.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return null;
     }
 
     /// <summary>People who can be chosen as a child of <paramref name="personId"/>: not the person or one of their ancestors.</summary>

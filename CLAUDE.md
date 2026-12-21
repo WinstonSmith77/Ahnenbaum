@@ -31,6 +31,9 @@ Shows all ancestors of a person (see README.md).
   `PersonService.SetSpousesAsync` / `SetChildrenAsync`; a new child gets the person as father or mother by their sex.
 - "+ New person…" in the Father/Mother dropdowns and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
+- Photos: one JPEG per person as a blob in the `Photos` table (`PersonPhoto`, key `PersonId`, deleted with the person),
+  kept apart so that loading people never loads images. Uploaded in the person form (applied on Save, max 5 MB,
+  checked by the JPEG signature), served by `GET /photos/{personId}?v=<ticks>` and shown on the person page.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).

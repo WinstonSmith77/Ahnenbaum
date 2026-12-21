@@ -221,6 +221,52 @@ public sealed class PersonServiceTests : IDisposable
         Assert.Equal(("John Doe", "Date of birth", "spring 1850"), (unclear.Who, unclear.Field, unclear.Value));
     }
 
+    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0xFF, 0xD9];
+
+    [Fact]
+    public async Task Stores_replaces_and_removes_a_photo()
+    {
+        var john = await Add("John");
+        Assert.Null(await service.GetPhotoDateAsync(john.Id));
+
+        Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
+        Assert.Equal(Jpeg, (await service.GetPhotoAsync(john.Id))!.Data);
+        var first = await service.GetPhotoDateAsync(john.Id);
+        Assert.NotNull(first);
+
+        byte[] other = [.. Jpeg, 0x00];
+        Assert.Null(await service.SetPhotoAsync(john.Id, other));
+        Assert.Equal(other, (await service.GetPhotoAsync(john.Id))!.Data);
+        Assert.True(await service.GetPhotoDateAsync(john.Id) >= first);
+
+        Assert.Null(await service.SetPhotoAsync(john.Id, null));
+        Assert.Null(await service.GetPhotoAsync(john.Id));
+    }
+
+    [Fact]
+    public async Task Refuses_photos_that_are_not_JPEG_or_too_large()
+    {
+        var john = await Add("John");
+
+        Assert.NotNull(await service.SetPhotoAsync(john.Id, "\x89PNG\r\n"u8.ToArray()));
+        var large = new byte[PersonService.MaxPhotoBytes + 1];
+        Jpeg.CopyTo(large, 0);
+        Assert.NotNull(await service.SetPhotoAsync(john.Id, large));
+        Assert.NotNull(await service.SetPhotoAsync(999, Jpeg));
+        Assert.Null(await service.GetPhotoAsync(john.Id));
+    }
+
+    [Fact]
+    public async Task Deleting_a_person_deletes_their_photo()
+    {
+        var john = await Add("John");
+        Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
+
+        await service.DeleteAsync(john.Id);
+
+        Assert.Null(await service.GetPhotoAsync(john.Id));
+    }
+
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
     {
         public FamilyTreeDbContext CreateDbContext() => new(options);

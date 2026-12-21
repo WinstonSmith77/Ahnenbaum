@@ -12,6 +12,7 @@
   <data name="+ New last name…" xml:space="preserve"><value>+ Neuer Nachname …</value></data>
   <data name="+ New person" xml:space="preserve"><value>+ Neue Person</value></data>
   <data name="+ New person…" xml:space="preserve"><value>+ Neue Person …</value></data>
+  <data name="A JPEG image of at most 5 MB. It is stored when you save." xml:space="preserve"><value>Ein JPEG-Bild mit höchstens 5 MB. Es wird beim Speichern übernommen.</value></data>
   <data name="A person cannot be a child of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Kind von sich selbst oder ihren Nachkommen sein.</value></data>
   <data name="A person cannot be a parent of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Elternteil von sich selbst oder ihren Nachkommen sein.</value></data>
   <data name="A person cannot marry themselves." xml:space="preserve"><value>Eine Person kann nicht mit sich selbst verheiratet sein.</value></data>
@@ -90,6 +91,8 @@
   <data name="Parents" xml:space="preserve"><value>Eltern</value></data>
   <data name="People" xml:space="preserve"><value>Personen</value></data>
   <data name="Person" xml:space="preserve"><value>Person</value></data>
+  <data name="Photo" xml:space="preserve"><value>Foto</value></data>
+  <data name="Photo of {0}" xml:space="preserve"><value>Foto von {0}</value></data>
   <data name="Place of birth" xml:space="preserve"><value>Geburtsort</value></data>
   <data name="Place of death" xml:space="preserve"><value>Sterbeort</value></data>
   <data name="Place of marriage" xml:space="preserve"><value>Hochzeitsort</value></data>
@@ -97,6 +100,7 @@
   <data name="Please check the date of death. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Bitte das Sterbedatum prüfen. Schreibe es etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
   <data name="Please check the date of divorce. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Bitte das Scheidungsdatum prüfen. Schreibe es etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
   <data name="Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Bitte das Hochzeitsdatum prüfen. Schreibe es etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
+  <data name="Please choose a JPEG image." xml:space="preserve"><value>Bitte ein JPEG-Bild wählen.</value></data>
   <data name="Please choose a spouse." xml:space="preserve"><value>Bitte einen Ehepartner auswählen.</value></data>
   <data name="Please choose both spouses." xml:space="preserve"><value>Bitte beide Ehepartner auswählen.</value></data>
   <data name="Please enter a first name." xml:space="preserve"><value>Bitte einen Vornamen angeben.</value></data>
@@ -111,6 +115,7 @@
   <data name="Reload" xml:space="preserve"><value>Neu laden</value></data>
   <data name="Remove" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Remove marriage" xml:space="preserve"><value>Ehe entfernen</value></data>
+  <data name="Remove photo" xml:space="preserve"><value>Foto entfernen</value></data>
   <data name="Remove {0}" xml:space="preserve"><value>{0} entfernen</value></data>
   <data name="Resume" xml:space="preserve"><value>Fortsetzen</value></data>
   <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
@@ -128,6 +133,7 @@
   <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Beginne mit dir selbst (oder der Person, deren Ahnen du sehen willst) und füge dann Schritt für Schritt Eltern hinzu.</value></data>
   <data name="Starting from the first person entered." xml:space="preserve"><value>Ausgehend von der zuerst erfassten Person.</value></data>
   <data name="Subject" xml:space="preserve"><value>Proband</value></data>
+  <data name="The photo is too large (at most 5 MB)." xml:space="preserve"><value>Das Foto ist zu groß (höchstens 5 MB).</value></data>
   <data name="The session has been paused by the server." xml:space="preserve"><value>Die Sitzung wurde vom Server pausiert.</value></data>
   <data name="These dates could not be read. Please correct them:" xml:space="preserve"><value>Diese Daten konnten nicht gelesen werden. Bitte korrigiere sie:</value></data>
   <data name="These two people are already recorded as spouses." xml:space="preserve"><value>Diese beiden Personen sind bereits als Ehepartner erfasst.</value></data>

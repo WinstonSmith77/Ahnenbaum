@@ -18,34 +18,40 @@ else
         </div>
     </div>
 
-    <dl class="facts">
-        @if (person.BirthName is not null) { <dt>@L["Birth name"]</dt><dd>@person.BirthName.Name</dd> }
-        @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd>@birth</dd> }
-        @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd>@death</dd> }
-        <dt>@L["Spouses"]</dt>
-        <dd>
-            @foreach (var spouse in spouses)
-            {
-                <div class="spouse">
-                    <a href="person/@spouse.Person.Id">@spouse.Person.FullName</a>
-                    @if (MarriageText(spouse.Marriage) is { Length: > 0 } text) { <span class="muted"> · @text</span> }
-                    <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">@L["Edit marriage"]</a>
-                </div>
-            }
-            <a class="small-link" href="marriage/new?personId=@person.Id">@L["+ Add spouse"]</a>
-        </dd>
-        @if (children.Count > 0)
-        {
-            <dt>@L["Children"]</dt>
+    <div class="person-head">
+        <dl class="facts">
+            @if (person.BirthName is not null) { <dt>@L["Birth name"]</dt><dd>@person.BirthName.Name</dd> }
+            @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd>@birth</dd> }
+            @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd>@death</dd> }
+            <dt>@L["Spouses"]</dt>
             <dd>
-                @foreach (var c in children)
+                @foreach (var spouse in spouses)
                 {
-                    <a class="chip" href="person/@c.Id">@c.FullName</a>
+                    <div class="spouse">
+                        <a href="person/@spouse.Person.Id">@spouse.Person.FullName</a>
+                        @if (MarriageText(spouse.Marriage) is { Length: > 0 } text) { <span class="muted"> · @text</span> }
+                        <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">@L["Edit marriage"]</a>
+                    </div>
                 }
+                <a class="small-link" href="marriage/new?personId=@person.Id">@L["+ Add spouse"]</a>
             </dd>
+            @if (children.Count > 0)
+            {
+                <dt>@L["Children"]</dt>
+                <dd>
+                    @foreach (var c in children)
+                    {
+                        <a class="chip" href="person/@c.Id">@c.FullName</a>
+                    }
+                </dd>
+            }
+            @if (!string.IsNullOrEmpty(person.Notes)) { <dt>@L["Notes"]</dt><dd class="notes">@person.Notes</dd> }
+        </dl>
+        @if (photoDate is DateTime date)
+        {
+            <img class="portrait" src="photos/@person.Id?v=@date.Ticks" alt="@L["Photo of {0}", person.FullName]" />
         }
-        @if (!string.IsNullOrEmpty(person.Notes)) { <dt>@L["Notes"]</dt><dd class="notes">@person.Notes</dd> }
-    </dl>
+    </div>
 
     <section>
         <div class="title-row">
@@ -103,9 +109,12 @@ else
     private int generations = 4;
     private bool loaded;
 
+    private DateTime? photoDate;
+
     protected override async Task OnParametersSetAsync()
     {
         person = await People.FindAsync(Id);
+        photoDate = person is null ? null : await People.GetPhotoDateAsync(Id);
         children = person is null ? [] : await People.GetChildrenAsync(Id);
         spouses = person is null ? [] : await People.GetSpousesAsync(Id);
         ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);

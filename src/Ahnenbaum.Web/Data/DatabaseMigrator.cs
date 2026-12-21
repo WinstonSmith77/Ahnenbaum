@@ -65,7 +65,8 @@ public static class DatabaseMigrator
         if (pending.Count == 0 || db.Database.GetAppliedMigrations().FirstOrDefault() is null)
             return;
 
-        BackUp(db, pending[^1][(pending[^1].IndexOf('_') + 1)..]);
+        // Named after the first migration to come: the copy is the database as it was before it.
+        BackUp(db, pending[0][(pending[0].IndexOf('_') + 1)..]);
     }
 
     /// <summary>Copies the database file to e.g. "ahnenbaum.before-AddLastNames.db", unless that copy exists already.</summary>

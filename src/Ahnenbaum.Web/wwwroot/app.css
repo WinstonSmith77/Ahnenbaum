@@ -182,3 +182,15 @@ input, select, textarea {
 }
 .unclear-dates p { margin: 0 0 .25rem; }
 .unclear-dates ul { margin: .25rem 0 .5rem; padding-left: 1.25rem; }
+
+/* Photo of a person */
+.person-head { display: flex; gap: 1.5rem; align-items: flex-start; justify-content: space-between; }
+.person-head .facts { flex: 1; }
+.portrait {
+    max-width: 220px; max-height: 280px; margin-bottom: 1rem;
+    border-radius: 6px; border: 1px solid var(--line); object-fit: cover;
+}
+.photo-edit { display: flex; gap: 1rem; align-items: flex-start; }
+.photo-edit .button { margin-top: .5rem; }
+.portrait-preview { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+@media (max-width: 600px) { .person-head { flex-direction: column-reverse; } }

@@ -43,6 +43,17 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.MapStaticAssets();
+// The photo of a person. Pages add "?v=<time it was set>", so a changed photo gets a new address.
+app.MapGet("/photos/{personId:int}", async (int personId, PersonService people, HttpContext context) =>
+{
+    var photo = await people.GetPhotoAsync(personId);
+    if (photo is null)
+        return Results.NotFound();
+
+    context.Response.Headers.CacheControl = "private, max-age=31536000";
+    return Results.File(photo.Data, "image/jpeg", lastModified: DateTime.SpecifyKind(photo.UpdatedAt, DateTimeKind.Utc));
+});
+
 app.MapGet("/export/gedcom", async (PersonService people) => Results.File(
     GedcomExporter.ExportFile(await people.GetAllAsync(), await people.GetAllMarriagesAsync()),
     "application/x-gedcom",

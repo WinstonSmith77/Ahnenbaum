@@ -7,6 +7,7 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
     public DbSet<Person> People => Set<Person>();
     public DbSet<Marriage> Marriages => Set<Marriage>();
     public DbSet<LastName> LastNames => Set<LastName>();
+    public DbSet<PersonPhoto> Photos => Set<PersonPhoto>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,5 +34,11 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         marriage.ToTable("Marriages");
         marriage.HasOne(m => m.Person1).WithMany().HasForeignKey(m => m.Person1Id).OnDelete(DeleteBehavior.Cascade);
         marriage.HasOne(m => m.Person2).WithMany().HasForeignKey(m => m.Person2Id).OnDelete(DeleteBehavior.Cascade);
+
+        // The photo goes together with its person.
+        var photo = modelBuilder.Entity<PersonPhoto>();
+        photo.ToTable("Photos");
+        photo.HasKey(p => p.PersonId);
+        photo.HasOne(p => p.Person).WithOne().HasForeignKey<PersonPhoto>(p => p.PersonId).OnDelete(DeleteBehavior.Cascade);
     }
 }
