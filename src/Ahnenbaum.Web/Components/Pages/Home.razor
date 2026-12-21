@@ -29,6 +29,20 @@ else if (all.Count == 0)
 }
 else
 {
+    @if (unclear.Count > 0)
+    {
+        <div class="unclear-dates">
+            <p><strong>@L["These dates could not be read. Please correct them:"]</strong></p>
+            <ul>
+                @foreach (var u in unclear)
+                {
+                    <li><a href="@u.EditUrl">@u.Who</a> – @L[u.Field]: „@u.Value“</li>
+                }
+            </ul>
+            <p class="muted">@L["Write dates like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860."]</p>
+        </div>
+    }
+
     <input class="search" type="search" placeholder="@L["Search by name or place …"]" @bind="search" @bind:event="oninput" />
 
     <table class="table">
@@ -55,11 +69,13 @@ else
     private List<Person>? all;
     private Dictionary<int, Person> byId = [];
     private string search = "";
+    private List<UnclearDate> unclear = [];
 
     protected override async Task OnInitializedAsync()
     {
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
+        unclear = await People.GetUnclearDatesAsync();
     }
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)
@@ -83,5 +99,5 @@ else
     };
 
     internal static string DateAndPlace(string? date, string? place) =>
-        string.Join(" in ", new[] { date, place }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        string.Join(" in ", new[] { GenealogyDate.Format(date), place }.Where(s => !string.IsNullOrWhiteSpace(s)));
 }

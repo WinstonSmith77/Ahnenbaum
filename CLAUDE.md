@@ -16,7 +16,12 @@ Shows all ancestors of a person (see README.md).
   It also adopts databases created by the old `EnsureCreated` (no history table) by marking the migrations their tables already match.
   Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.db`.
 - Every schema change needs a new migration; never edit an applied one. Real data exists.
-- Data model: `Person` with `FatherId`/`MotherId`; dates are free text (e.g. "about 1850").
+- Data model: `Person` with `FatherId`/`MotherId`.
+- Dates are stored as GEDCOM date values ("12 MAR 1850", "ABT 1850", "BET 1850 AND 1860"), see `Data/GenealogyDate.cs`:
+  `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged);
+  the UI shows them translated (`GenealogyDate.Format`, words like "about {0}" are resource keys).
+  At startup `DatabaseMigrator.NormalizeDates` converts older dates (backup `ahnenbaum.before-NormalizeDates.db` first);
+  unclear ones are kept and listed on the start page.
 - Last names live in the `LastNames` table (unique, case-insensitive); `Person.LastNameId` and `Person.BirthNameId` point to it.
   The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
   Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.
@@ -29,7 +34,7 @@ Shows all ancestors of a person (see README.md).
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
-- GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); free-text dates are converted in `Services/GedcomDate.cs`, unclear ones become date phrases. There is no import yet.
+- GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
 
 ## Commands
 

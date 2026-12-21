@@ -174,3 +174,11 @@ input, select, textarea {
 }
 .new-person-title { font-weight: 600; margin-bottom: .5rem; }
 .new-person .actions { margin-top: .5rem; }
+
+/* Dates that could not be read */
+.unclear-dates {
+    margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid #e0c58a; border-left: 3px solid #c08a1e;
+    border-radius: 6px; background: #fdf6e7;
+}
+.unclear-dates p { margin: 0 0 .25rem; }
+.unclear-dates ul { margin: .25rem 0 .5rem; padding-left: 1.25rem; }

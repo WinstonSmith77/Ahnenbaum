@@ -53,8 +53,8 @@ public class Person
     {
         get
         {
-            var birth = string.IsNullOrWhiteSpace(BirthDate) ? null : $"* {BirthDate}";
-            var death = string.IsNullOrWhiteSpace(DeathDate) ? null : $"† {DeathDate}";
+            var birth = string.IsNullOrWhiteSpace(BirthDate) ? null : $"* {GenealogyDate.Format(BirthDate)}";
+            var death = string.IsNullOrWhiteSpace(DeathDate) ? null : $"† {GenealogyDate.Format(DeathDate)}";
             return string.Join("  ", new[] { birth, death }.Where(s => s is not null));
         }
     }

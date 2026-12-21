@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Ahnenbaum.Web.Services;
 
 /// <summary>A spouse of a person, together with the marriage that links them.</summary>
+/// <summary>A date that could not be read; <see cref="Field"/> is the UI text naming it.</summary>
+public record UnclearDate(string Who, string Field, string Value, string EditUrl);
+
 public record Spouse(Marriage Marriage, Person Person);
 
 public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
@@ -58,6 +61,14 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 
         await using var db = await dbFactory.CreateDbContextAsync();
         var data = Copy(person);
+        var stored = person.Id == 0 ? null : await db.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == person.Id);
+        if (CheckDate(data.BirthDate, stored?.BirthDate, out var birth) is false)
+            return "Please check the date of birth. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+        if (CheckDate(data.DeathDate, stored?.DeathDate, out var death) is false)
+            return "Please check the date of death. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+        data.BirthDate = birth;
+        data.DeathDate = death;
+
         if (person.Id == 0)
             db.People.Add(data);
         else
@@ -240,6 +251,14 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             Divorced = marriage.Divorced,
             DivorceDate = marriage.Divorced ? NullIfBlank(marriage.DivorceDate) : null,
         };
+        var stored = data.Id == 0 ? null : await db.Marriages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == data.Id);
+        if (CheckDate(data.Date, stored?.Date, out var date) is false)
+            return "Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+        if (CheckDate(data.DivorceDate, stored?.DivorceDate, out var divorce) is false)
+            return "Please check the date of divorce. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+        data.Date = date;
+        data.DivorceDate = divorce;
+
         if (data.Id == 0)
             db.Marriages.Add(data);
         else
@@ -277,6 +296,39 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Converts a typed date to the stored form. An unclear date is refused, unless it is the unchanged old
+    /// value: dates from before the format was enforced stay until someone corrects them.
+    /// </summary>
+    private static bool CheckDate(string? text, string? stored, out string? value)
+    {
+        if (GenealogyDate.TryNormalize(text, out value))
+            return true;
+        return value == stored;
+    }
+
+    /// <summary>Dates that are not clearly readable, mostly entered before the date format was enforced.</summary>
+    public async Task<List<UnclearDate>> GetUnclearDatesAsync()
+    {
+        var result = new List<UnclearDate>();
+        var people = await GetAllAsync();
+        foreach (var p in people)
+        {
+            if (!GenealogyDate.IsValid(p.BirthDate)) result.Add(new(p.FullName, "Date of birth", p.BirthDate!, $"person/{p.Id}/edit"));
+            if (!GenealogyDate.IsValid(p.DeathDate)) result.Add(new(p.FullName, "Date of death", p.DeathDate!, $"person/{p.Id}/edit"));
+        }
+
+        var names = people.ToDictionary(p => p.Id, p => p.FullName);
+        foreach (var m in await GetAllMarriagesAsync())
+        {
+            var couple = $"{names.GetValueOrDefault(m.Person1Id)} & {names.GetValueOrDefault(m.Person2Id)}";
+            if (!GenealogyDate.IsValid(m.Date)) result.Add(new(couple, "Date of marriage", m.Date!, $"marriage/{m.Id}/edit?personId={m.Person1Id}"));
+            if (!GenealogyDate.IsValid(m.DivorceDate)) result.Add(new(couple, "Date of divorce", m.DivorceDate!, $"marriage/{m.Id}/edit?personId={m.Person1Id}"));
+        }
+
+        return result;
     }
 
     private static Person Copy(Person p) => new()

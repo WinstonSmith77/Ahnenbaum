@@ -8,11 +8,51 @@ namespace Ahnenbaum.Web.Data;
 /// <summary>Brings a database up to the current schema, including databases from before migrations existed.</summary>
 public static class DatabaseMigrator
 {
-    public static void Migrate(FamilyTreeDbContext db)
+    /// <summary>Returns how many dates were converted to the stored date format (see <see cref="NormalizeDates"/>).</summary>
+    public static int Migrate(FamilyTreeDbContext db)
     {
         AdoptDatabaseWithoutHistory(db);
         BackUpBeforeMigrating(db);
         db.Database.Migrate();
+        return NormalizeDates(db);
+    }
+
+    /// <summary>
+    /// Converts dates typed before the format was enforced to the stored form, e.g. "about 1850" to "ABT 1850".
+    /// Unclear dates are left as they are; the start page lists them. Runs at every start, but only changes
+    /// something (after a backup, "ahnenbaum.before-NormalizeDates.db") when there are dates to convert.
+    /// </summary>
+    public static int NormalizeDates(FamilyTreeDbContext db)
+    {
+        var changes = 0;
+        var people = db.People.ToList();
+        var marriages = db.Marriages.ToList();
+        foreach (var p in people)
+        {
+            p.BirthDate = Normalized(p.BirthDate);
+            p.DeathDate = Normalized(p.DeathDate);
+        }
+        foreach (var m in marriages)
+        {
+            m.Date = Normalized(m.Date);
+            m.DivorceDate = Normalized(m.DivorceDate);
+        }
+
+        if (changes > 0)
+        {
+            BackUp(db, "NormalizeDates");
+            db.SaveChanges();
+        }
+        db.ChangeTracker.Clear();
+        return changes;
+
+        string? Normalized(string? text)
+        {
+            if (!GenealogyDate.TryNormalize(text, out var value) || value == text)
+                return text;
+            changes++;
+            return value;
+        }
     }
 
     /// <summary>
@@ -25,11 +65,16 @@ public static class DatabaseMigrator
         if (pending.Count == 0 || db.Database.GetAppliedMigrations().FirstOrDefault() is null)
             return;
 
+        BackUp(db, pending[^1][(pending[^1].IndexOf('_') + 1)..]);
+    }
+
+    /// <summary>Copies the database file to e.g. "ahnenbaum.before-AddLastNames.db", unless that copy exists already.</summary>
+    private static void BackUp(FamilyTreeDbContext db, string name)
+    {
         var path = new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource;
         if (string.IsNullOrEmpty(path) || path == ":memory:" || !File.Exists(path))
             return;
 
-        var name = pending[^1][(pending[^1].IndexOf('_') + 1)..];
         var backup = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,
             $"{Path.GetFileNameWithoutExtension(path)}.before-{name}{Path.GetExtension(path)}");
         if (File.Exists(backup))

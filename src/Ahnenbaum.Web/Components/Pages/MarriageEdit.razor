@@ -98,6 +98,12 @@ else
             marriage = await People.FindMarriageAsync(id);
             if (marriage is not null && PersonId is int pid && !marriage.Involves(pid))
                 marriage = null;
+            if (marriage is not null)
+            {
+                // Shown in the reader's language; read back on save.
+                marriage.Date = GenealogyDate.Format(marriage.Date);
+                marriage.DivorceDate = GenealogyDate.Format(marriage.DivorceDate);
+            }
         }
         else
         {

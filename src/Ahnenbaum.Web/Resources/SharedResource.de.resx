@@ -93,6 +93,10 @@
   <data name="Place of birth" xml:space="preserve"><value>Geburtsort</value></data>
   <data name="Place of death" xml:space="preserve"><value>Sterbeort</value></data>
   <data name="Place of marriage" xml:space="preserve"><value>Hochzeitsort</value></data>
+  <data name="Please check the date of birth. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Bitte das Geburtsdatum prüfen. Schreibe es etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
+  <data name="Please check the date of death. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Bitte das Sterbedatum prüfen. Schreibe es etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
+  <data name="Please check the date of divorce. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Bitte das Scheidungsdatum prüfen. Schreibe es etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
+  <data name="Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Bitte das Hochzeitsdatum prüfen. Schreibe es etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
   <data name="Please choose a spouse." xml:space="preserve"><value>Bitte einen Ehepartner auswählen.</value></data>
   <data name="Please choose both spouses." xml:space="preserve"><value>Bitte beide Ehepartner auswählen.</value></data>
   <data name="Please enter a first name." xml:space="preserve"><value>Bitte einen Vornamen angeben.</value></data>
@@ -125,6 +129,7 @@
   <data name="Starting from the first person entered." xml:space="preserve"><value>Ausgehend von der zuerst erfassten Person.</value></data>
   <data name="Subject" xml:space="preserve"><value>Proband</value></data>
   <data name="The session has been paused by the server." xml:space="preserve"><value>Die Sitzung wurde vom Server pausiert.</value></data>
+  <data name="These dates could not be read. Please correct them:" xml:space="preserve"><value>Diese Daten konnten nicht gelesen werden. Bitte korrigiere sie:</value></data>
   <data name="These two people are already recorded as spouses." xml:space="preserve"><value>Diese beiden Personen sind bereits als Ehepartner erfasst.</value></data>
   <data name="This marriage or person does not exist." xml:space="preserve"><value>Diese Ehe oder Person gibt es nicht.</value></data>
   <data name="This page does not exist." xml:space="preserve"><value>Diese Seite gibt es nicht.</value></data>
@@ -133,10 +138,16 @@
   <data name="Will be added as the father of" xml:space="preserve"><value>Wird eingetragen als Vater von</value></data>
   <data name="Will be added as the mother of" xml:space="preserve"><value>Wird eingetragen als Mutter von</value></data>
   <data name="Will be added as the spouse of" xml:space="preserve"><value>Wird eingetragen als Ehepartner von</value></data>
+  <data name="Write dates like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Schreibe Daten etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
   <data name="Yes, delete" xml:space="preserve"><value>Ja, löschen</value></data>
   <data name="Yes, remove" xml:space="preserve"><value>Ja, entfernen</value></data>
+  <data name="about {0}" xml:space="preserve"><value>um {0}</value></data>
+  <data name="after {0}" xml:space="preserve"><value>nach {0}</value></data>
+  <data name="before {0}" xml:space="preserve"><value>vor {0}</value></data>
+  <data name="between {0} and {1}" xml:space="preserve"><value>zwischen {0} und {1}</value></data>
   <data name="divorced {0}" xml:space="preserve"><value>geschieden {0}</value></data>
   <data name="e.g. 12 Mar 1850 or about 1850" xml:space="preserve"><value>z. B. 12.03.1850 oder um 1850</value></data>
+  <data name="estimated {0}" xml:space="preserve"><value>geschätzt {0}</value></data>
   <data name="female" xml:space="preserve"><value>weiblich</value></data>
   <data name="male" xml:space="preserve"><value>männlich</value></data>
   <data name="married to" xml:space="preserve"><value>verheiratet mit</value></data>

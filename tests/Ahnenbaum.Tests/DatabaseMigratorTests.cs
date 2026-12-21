@@ -39,6 +39,31 @@ public sealed class DatabaseMigratorTests : IDisposable
     }
 
     [Fact]
+    public void Converts_existing_dates_once_and_keeps_unclear_ones_with_a_backup()
+    {
+        Migrate();
+        Sql("""
+            INSERT INTO People (Id, FirstName, Sex, BirthDate, DeathDate) VALUES (1, 'John', 1, 'about 1850', 'spring 1910'), (2, 'Mary', 2, '1852', NULL);
+            INSERT INTO Marriages (Person1Id, Person2Id, Date, Divorced) VALUES (1, 2, '12.3.1875', 0);
+            """);
+
+        using (var db = Context())
+            Assert.Equal(2, DatabaseMigrator.Migrate(db));
+        using (var db = Context())
+        {
+            var john = db.People.Single(p => p.Id == 1);
+            Assert.Equal(("ABT 1850", "spring 1910"), (john.BirthDate, john.DeathDate));
+            Assert.Equal("1852", db.People.Single(p => p.Id == 2).BirthDate);
+            Assert.Equal("12 MAR 1875", db.Marriages.Single().Date);
+            Assert.Equal(0, DatabaseMigrator.Migrate(db));
+        }
+
+        var backup = Path.ChangeExtension(path, null) + ".before-NormalizeDates.db";
+        Assert.True(File.Exists(backup));
+        File.Delete(backup);
+    }
+
+    [Fact]
     public void Creates_a_new_database()
     {
         Migrate();

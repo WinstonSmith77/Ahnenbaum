@@ -73,6 +73,12 @@
             return;
         }
 
+        if (!GenealogyDate.IsValid(birthDate))
+        {
+            error = "Please check the date of birth. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+            return;
+        }
+
         await OnAdd.InvokeAsync(new NewPersonDraft(
             firstName.Trim(), newLastName is null ? lastNameId : null, newLastName?.Trim(), FixedSex ?? sex,
             string.IsNullOrWhiteSpace(birthDate) ? null : birthDate.Trim()));

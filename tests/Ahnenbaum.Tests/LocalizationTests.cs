@@ -47,6 +47,8 @@ public partial class LocalizationTests
             .Select(m => m.Groups[1].Value)
             .Concat(Enumerable.Range(1, 30).Select(n => Ahnenbaum.Web.Services.Pedigree.Relationship(n)).Where(r => !r.Contains('×')))
             .Append("Please enter a first name.")
+            .Concat(Ahnenbaum.Web.Data.GenealogyDate.TextKeys)
+            .Concat(["Date of birth", "Date of death", "Date of marriage", "Date of divorce"])
             .Distinct();
 
         var missing = messages.Where(m => !german.Contains(m)).ToList();

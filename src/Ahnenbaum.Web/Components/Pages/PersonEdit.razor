@@ -199,6 +199,11 @@ else
         {
             person = await People.FindAsync(id);
             notFound = person is null;
+            if (person is not null)
+            {
+                person.BirthDate = GenealogyDate.Format(person.BirthDate);
+                person.DeathDate = GenealogyDate.Format(person.DeathDate);
+            }
         }
         else
         {

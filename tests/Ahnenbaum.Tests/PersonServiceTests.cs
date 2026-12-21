@@ -187,6 +187,40 @@ public sealed class PersonServiceTests : IDisposable
         Assert.NotNull(await service.SetSpousesAsync(john.Id, [john.Id]));
     }
 
+    [Fact]
+    public async Task Stores_dates_in_one_format_and_refuses_unclear_ones()
+    {
+        var john = new Person { FirstName = "John", BirthDate = "12. März 1850", DeathDate = "um 1910" };
+        Assert.Null(await service.SaveAsync(john));
+        var stored = (await service.FindAsync(john.Id))!;
+        Assert.Equal(("12 MAR 1850", "ABT 1910"), (stored.BirthDate, stored.DeathDate));
+
+        stored.BirthDate = "spring 1850";
+        Assert.NotNull(await service.SaveAsync(stored));
+
+        var mary = await Add("Mary");
+        var marriage = new Marriage { Person1Id = john.Id, Person2Id = mary.Id, Date = "03/12/1875" };
+        Assert.NotNull(await service.SaveMarriageAsync(marriage));
+        marriage.Date = "between 1870 and 1875";
+        Assert.Null(await service.SaveMarriageAsync(marriage));
+        Assert.Equal("BET 1870 AND 1875", (await service.FindMarriageAsync(marriage.Id))!.Date);
+    }
+
+    [Fact]
+    public async Task Keeps_an_old_unclear_date_until_it_is_changed_and_lists_it()
+    {
+        var john = await Add("John");
+        await using (var db = new Factory(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options).CreateDbContext())
+            await db.People.Where(p => p.Id == john.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.BirthDate, "spring 1850"));
+
+        var stored = (await service.FindAsync(john.Id))!;
+        stored.Notes = "Farmer";
+        Assert.Null(await service.SaveAsync(stored));
+
+        var unclear = Assert.Single(await service.GetUnclearDatesAsync());
+        Assert.Equal(("John Doe", "Date of birth", "spring 1850"), (unclear.Who, unclear.Field, unclear.Value));
+    }
+
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
     {
         public FamilyTreeDbContext CreateDbContext() => new(options);

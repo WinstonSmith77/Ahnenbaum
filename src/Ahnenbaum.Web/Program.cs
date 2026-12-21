@@ -23,7 +23,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     using var db = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FamilyTreeDbContext>>().CreateDbContext();
-    DatabaseMigrator.Migrate(db);
+    var converted = DatabaseMigrator.Migrate(db);
+    if (converted > 0)
+        app.Logger.LogInformation("Converted {Count} dates to the stored date format.", converted);
 }
 
 if (!app.Environment.IsDevelopment())

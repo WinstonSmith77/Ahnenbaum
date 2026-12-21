@@ -118,7 +118,7 @@ else
         var parts = new List<string>();
         if (married.Length > 0) parts.Add(L["married {0}", married]);
         // Same word as the checkbox; resource keys ignore case, so the lower-case form is derived.
-        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate) ? L["Divorced"].Value.ToLower(CultureInfo.CurrentCulture) : L["divorced {0}", m.DivorceDate]);
+        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate) ? L["Divorced"].Value.ToLower(CultureInfo.CurrentCulture) : L["divorced {0}", GenealogyDate.Format(m.DivorceDate)!]);
         return string.Join(", ", parts);
     }
 
