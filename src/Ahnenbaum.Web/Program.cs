@@ -1,10 +1,13 @@
+using Ahnenbaum.Web;
 using Ahnenbaum.Web.Components;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -28,6 +31,12 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
+// The language comes from the cookie set by the picker, else from the browser, else English.
+app.UseRequestLocalization(new RequestLocalizationOptions()
+    .SetDefaultCulture(Localization.Cultures[0])
+    .AddSupportedCultures(Localization.Cultures)
+    .AddSupportedUICultures(Localization.Cultures));
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
@@ -36,6 +45,18 @@ app.MapGet("/export/gedcom", async (PersonService people) => Results.File(
     GedcomExporter.ExportFile(await people.GetAllAsync(), await people.GetAllMarriagesAsync()),
     "application/x-gedcom",
     $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.ged"));
+// Called by the language picker; the page is then reloaded in the new language.
+app.MapGet("/culture/set", (string culture, string? redirectUri, HttpContext context) =>
+{
+    if (Localization.Cultures.Contains(culture))
+    {
+        context.Response.Cookies.Append(
+            CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+            new CookieOptions { MaxAge = TimeSpan.FromDays(365), IsEssential = true, SameSite = SameSiteMode.Lax });
+    }
+    return Results.LocalRedirect(string.IsNullOrEmpty(redirectUri) || !redirectUri.StartsWith('/') ? "/" : redirectUri);
+});
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

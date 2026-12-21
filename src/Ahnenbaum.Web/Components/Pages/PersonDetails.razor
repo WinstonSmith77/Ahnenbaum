@@ -1,41 +1,41 @@
 @page "/person/{Id:int}"
 @inject PersonService People
 
-<PageTitle>@(person?.FullName ?? "Person") – Ahnenbaum</PageTitle>
+<PageTitle>@(person?.FullName ?? L["Person"]) – Ahnenbaum</PageTitle>
 
 @if (person is null)
 {
-    <p>@(loaded ? "This person does not exist." : "Loading …")</p>
+    <p>@(loaded ? L["This person does not exist."] : L["Loading …"])</p>
 }
 else
 {
     <div class="title-row">
         <h1><span class="symbol">@Home.Symbol(person)</span> @person.FullName</h1>
         <div class="actions">
-            <a class="button" href="family/@person.Id" title="Show everyone connected to @person.FullName">Show family</a>
-            <a class="button" href="person/@person.Id/edit">Edit</a>
+            <a class="button" href="family/@person.Id" title="@L["Show everyone connected to {0}", person.FullName]">@L["Show family"]</a>
+            <a class="button" href="person/@person.Id/edit">@L["Edit"]</a>
         </div>
     </div>
 
     <dl class="facts">
-        @if (person.BirthName is not null) { <dt>Birth name</dt><dd>@person.BirthName.Name</dd> }
-        @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace) is { Length: > 0 } birth) { <dt>Born</dt><dd>@birth</dd> }
-        @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace) is { Length: > 0 } death) { <dt>Died</dt><dd>@death</dd> }
-        <dt>Spouses</dt>
+        @if (person.BirthName is not null) { <dt>@L["Birth name"]</dt><dd>@person.BirthName.Name</dd> }
+        @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd>@birth</dd> }
+        @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd>@death</dd> }
+        <dt>@L["Spouses"]</dt>
         <dd>
             @foreach (var spouse in spouses)
             {
                 <div class="spouse">
                     <a href="person/@spouse.Person.Id">@spouse.Person.FullName</a>
                     @if (MarriageText(spouse.Marriage) is { Length: > 0 } text) { <span class="muted"> · @text</span> }
-                    <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">edit</a>
+                    <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">@L["edit"]</a>
                 </div>
             }
-            <a class="small-link" href="marriage/new?personId=@person.Id">+ Add spouse</a>
+            <a class="small-link" href="marriage/new?personId=@person.Id">@L["+ Add spouse"]</a>
         </dd>
         @if (children.Count > 0)
         {
-            <dt>Children</dt>
+            <dt>@L["Children"]</dt>
             <dd>
                 @foreach (var c in children)
                 {
@@ -43,13 +43,13 @@ else
                 }
             </dd>
         }
-        @if (!string.IsNullOrEmpty(person.Notes)) { <dt>Notes</dt><dd class="notes">@person.Notes</dd> }
+        @if (!string.IsNullOrEmpty(person.Notes)) { <dt>@L["Notes"]</dt><dd class="notes">@person.Notes</dd> }
     </dl>
 
     <section>
         <div class="title-row">
-            <h2>Family tree</h2>
-            <label class="muted">Generations
+            <h2>@L["Family tree"]</h2>
+            <label class="muted">@L["Generations"]
                 <select @bind="generations">
                     @for (var g = 2; g <= 6; g++)
                     {
@@ -62,25 +62,25 @@ else
     </section>
 
     <section>
-        <h2>List of ancestors</h2>
+        <h2>@L["List of ancestors"]</h2>
         @if (ancestors.Count <= 1)
         {
-            <p class="muted">No ancestors recorded yet. Add a father or mother in the family tree above.</p>
+            <p class="muted">@L["No ancestors recorded yet. Add a father or mother in the family tree above."]</p>
         }
         else
         {
-            <p class="muted">@Count(ancestors.Count - 1, "entry", "entries") across @Count(ancestors.Max(a => a.Generation), "generation", "generations"), numbered by the Ahnentafel system (father = 2·n, mother = 2·n+1).</p>
+            <p class="muted">@L["{0} across {1}, numbered by the Ahnentafel system (father = 2·n, mother = 2·n+1).", Count(ancestors.Count - 1, "{0} entry", "{0} entries"), Count(ancestors.Max(a => a.Generation), "{0} generation", "{0} generations")]</p>
             <table class="table">
-                <thead><tr><th>No.</th><th>Relationship</th><th>Name</th><th>Life dates</th></tr></thead>
+                <thead><tr><th>@L["No."]</th><th>@L["Relationship"]</th><th>@L["Name"]</th><th>@L["Life dates"]</th></tr></thead>
                 <tbody>
                     @foreach (var group in ancestors.Skip(1).GroupBy(a => a.Generation))
                     {
-                        <tr class="generation"><td colspan="4">Generation @group.Key</td></tr>
+                        <tr class="generation"><td colspan="4">@L["Generation {0}", group.Key]</td></tr>
                         @foreach (var ancestor in group)
                         {
                             <tr>
                                 <td>@ancestor.Number</td>
-                                <td>@Pedigree.Relationship(ancestor.Number)</td>
+                                <td>@Relationship(ancestor.Number)</td>
                                 <td><a href="person/@ancestor.Person.Id">@ancestor.Person.FullName</a></td>
                                 <td>@ancestor.Person.LifeDates</td>
                             </tr>
@@ -111,14 +111,23 @@ else
         loaded = true;
     }
 
-    private static string MarriageText(Marriage m)
+    private string MarriageText(Marriage m)
     {
         var married = Home.DateAndPlace(m.Date, m.Place);
         var parts = new List<string>();
-        if (married.Length > 0) parts.Add($"married {married}");
-        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate) ? "divorced" : $"divorced {m.DivorceDate}");
+        if (married.Length > 0) parts.Add(L["married {0}", married]);
+        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate) ? L["divorced"] : L["divorced {0}", m.DivorceDate]);
         return string.Join(", ", parts);
     }
 
-    private static string Count(int n, string singular, string plural) => $"{n} {(n == 1 ? singular : plural)}";
+    /// <summary>The relationship in the current language; beyond the great-great-grandparents it is counted, e.g. "3× great-grandfather".</summary>
+    private string Relationship(long number)
+    {
+        var generation = (int)(63 - long.LeadingZeroCount(number));
+        if (generation < 5)
+            return L[Pedigree.Relationship(number)];
+        return L[number % 2 == 0 ? "{0}× great-grandfather" : "{0}× great-grandmother", generation - 2];
+    }
+
+    private string Count(int n, string singular, string plural) => L[n == 1 ? singular : plural, n];
 }

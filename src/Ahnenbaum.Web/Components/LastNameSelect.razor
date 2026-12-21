@@ -6,12 +6,12 @@
     {
         <option value="@name.Id">@name.Name</option>
     }
-    <option value="new">+ New last name…</option>
+    <option value="new">@L["+ New last name…"]</option>
 </select>
 @if (NewName is not null)
 {
     <input class="new-name" value="@NewName" @oninput="e => NewNameChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
-           placeholder="Type the new last name" aria-label="New @Label" />
+           placeholder="@L["Type the new last name"]" aria-label="@L["New: {0}", Label]" />
 }
 
 @code {
@@ -24,8 +24,14 @@
     [Parameter] public string? NewName { get; set; }
     [Parameter] public EventCallback<string?> NewNameChanged { get; set; }
 
-    [Parameter] public string EmptyText { get; set; } = "– none –";
-    [Parameter] public string Label { get; set; } = "Last name";
+    [Parameter] public string? EmptyText { get; set; }
+    [Parameter] public string? Label { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        EmptyText ??= L["– none –"];
+        Label ??= L["Last name"];
+    }
 
     private string Selected => NewName is not null ? "new" : Value?.ToString() ?? "";
 

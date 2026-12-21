@@ -2,32 +2,32 @@
 @page "/family/{Id:int}"
 @inject PersonService People
 
-<PageTitle>@(root is null ? "Family" : $"Family of {root.FullName}") – Ahnenbaum</PageTitle>
+<PageTitle>@(root is null ? L["Family"] : L["Family of {0}", root.FullName]) – Ahnenbaum</PageTitle>
 
 @if (!loaded)
 {
-    <p>Loading …</p>
+    <p>@L["Loading …"]</p>
 }
 else if (root is null)
 {
-    <h1>Family</h1>
-    <p>@(Id is null ? "No people yet." : "This person does not exist.") <a href="">Back to the list of people</a></p>
+    <h1>@L["Family"]</h1>
+    <p>@(Id is null ? L["No people yet."] : L["This person does not exist."]) <a href="">@L["Back to the list of people"]</a></p>
 }
 else
 {
     <div class="title-row">
-        <h1>Family of <a href="person/@root.Id">@root.FullName</a></h1>
-        <a class="button" href="person/@root.Id">Back to @root.FirstName</a>
+        <h1>@L["Family of"] <a href="person/@root.Id">@root.FullName</a></h1>
+        <a class="button" href="person/@root.Id">@L["Back to {0}", root.FirstName]</a>
     </div>
     <p class="muted">
-        Everyone connected to @root.FullName through parents, children and marriages: @Count(layout.Cards.Count, "person", "people").
+        @L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, Count(layout.Cards.Count, "{0} person", "{0} people")]
         @if (notConnected > 0)
         {
-            <span> @Count(notConnected, "person is", "people are") not connected.</span>
+            <span>@(" " + Count(notConnected, "{0} person is not connected.", "{0} people are not connected."))</span>
         }
         @if (Id is null)
         {
-            <span> Starting from the first person entered.</span>
+            <span>@(" " + L["Starting from the first person entered."])</span>
         }
     </p>
 
@@ -43,7 +43,7 @@ else
             {
                 <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "")"
                    href="family/@card.Person.Id"
-                   title="Show the family of @card.Person.FullName"
+                   title="@L["Show the family of {0}", card.Person.FullName]"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     <span class="name">@card.Person.FullName</span>
                     <span class="dates">@card.Person.LifeDates</span>
@@ -51,7 +51,7 @@ else
             }
         </div>
     </div>
-    <p class="muted">Click a person to centre the family on them. Dashed lines mark divorces.</p>
+    <p class="muted">@L["Click a person to centre the family on them. Dashed lines mark divorces."]</p>
 }
 
 @code {
@@ -77,7 +77,7 @@ else
 
     private static string Px(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "px";
 
-    private static string Count(int n, string singular, string plural) => $"{n} {(n == 1 ? singular : plural)}";
+    private string Count(int n, string singular, string plural) => L[n == 1 ? singular : plural, n];
 
     private static string CssClass(Person p) => p.Sex switch
     {

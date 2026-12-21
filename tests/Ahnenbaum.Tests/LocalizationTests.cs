@@ -1,0 +1,78 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Ahnenbaum.Web;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+
+namespace Ahnenbaum.Tests;
+
+public partial class LocalizationTests
+{
+    private static readonly string WebProject = FindWebProject();
+
+    private static string FindWebProject()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Ahnenbaum.slnx")))
+            dir = dir.Parent;
+        return Path.Combine(dir?.FullName ?? throw new InvalidOperationException("Repository not found."), "src", "Ahnenbaum.Web");
+    }
+
+    private static HashSet<string> GermanKeys() =>
+        XDocument.Load(Path.Combine(WebProject, "Resources", "SharedResource.de.resx"))
+            .Root!.Elements("data").Select(d => (string)d.Attribute("name")!).ToHashSet();
+
+    [GeneratedRegex("""L\["((?:[^"\\]|\\.)*)"[,\]]""")]
+    private static partial Regex LocalizerKey();
+
+    [Fact]
+    public void Every_text_of_the_pages_has_a_German_translation()
+    {
+        var german = GermanKeys();
+        var used = Directory.EnumerateFiles(Path.Combine(WebProject, "Components"), "*.razor", SearchOption.AllDirectories)
+            .SelectMany(f => LocalizerKey().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
+            .ToHashSet();
+
+        Assert.NotEmpty(used);
+        Assert.Empty(used.Where(k => !german.Contains(k)).Order());
+    }
+
+    [Fact]
+    public void Messages_from_the_services_have_a_German_translation()
+    {
+        var german = GermanKeys();
+        var messages = Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", "PersonService.cs")), "return \"([^\"]+)\";")
+            .Select(m => m.Groups[1].Value)
+            .Concat(Enumerable.Range(1, 30).Select(n => Ahnenbaum.Web.Services.Pedigree.Relationship(n)).Where(r => !r.Contains('×')))
+            .Append("Please enter a first name.")
+            .Distinct();
+
+        var missing = messages.Where(m => !german.Contains(m)).ToList();
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void German_texts_are_loaded_and_English_is_the_fallback()
+    {
+        var factory = new ResourceManagerStringLocalizerFactory(
+            Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance);
+        var localizer = new StringLocalizer<SharedResource>(factory);
+
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = new CultureInfo("de-DE");
+            Assert.Equal("Speichern", localizer["Save"]);
+            Assert.Equal("3 Generationen", localizer["{0} generations", 3]);
+
+            CultureInfo.CurrentUICulture = new CultureInfo("en");
+            Assert.Equal("Save", localizer["Save"]);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+}

@@ -20,7 +20,7 @@
                     {
                         var role = n % 2 == 0 ? "father" : "mother";
                         <a class="card missing" href="person/new?childOf=@child.Person.Id&role=@role">
-                            + Add @role
+                            @(role == "father" ? L["+ Add father"] : L["+ Add mother"])
                         </a>
                     }
                 </div>

@@ -147,3 +147,10 @@ input, select, textarea {
 
 /* Last name picker */
 .form label .new-name { margin-top: .3rem; }
+
+/* Language picker */
+.header .language {
+    margin-left: auto; padding: .25rem .5rem; font-size: .9rem;
+    background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4);
+}
+.header .language option { color: var(--text); background: var(--surface); }

@@ -5,7 +5,11 @@ Shows all ancestors of a person (see README.md).
 ## Status
 
 - Blazor Web App (.NET 11, Interactive Server) in `src/Ahnenbaum.Web`, tests (xUnit) in `tests/Ahnenbaum.Tests`.
-- UI and code are in English.
+- Code is in English. The UI is translated: English (default) and German.
+  Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,
+  German lives in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx`. Every new UI text needs a German entry there
+  (`LocalizationTests` fails otherwise). Error messages from `PersonService` are keys too.
+  The language picker in the title bar sets the culture cookie via `GET /culture/set`; without it the browser language is used.
 - People are added in the UI and stored via EF Core in SQLite,
   by default `src/Ahnenbaum.Web/App_Data/ahnenbaum.db` (setting `Database:Path`, excluded via `.gitignore`).
 - The schema is managed with EF Core migrations (`src/Ahnenbaum.Web/Data/Migrations`), applied at startup by `Data/DatabaseMigrator.cs`.

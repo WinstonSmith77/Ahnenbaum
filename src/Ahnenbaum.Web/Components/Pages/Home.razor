@@ -1,46 +1,46 @@
 @page "/"
 @inject PersonService People
 
-<PageTitle>People – Ahnenbaum</PageTitle>
+<PageTitle>@L["People"] – Ahnenbaum</PageTitle>
 
 <div class="title-row">
-    <h1>People</h1>
+    <h1>@L["People"]</h1>
     <div class="actions">
         @if (all is { Count: > 0 })
         {
-            <a class="button" href="family" title="Show everyone connected to the first person entered">Show family tree</a>
-            <a class="button" href="export/gedcom" download title="Download all people as a GEDCOM 5.5.1 file for other genealogy programs">Export GEDCOM</a>
+            <a class="button" href="family" title="@L["Show everyone connected to the first person entered"]">@L["Show family tree"]</a>
+            <a class="button" href="export/gedcom" download title="@L["Download all people as a GEDCOM 5.5.1 file for other genealogy programs"]">@L["Export GEDCOM"]</a>
         }
-        <a class="button primary" href="person/new">+ New person</a>
+        <a class="button primary" href="person/new">@L["+ New person"]</a>
     </div>
 </div>
 
 @if (all is null)
 {
-    <p>Loading …</p>
+    <p>@L["Loading …"]</p>
 }
 else if (all.Count == 0)
 {
     <div class="empty">
-        <p>No people yet.</p>
-        <p>Start with yourself (or the person whose ancestors you want to see), then add parents step by step.</p>
-        <a class="button primary" href="person/new">Add the first person</a>
+        <p>@L["No people yet."]</p>
+        <p>@L["Start with yourself (or the person whose ancestors you want to see), then add parents step by step."]</p>
+        <a class="button primary" href="person/new">@L["Add the first person"]</a>
     </div>
 }
 else
 {
-    <input class="search" type="search" placeholder="Search by name or place …" @bind="search" @bind:event="oninput" />
+    <input class="search" type="search" placeholder="@L["Search by name or place …"]" @bind="search" @bind:event="oninput" />
 
     <table class="table">
         <thead>
-            <tr><th>Name</th><th>Born</th><th>Died</th><th>Parents</th></tr>
+            <tr><th>@L["Name"]</th><th>@L["Born"]</th><th>@L["Died"]</th><th>@L["Parents"]</th></tr>
         </thead>
         <tbody>
             @foreach (var p in Filtered)
             {
                 <tr>
                     <td><a href="person/@p.Id"><span class="symbol">@Symbol(p)</span> @p.FullName</a>
-                        @if (p.BirthName is not null) { <span class="muted"> née @p.BirthName.Name</span> }</td>
+                        @if (p.BirthName is not null) { <span class="muted">@(" " + L["née {0}", p.BirthName.Name])</span> }</td>
                     <td>@DateAndPlace(p.BirthDate, p.BirthPlace)</td>
                     <td>@DateAndPlace(p.DeathDate, p.DeathPlace)</td>
                     <td class="muted">@ParentsText(p)</td>
@@ -48,7 +48,7 @@ else
             }
         </tbody>
     </table>
-    <p class="muted">@Filtered.Count() of @all.Count people</p>
+    <p class="muted">@L["{0} of {1} people", Filtered.Count(), all.Count]</p>
 }
 
 @code {

@@ -7,7 +7,7 @@
 
 @if (marriage is null || person is null)
 {
-    <p>@(notFound ? "This marriage or person does not exist." : "Loading …")</p>
+    <p>@(notFound ? L["This marriage or person does not exist."] : L["Loading …"])</p>
 }
 else
 {
@@ -15,11 +15,11 @@ else
 
     <EditForm Model="marriage" OnValidSubmit="SaveAsync" FormName="marriage" class="form">
         <fieldset>
-            <legend>Spouses</legend>
+            <legend>@L["Spouses"]</legend>
             <p><strong>@person.FullName</strong> @(string.IsNullOrEmpty(person.LifeDates) ? "" : $"({person.LifeDates})")</p>
-            <label>married to
+            <label>@L["married to"]
                 <InputSelect @bind-Value="spouseId">
-                    <option value="0">– please choose –</option>
+                    <option value="0">@L["– please choose –"]</option>
                     @foreach (var p in possibleSpouses)
                     {
                         <option value="@p.Id">@Display(p)</option>
@@ -28,43 +28,43 @@ else
             </label>
             @if (Id is null)
             {
-                <p class="muted">Spouse not recorded yet? <a href="person/new?spouseOf=@person.Id">Add a new person as spouse</a>.</p>
+                <p class="muted">@L["Spouse not recorded yet?"] <a href="person/new?spouseOf=@person.Id">@L["Add a new person as spouse"]</a>.</p>
             }
         </fieldset>
 
         <fieldset>
-            <legend>Marriage</legend>
+            <legend>@L["Marriage"]</legend>
             <div class="two-columns">
-                <label>Date of marriage <InputText @bind-Value="marriage.Date" placeholder="e.g. 12 Mar 1850 or about 1850" /></label>
-                <label>Place of marriage <InputText @bind-Value="marriage.Place" /></label>
+                <label>@L["Date of marriage"] <InputText @bind-Value="marriage.Date" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
+                <label>@L["Place of marriage"] <InputText @bind-Value="marriage.Place" /></label>
             </div>
-            <label class="checkbox"><InputCheckbox @bind-Value="marriage.Divorced" /> Divorced</label>
+            <label class="checkbox"><InputCheckbox @bind-Value="marriage.Divorced" /> @L["Divorced"]</label>
             @if (marriage.Divorced)
             {
-                <label>Date of divorce <InputText @bind-Value="marriage.DivorceDate" /></label>
+                <label>@L["Date of divorce"] <InputText @bind-Value="marriage.DivorceDate" /></label>
             }
         </fieldset>
 
         @if (error is not null)
         {
-            <p class="error">@error</p>
+            <p class="error">@L[error]</p>
         }
 
         <div class="actions">
-            <button type="submit" class="button primary">Save</button>
-            <a class="button" href="person/@person.Id">Cancel</a>
+            <button type="submit" class="button primary">@L["Save"]</button>
+            <a class="button" href="person/@person.Id">@L["Cancel"]</a>
             @if (Id is not null)
             {
                 <span class="right">
                     @if (confirmDelete)
                     {
-                        <span>Really remove this marriage? Both people are kept.</span>
-                        <button type="button" class="button danger" @onclick="DeleteAsync">Yes, remove</button>
-                        <button type="button" class="button" @onclick="() => confirmDelete = false">No</button>
+                        <span>@L["Really remove this marriage? Both people are kept."]</span>
+                        <button type="button" class="button danger" @onclick="DeleteAsync">@L["Yes, remove"]</button>
+                        <button type="button" class="button" @onclick="() => confirmDelete = false">@L["No"]</button>
                     }
                     else
                     {
-                        <button type="button" class="button danger" @onclick="() => confirmDelete = true">Remove marriage</button>
+                        <button type="button" class="button danger" @onclick="() => confirmDelete = true">@L["Remove marriage"]</button>
                     }
                 </span>
             }
@@ -86,7 +86,7 @@ else
     private bool confirmDelete;
     private string? error;
 
-    private string Heading => Id is null ? "New marriage" : "Edit marriage";
+    private string Heading => Id is null ? L["New marriage"] : L["Edit marriage"];
 
     protected override async Task OnParametersSetAsync()
     {

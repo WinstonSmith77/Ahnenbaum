@@ -7,72 +7,75 @@
 
 @if (person is null)
 {
-    <p>@(notFound ? "This person does not exist." : "Loading …")</p>
+    <p>@(notFound ? L["This person does not exist."] : L["Loading …"])</p>
 }
 else
 {
     <h1>@Heading</h1>
     @if (child is not null)
     {
-        <p class="note">Will be added as the @(Role == "mother" ? "mother" : "father") of <strong>@child.FullName</strong>.</p>
+        <p class="note">@(Role == "mother" ? L["Will be added as the mother of"] : L["Will be added as the father of"]) <strong>@child.FullName</strong>.</p>
     }
     else if (spouseOf is not null)
     {
-        <p class="note">Will be added as the spouse of <strong>@spouseOf.FullName</strong>.</p>
+        <p class="note">@L["Will be added as the spouse of"] <strong>@spouseOf.FullName</strong>.</p>
     }
 
-    <EditForm Model="person" OnValidSubmit="SaveAsync" FormName="person" class="form">
+    <EditForm Model="person" OnValidSubmit="SaveAsync" FormName="person" class="form" Context="form">
         <DataAnnotationsValidator />
 
         <fieldset>
-            <legend>Name</legend>
-            <label>First name <InputText @bind-Value="person.FirstName" autofocus /></label>
-            <ValidationMessage For="() => person.FirstName" />
+            <legend>@L["Name"]</legend>
+            <label>@L["First name"] <InputText @bind-Value="person.FirstName" autofocus /></label>
+            @foreach (var message in form.GetValidationMessages(() => person.FirstName))
+            {
+                <div class="validation-message">@L[message]</div>
+            }
             <div class="two-columns">
-                <label>Last name
+                <label>@L["Last name"]
                     <LastNameSelect Names="lastNames" @bind-Value="person.LastNameId" @bind-NewName="newLastName" />
                 </label>
-                <label>Birth name
+                <label>@L["Birth name"]
                     <LastNameSelect Names="lastNames" @bind-Value="person.BirthNameId" @bind-NewName="newBirthName"
-                                    EmptyText="– same as last name –" Label="Birth name" />
+                                    EmptyText="@L["– same as last name –"]" Label="@L["Birth name"]" />
                 </label>
             </div>
-            <label>Sex
+            <label>@L["Sex"]
                 <InputSelect @bind-Value="person.Sex">
-                    <option value="@Sex.Unknown">unknown</option>
-                    <option value="@Sex.Male">male</option>
-                    <option value="@Sex.Female">female</option>
+                    <option value="@Sex.Unknown">@L["unknown"]</option>
+                    <option value="@Sex.Male">@L["male"]</option>
+                    <option value="@Sex.Female">@L["female"]</option>
                 </InputSelect>
             </label>
         </fieldset>
 
         <fieldset>
-            <legend>Life dates</legend>
+            <legend>@L["Life dates"]</legend>
             <div class="two-columns">
-                <label>Date of birth <InputText @bind-Value="person.BirthDate" placeholder="e.g. 12 Mar 1850 or about 1850" /></label>
-                <label>Place of birth <InputText @bind-Value="person.BirthPlace" /></label>
-                <label>Date of death <InputText @bind-Value="person.DeathDate" /></label>
-                <label>Place of death <InputText @bind-Value="person.DeathPlace" /></label>
+                <label>@L["Date of birth"] <InputText @bind-Value="person.BirthDate" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
+                <label>@L["Place of birth"] <InputText @bind-Value="person.BirthPlace" /></label>
+                <label>@L["Date of death"] <InputText @bind-Value="person.DeathDate" /></label>
+                <label>@L["Place of death"] <InputText @bind-Value="person.DeathPlace" /></label>
             </div>
         </fieldset>
 
         @if (child is null)
         {
             <fieldset>
-                <legend>Parents</legend>
+                <legend>@L["Parents"]</legend>
                 <div class="two-columns">
-                    <label>Father
+                    <label>@L["Father"]
                         <InputSelect @bind-Value="person.FatherId">
-                            <option value="">– unknown –</option>
+                            <option value="">@L["– unknown –"]</option>
                             @foreach (var p in possibleParents.Where(p => p.Sex != Sex.Female))
                             {
                                 <option value="@p.Id">@Display(p)</option>
                             }
                         </InputSelect>
                     </label>
-                    <label>Mother
+                    <label>@L["Mother"]
                         <InputSelect @bind-Value="person.MotherId">
-                            <option value="">– unknown –</option>
+                            <option value="">@L["– unknown –"]</option>
                             @foreach (var p in possibleParents.Where(p => p.Sex != Sex.Male))
                             {
                                 <option value="@p.Id">@Display(p)</option>
@@ -80,35 +83,35 @@ else
                         </InputSelect>
                     </label>
                 </div>
-                <p class="muted">Parents not yet recorded can be added directly from the family tree after saving.</p>
+                <p class="muted">@L["Parents not yet recorded can be added directly from the family tree after saving."]</p>
             </fieldset>
         }
 
         <fieldset>
-            <legend>Notes</legend>
+            <legend>@L["Notes"]</legend>
             <InputTextArea @bind-Value="person.Notes" rows="4" />
         </fieldset>
 
         @if (error is not null)
         {
-            <p class="error">@error</p>
+            <p class="error">@L[error]</p>
         }
 
         <div class="actions">
-            <button type="submit" class="button primary">Save</button>
-            <a class="button" href="@BackUrl">Cancel</a>
+            <button type="submit" class="button primary">@L["Save"]</button>
+            <a class="button" href="@BackUrl">@L["Cancel"]</a>
             @if (Id is not null)
             {
                 <span class="right">
                     @if (confirmDelete)
                     {
-                        <span>Really delete? Children will lose their link to this person.</span>
-                        <button type="button" class="button danger" @onclick="DeleteAsync">Yes, delete</button>
-                        <button type="button" class="button" @onclick="() => confirmDelete = false">No</button>
+                        <span>@L["Really delete? Children will lose their link to this person."]</span>
+                        <button type="button" class="button danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
+                        <button type="button" class="button" @onclick="() => confirmDelete = false">@L["No"]</button>
                     }
                     else
                     {
-                        <button type="button" class="button danger" @onclick="() => confirmDelete = true">Delete</button>
+                        <button type="button" class="button danger" @onclick="() => confirmDelete = true">@L["Delete"]</button>
                     }
                 </span>
             }
@@ -139,7 +142,7 @@ else
     private bool confirmDelete;
     private string? error;
 
-    private string Heading => Id is null ? "New person" : $"Edit {person?.FullName}";
+    private string Heading => Id is null ? L["New person"] : L["Edit {0}", person?.FullName ?? ""];
     private string BackUrl => Id is not null ? $"person/{Id}" : child is not null ? $"person/{child.Id}" : spouseOf is not null ? $"person/{spouseOf.Id}" : "";
 
     protected override async Task OnParametersSetAsync()

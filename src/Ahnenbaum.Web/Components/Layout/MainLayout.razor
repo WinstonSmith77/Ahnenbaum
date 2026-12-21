@@ -1,11 +1,18 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
 <header class="header">
     <a class="brand" href="">🌳 Ahnenbaum</a>
     <nav>
-        <NavLink href="" Match="NavLinkMatch.All">People</NavLink>
-        <NavLink href="person/new">New person</NavLink>
+        <NavLink href="" Match="NavLinkMatch.All">@L["People"]</NavLink>
+        <NavLink href="person/new">@L["New person"]</NavLink>
     </nav>
+    <select class="language" value="@Localization.Current" @onchange="ChangeLanguage" aria-label="@L["Language"]" title="@L["Language"]">
+        @foreach (var (culture, name) in Localization.Languages)
+        {
+            <option value="@culture">@name</option>
+        }
+    </select>
 </header>
 
 <main class="content">
@@ -13,7 +20,22 @@
 </main>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    @L["An unhandled error has occurred."]
+    <a href="." class="reload">@L["Reload"]</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    /// <summary>Stores the choice in a cookie and reloads, as the language of a running page cannot change.</summary>
+    private void ChangeLanguage(ChangeEventArgs e)
+    {
+        var culture = e.Value?.ToString();
+        if (string.IsNullOrEmpty(culture) || culture == Localization.Current)
+            return;
+
+        var here = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.NavigateTo(
+            $"culture/set?culture={Uri.EscapeDataString(culture)}&redirectUri={Uri.EscapeDataString(here)}",
+            forceLoad: true);
+    }
+}
