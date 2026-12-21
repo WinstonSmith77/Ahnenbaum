@@ -11,7 +11,10 @@ else
 {
     <div class="title-row">
         <h1><span class="symbol">@Home.Symbol(person)</span> @person.FullName</h1>
-        <a class="button" href="person/@person.Id/edit">Edit</a>
+        <div class="actions">
+            <a class="button" href="family/@person.Id" title="Show everyone connected to @person.FullName">Show family</a>
+            <a class="button" href="person/@person.Id/edit">Edit</a>
+        </div>
     </div>
 
     <dl class="facts">

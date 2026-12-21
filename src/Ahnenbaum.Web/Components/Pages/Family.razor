@@ -1,0 +1,88 @@
+@page "/family"
+@page "/family/{Id:int}"
+@inject PersonService People
+
+<PageTitle>@(root is null ? "Family" : $"Family of {root.FullName}") – Ahnenbaum</PageTitle>
+
+@if (!loaded)
+{
+    <p>Loading …</p>
+}
+else if (root is null)
+{
+    <h1>Family</h1>
+    <p>@(Id is null ? "No people yet." : "This person does not exist.") <a href="">Back to the list of people</a></p>
+}
+else
+{
+    <div class="title-row">
+        <h1>Family of <a href="person/@root.Id">@root.FullName</a></h1>
+        <a class="button" href="person/@root.Id">Back to @root.FirstName</a>
+    </div>
+    <p class="muted">
+        Everyone connected to @root.FullName through parents, children and marriages: @Count(layout.Cards.Count, "person", "people").
+        @if (notConnected > 0)
+        {
+            <span> @Count(notConnected, "person is", "people are") not connected.</span>
+        }
+        @if (Id is null)
+        {
+            <span> Starting from the first person entered.</span>
+        }
+    </p>
+
+    <div class="graph-scroll">
+        <div class="graph" style="width: @Px(layout.Width); height: @Px(layout.Height)">
+            <svg width="@Px(layout.Width)" height="@Px(layout.Height)" aria-hidden="true">
+                @foreach (var line in layout.Lines)
+                {
+                    <path d="@line.Path" class="@(line.IsSpouse ? "spouse-line" : "child-line") @(line.Dashed ? "dashed" : "")" />
+                }
+            </svg>
+            @foreach (var card in layout.Cards)
+            {
+                <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "")"
+                   href="family/@card.Person.Id"
+                   title="Show the family of @card.Person.FullName"
+                   style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
+                    <span class="name">@card.Person.FullName</span>
+                    <span class="dates">@card.Person.LifeDates</span>
+                </a>
+            }
+        </div>
+    </div>
+    <p class="muted">Click a person to centre the family on them. Dashed lines mark divorces.</p>
+}
+
+@code {
+    /// <summary>The person in the middle; without it, the first person entered.</summary>
+    [Parameter] public int? Id { get; set; }
+
+    private Person? root;
+    private FamilyGraphLayout layout = FamilyGraphLayout.Empty;
+    private int notConnected;
+    private bool loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var people = await People.GetAllAsync();
+        var marriages = await People.GetAllMarriagesAsync();
+
+        var rootId = Id ?? (people.Count == 0 ? 0 : people.Min(p => p.Id));
+        root = people.FirstOrDefault(p => p.Id == rootId);
+        layout = root is null ? FamilyGraphLayout.Empty : FamilyGraph.Build(people, marriages, root.Id);
+        notConnected = people.Count - layout.Cards.Count;
+        loaded = true;
+    }
+
+    private static string Px(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "px";
+
+    private static string Count(int n, string singular, string plural) => $"{n} {(n == 1 ? singular : plural)}";
+
+    private static string CssClass(Person p) => p.Sex switch
+    {
+        Sex.Male => "male",
+        Sex.Female => "female",
+        _ => "",
+    };
+}

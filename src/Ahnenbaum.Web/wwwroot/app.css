@@ -133,3 +133,14 @@ input, select, textarea {
 .small-link { font-size: .85rem; margin-left: .4rem; }
 .facts dd > .small-link { margin-left: 0; }
 .form label.checkbox { flex-direction: row; align-items: center; gap: .4rem; color: var(--text); }
+
+/* Family graph */
+.graph-scroll { overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; max-height: 75vh; }
+.graph { position: relative; }
+.graph svg { position: absolute; left: 0; top: 0; }
+.graph path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.graph path.spouse-line { stroke: var(--accent); stroke-width: 2; }
+.graph path.dashed { stroke-dasharray: 5 4; }
+.graph-card { position: absolute; overflow: hidden; justify-content: center; }
+.graph-card .name, .graph-card .dates { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.graph-card.root { box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 4px var(--accent); }

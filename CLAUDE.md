@@ -13,6 +13,8 @@ Shows all ancestors of a person (see README.md).
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce); it is deleted together with either spouse.
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
+- Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
+  laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); free-text dates are converted in `Services/GedcomDate.cs`, unclear ones become date phrases. There is no import yet.
 
 ## Commands

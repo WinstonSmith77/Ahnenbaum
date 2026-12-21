@@ -1,0 +1,94 @@
+using Ahnenbaum.Web.Data;
+using Ahnenbaum.Web.Services;
+
+namespace Ahnenbaum.Tests;
+
+public class FamilyGraphTests
+{
+    private static Person P(int id, int? father = null, int? mother = null, Sex sex = Sex.Unknown) =>
+        new() { Id = id, FirstName = $"Person{id}", FatherId = father, MotherId = mother, Sex = sex };
+
+    private static Marriage M(int id, int a, int b, bool divorced = false) =>
+        new() { Id = id, Person1Id = a, Person2Id = b, Divorced = divorced };
+
+    // 1 + 2 are married parents of 3; 3 is married to 4, whose parent is 5; 6 is a child of 3 and 4; 7 is unrelated.
+    private static readonly Person[] People =
+    [
+        P(1, sex: Sex.Male), P(2, sex: Sex.Female), P(3, 1, 2, Sex.Male), P(4, 5, null, Sex.Female),
+        P(5, sex: Sex.Male), P(6, 3, 4), P(7),
+    ];
+    private static readonly Marriage[] Marriages = [M(1, 1, 2), M(2, 3, 4)];
+
+    [Fact]
+    public void Finds_everyone_connected_with_generations()
+    {
+        var connected = FamilyGraph.Connected(People, Marriages, 1);
+
+        Assert.Equal(new[] { 1, 2, 3, 4, 5, 6 }, connected.Keys.Order());
+        Assert.Equal(0, connected[1]);
+        Assert.Equal(0, connected[2]);
+        Assert.Equal(1, connected[3]);
+        Assert.Equal(1, connected[4]);
+        Assert.Equal(0, connected[5]);
+        Assert.Equal(2, connected[6]);
+    }
+
+    [Fact]
+    public void Unknown_root_gives_empty_layout() =>
+        Assert.Empty(FamilyGraph.Build(People, Marriages, 99).Cards);
+
+    [Fact]
+    public void Single_person_is_laid_out_alone()
+    {
+        var layout = FamilyGraph.Build(People, Marriages, 7);
+
+        var card = Assert.Single(layout.Cards);
+        Assert.Equal(7, card.Person.Id);
+        Assert.Empty(layout.Lines);
+    }
+
+    [Fact]
+    public void Parents_are_above_children_and_cards_do_not_overlap()
+    {
+        var layout = FamilyGraph.Build(People, Marriages, 6);
+        var card = layout.Cards.ToDictionary(c => c.Person.Id);
+
+        Assert.Equal(6, layout.Cards.Count);
+        foreach (var person in People.Where(p => card.ContainsKey(p.Id)))
+            foreach (var parent in new[] { person.FatherId, person.MotherId }.OfType<int>())
+                Assert.True(card[parent].Y < card[person.Id].Y);
+
+        foreach (var row in layout.Cards.GroupBy(c => c.Y))
+        {
+            var xs = row.Select(c => c.X).Order().ToList();
+            for (var i = 1; i < xs.Count; i++)
+                Assert.True(xs[i] - xs[i - 1] >= FamilyGraph.CardWidth);
+        }
+
+        Assert.All(layout.Cards, c => Assert.True(c.X >= 0 && c.X + FamilyGraph.CardWidth <= layout.Width));
+    }
+
+    [Fact]
+    public void Spouses_sit_next_to_each_other()
+    {
+        var layout = FamilyGraph.Build(People, Marriages, 1);
+        var card = layout.Cards.ToDictionary(c => c.Person.Id);
+
+        foreach (var (a, b) in new[] { (1, 2), (3, 4) })
+        {
+            Assert.Equal(card[a].Y, card[b].Y);
+            Assert.Equal(FamilyGraph.CardWidth + FamilyGraph.HorizontalGap, Math.Abs(card[a].X - card[b].X));
+        }
+    }
+
+    [Fact]
+    public void Draws_spouse_and_child_lines_with_divorce_dashed()
+    {
+        var layout = FamilyGraph.Build(People, [M(1, 1, 2, divorced: true), M(2, 3, 4)], 1);
+
+        Assert.Equal(2, layout.Lines.Count(l => l.IsSpouse));
+        Assert.Single(layout.Lines, l => l.Dashed);
+        // Children with parents in the graph: 3 (one line from the couple), 4 (from 5), 6 (from the couple).
+        Assert.Equal(3, layout.Lines.Count(l => !l.IsSpouse));
+    }
+}

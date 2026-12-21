@@ -1,0 +1,321 @@
+using System.Globalization;
+using Ahnenbaum.Web.Data;
+
+namespace Ahnenbaum.Web.Services;
+
+/// <summary>A person placed on the family graph. X and Y are the top-left corner in pixels.</summary>
+public record GraphCard(Person Person, int Generation, double X, double Y);
+
+/// <summary>A line of the family graph as an SVG path.</summary>
+public record GraphLine(string Path, bool IsSpouse, bool Dashed);
+
+public record FamilyGraphLayout(IReadOnlyList<GraphCard> Cards, IReadOnlyList<GraphLine> Lines, double Width, double Height)
+{
+    public static readonly FamilyGraphLayout Empty = new([], [], 0, 0);
+}
+
+/// <summary>
+/// Lays out everyone connected to a person through parents, children and marriages:
+/// one row per generation (oldest at the top), couples side by side, children below their parents.
+/// </summary>
+public static class FamilyGraph
+{
+    public const double CardWidth = 170;
+    public const double CardHeight = 52;
+    public const double HorizontalGap = 28;
+    public const double VerticalGap = 72;
+    private const double Margin = 16;
+    private const int Sweeps = 4;
+
+    /// <summary>Ids of everyone connected to <paramref name="rootId"/>, with their generation relative to it (parents -1, children +1).</summary>
+    public static Dictionary<int, int> Connected(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId)
+    {
+        var byId = people.ToDictionary(p => p.Id);
+        var generations = new Dictionary<int, int>();
+        if (!byId.ContainsKey(rootId))
+            return generations;
+
+        var children = ChildrenOf(people, byId);
+        var spouses = SpousesOf(marriages, byId);
+
+        // Breadth-first, so that each person gets the generation of their closest path to the root.
+        var queue = new Queue<int>();
+        generations[rootId] = 0;
+        queue.Enqueue(rootId);
+        while (queue.Count > 0)
+        {
+            var id = queue.Dequeue();
+            var person = byId[id];
+            var generation = generations[id];
+
+            foreach (var parent in new[] { person.FatherId, person.MotherId })
+                if (parent is int p && byId.ContainsKey(p)) Visit(p, generation - 1);
+            foreach (var child in children[id]) Visit(child, generation + 1);
+            foreach (var spouse in spouses[id]) Visit(spouse, generation);
+        }
+
+        return generations;
+
+        void Visit(int id, int generation)
+        {
+            if (generations.TryAdd(id, generation))
+                queue.Enqueue(id);
+        }
+    }
+
+    public static FamilyGraphLayout Build(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId)
+    {
+        var generations = Connected(people, marriages, rootId);
+        if (generations.Count == 0)
+            return FamilyGraphLayout.Empty;
+
+        var byId = people.Where(p => generations.ContainsKey(p.Id)).ToDictionary(p => p.Id);
+        var children = ChildrenOf(byId.Values, byId);
+        var shown = marriages.Where(m => byId.ContainsKey(m.Person1Id) && byId.ContainsKey(m.Person2Id)).ToList();
+
+        // Partners are kept next to each other: married couples and the parents of a common child.
+        var partners = new Dictionary<int, HashSet<int>>();
+        void Partner(int a, int b)
+        {
+            if (a == b || generations[a] != generations[b]) return;
+            (partners.TryGetValue(a, out var pa) ? pa : partners[a] = []).Add(b);
+            (partners.TryGetValue(b, out var pb) ? pb : partners[b] = []).Add(a);
+        }
+        foreach (var m in shown) Partner(m.Person1Id, m.Person2Id);
+        foreach (var p in byId.Values)
+            if (p.FatherId is int f && p.MotherId is int mo && byId.ContainsKey(f) && byId.ContainsKey(mo)) Partner(f, mo);
+
+        // Discovery order (breadth-first from the root) is the starting order within each row.
+        var order = generations.Keys.ToList();
+        var rows = order
+            .GroupBy(id => generations[id])
+            .OrderBy(g => g.Key)
+            .Select(g => Clusters(g.ToList(), partners, byId))
+            .ToList();
+
+        var x = new Dictionary<int, double>();
+        foreach (var row in rows)
+            Place(row, x, _ => null);
+
+        double? ParentsCenter(List<int> cluster) => Average(cluster.SelectMany(id =>
+            new[] { byId[id].FatherId, byId[id].MotherId }.OfType<int>().Where(x.ContainsKey).Select(p => x[p])));
+        double? ChildrenCenter(List<int> cluster) => Average(cluster.SelectMany(id => children[id]).Distinct().Select(c => x[c]));
+
+        // Barycenter heuristic: move each family below its parents and above its children, a few times in both directions.
+        for (var sweep = 0; sweep < Sweeps; sweep++)
+        {
+            for (var r = rows.Count - 2; r >= 0; r--)
+                Place(rows[r], x, ChildrenCenter);
+            for (var r = 1; r < rows.Count; r++)
+            {
+                foreach (var cluster in rows[r])
+                {
+                    var first = ParentsCenter([cluster[0]]);
+                    var last = ParentsCenter([cluster[^1]]);
+                    if (cluster.Count > 1 && first is double f && last is double l && f > l)
+                        cluster.Reverse();
+                }
+                Place(rows[r], x, ParentsCenter);
+            }
+        }
+
+        var minX = x.Values.Min();
+        var cards = new List<GraphCard>();
+        var y = new Dictionary<int, double>();
+        for (var r = 0; r < rows.Count; r++)
+        {
+            foreach (var id in rows[r].SelectMany(c => c))
+            {
+                x[id] = x[id] - minX + Margin;
+                y[id] = Margin + r * (CardHeight + VerticalGap);
+                cards.Add(new GraphCard(byId[id], generations[id], x[id], y[id]));
+            }
+        }
+
+        var lines = new List<GraphLine>();
+        var rowOf = rows.SelectMany((row, r) => row.SelectMany(c => c).Select(id => (id, r))).ToDictionary(t => t.id, t => t.r);
+        var position = rows.SelectMany(row => row.SelectMany(c => c).Select((id, i) => (id, i))).ToDictionary(t => t.id, t => t.i);
+
+        foreach (var m in shown)
+            lines.Add(new GraphLine(SpousePath(m.Person1Id, m.Person2Id), true, m.Divorced));
+
+        // Children drawn as a family: below their parents' row, from the middle of the couple (or the single parent).
+        var families = new Dictionary<string, (double StartX, double StartY, int Row, List<int> Children)>();
+        foreach (var child in byId.Values)
+        {
+            var parents = new[] { child.FatherId, child.MotherId }.OfType<int>().Where(byId.ContainsKey).Distinct().Order().ToList();
+            if (parents.Count == 0)
+                continue;
+
+            var aboveChild = parents.All(p => rowOf[p] == rowOf[child.Id] - 1);
+            if (aboveChild && (parents.Count == 1 || Adjacent(parents[0], parents[1])))
+            {
+                var key = string.Join(',', parents);
+                if (!families.TryGetValue(key, out var family))
+                {
+                    family = (parents.Average(p => x[p] + CardWidth / 2),
+                        parents.Count == 2 ? y[parents[0]] + CardHeight / 2 : y[parents[0]] + CardHeight,
+                        rowOf[child.Id], []);
+                    families[key] = family;
+                }
+                family.Children.Add(child.Id);
+            }
+            else
+            {
+                var childCenter = x[child.Id] + CardWidth / 2;
+                foreach (var p in parents)
+                    lines.Add(new GraphLine(
+                        $"M {N(x[p] + CardWidth / 2)} {N(y[p] + CardHeight)} L {N(childCenter)} {N(y[child.Id])}", false, false));
+            }
+        }
+
+        foreach (var row in families.Values.GroupBy(f => f.Row))
+        {
+            // Families whose horizontal lines would overlap get different heights (lanes) in the gap between the rows.
+            var spans = row
+                .Select(f =>
+                {
+                    var centers = f.Children.Select(c => x[c] + CardWidth / 2).Append(f.StartX).ToList();
+                    return (Family: f, From: centers.Min(), To: centers.Max());
+                })
+                .OrderBy(s => s.From)
+                .ToList();
+            var laneEnds = new List<double>();
+            var lanes = new List<int>();
+            foreach (var span in spans)
+            {
+                var lane = laneEnds.FindIndex(end => end < span.From - 4);
+                if (lane < 0) { lane = laneEnds.Count; laneEnds.Add(span.To); }
+                else laneEnds[lane] = span.To;
+                lanes.Add(lane);
+            }
+
+            var spacing = Math.Min(10, (VerticalGap - 24) / Math.Max(1, laneEnds.Count - 1));
+            for (var i = 0; i < spans.Count; i++)
+            {
+                var (family, _, _) = spans[i];
+                var childTop = y[family.Children[0]];
+                var middleY = childTop - VerticalGap / 2 + (lanes[i] - (laneEnds.Count - 1) / 2.0) * spacing;
+                foreach (var c in family.Children)
+                {
+                    lines.Add(new GraphLine(
+                        $"M {N(family.StartX)} {N(family.StartY)} V {N(middleY)} H {N(x[c] + CardWidth / 2)} V {N(childTop)}", false, false));
+                }
+            }
+        }
+
+        var width = cards.Max(c => c.X) + CardWidth + Margin;
+        var height = cards.Max(c => c.Y) + CardHeight + Margin;
+        return new FamilyGraphLayout(cards, lines, width, height);
+
+        bool Adjacent(int a, int b) => rowOf[a] == rowOf[b] && Math.Abs(position[a] - position[b]) == 1;
+
+        string SpousePath(int a, int b)
+        {
+            if (x[a] > x[b]) (a, b) = (b, a);
+            var middle = y[a] + CardHeight / 2;
+            if (Adjacent(a, b))
+                return $"M {N(x[a] + CardWidth)} {N(middle)} H {N(x[b])}";
+            if (rowOf[a] == rowOf[b])
+            {
+                // Not next to each other: an arc above the cards in between.
+                var top = y[a];
+                return $"M {N(x[a] + CardWidth / 2)} {N(top)} C {N(x[a] + CardWidth / 2)} {N(top - 28)} {N(x[b] + CardWidth / 2)} {N(top - 28)} {N(x[b] + CardWidth / 2)} {N(top)}";
+            }
+            return $"M {N(x[a] + CardWidth / 2)} {N(y[a] + CardHeight / 2)} L {N(x[b] + CardWidth / 2)} {N(y[b] + CardHeight / 2)}";
+        }
+    }
+
+    /// <summary>
+    /// Sorts the clusters of a row by their desired center (keeping the current order where there is none)
+    /// and places them from left to right as close to that center as possible without overlapping.
+    /// </summary>
+    private static void Place(List<List<int>> row, Dictionary<int, double> x, Func<List<int>, double?> desiredCenter)
+    {
+        var current = row.Select(c => c.All(x.ContainsKey) ? c.Average(id => x[id]) + CardWidth / 2 : (double?)null).ToList();
+        var wanted = row.Select((c, i) => desiredCenter(c) ?? current[i]).ToList();
+
+        var sorted = row
+            .Select((cluster, i) => (cluster, wanted: wanted[i], i))
+            .OrderBy(t => t.wanted ?? double.MaxValue)
+            .ThenBy(t => t.i)
+            .ToList();
+        row.Clear();
+        row.AddRange(sorted.Select(t => t.cluster));
+
+        double? cursor = null;
+        foreach (var (cluster, center, _) in sorted)
+        {
+            var width = cluster.Count * CardWidth + (cluster.Count - 1) * HorizontalGap;
+            var left = center is double c ? c - width / 2 : cursor ?? 0;
+            if (cursor is double min && left < min)
+                left = min;
+            for (var i = 0; i < cluster.Count; i++)
+                x[cluster[i]] = left + i * (CardWidth + HorizontalGap);
+            cursor = left + width + HorizontalGap;
+        }
+    }
+
+    /// <summary>Groups a row into clusters of partners, each ordered as a chain (e.g. first spouse, person, second spouse).</summary>
+    private static List<List<int>> Clusters(List<int> row, Dictionary<int, HashSet<int>> partners, Dictionary<int, Person> byId)
+    {
+        var done = new HashSet<int>();
+        var clusters = new List<List<int>>();
+        foreach (var id in row)
+        {
+            if (done.Contains(id))
+                continue;
+
+            // Collect the whole cluster first, then walk it from an end.
+            var members = new List<int>();
+            var stack = new Stack<int>([id]);
+            var seen = new HashSet<int> { id };
+            while (stack.Count > 0)
+            {
+                var m = stack.Pop();
+                members.Add(m);
+                foreach (var p in partners.GetValueOrDefault(m, []))
+                    if (seen.Add(p)) stack.Push(p);
+            }
+
+            var start = members
+                .OrderBy(m => partners.GetValueOrDefault(m, []).Count)
+                .ThenBy(m => byId[m].Sex == Sex.Male ? 0 : 1)
+                .ThenBy(m => m)
+                .First();
+            var chain = new List<int>();
+            Walk(start);
+            clusters.Add(chain);
+            done.UnionWith(chain);
+
+            void Walk(int m)
+            {
+                if (chain.Contains(m)) return;
+                chain.Add(m);
+                foreach (var p in partners.GetValueOrDefault(m, []).OrderBy(p => p))
+                    Walk(p);
+            }
+        }
+
+        return clusters;
+    }
+
+    private static ILookup<int, int> ChildrenOf(IEnumerable<Person> people, IReadOnlyDictionary<int, Person> byId) => people
+        .SelectMany(p => new[] { (Parent: p.FatherId, Child: p.Id), (Parent: p.MotherId, Child: p.Id) })
+        .Where(x => x.Parent is int parent && byId.ContainsKey(parent))
+        .Distinct()
+        .ToLookup(x => x.Parent!.Value, x => x.Child);
+
+    private static ILookup<int, int> SpousesOf(IEnumerable<Marriage> marriages, IReadOnlyDictionary<int, Person> byId) => marriages
+        .Where(m => byId.ContainsKey(m.Person1Id) && byId.ContainsKey(m.Person2Id))
+        .SelectMany(m => new[] { (m.Person1Id, m.Person2Id), (m.Person2Id, m.Person1Id) })
+        .ToLookup(x => x.Item1, x => x.Item2);
+
+    private static double? Average(IEnumerable<double> values)
+    {
+        var list = values.ToList();
+        return list.Count == 0 ? null : list.Average();
+    }
+
+    private static string N(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}
