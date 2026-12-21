@@ -6,16 +6,11 @@ using Microsoft.EntityFrameworkCore;
 namespace Ahnenbaum.Web.Services;
 
 /// <summary>
-/// All data as one JSON file: last names, people, marriages and photos (base64), with their ids,
-/// so that references stay intact. Importing it replaces everything in the database.
+/// All data, flat and linked by ids, as the import checks and writes it.
+/// The file itself is nested by ancestors, see <see cref="JsonTree"/>.
 /// </summary>
 public record JsonDump
 {
-    public const string FormatName = "ahnenbaum";
-    public const int CurrentVersion = 1;
-
-    public string Format { get; init; } = FormatName;
-    public int Version { get; init; } = CurrentVersion;
     public DateTime ExportedAt { get; init; }
     public List<DumpLastName> LastNames { get; init; } = [];
     public List<DumpPerson> People { get; init; } = [];
@@ -40,12 +35,6 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     /// <summary>The largest file accepted for import.</summary>
     public const long MaxFileBytes = 200 * 1024 * 1024;
 
-    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() },
-    };
-
     public async Task<JsonDump> CreateAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
@@ -65,26 +54,16 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         };
     }
 
-    public async Task<byte[]> ExportAsync() => JsonSerializer.SerializeToUtf8Bytes(await CreateAsync(), Options);
+    /// <summary>The JSON file: everyone nested by ancestors, see <see cref="JsonTree"/>.</summary>
+    public async Task<byte[]> ExportAsync() => JsonTree.Write(await CreateAsync());
 
-    /// <summary>Reads and checks a dump. Returns it, or an error message (a UI text key).</summary>
+    /// <summary>Reads and checks a file. Returns its data, or an error message (a UI text key).</summary>
     public static async Task<(JsonDump? Dump, string? Error)> ReadAsync(Stream stream)
     {
-        JsonDump? dump;
-        try
-        {
-            dump = await JsonSerializer.DeserializeAsync<JsonDump>(stream, Options);
-        }
-        catch (JsonException)
-        {
-            return (null, "This file is not an Ahnenbaum JSON dump.");
-        }
-
-        if (dump is null || dump.Format != JsonDump.FormatName)
-            return (null, "This file is not an Ahnenbaum JSON dump.");
-        if (dump.Version > JsonDump.CurrentVersion)
-            return (null, "This file was made by a newer version of Ahnenbaum.");
-        return IsValid(dump) ? (dump, null) : (null, "The file contains invalid data and was not imported.");
+        var (dump, error) = await JsonTree.ReadAsync(stream);
+        if (error is not null)
+            return (null, error);
+        return dump is not null && IsValid(dump) ? (dump, null) : (null, "The file contains invalid data and was not imported.");
     }
 
     /// <summary>

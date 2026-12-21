@@ -38,9 +38,13 @@ Shows all ancestors of a person (see README.md).
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
-- JSON dump of all data (last names, people, marriages, photos as base64, with ids): `GET /export/json`;
-  the page `/import` reads such a file (`Services/JsonDump.cs`), checks it completely and then replaces all data in one transaction,
-  after a backup like `ahnenbaum.before-Import-2026-12-21-153000.db`. Bump `JsonDump.CurrentVersion` when the format changes.
+- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 2):
+  `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
+  people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.
+  Last names are text; marriages (in the first spouse) and the photo (base64) sit inside the person. An import numbers everyone anew.
+  The page `/import` reads only this format, flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
+  all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.db`.
+  Bump `JsonTree.CurrentVersion` when the format changes.
 - In both trees (ancestor chart, family view) a double click on a person opens their edit form: cards carry `data-edit-url`,
   handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.

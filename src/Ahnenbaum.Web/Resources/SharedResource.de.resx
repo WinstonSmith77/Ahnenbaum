@@ -151,6 +151,7 @@
   <data name="The session has been paused by the server." xml:space="preserve"><value>Die Sitzung wurde vom Server pausiert.</value></data>
   <data name="These dates could not be read. Please correct them:" xml:space="preserve"><value>Diese Daten konnten nicht gelesen werden. Bitte korrigiere sie:</value></data>
   <data name="These two people are already recorded as spouses." xml:space="preserve"><value>Diese beiden Personen sind bereits als Ehepartner erfasst.</value></data>
+  <data name="This file has an older format that can no longer be imported." xml:space="preserve"><value>Diese Datei hat ein älteres Format, das nicht mehr importiert werden kann.</value></data>
   <data name="This file is not an Ahnenbaum JSON dump." xml:space="preserve"><value>Diese Datei ist kein JSON-Export von Ahnenbaum.</value></data>
   <data name="This file was made by a newer version of Ahnenbaum." xml:space="preserve"><value>Diese Datei stammt von einer neueren Version von Ahnenbaum.</value></data>
   <data name="This marriage or person does not exist." xml:space="preserve"><value>Diese Ehe oder Person gibt es nicht.</value></data>

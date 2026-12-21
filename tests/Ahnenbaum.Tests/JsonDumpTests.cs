@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
 using Microsoft.EntityFrameworkCore;
@@ -75,15 +76,16 @@ public sealed class JsonDumpTests : IDisposable
         var people = await target.People.GetAllAsync();
         Assert.Equal(["Jane", "John", "Mary"], people.Select(p => p.FirstName).Order());
         var jane = people.Single(p => p.FirstName == "Jane");
-        Assert.Equal(child.Id, jane.Id);
-        Assert.Equal((father.Id, mother.Id), (jane.FatherId, jane.MotherId));
+        var john = people.Single(p => p.FirstName == "John");
+        var mary = people.Single(p => p.FirstName == "Mary");
+        Assert.Equal((john.Id, mary.Id), (jane.FatherId, jane.MotherId));
         Assert.Equal("Jane Doe", jane.FullName);
         Assert.Equal("Miller", jane.BirthName?.Name);
         Assert.Equal(("ABT 1850", "Springfield", "Made-up person"), (jane.BirthDate, jane.BirthPlace, jane.Notes));
         Assert.Equal(Sex.Female, people.Single(p => p.FirstName == "Mary").Sex);
         Assert.Equal(["Doe", "Miller", "Smith"], (await target.People.GetLastNamesAsync()).Select(n => n.Name).Order());
-        Assert.Equal(mother.Id, Assert.Single(await target.People.GetSpousesAsync(father.Id)).Person.Id);
-        Assert.Equal(Jpeg, (await target.People.GetPhotoAsync(child.Id))?.Data);
+        Assert.Equal(mary.Id, Assert.Single(await target.People.GetSpousesAsync(john.Id)).Person.Id);
+        Assert.Equal(Jpeg, (await target.People.GetPhotoAsync(jane.Id))?.Data);
         var photo = Assert.Single(dump!.Photos);
         Assert.Equal(DateTimeKind.Utc, photo.UpdatedAt.Kind);
         Assert.Equal(photo.UpdatedAt, Assert.Single((await target.Dumps.CreateAsync()).Photos).UpdatedAt);
@@ -107,9 +109,41 @@ public sealed class JsonDumpTests : IDisposable
         Assert.Empty(await target.People.GetAllAsync());
     }
 
+    [Fact]
+    public async Task Export_nests_ancestors_and_refers_to_people_written_before()
+    {
+        var father = await Add(source.People, "John", sex: Sex.Male);
+        var mother = await Add(source.People, "Mary", "Smith", Sex.Female);
+        await Add(source.People, "Jane", sex: Sex.Female, father: father.Id, mother: mother.Id);
+        await Add(source.People, "Jim", sex: Sex.Male, father: father.Id, mother: mother.Id);
+        Assert.Null(await source.People.SetSpousesAsync(father.Id, [mother.Id]));
+
+        using var json = JsonDocument.Parse(await source.Dumps.ExportAsync());
+
+        var root = json.RootElement;
+        Assert.Equal(2, root.GetProperty("version").GetInt32());
+        Assert.DoesNotContain("\"id\"", root.GetRawText());
+        var people = root.GetProperty("people").EnumerateArray().ToList();
+        Assert.Equal(["Jane", "Jim"], people.Select(p => p.GetProperty("firstName").GetString()));
+        var janesFather = people[0].GetProperty("father");
+        var janesMother = people[0].GetProperty("mother");
+        Assert.Equal("John", janesFather.GetProperty("firstName").GetString());
+        Assert.Equal("Doe", janesFather.GetProperty("lastName").GetString());
+        Assert.Equal("Smith", janesMother.GetProperty("lastName").GetString());
+        // Keys only for people pointed to, in the order of the file; not for Jane and Jim.
+        Assert.Equal(1, janesFather.GetProperty("key").GetInt32());
+        Assert.Equal(2, janesMother.GetProperty("key").GetInt32());
+        Assert.False(people[0].TryGetProperty("key", out _));
+        Assert.Equal(2, janesFather.GetProperty("marriages")[0].GetProperty("spouse").GetInt32());
+        // Jim's parents were written in full under Jane already.
+        Assert.Equal(1, people[1].GetProperty("father").GetProperty("ref").GetInt32());
+        Assert.False(people[1].GetProperty("father").TryGetProperty("firstName", out _));
+        Assert.Equal(2, people[1].GetProperty("mother").GetProperty("ref").GetInt32());
+    }
+
     [Theory]
     [InlineData("not json at all")]
-    [InlineData("""{"format":"something else","version":1}""")]
+    [InlineData("""{"format":"something else","version":2}""")]
     [InlineData("""[1, 2, 3]""")]
     public async Task Refuses_files_that_are_no_dump(string json) =>
         Assert.Equal("This file is not an Ahnenbaum JSON dump.", await ReadError(json));
@@ -119,36 +153,70 @@ public sealed class JsonDumpTests : IDisposable
         Assert.Equal("This file was made by a newer version of Ahnenbaum.",
             await ReadError("""{"format":"ahnenbaum","version":99}"""));
 
+    [Fact]
+    public async Task Refuses_the_old_flat_format() =>
+        Assert.Equal("This file has an older format that can no longer be imported.",
+            await ReadError("""{"format":"ahnenbaum","version":1,"people":[{"id":1,"firstName":"Jane","fatherId":null}]}"""));
+
     [Theory]
-    // A father who is not in the file.
-    [InlineData("""{"id":1,"firstName":"Jane","sex":"Female","fatherId":7}""")]
-    // A last name that is not in the file.
-    [InlineData("""{"id":1,"firstName":"Jane","sex":"Female","lastNameId":7}""")]
+    // A pointer to a key that is not in the file.
+    [InlineData("""{"firstName":"Jane","sex":"Female","father":{"ref":7}}""")]
     // No first name.
-    [InlineData("""{"id":1,"firstName":" ","sex":"Female"}""")]
-    // The same id twice.
-    [InlineData("""{"id":1,"firstName":"Jane","sex":"Female"},{"id":1,"firstName":"John","sex":"Male"}""")]
+    [InlineData("""{"firstName":" ","sex":"Female"}""")]
+    // The same key twice.
+    [InlineData("""{"key":1,"firstName":"Jane","sex":"Female"},{"key":1,"firstName":"John","sex":"Male"}""")]
+    // A pointer at the top.
+    [InlineData("""{"key":1,"firstName":"Jane","sex":"Female"},{"ref":1}""")]
+    // A pointer with more than the key.
+    [InlineData("""{"firstName":"Jane","sex":"Female","father":{"ref":2,"firstName":"John"}},{"key":2,"firstName":"John","sex":"Male"}""")]
     // Two people who are each other's father.
-    [InlineData("""{"id":1,"firstName":"Jane","sex":"Male","fatherId":2},{"id":2,"firstName":"John","sex":"Male","fatherId":1}""")]
+    [InlineData("""{"key":1,"firstName":"Jane","sex":"Male","father":{"firstName":"John","sex":"Male","father":{"ref":1}}}""")]
+    // A marriage with someone who is not in the file.
+    [InlineData("""{"firstName":"Jane","sex":"Female","marriages":[{"spouse":5}]}""")]
     public async Task Refuses_invalid_people(string people) =>
         Assert.Equal("The file contains invalid data and was not imported.",
-            await ReadError($$"""{"format":"ahnenbaum","version":1,"people":[{{people}}]}"""));
+            await ReadError($$"""{"format":"ahnenbaum","version":2,"people":[{{people}}]}"""));
+
+    [Fact]
+    public async Task Reads_pointers_to_people_written_later()
+    {
+        var dump = await Read("""
+            {"format":"ahnenbaum","version":2,"people":[
+              {"firstName":"Jim","father":{"ref":1},"marriages":[{"spouse":2,"date":"1900"}]},
+              {"firstName":"Jane","father":{"key":1,"firstName":"John"}},
+              {"key":2,"firstName":"Ann"}]}
+            """u8.ToArray());
+
+        var byName = dump!.People.ToDictionary(p => p.FirstName);
+        Assert.Equal(byName["John"].Id, byName["Jim"].FatherId);
+        Assert.Equal(byName["John"].Id, byName["Jane"].FatherId);
+        var marriage = Assert.Single(dump.Marriages);
+        Assert.Equal((byName["Jim"].Id, byName["Ann"].Id), (marriage.Person1Id, marriage.Person2Id));
+    }
 
     [Fact]
     public async Task Refuses_photos_that_are_no_jpeg() =>
         Assert.Equal("The file contains invalid data and was not imported.", await ReadError(
-            """{"format":"ahnenbaum","version":1,"people":[{"id":1,"firstName":"Jane","sex":"Female"}],"photos":[{"personId":1,"updatedAt":"2026-01-01T00:00:00Z","data":"iVBORw0KGgo="}]}"""));
+            """{"format":"ahnenbaum","version":2,"people":[{"firstName":"Jane","sex":"Female","photo":{"updatedAt":"2026-01-01T00:00:00Z","data":"iVBORw0KGgo="}}]}"""));
 
     [Fact]
-    public async Task Refuses_last_names_that_differ_only_in_case() =>
-        Assert.Equal("The file contains invalid data and was not imported.", await ReadError(
-            """{"format":"ahnenbaum","version":1,"lastNames":[{"id":1,"name":"Doe"},{"id":2,"name":"DOE"}]}"""));
+    public async Task Last_names_that_differ_only_in_case_become_one()
+    {
+        var dump = await Read("""
+            {"format":"ahnenbaum","version":2,"people":[
+              {"firstName":"Jane","lastName":"Doe","father":{"firstName":"John","lastName":"DOE "}}]}
+            """u8.ToArray());
+
+        var name = Assert.Single(dump!.LastNames);
+        Assert.Equal("Doe", name.Name);
+        Assert.All(dump.People, p => Assert.Equal(name.Id, p.LastNameId));
+    }
 
     [Fact]
     public async Task Refused_files_leave_the_data_alone()
     {
         await Add(target.People, "Someone else");
-        Assert.NotNull(await ReadError("""{"format":"ahnenbaum","version":1,"people":[{"id":1,"firstName":"Jane","fatherId":9}]}"""));
+        Assert.NotNull(await ReadError("""{"format":"ahnenbaum","version":2,"people":[{"firstName":"Jane","father":{"ref":9}}]}"""));
         Assert.Single(await target.People.GetAllAsync());
     }
 
