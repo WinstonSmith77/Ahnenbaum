@@ -1,3 +1,4 @@
+@using System.Globalization
 @page "/person/{Id:int}"
 @inject PersonService People
 
@@ -28,7 +29,7 @@ else
                 <div class="spouse">
                     <a href="person/@spouse.Person.Id">@spouse.Person.FullName</a>
                     @if (MarriageText(spouse.Marriage) is { Length: > 0 } text) { <span class="muted"> · @text</span> }
-                    <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">@L["edit"]</a>
+                    <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">@L["Edit marriage"]</a>
                 </div>
             }
             <a class="small-link" href="marriage/new?personId=@person.Id">@L["+ Add spouse"]</a>
@@ -116,7 +117,8 @@ else
         var married = Home.DateAndPlace(m.Date, m.Place);
         var parts = new List<string>();
         if (married.Length > 0) parts.Add(L["married {0}", married]);
-        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate) ? L["divorced"] : L["divorced {0}", m.DivorceDate]);
+        // Same word as the checkbox; resource keys ignore case, so the lower-case form is derived.
+        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate) ? L["Divorced"].Value.ToLower(CultureInfo.CurrentCulture) : L["divorced {0}", m.DivorceDate]);
         return string.Join(", ", parts);
     }
 

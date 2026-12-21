@@ -54,6 +54,16 @@ public partial class LocalizationTests
     }
 
     [Fact]
+    public void Keys_differ_in_more_than_case()
+    {
+        // The resource manager ignores the case of keys, so such a pair would lose one of its translations.
+        var keys = XDocument.Load(Path.Combine(WebProject, "Resources", "SharedResource.de.resx"))
+            .Root!.Elements("data").Select(d => (string)d.Attribute("name")!);
+        var clashes = keys.GroupBy(k => k, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        Assert.Empty(clashes);
+    }
+
+    [Fact]
     public void German_texts_are_loaded_and_English_is_the_fallback()
     {
         var factory = new ResourceManagerStringLocalizerFactory(

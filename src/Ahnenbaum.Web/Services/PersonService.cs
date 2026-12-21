@@ -79,6 +79,79 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         await db.People.Where(p => p.Id == id).ExecuteDeleteAsync();
     }
 
+    /// <summary>People who can be chosen as a child of <paramref name="personId"/>: not the person or one of their ancestors.</summary>
+    public async Task<List<Person>> GetPossibleChildrenAsync(int? personId)
+    {
+        var all = await GetAllAsync();
+        if (personId is not int id)
+            return all;
+
+        var ancestors = Pedigree.Build(all.ToDictionary(p => p.Id), id).Select(a => a.Person.Id).ToHashSet();
+        return all.Where(p => !ancestors.Contains(p.Id)).ToList();
+    }
+
+    /// <summary>
+    /// Makes exactly the given people the children of <paramref name="personId"/>. New children get the person
+    /// as father or mother, depending on <paramref name="sex"/>; children left out lose their link to the person.
+    /// Returns an error message, or null on success.
+    /// </summary>
+    public async Task<string?> SetChildrenAsync(int personId, Sex sex, IReadOnlyCollection<int> childIds)
+    {
+        var all = (await GetAllAsync()).ToDictionary(p => p.Id);
+        var current = all.Values.Where(p => p.FatherId == personId || p.MotherId == personId).Select(p => p.Id).ToHashSet();
+        var added = childIds.Where(id => !current.Contains(id)).Distinct().ToList();
+        var removed = current.Where(id => !childIds.Contains(id)).ToList();
+
+        if (added.Count > 0 && sex == Sex.Unknown)
+            return "Please set the sex to male or female before adding children.";
+        if (added.Any(id => !all.ContainsKey(id)))
+            return "A selected child no longer exists.";
+        var ancestors = Pedigree.Build(all, personId).Select(a => a.Person.Id).ToHashSet();
+        if (added.Any(ancestors.Contains))
+            return "A person cannot be a child of themselves or of their descendants.";
+        if (added.Any(id => (sex == Sex.Male ? all[id].FatherId : all[id].MotherId) is not null))
+            return sex == Sex.Male ? "A selected child already has a father." : "A selected child already has a mother.";
+
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var changed = added.Concat(removed).ToList();
+        foreach (var child in await db.People.Where(p => changed.Contains(p.Id)).ToListAsync())
+        {
+            if (added.Contains(child.Id))
+            {
+                if (sex == Sex.Male) child.FatherId = personId; else child.MotherId = personId;
+                continue;
+            }
+
+            if (child.FatherId == personId) child.FatherId = null;
+            if (child.MotherId == personId) child.MotherId = null;
+        }
+
+        await db.SaveChangesAsync();
+        return null;
+    }
+
+    /// <summary>
+    /// Makes exactly the given people the spouses of <paramref name="personId"/>: marriages to people left out are
+    /// removed, new spouses get a marriage without details. Returns an error message, or null on success.
+    /// </summary>
+    public async Task<string?> SetSpousesAsync(int personId, IReadOnlyCollection<int> spouseIds)
+    {
+        if (spouseIds.Contains(personId))
+            return "A person cannot marry themselves.";
+
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var marriages = await db.Marriages.Where(m => m.Person1Id == personId || m.Person2Id == personId).ToListAsync();
+        var current = marriages.Select(m => m.SpouseOf(personId)).ToHashSet();
+        var added = spouseIds.Where(id => !current.Contains(id)).Distinct().ToList();
+        if (await db.People.CountAsync(p => added.Contains(p.Id)) != added.Count)
+            return "Please choose both spouses.";
+
+        db.Marriages.RemoveRange(marriages.Where(m => !spouseIds.Contains(m.SpouseOf(personId))));
+        db.Marriages.AddRange(added.Select(id => new Marriage { Person1Id = personId, Person2Id = id }));
+        await db.SaveChangesAsync();
+        return null;
+    }
+
     public async Task<List<LastName>> GetLastNamesAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();

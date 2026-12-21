@@ -87,6 +87,24 @@ else
             </fieldset>
         }
 
+        @if (child is null && spouseOf is null)
+        {
+            <div class="two-columns boxes">
+                <fieldset>
+                    <legend>@L["Spouses"]</legend>
+                    <PeoplePicker Selected="spouses" Candidates="possibleSpouses.Where(p => p.Id != person.Id)"
+                                  AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouses recorded."]" />
+                    <p class="muted">@L["Date and place of a marriage can be added on the person's page after saving."]</p>
+                </fieldset>
+                <fieldset>
+                    <legend>@L["Children"]</legend>
+                    <PeoplePicker Selected="children" Candidates="PossibleChildren"
+                                  AddText="@L["+ Add child…"]" EmptyText="@L["No children recorded."]"
+                                  DisabledText="@(person.Sex == Sex.Unknown ? L["Set the sex to male or female to add children."].Value : null)" />
+                </fieldset>
+            </div>
+        }
+
         <fieldset>
             <legend>@L["Notes"]</legend>
             <InputTextArea @bind-Value="person.Notes" rows="4" />
@@ -135,6 +153,10 @@ else
     private Person? child;
     private Person? spouseOf;
     private List<Person> possibleParents = [];
+    private List<Person> possibleSpouses = [];
+    private List<Person> possibleChildren = [];
+    private List<Person> spouses = [];
+    private List<Person> children = [];
     private List<LastName> lastNames = [];
     private string? newLastName;
     private string? newBirthName;
@@ -167,6 +189,10 @@ else
         }
 
         possibleParents = await People.GetPossibleParentsAsync(Id);
+        possibleSpouses = await People.GetAllAsync();
+        possibleChildren = await People.GetPossibleChildrenAsync(Id);
+        spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];
+        children = Id is int cid ? await People.GetChildrenAsync(cid) : [];
         lastNames = await People.GetLastNamesAsync();
         newLastName = null;
         newBirthName = null;
@@ -215,8 +241,21 @@ else
             return;
         }
 
+        error = await People.SetChildrenAsync(person!.Id, person.Sex, children.Select(c => c.Id).ToList())
+            ?? await People.SetSpousesAsync(person.Id, spouses.Select(s => s.Id).ToList());
+        if (error is not null)
+            return;
+
         Navigation.NavigateTo($"person/{person!.Id}");
     }
+
+    /// <summary>
+    /// People who can become a child: not an ancestor or one of the chosen parents, and without
+    /// a father (or mother) yet, depending on the sex of the person being edited.
+    /// </summary>
+    private IEnumerable<Person> PossibleChildren => possibleChildren.Where(p =>
+        p.Id != person!.Id && p.Id != person.FatherId && p.Id != person.MotherId &&
+        (person.Sex == Sex.Male ? p.FatherId is null || p.FatherId == person.Id : p.MotherId is null || p.MotherId == person.Id));
 
     private async Task DeleteAsync()
     {

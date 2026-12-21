@@ -11,7 +11,7 @@
 @if (NewName is not null)
 {
     <input class="new-name" value="@NewName" @oninput="e => NewNameChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
-           placeholder="@L["Type the new last name"]" aria-label="@L["New: {0}", Label]" />
+           placeholder="@L["Type the new last name"]" aria-label="@L["New: {0}", Label ?? ""]" />
 }
 
 @code {

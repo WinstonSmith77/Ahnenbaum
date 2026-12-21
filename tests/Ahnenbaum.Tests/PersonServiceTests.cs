@@ -136,6 +136,57 @@ public sealed class PersonServiceTests : IDisposable
         Assert.Equal("Mary Smith", (await service.GetAllAsync()).Single().FullName);
     }
 
+    [Fact]
+    public async Task Sets_children_by_sex_and_unlinks_removed_ones()
+    {
+        var father = await Add("John");
+        father.Sex = Sex.Male;
+        Assert.Null(await service.SaveAsync(father));
+        var anna = await Add("Anna");
+        var ben = await Add("Ben", father.Id);
+
+        Assert.Null(await service.SetChildrenAsync(father.Id, Sex.Male, [anna.Id]));
+
+        Assert.Equal(father.Id, (await service.FindAsync(anna.Id))!.FatherId);
+        Assert.Null((await service.FindAsync(ben.Id))!.FatherId);
+        Assert.Equal(new[] { "Anna" }, (await service.GetChildrenAsync(father.Id)).Select(c => c.FirstName));
+    }
+
+    [Fact]
+    public async Task Rejects_invalid_children()
+    {
+        var grandpa = await Add("Otto");
+        var father = await Add("John", grandpa.Id);
+        var other = await Add("Paul");
+        var child = await Add("Jane", other.Id);
+
+        Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Unknown, [child.Id]));
+        Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [grandpa.Id]));
+        Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [child.Id]));
+        Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [999]));
+        Assert.DoesNotContain(await service.GetPossibleChildrenAsync(father.Id), p => p.Id == grandpa.Id || p.Id == father.Id);
+        Assert.Equal(other.Id, (await service.FindAsync(child.Id))!.FatherId);
+    }
+
+    [Fact]
+    public async Task Sets_spouses_keeping_existing_marriages()
+    {
+        var john = await Add("John");
+        var mary = await Add("Mary");
+        var ann = await Add("Ann");
+        var kate = await Add("Kate");
+        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = mary.Id, Person2Id = john.Id, Date = "1985" }));
+        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = ann.Id }));
+
+        Assert.Null(await service.SetSpousesAsync(john.Id, [mary.Id, kate.Id]));
+
+        var spouses = await service.GetSpousesAsync(john.Id);
+        Assert.Equal(new[] { "Kate", "Mary" }, spouses.Select(s => s.Person.FirstName).Order());
+        Assert.Equal("1985", spouses.Single(s => s.Person.Id == mary.Id).Marriage.Date);
+        Assert.Empty(await service.GetSpousesAsync(ann.Id));
+        Assert.NotNull(await service.SetSpousesAsync(john.Id, [john.Id]));
+    }
+
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
     {
         public FamilyTreeDbContext CreateDbContext() => new(options);

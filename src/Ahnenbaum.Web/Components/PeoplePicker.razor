@@ -1,0 +1,68 @@
+@* A list of chosen people, each removable with ×, and a dropdown to add more. *@
+
+@if (Selected.Count == 0)
+{
+    <p class="muted">@EmptyText</p>
+}
+else
+{
+    <ul class="picked">
+        @foreach (var person in Selected)
+        {
+            <li>
+                <span>@Display(person)</span>
+                <button type="button" class="remove" title="@L["Remove"]" aria-label="@L["Remove {0}", person.FullName]"
+                        @onclick="() => RemoveAsync(person)">×</button>
+            </li>
+        }
+    </ul>
+}
+
+@if (DisabledText is not null)
+{
+    <p class="muted">@DisabledText</p>
+}
+else
+{
+    @* Recreated after each choice, so that it shows the "add" entry again. *@
+    <select @key="version" @onchange="AddAsync" aria-label="@AddText">
+        <option value="">@AddText</option>
+        @foreach (var person in Candidates.Where(c => Selected.All(s => s.Id != c.Id)))
+        {
+            <option value="@person.Id">@Display(person)</option>
+        }
+    </select>
+}
+
+@code {
+    [Parameter, EditorRequired] public List<Person> Selected { get; set; } = [];
+    [Parameter, EditorRequired] public IEnumerable<Person> Candidates { get; set; } = [];
+    [Parameter, EditorRequired] public string AddText { get; set; } = "";
+    [Parameter] public string? EmptyText { get; set; }
+
+    /// <summary>When set, adding is not possible and this text says why.</summary>
+    [Parameter] public string? DisabledText { get; set; }
+
+    [Parameter] public EventCallback SelectedChanged { get; set; }
+
+    private int version;
+
+    private async Task AddAsync(ChangeEventArgs e)
+    {
+        version++;
+        if (int.TryParse(e.Value?.ToString(), out var id) && Candidates.FirstOrDefault(c => c.Id == id) is { } person)
+        {
+            Selected.Add(person);
+            await SelectedChanged.InvokeAsync();
+        }
+    }
+
+    private async Task RemoveAsync(Person person)
+    {
+        Selected.Remove(person);
+        await SelectedChanged.InvokeAsync();
+    }
+
+    private static string Display(Person p) =>
+        string.IsNullOrEmpty(p.LifeDates) ? p.FullName : $"{p.FullName} ({p.LifeDates})";
+}

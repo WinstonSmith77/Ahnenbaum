@@ -154,3 +154,15 @@ input, select, textarea {
     background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4);
 }
 .header .language option { color: var(--text); background: var(--surface); }
+
+/* Spouses and children in the person form */
+.form .boxes { align-items: start; }
+.form .boxes fieldset { margin-bottom: 1rem; }
+.form .boxes select { width: 100%; }
+.picked { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.picked li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .25rem 0; border-bottom: 1px solid var(--line); }
+.picked .remove {
+    border: none; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1;
+    cursor: pointer; padding: 0 .3rem; border-radius: 4px;
+}
+.picked .remove:hover { color: var(--danger); background: var(--background); }

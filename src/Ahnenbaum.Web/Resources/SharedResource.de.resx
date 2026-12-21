@@ -4,13 +4,19 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="+ Add child…" xml:space="preserve"><value>+ Kind hinzufügen …</value></data>
   <data name="+ Add father" xml:space="preserve"><value>+ Vater anlegen</value></data>
   <data name="+ Add mother" xml:space="preserve"><value>+ Mutter anlegen</value></data>
   <data name="+ Add spouse" xml:space="preserve"><value>+ Ehepartner hinzufügen</value></data>
+  <data name="+ Add spouse…" xml:space="preserve"><value>+ Ehepartner hinzufügen …</value></data>
   <data name="+ New last name…" xml:space="preserve"><value>+ Neuer Nachname …</value></data>
   <data name="+ New person" xml:space="preserve"><value>+ Neue Person</value></data>
+  <data name="A person cannot be a child of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Kind von sich selbst oder ihren Nachkommen sein.</value></data>
   <data name="A person cannot be a parent of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Elternteil von sich selbst oder ihren Nachkommen sein.</value></data>
   <data name="A person cannot marry themselves." xml:space="preserve"><value>Eine Person kann nicht mit sich selbst verheiratet sein.</value></data>
+  <data name="A selected child already has a father." xml:space="preserve"><value>Ein gewähltes Kind hat bereits einen Vater.</value></data>
+  <data name="A selected child already has a mother." xml:space="preserve"><value>Ein gewähltes Kind hat bereits eine Mutter.</value></data>
+  <data name="A selected child no longer exists." xml:space="preserve"><value>Ein gewähltes Kind existiert nicht mehr.</value></data>
   <data name="A selected parent no longer exists." xml:space="preserve"><value>Ein gewählter Elternteil existiert nicht mehr.</value></data>
   <data name="Add a new person as spouse" xml:space="preserve"><value>Neue Person als Ehepartner anlegen</value></data>
   <data name="Add the first person" xml:space="preserve"><value>Erste Person anlegen</value></data>
@@ -23,6 +29,7 @@
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Children" xml:space="preserve"><value>Kinder</value></data>
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
+  <data name="Date and place of a marriage can be added on the person's page after saving." xml:space="preserve"><value>Datum und Ort einer Ehe kannst du nach dem Speichern auf der Seite der Person ergänzen.</value></data>
   <data name="Date of birth" xml:space="preserve"><value>Geburtsdatum</value></data>
   <data name="Date of death" xml:space="preserve"><value>Sterbedatum</value></data>
   <data name="Date of divorce" xml:space="preserve"><value>Scheidungsdatum</value></data>
@@ -67,7 +74,9 @@
   <data name="New: {0}" xml:space="preserve"><value>Neu: {0}</value></data>
   <data name="No" xml:space="preserve"><value>Nein</value></data>
   <data name="No ancestors recorded yet. Add a father or mother in the family tree above." xml:space="preserve"><value>Noch keine Ahnen erfasst. Lege oben im Stammbaum Vater oder Mutter an.</value></data>
+  <data name="No children recorded." xml:space="preserve"><value>Keine Kinder erfasst.</value></data>
   <data name="No people yet." xml:space="preserve"><value>Noch keine Personen erfasst.</value></data>
+  <data name="No spouses recorded." xml:space="preserve"><value>Keine Ehepartner erfasst.</value></data>
   <data name="No." xml:space="preserve"><value>Nr.</value></data>
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
@@ -82,6 +91,7 @@
   <data name="Please choose both spouses." xml:space="preserve"><value>Bitte beide Ehepartner auswählen.</value></data>
   <data name="Please enter a first name." xml:space="preserve"><value>Bitte einen Vornamen angeben.</value></data>
   <data name="Please retry or reload the page." xml:space="preserve"><value>Bitte erneut versuchen oder die Seite neu laden.</value></data>
+  <data name="Please set the sex to male or female before adding children." xml:space="preserve"><value>Bitte vor dem Hinzufügen von Kindern das Geschlecht auf männlich oder weiblich setzen.</value></data>
   <data name="Please type the new last name, or choose one from the list." xml:space="preserve"><value>Bitte den neuen Nachnamen eingeben oder einen aus der Liste wählen.</value></data>
   <data name="Really delete? Children will lose their link to this person." xml:space="preserve"><value>Wirklich löschen? Kinder verlieren dabei die Verknüpfung zu dieser Person.</value></data>
   <data name="Really remove this marriage? Both people are kept." xml:space="preserve"><value>Diese Ehe wirklich entfernen? Beide Personen bleiben erhalten.</value></data>
@@ -89,11 +99,14 @@
   <data name="Rejoining the server…" xml:space="preserve"><value>Verbindung zum Server wird wiederhergestellt …</value></data>
   <data name="Relationship" xml:space="preserve"><value>Beziehung</value></data>
   <data name="Reload" xml:space="preserve"><value>Neu laden</value></data>
+  <data name="Remove" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Remove marriage" xml:space="preserve"><value>Ehe entfernen</value></data>
+  <data name="Remove {0}" xml:space="preserve"><value>{0} entfernen</value></data>
   <data name="Resume" xml:space="preserve"><value>Fortsetzen</value></data>
   <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="Search by name or place …" xml:space="preserve"><value>Suchen nach Name oder Ort …</value></data>
+  <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Wähle als Geschlecht männlich oder weiblich, um Kinder hinzuzufügen.</value></data>
   <data name="Sex" xml:space="preserve"><value>Geschlecht</value></data>
   <data name="Show everyone connected to the first person entered" xml:space="preserve"><value>Alle anzeigen, die mit der zuerst erfassten Person verbunden sind</value></data>
   <data name="Show everyone connected to {0}" xml:space="preserve"><value>Alle anzeigen, die mit {0} verbunden sind</value></data>
@@ -116,10 +129,8 @@
   <data name="Will be added as the spouse of" xml:space="preserve"><value>Wird eingetragen als Ehepartner von</value></data>
   <data name="Yes, delete" xml:space="preserve"><value>Ja, löschen</value></data>
   <data name="Yes, remove" xml:space="preserve"><value>Ja, entfernen</value></data>
-  <data name="divorced" xml:space="preserve"><value>geschieden</value></data>
   <data name="divorced {0}" xml:space="preserve"><value>geschieden {0}</value></data>
   <data name="e.g. 12 Mar 1850 or about 1850" xml:space="preserve"><value>z. B. 12.03.1850 oder um 1850</value></data>
-  <data name="edit" xml:space="preserve"><value>bearbeiten</value></data>
   <data name="female" xml:space="preserve"><value>weiblich</value></data>
   <data name="male" xml:space="preserve"><value>männlich</value></data>
   <data name="married to" xml:space="preserve"><value>verheiratet mit</value></data>

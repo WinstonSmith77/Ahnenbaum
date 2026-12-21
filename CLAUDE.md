@@ -22,6 +22,8 @@ Shows all ancestors of a person (see README.md).
   Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce); it is deleted together with either spouse.
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
+- The person form has Spouses and Children boxes (`Components/PeoplePicker.razor`), applied on save by
+  `PersonService.SetSpousesAsync` / `SetChildrenAsync`; a new child gets the person as father or mother by their sex.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
