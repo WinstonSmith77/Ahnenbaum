@@ -1,0 +1,14 @@
+@* Zoom buttons for a tree, handled by wwwroot/zoom.js; the level shown in the middle comes from CSS (app.css). *@
+
+<span class="zoom no-print" data-zoom-kind="@Kind">
+    <button type="button" class="button" data-zoom="out" title="@L["Zoom out (Ctrl + mouse wheel)"]" aria-label="@L["Zoom out (Ctrl + mouse wheel)"]">−</button>
+    <button type="button" class="button zoom-level" data-zoom="reset" title="@L["Reset zoom to 100%"]" aria-label="@L["Reset zoom to 100%"]"></button>
+    <button type="button" class="button" data-zoom="in" title="@L["Zoom in (Ctrl + mouse wheel)"]" aria-label="@L["Zoom in (Ctrl + mouse wheel)"]">+</button>
+    <button type="button" class="button" data-zoom="fit"
+            title="@(Kind == "family" ? L["Fit the whole family into the window"] : L["Fit the whole tree into the window"])">@L["Fit"]</button>
+</span>
+
+@code {
+    /// <summary>"family" for the family view, "tree" for the ancestor chart; each keeps its own level.</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+}

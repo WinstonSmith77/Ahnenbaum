@@ -56,14 +56,17 @@ else
     <section>
         <div class="title-row">
             <h2>@L["Family tree"]</h2>
-            <label class="muted">@L["Generations"]
-                <select @bind="generations">
-                    @for (var g = 2; g <= 6; g++)
-                    {
-                        <option value="@g">@g</option>
-                    }
-                </select>
-            </label>
+            <div class="actions">
+                <label class="muted">@L["Generations"]
+                    <select @bind="generations">
+                        @for (var g = 2; g <= 6; g++)
+                        {
+                            <option value="@g">@g</option>
+                        }
+                    </select>
+                </label>
+                <ZoomControls Kind="tree" />
+            </div>
         </div>
         <AncestorChart Ancestors="ancestors" Generations="generations" People="everyone" Marriages="allMarriages" />
     </section>

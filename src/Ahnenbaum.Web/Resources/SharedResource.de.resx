@@ -62,6 +62,9 @@
   <data name="Father" xml:space="preserve"><value>Vater</value></data>
   <data name="Father and mother cannot be the same person." xml:space="preserve"><value>Vater und Mutter können nicht dieselbe Person sein.</value></data>
   <data name="First name" xml:space="preserve"><value>Vorname</value></data>
+  <data name="Fit" xml:space="preserve"><value>Einpassen</value></data>
+  <data name="Fit the whole family into the window" xml:space="preserve"><value>Die ganze Familie ins Fenster einpassen</value></data>
+  <data name="Fit the whole tree into the window" xml:space="preserve"><value>Den ganzen Stammbaum ins Fenster einpassen</value></data>
   <data name="Generation {0}" xml:space="preserve"><value>Generation {0}</value></data>
   <data name="Generations" xml:space="preserve"><value>Generationen</value></data>
   <data name="Grandfather" xml:space="preserve"><value>Großvater</value></data>
@@ -131,6 +134,7 @@
   <data name="Remove {0}" xml:space="preserve"><value>{0} entfernen</value></data>
   <data name="Replace all data" xml:space="preserve"><value>Alle Daten ersetzen</value></data>
   <data name="Replace all data with a JSON file exported before" xml:space="preserve"><value>Alle Daten durch eine früher exportierte JSON-Datei ersetzen</value></data>
+  <data name="Reset zoom to 100%" xml:space="preserve"><value>Zoom auf 100 % zurücksetzen</value></data>
   <data name="Resume" xml:space="preserve"><value>Fortsetzen</value></data>
   <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
@@ -170,6 +174,8 @@
   <data name="Yes, delete" xml:space="preserve"><value>Ja, löschen</value></data>
   <data name="Yes, remove" xml:space="preserve"><value>Ja, entfernen</value></data>
   <data name="You have unsaved changes. Leave this page without saving?" xml:space="preserve"><value>Es gibt ungespeicherte Änderungen. Diese Seite ohne Speichern verlassen?</value></data>
+  <data name="Zoom in (Ctrl + mouse wheel)" xml:space="preserve"><value>Vergrößern (Strg + Mausrad)</value></data>
+  <data name="Zoom out (Ctrl + mouse wheel)" xml:space="preserve"><value>Verkleinern (Strg + Mausrad)</value></data>
   <data name="about {0}" xml:space="preserve"><value>um {0}</value></data>
   <data name="after {0}" xml:space="preserve"><value>nach {0}</value></data>
   <data name="before {0}" xml:space="preserve"><value>vor {0}</value></data>

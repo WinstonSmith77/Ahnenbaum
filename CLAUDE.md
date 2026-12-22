@@ -50,6 +50,8 @@ Shows all ancestors of a person (see README.md).
   The page `/import` reads only this format, flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.db`.
   Bump `JsonTree.CurrentVersion` when the format changes.
+- Both trees zoom (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the levels are CSS variables on `<html>`
+  (`--zoom-family`, `--zoom-tree`, kept in localStorage), so re-rendering never resets them. Printing ignores the zoom.
 - In both trees hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`, as `title`).
 - In both trees (ancestor chart, family view) a double click on a person opens their edit form: cards carry `data-edit-url`,
   handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.
