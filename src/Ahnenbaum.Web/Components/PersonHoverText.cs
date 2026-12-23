@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ahnenbaum.Web.Components.Pages;
 using Ahnenbaum.Web.Data;
+using Ahnenbaum.Web.Services;
 using Microsoft.Extensions.Localization;
 
 namespace Ahnenbaum.Web.Components;
@@ -32,7 +33,7 @@ public static class PersonHoverText
         {
             if (!people.TryGetValue(m.SpouseOf(p.Id), out var spouse))
                 continue;
-            var details = MarriageText(m, L);
+            var details = MarriageText(m, L, Jubilee(m, p, spouse));
             lines.Add(details.Length > 0 ? $"⚭ {spouse.FullName} ({details})" : $"⚭ {spouse.FullName}");
         }
 
@@ -50,12 +51,17 @@ public static class PersonHoverText
         return string.Join('\n', lines);
     }
 
-    /// <summary>E.g. "married 12 March 1850 in Springfield, divorced 1860".</summary>
-    public static string MarriageText(Marriage m, IStringLocalizer L)
+    /// <summary>The highest wedding jubilee the couple reached until today, their divorce or the first death.</summary>
+    public static WeddingJubilee? Jubilee(Marriage m, Person spouse1, Person spouse2) =>
+        WeddingJubilee.Of(m, spouse1, spouse2, DateOnly.FromDateTime(DateTime.Today));
+
+    /// <summary>E.g. "married 12 March 1850 in Springfield, silver wedding after 25 years, divorced 1880".</summary>
+    public static string MarriageText(Marriage m, IStringLocalizer L, WeddingJubilee? jubilee = null)
     {
         var married = Home.DateAndPlace(m.Date, m.Place);
         var parts = new List<string>();
         if (married.Length > 0) parts.Add(L["married {0}", married]);
+        if (jubilee is not null) parts.Add(L["{0} after {1} years", L[jubilee.Name], jubilee.Years]);
         // Same word as the checkbox; resource keys ignore case, so the lower-case form is derived.
         if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate)
             ? L["Divorced"].Value.ToLower(CultureInfo.CurrentCulture)

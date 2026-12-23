@@ -59,14 +59,23 @@ else
                 </defs>
                 @foreach (var ring in layout.Rings)
                 {
+                    var jubilee = Jubilee(ring.Marriage);
                     <g class="ring @(ring.Marriage.Divorced ? "divorced" : "")" transform="translate(@Num(ring.X) @Num(ring.Y))">
-                        <title>@RingText(ring.Marriage)</title>
+                        <title>@RingText(ring.Marriage, jubilee)</title>
                         <rect class="ring-background" x="-10" y="-7" width="20" height="14" rx="7" />
                         <circle cx="-3" cy="0" r="4.5" />
                         <circle cx="3" cy="0" r="4.5" />
                         @if (ring.Marriage.Divorced)
                         {
                             <line x1="-7" y1="6" x2="7" y2="-6" />
+                        }
+                        @if (jubilee is not null)
+                        {
+                            @* Above the rings; beside them where cards or the edge would be in the way. *@
+                            <g class="jubilee @jubilee.CssClass" transform="@(ring.SideBySide ? "translate(0 -16)" : "translate(21 0)")">
+                                <rect x="-10" y="-6.5" width="20" height="13" rx="6.5" />
+                                @((MarkupString)$"<text y=\"3.5\">{jubilee.Years}</text>")
+                            </g>
                         }
                     </g>
                 }
@@ -125,10 +134,13 @@ else
 
     private static string Num(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The tooltip of the rings: e.g. "married 1878 in Springfield", and the divorce.</summary>
-    private string RingText(Marriage m)
+    private WeddingJubilee? Jubilee(Marriage m) =>
+        byId.TryGetValue(m.Person1Id, out var a) && byId.TryGetValue(m.Person2Id, out var b) ? PersonHoverText.Jubilee(m, a, b) : null;
+
+    /// <summary>The tooltip of the rings: e.g. "married 1878 in Springfield", the jubilee and the divorce.</summary>
+    private string RingText(Marriage m, WeddingJubilee? jubilee)
     {
-        var text = PersonHoverText.MarriageText(m, L);
+        var text = PersonHoverText.MarriageText(m, L, jubilee);
         return text.Length > 0 ? text : L["Married"];
     }
 

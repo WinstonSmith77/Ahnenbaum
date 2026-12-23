@@ -71,6 +71,55 @@ public static partial class GenealogyDate
         return Single(stored) ?? stored;
     }
 
+    /// <summary>
+    /// The first and last day a stored date can mean: "1850" is the whole year, "BEF 1850" has no first day,
+    /// "AFT 1850" no last one. "ABT" and "EST" count as the date they name. Unclear text gives neither.
+    /// </summary>
+    public static (DateOnly? Earliest, DateOnly? Latest) Range(string? stored)
+    {
+        if (string.IsNullOrWhiteSpace(stored))
+            return (null, null);
+
+        var between = BetweenValue().Match(stored);
+        if (between.Success)
+            return (SingleRange(between.Groups["from"].Value).Earliest, SingleRange(between.Groups["to"].Value).Latest);
+
+        var qualified = QualifiedValue().Match(stored);
+        if (!qualified.Success)
+            return SingleRange(stored);
+
+        var (first, last) = SingleRange(qualified.Groups["date"].Value);
+        return qualified.Groups["keyword"].Value switch
+        {
+            "BEF" => (null, first?.AddDays(-1)),
+            "AFT" => (last?.AddDays(1), null),
+            _ => (first, last),
+        };
+    }
+
+    private static (DateOnly? Earliest, DateOnly? Latest) SingleRange(string value)
+    {
+        var match = SingleValue().Match(value);
+        if (!match.Success)
+            return (null, null);
+
+        var year = int.Parse(match.Groups["year"].Value, CultureInfo.InvariantCulture);
+        if (year == 0)
+            return (null, null);
+        if (!match.Groups["month"].Success)
+            return (new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
+
+        var month = Array.IndexOf(MonthCodes, match.Groups["month"].Value) + 1;
+        var days = DateTime.DaysInMonth(year, month);
+        if (!match.Groups["day"].Success)
+            return (new DateOnly(year, month, 1), new DateOnly(year, month, days));
+
+        var day = int.Parse(match.Groups["day"].Value, CultureInfo.InvariantCulture);
+        if (day < 1 || day > days)
+            return (null, null);
+        return (new DateOnly(year, month, day), new DateOnly(year, month, day));
+    }
+
     private static string? Single(string value)
     {
         var match = SingleValue().Match(value);

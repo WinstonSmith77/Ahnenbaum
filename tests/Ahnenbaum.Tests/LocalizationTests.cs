@@ -53,6 +53,7 @@ public partial class LocalizationTests
             .Concat(Enumerable.Range(1, 30).Select(n => Ahnenbaum.Web.Services.Pedigree.Relationship(n)).Where(r => !r.Contains('×')))
             .Append("Please enter a first name.")
             .Concat(Ahnenbaum.Web.Data.GenealogyDate.TextKeys)
+            .Concat(Ahnenbaum.Web.Services.WeddingJubilee.All.Select(j => j.Name)).Append("{0} after {1} years")
             .Concat(["Date of birth", "Date of death", "Date of marriage", "Date of divorce"])
             .Distinct();
 

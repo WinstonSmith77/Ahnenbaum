@@ -27,9 +27,11 @@ else
             <dd>
                 @foreach (var spouse in spouses)
                 {
+                    var jubilee = PersonHoverText.Jubilee(spouse.Marriage, person, spouse.Person);
                     <div class="spouse">
                         <a href="person/@spouse.Person.Id">@spouse.Person.FullName</a>
-                        @if (MarriageText(spouse.Marriage) is { Length: > 0 } text) { <span class="muted"> · @text</span> }
+                        @if (PersonHoverText.MarriageText(spouse.Marriage, L, jubilee) is { Length: > 0 } text) { <span class="muted"> · @text</span> }
+                        @if (jubilee is not null) { <span class="jubilee @jubilee.CssClass" aria-hidden="true">@jubilee.Years</span> }
                         <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">@L["Edit marriage"]</a>
                     </div>
                 }
@@ -128,8 +130,6 @@ else
         allMarriages = person is null ? [] : await People.GetAllMarriagesAsync();
         loaded = true;
     }
-
-    private string MarriageText(Marriage m) => PersonHoverText.MarriageText(m, L);
 
     /// <summary>The relationship in the current language; beyond the great-great-grandparents it is counted, e.g. "3× great-grandfather".</summary>
     private string Relationship(long number)

@@ -180,18 +180,27 @@
   <data name="after {0}" xml:space="preserve"><value>nach {0}</value></data>
   <data name="before {0}" xml:space="preserve"><value>vor {0}</value></data>
   <data name="between {0} and {1}" xml:space="preserve"><value>zwischen {0} und {1}</value></data>
+  <data name="blue sapphire wedding" xml:space="preserve"><value>Eiserne Hochzeit</value></data>
+  <data name="crown jewel wedding" xml:space="preserve"><value>Kronjuwelenhochzeit</value></data>
+  <data name="diamond wedding" xml:space="preserve"><value>Diamantene Hochzeit</value></data>
   <data name="divorced {0}" xml:space="preserve"><value>geschieden {0}</value></data>
   <data name="e.g. 12 Mar 1850 or about 1850" xml:space="preserve"><value>z. B. 12.03.1850 oder um 1850</value></data>
   <data name="estimated {0}" xml:space="preserve"><value>geschätzt {0}</value></data>
   <data name="female" xml:space="preserve"><value>weiblich</value></data>
+  <data name="golden wedding" xml:space="preserve"><value>Goldene Hochzeit</value></data>
   <data name="male" xml:space="preserve"><value>männlich</value></data>
   <data name="married to" xml:space="preserve"><value>verheiratet mit</value></data>
   <data name="married {0}" xml:space="preserve"><value>verheiratet {0}</value></data>
   <data name="new" xml:space="preserve"><value>neu</value></data>
   <data name="née {0}" xml:space="preserve"><value>geb. {0}</value></data>
+  <data name="pearl wedding" xml:space="preserve"><value>Perlenhochzeit</value></data>
+  <data name="platinum wedding" xml:space="preserve"><value>Gnadenhochzeit</value></data>
+  <data name="ruby wedding" xml:space="preserve"><value>Rubinhochzeit</value></data>
   <data name="seconds." xml:space="preserve"><value>Sekunden.</value></data>
+  <data name="silver wedding" xml:space="preserve"><value>Silberhochzeit</value></data>
   <data name="unknown" xml:space="preserve"><value>unbekannt</value></data>
   <data name="{0} across {1}, numbered by the Ahnentafel system (father = 2·n, mother = 2·n+1)." xml:space="preserve"><value>{0} über {1}, nummeriert nach Kekulé (Vater = 2·n, Mutter = 2·n+1).</value></data>
+  <data name="{0} after {1} years" xml:space="preserve"><value>{0} nach {1} Jahren</value></data>
   <data name="{0} entries" xml:space="preserve"><value>{0} Einträge</value></data>
   <data name="{0} entry" xml:space="preserve"><value>{0} Eintrag</value></data>
   <data name="{0} generation" xml:space="preserve"><value>{0} Generation</value></data>

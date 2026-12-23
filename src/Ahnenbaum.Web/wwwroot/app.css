@@ -153,6 +153,23 @@ input, select, textarea {
 .graph .gold-dark { stop-color: var(--gold-dark); }
 .graph .ring-background { fill: var(--surface); stroke: none; }
 .graph .ring.divorced circle, .graph .ring.divorced line { stroke: var(--muted); }
+/* The highest wedding jubilee, a small badge at the rings and on the person page. */
+.jubilee { --badge: var(--gold); --badge-text: #2b2a27; }
+.jubilee.silver { --badge: #c3c8cd; }
+.jubilee.pearl { --badge: #f3e9dc; }
+.jubilee.ruby { --badge: #b0183a; --badge-text: #fff; }
+.jubilee.golden { --badge: #f0c84a; }
+.jubilee.diamond { --badge: #cdeefa; }
+.jubilee.sapphire { --badge: #2c4f9e; --badge-text: #fff; }
+.jubilee.platinum { --badge: #e3e6ea; }
+.jubilee.crown { --badge: #6a3d9a; --badge-text: #fff; }
+span.jubilee {
+    display: inline-block; margin-left: .4rem; padding: 0 .45rem; border-radius: 1rem; font-size: .75rem; font-weight: 700;
+    background: var(--badge); color: var(--badge-text); border: 1px solid rgba(0,0,0,.25);
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.graph .jubilee rect { fill: var(--badge); stroke: rgba(0,0,0,.35); stroke-width: .75; }
+.graph .jubilee text { fill: var(--badge-text); font-size: 9.5px; font-weight: 700; text-anchor: middle; }
 .graph { min-height: 190px; }
 .graph-card { position: absolute; justify-content: center; }
 .graph-card .text { display: flex; flex-direction: column; min-width: 0; }

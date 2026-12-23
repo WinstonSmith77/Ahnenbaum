@@ -9,8 +9,8 @@ public record GraphCard(Person Person, int Generation, double X, double Y);
 /// <summary>A line of the family graph as an SVG path.</summary>
 public record GraphLine(string Path, bool IsSpouse, bool Dashed);
 
-/// <summary>The marriage rings drawn on a spouse line; X and Y are their centre.</summary>
-public record GraphRing(Marriage Marriage, double X, double Y);
+/// <summary>The marriage rings drawn on a spouse line; X and Y are their centre. <paramref name="SideBySide"/>: in the gap between two neighbouring cards.</summary>
+public record GraphRing(Marriage Marriage, double X, double Y, bool SideBySide);
 
 public record FamilyGraphLayout(
     IReadOnlyList<GraphCard> Cards, IReadOnlyList<GraphLine> Lines, IReadOnlyList<GraphRing> Rings, double Width, double Height)
@@ -145,7 +145,7 @@ public static class FamilyGraph
         {
             var (path, ringX, ringY) = SpousePath(m.Person1Id, m.Person2Id);
             lines.Add(new GraphLine(path, true, m.Divorced));
-            rings.Add(new GraphRing(m, ringX, ringY));
+            rings.Add(new GraphRing(m, ringX, ringY, Adjacent(m.Person1Id, m.Person2Id)));
         }
 
         // Children drawn as a family: below their parents' row, from the middle of the couple (or the single parent).
