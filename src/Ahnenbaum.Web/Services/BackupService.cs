@@ -30,12 +30,17 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             await using (var db = await factory.CreateDbContextAsync())
             {
                 if (!DatabaseMigrator.CopyTo(db, copy))
+                {
                     throw new InvalidOperationException("The database is not stored in a file.");
+                }
             }
 
             using var zip = new MemoryStream();
             await using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
+            {
                 await archive.CreateEntryFromFileAsync(copy, "ahnenbaum.db", CompressionLevel.Optimal);
+            }
+
             return zip.ToArray();
         }
         finally
@@ -51,7 +56,9 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     public async Task<string?> CopyToOneDriveAsync()
     {
         if (FindOneDrive() is not { } folder)
+        {
             return null;
+        }
 
         var path = Path.Combine(folder, OneDriveFileName);
         // Written next to it first, so that a failure never destroys the last backup. OneDrive does not sync .tmp files.
@@ -93,10 +100,15 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     private async Task<(BackupInfo? Backup, string? Error)> OpenOneDriveBackupAsync(Action<FamilyTreeDbContext, FamilyTreeDbContext> use)
     {
         if (FindOneDrive() is not { } oneDrive)
+        {
             return (null, "No OneDrive folder was found on this computer.");
+        }
+
         var path = Path.Combine(oneDrive, OneDriveFileName);
         if (!File.Exists(path))
+        {
             return (null, "There is no backup in the OneDrive folder yet.");
+        }
 
         var folder = Directory.CreateTempSubdirectory("ahnenbaum-");
         try
@@ -110,16 +122,24 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                 await using (var archive = await ZipFile.OpenReadAsync(path))
                 {
                     if (archive.GetEntry("ahnenbaum.db") is not { } entry)
+                    {
                         return (null, "The backup is damaged or not from Ahnenbaum.");
+                    }
+
                     await entry.ExtractToFileAsync(copy);
                 }
 
                 var check = await backup.Database.SqlQueryRaw<string>("SELECT integrity_check AS Value FROM pragma_integrity_check").ToListAsync();
                 var applied = (await backup.Database.GetAppliedMigrationsAsync()).ToList();
                 if (check is not ["ok"] || applied.Count == 0)
+                {
                     return (null, "The backup is damaged or not from Ahnenbaum.");
+                }
+
                 if (applied.Except(backup.Database.GetMigrations()).Any())
+                {
                     return (null, "The backup was made by a newer version of Ahnenbaum. Please update the app first.");
+                }
 
                 DatabaseMigrator.Migrate(backup);
                 info = new BackupInfo(path, File.GetLastWriteTime(path),
@@ -150,7 +170,9 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     public string? FindOneDrive()
     {
         if (configuration["Backup:OneDrivePath"] is { } configured)
+        {
             return Directory.Exists(configured) ? configured : null;
+        }
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var cloudStorage = Path.Combine(home, "Library", "CloudStorage");

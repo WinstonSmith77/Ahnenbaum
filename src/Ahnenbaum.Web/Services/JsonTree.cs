@@ -81,12 +81,25 @@ public static class JsonTree
         void Number(int id)
         {
             if (!order.Add(id))
+            {
                 return;
+            }
+
             if (needsKey.Contains(id))
+            {
                 keys[id] = keys.Count + 1;
+            }
+
             var p = people[id];
-            if (p.FatherId is int f) Number(f);
-            if (p.MotherId is int m) Number(m);
+            if (p.FatherId is int f)
+            {
+                Number(f);
+            }
+
+            if (p.MotherId is int m)
+            {
+                Number(m);
+            }
         }
         top.ForEach(Number);
 
@@ -94,7 +107,9 @@ public static class JsonTree
         Node Build(int id)
         {
             if (!written.Add(id))
+            {
                 return new Node { Ref = keys[id] };
+            }
 
             var p = people[id];
             return new Node
@@ -141,11 +156,19 @@ public static class JsonTree
         }
 
         if (file is null || file.Format != FormatName)
+        {
             return (null, "This file is not an Ahnenbaum JSON dump.");
+        }
+
         if (file.Version > CurrentVersion)
+        {
             return (null, "This file was made by a newer version of Ahnenbaum.");
+        }
+
         if (file.Version < CurrentVersion)
+        {
             return (null, "This file has an older format that can no longer be imported.");
+        }
 
         var dump = FromFile(file);
         return dump is null ? (null, "The file contains invalid data and was not imported.") : (dump, null);
@@ -163,7 +186,9 @@ public static class JsonTree
     public static JsonDump? FromFile(TreeFile file)
     {
         if (file.People is null)
+        {
             return null;
+        }
 
         var nameIds = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var lastNames = new List<DumpLastName>();
@@ -175,7 +200,10 @@ public static class JsonTree
         int? NameId(string? name)
         {
             if (name is null)
+            {
                 return null;
+            }
+
             var trimmed = name.Trim();
             if (!nameIds.TryGetValue(trimmed, out var id))
             {
@@ -189,12 +217,16 @@ public static class JsonTree
         Link? Visit(Node node)
         {
             if (node.Ref is int reference)
+            {
                 return node.Key is null && node.FirstName is null && node.Father is null && node.Mother is null
                     ? new Link(null, reference) : null;
+            }
 
             var id = people.Count + 1;
             if (node.Key is int key && !idByKey.TryAdd(key, id))
+            {
                 return null;
+            }
             // Reserve the place (and the id) before the parents, so that names keep the order of the file.
             people.Add(default);
             var lastName = NameId(node.LastName);
@@ -203,7 +235,9 @@ public static class JsonTree
             Link? father = null, mother = null;
             if (node.Father is not null && (father = Visit(node.Father)) is null
                 || node.Mother is not null && (mother = Visit(node.Mother)) is null)
+            {
                 return null;
+            }
 
             people[id - 1] = (new DumpPerson(
                 id, node.FirstName ?? "", lastName, birthName, node.Sex ?? Sex.Unknown,
@@ -212,17 +246,25 @@ public static class JsonTree
             foreach (var m in node.Marriages ?? [])
             {
                 if (m is null)
+                {
                     return null;
+                }
+
                 marriages.Add((id, m.Spouse, m));
             }
             if (node.Photo is not null)
+            {
                 photos.Add(new DumpPhoto(id, node.Photo.UpdatedAt, node.Photo.Data));
+            }
+
             return new Link(id, null);
         }
 
         // At the top only people in full: a pointer there would add nothing.
         if (file.People.Any(n => n is null || n.Ref is not null || Visit(n) is null))
+        {
             return null;
+        }
 
         int? Resolve(Link? link) => link switch
         {
@@ -237,7 +279,10 @@ public static class JsonTree
         {
             var (f, m) = (Resolve(father), Resolve(mother));
             if (f == 0 || m == 0)
+            {
                 return null;
+            }
+
             flatPeople.Add(person with { FatherId = f, MotherId = m });
         }
 
@@ -245,7 +290,10 @@ public static class JsonTree
         foreach (var (person1Id, spouseKey, m) in marriages)
         {
             if (!idByKey.TryGetValue(spouseKey, out var spouseId))
+            {
                 return null;
+            }
+
             flatMarriages.Add(new DumpMarriage(flatMarriages.Count + 1, person1Id, spouseId, m.Date, m.Place, m.Divorced, m.DivorceDate));
         }
 

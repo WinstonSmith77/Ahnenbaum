@@ -45,7 +45,9 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     {
         var all = await GetAllAsync();
         if (personId is not int id)
+        {
             return all;
+        }
 
         var excluded = Pedigree.Descendants(all, id);
         excluded.Add(id);
@@ -57,22 +59,34 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     {
         var error = await CheckParentsAsync(person);
         if (error is not null)
+        {
             return error;
+        }
 
         await using var db = await dbFactory.CreateDbContextAsync();
         var data = Copy(person);
         var stored = person.Id == 0 ? null : await db.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == person.Id);
         if (!CheckDate(data.BirthDate, stored?.BirthDate, out var birth))
+        {
             return "Please check the date of birth. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+        }
+
         if (!CheckDate(data.DeathDate, stored?.DeathDate, out var death))
+        {
             return "Please check the date of death. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+        }
+
         data.BirthDate = birth;
         data.DeathDate = death;
 
         if (person.Id == 0)
+        {
             db.People.Add(data);
+        }
         else
+        {
             db.People.Update(data);
+        }
 
         await db.SaveChangesAsync();
         person.Id = data.Id;
@@ -129,15 +143,26 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         }
 
         if (!IsJpeg(jpeg))
+        {
             return "Please choose a JPEG image.";
+        }
+
         if (jpeg.Length > MaxPhotoBytes)
+        {
             return "The photo is too large (at most 5 MB).";
+        }
+
         if (!await db.People.AnyAsync(p => p.Id == personId))
+        {
             return "This person does not exist.";
+        }
 
         var photo = await db.Photos.FirstOrDefaultAsync(p => p.PersonId == personId);
         if (photo is null)
+        {
             db.Photos.Add(photo = new PersonPhoto { PersonId = personId });
+        }
+
         photo.Data = jpeg;
         photo.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
@@ -149,7 +174,9 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     {
         var all = await GetAllAsync();
         if (personId is not int id)
+        {
             return all;
+        }
 
         var ancestors = Pedigree.Build(all.ToDictionary(p => p.Id), id).Select(a => a.Person.Id).ToHashSet();
         return all.Where(p => !ancestors.Contains(p.Id)).ToList();
@@ -168,14 +195,25 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         var removed = current.Where(id => !childIds.Contains(id)).ToList();
 
         if (added.Count > 0 && sex == Sex.Unknown)
+        {
             return "Please set the sex to male or female before adding children.";
+        }
+
         if (added.Any(id => !all.ContainsKey(id)))
+        {
             return "A selected child no longer exists.";
+        }
+
         var ancestors = Pedigree.Build(all, personId).Select(a => a.Person.Id).ToHashSet();
         if (added.Any(ancestors.Contains))
+        {
             return "A person cannot be a child of themselves or of their descendants.";
+        }
+
         if (added.Any(id => (sex == Sex.Male ? all[id].FatherId : all[id].MotherId) is not null))
+        {
             return sex == Sex.Male ? "A selected child already has a father." : "A selected child already has a mother.";
+        }
 
         await using var db = await dbFactory.CreateDbContextAsync();
         var changed = added.Concat(removed).ToList();
@@ -183,12 +221,27 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         {
             if (added.Contains(child.Id))
             {
-                if (sex == Sex.Male) child.FatherId = personId; else child.MotherId = personId;
+                if (sex == Sex.Male)
+                {
+                    child.FatherId = personId;
+                }
+                else
+                {
+                    child.MotherId = personId;
+                }
+
                 continue;
             }
 
-            if (child.FatherId == personId) child.FatherId = null;
-            if (child.MotherId == personId) child.MotherId = null;
+            if (child.FatherId == personId)
+            {
+                child.FatherId = null;
+            }
+
+            if (child.MotherId == personId)
+            {
+                child.MotherId = null;
+            }
         }
 
         await db.SaveChangesAsync();
@@ -202,14 +255,18 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task<string?> SetSpousesAsync(int personId, IReadOnlyCollection<int> spouseIds)
     {
         if (spouseIds.Contains(personId))
+        {
             return "A person cannot marry themselves.";
+        }
 
         await using var db = await dbFactory.CreateDbContextAsync();
         var marriages = await db.Marriages.Where(m => m.Person1Id == personId || m.Person2Id == personId).ToListAsync();
         var current = marriages.Select(m => m.SpouseOf(personId)).ToHashSet();
         var added = spouseIds.Where(id => !current.Contains(id)).Distinct().ToList();
         if (await db.People.CountAsync(p => added.Contains(p.Id)) != added.Count)
+        {
             return "Please choose both spouses.";
+        }
 
         db.Marriages.RemoveRange(marriages.Where(m => !spouseIds.Contains(m.SpouseOf(personId))));
         db.Marriages.AddRange(added.Select(id => new Marriage { Person1Id = personId, Person2Id = id }));
@@ -228,14 +285,18 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     {
         name = NullIfBlank(name);
         if (name is null)
+        {
             return null;
+        }
 
         // Collapse inner whitespace, so that "van  der Berg" and "van der Berg" are the same name.
         name = string.Join(' ', name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         await using var db = await dbFactory.CreateDbContextAsync();
         var existing = await db.LastNames.FirstOrDefaultAsync(n => n.Name == name);
         if (existing is not null)
+        {
             return existing.Id;
+        }
 
         var added = new LastName { Name = name };
         db.LastNames.Add(added);
@@ -282,18 +343,24 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task<string?> SaveMarriageAsync(Marriage marriage)
     {
         if (marriage.Person1Id == marriage.Person2Id)
+        {
             return "A person cannot marry themselves.";
+        }
 
         await using var db = await dbFactory.CreateDbContextAsync();
         var existing = await db.People.CountAsync(p => p.Id == marriage.Person1Id || p.Id == marriage.Person2Id);
         if (existing != 2)
+        {
             return "Please choose both spouses.";
+        }
 
         var duplicate = await db.Marriages.AnyAsync(m => m.Id != marriage.Id &&
             (m.Person1Id == marriage.Person1Id && m.Person2Id == marriage.Person2Id ||
              m.Person1Id == marriage.Person2Id && m.Person2Id == marriage.Person1Id));
         if (duplicate)
+        {
             return "These two people are already recorded as spouses.";
+        }
 
         var data = new Marriage
         {
@@ -307,16 +374,26 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         };
         var stored = data.Id == 0 ? null : await db.Marriages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == data.Id);
         if (!CheckDate(data.Date, stored?.Date, out var date))
+        {
             return "Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+        }
+
         if (!CheckDate(data.DivorceDate, stored?.DivorceDate, out var divorce))
+        {
             return "Please check the date of divorce. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
+        }
+
         data.Date = date;
         data.DivorceDate = divorce;
 
         if (data.Id == 0)
+        {
             db.Marriages.Add(data);
+        }
         else
+        {
             db.Marriages.Update(data);
+        }
 
         await db.SaveChangesAsync();
         marriage.Id = data.Id;
@@ -332,21 +409,30 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     private async Task<string?> CheckParentsAsync(Person person)
     {
         if (person.FatherId is null && person.MotherId is null)
+        {
             return null;
+        }
+
         if (person.FatherId is not null && person.FatherId == person.MotherId)
+        {
             return "Father and mother cannot be the same person.";
+        }
 
         var all = await GetAllAsync();
         var ids = all.Select(p => p.Id).ToHashSet();
         if (person.FatherId is int f && !ids.Contains(f) || person.MotherId is int m && !ids.Contains(m))
+        {
             return "A selected parent no longer exists.";
+        }
 
         if (person.Id != 0)
         {
             var forbidden = Pedigree.Descendants(all, person.Id);
             forbidden.Add(person.Id);
             if (person.FatherId is int father && forbidden.Contains(father) || person.MotherId is int mother && forbidden.Contains(mother))
+            {
                 return "A person cannot be a parent of themselves or of their descendants.";
+            }
         }
 
         return null;
@@ -359,7 +445,10 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     private static bool CheckDate(string? text, string? stored, out string? value)
     {
         if (GenealogyDate.TryNormalize(text, out value))
+        {
             return true;
+        }
+
         return value == stored;
     }
 
@@ -370,16 +459,30 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         var people = await GetAllAsync();
         foreach (var p in people)
         {
-            if (!GenealogyDate.IsValid(p.BirthDate)) result.Add(new(p.FullName, "Date of birth", p.BirthDate!, $"person/{p.Id}/edit"));
-            if (!GenealogyDate.IsValid(p.DeathDate)) result.Add(new(p.FullName, "Date of death", p.DeathDate!, $"person/{p.Id}/edit"));
+            if (!GenealogyDate.IsValid(p.BirthDate))
+            {
+                result.Add(new(p.FullName, "Date of birth", p.BirthDate!, $"person/{p.Id}/edit"));
+            }
+
+            if (!GenealogyDate.IsValid(p.DeathDate))
+            {
+                result.Add(new(p.FullName, "Date of death", p.DeathDate!, $"person/{p.Id}/edit"));
+            }
         }
 
         var names = people.ToDictionary(p => p.Id, p => p.FullName);
         foreach (var m in await GetAllMarriagesAsync())
         {
             var couple = $"{names.GetValueOrDefault(m.Person1Id)} & {names.GetValueOrDefault(m.Person2Id)}";
-            if (!GenealogyDate.IsValid(m.Date)) result.Add(new(couple, "Date of marriage", m.Date!, $"marriage/{m.Id}/edit?personId={m.Person1Id}"));
-            if (!GenealogyDate.IsValid(m.DivorceDate)) result.Add(new(couple, "Date of divorce", m.DivorceDate!, $"marriage/{m.Id}/edit?personId={m.Person1Id}"));
+            if (!GenealogyDate.IsValid(m.Date))
+            {
+                result.Add(new(couple, "Date of marriage", m.Date!, $"marriage/{m.Id}/edit?personId={m.Person1Id}"));
+            }
+
+            if (!GenealogyDate.IsValid(m.DivorceDate))
+            {
+                result.Add(new(couple, "Date of divorce", m.DivorceDate!, $"marriage/{m.Id}/edit?personId={m.Person1Id}"));
+            }
         }
 
         return result;

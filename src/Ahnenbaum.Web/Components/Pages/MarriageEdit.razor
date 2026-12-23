@@ -99,7 +99,10 @@ else
         {
             marriage = await People.FindMarriageAsync(id);
             if (marriage is not null && PersonId is int pid && !marriage.Involves(pid))
+            {
                 marriage = null;
+            }
+
             if (marriage is not null)
             {
                 // Shown in the reader's language; read back on save.
@@ -116,7 +119,9 @@ else
         person = personId is int p ? await People.FindAsync(p) : null;
         notFound = marriage is null || person is null;
         if (notFound)
+        {
             return;
+        }
 
         spouseId = marriage!.Id == 0 ? 0 : marriage.SpouseOf(person!.Id);
         possibleSpouses = await People.GetPossibleSpousesAsync(person!.Id, marriage.Id);
@@ -152,13 +157,19 @@ else
 
         // Keep the stored order of the two spouses; only the chosen spouse can change.
         if (marriage!.Person1Id == person!.Id)
+        {
             marriage.Person2Id = spouseId;
+        }
         else
+        {
             marriage.Person1Id = spouseId;
+        }
 
         error = await People.SaveMarriageAsync(marriage);
         if (error is null)
+        {
             Leave($"person/{person.Id}");
+        }
     }
 
     private async Task DeleteAsync()

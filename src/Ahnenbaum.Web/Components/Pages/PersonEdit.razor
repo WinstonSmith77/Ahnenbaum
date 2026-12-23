@@ -309,30 +309,55 @@ else
         // New names are added to the list first; an existing spelling is reused.
         if (newLastName is not null || newBirthName is not null)
         {
-            if (newLastName is not null) person!.LastNameId = await People.GetOrAddLastNameAsync(newLastName);
-            if (newBirthName is not null) person!.BirthNameId = await People.GetOrAddLastNameAsync(newBirthName);
+            if (newLastName is not null)
+            {
+                person!.LastNameId = await People.GetOrAddLastNameAsync(newLastName);
+            }
+
+            if (newBirthName is not null)
+            {
+                person!.BirthNameId = await People.GetOrAddLastNameAsync(newBirthName);
+            }
+
             newLastName = newBirthName = null;
             lastNames = await People.GetLastNamesAsync();
         }
 
         error = await SaveDraftsAsync();
         if (error is not null)
+        {
             return;
+        }
 
         error = await People.SaveAsync(person!);
         if (error is not null)
+        {
             return;
+        }
 
         error = await SavePhotoAsync(person!.Id);
         if (error is not null)
+        {
             return;
+        }
 
         if (Id is null && child is not null)
         {
-            if (Role == "mother") child.MotherId = person!.Id; else child.FatherId = person!.Id;
+            if (Role == "mother")
+            {
+                child.MotherId = person!.Id;
+            }
+            else
+            {
+                child.FatherId = person!.Id;
+            }
+
             error = await People.SaveAsync(child);
             if (error is not null)
+            {
                 return;
+            }
+
             Leave($"person/{child.Id}");
             return;
         }
@@ -343,7 +368,10 @@ else
             var marriage = new Marriage { Person1Id = spouseOf.Id, Person2Id = person!.Id };
             error = await People.SaveMarriageAsync(marriage);
             if (error is not null)
+            {
                 return;
+            }
+
             Leave($"marriage/{marriage.Id}/edit?personId={spouseOf.Id}");
             return;
         }
@@ -351,7 +379,9 @@ else
         error = await People.SetChildrenAsync(person!.Id, person.Sex, children.Select(c => c.Id).ToList())
             ?? await People.SetSpousesAsync(person.Id, spouses.Select(s => s.Id).ToList());
         if (error is not null)
+        {
             return;
+        }
 
         Leave($"person/{person!.Id}");
     }
@@ -426,9 +456,15 @@ else
     private async Task<string?> SavePhotoAsync(int personId)
     {
         if (newPhoto is not null)
+        {
             return await People.SetPhotoAsync(personId, newPhoto);
+        }
+
         if (removePhoto)
+        {
             return await People.SetPhotoAsync(personId, null);
+        }
+
         return null;
     }
 
@@ -474,13 +510,28 @@ else
         }
 
         int? id = int.TryParse(value, out var parsed) ? parsed : null;
-        if (father) person!.FatherId = id; else person!.MotherId = id;
+        if (father)
+        {
+            person!.FatherId = id;
+        }
+        else
+        {
+            person!.MotherId = id;
+        }
     }
 
     private void ParentAdded(NewPersonDraft d, bool father)
     {
         var draft = CreateDraft(d);
-        if (father) person!.FatherId = draft.Id; else person!.MotherId = draft.Id;
+        if (father)
+        {
+            person!.FatherId = draft.Id;
+        }
+        else
+        {
+            person!.MotherId = draft.Id;
+        }
+
         newParent = null;
         parentVersion++;
     }
@@ -496,7 +547,9 @@ else
         {
             var (draft, newLastName) = drafts[tempId];
             if (newLastName is not null)
+            {
                 draft.LastNameId = await People.GetOrAddLastNameAsync(newLastName);
+            }
 
             draft.Id = 0;
             var error = await People.SaveAsync(draft);
@@ -508,8 +561,15 @@ else
 
             // The spouse and child lists hold the same objects, so only the parent ids need replacing.
             drafts.Remove(tempId);
-            if (person.FatherId == tempId) person.FatherId = draft.Id;
-            if (person.MotherId == tempId) person.MotherId = draft.Id;
+            if (person.FatherId == tempId)
+            {
+                person.FatherId = draft.Id;
+            }
+
+            if (person.MotherId == tempId)
+            {
+                person.MotherId = draft.Id;
+            }
         }
 
         if (used.Count > 0)

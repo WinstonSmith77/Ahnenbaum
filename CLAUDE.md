@@ -69,6 +69,7 @@ Shows all ancestors of a person (see README.md).
   A build made before a commit still shows the old number.
 - All .NET analyzers and the code style rules run in every build (`Directory.Build.props`); `.editorconfig` lists the rules that are off, with the reason.
   The build has no warnings: fix new ones, or switch a rule off there only with a reason.
+  Bodies of `if`, `else`, loops and `using (…)` always get curly braces; the build checks this only in `.cs` files (IDE0011), so mind it in `.razor` files.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
 
 ## Commands

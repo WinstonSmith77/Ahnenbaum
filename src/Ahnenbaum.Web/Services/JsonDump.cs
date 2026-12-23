@@ -60,7 +60,10 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     {
         var (dump, error) = await JsonTree.ReadAsync(stream);
         if (error is not null)
+        {
             return (null, error);
+        }
+
         return dump is not null && IsValid(dump) ? (dump, null) : (null, "The file contains invalid data and was not imported.");
     }
 
@@ -72,7 +75,9 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task<string?> ImportAsync(JsonDump dump)
     {
         if (!IsValid(dump))
+        {
             throw new ArgumentException("The dump is not valid.", nameof(dump));
+        }
 
         await using var db = await dbFactory.CreateDbContextAsync();
         var backup = DatabaseMigrator.BackUp(db, $"Import-{DateTime.Now:yyyy-MM-dd-HHmmss}");
@@ -121,21 +126,30 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public static bool IsValid(JsonDump dump)
     {
         if (dump.LastNames is null || dump.People is null || dump.Marriages is null || dump.Photos is null)
+        {
             return false;
+        }
 
         if (dump.LastNames.Any(n => n is null || n.Id <= 0 || string.IsNullOrWhiteSpace(n.Name) || n.Name.Trim().Length > 200)
             || dump.LastNames.Select(n => n.Id).Distinct().Count() != dump.LastNames.Count
             || dump.LastNames.Select(n => n.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dump.LastNames.Count)
+        {
             return false;
+        }
+
         var names = dump.LastNames.Select(n => n.Id).ToHashSet();
         if (dump.People.Any(p => p is null) || dump.Marriages.Any(m => m is null) || dump.Photos.Any(p => p is null))
+        {
             return false;
+        }
 
         var people = new Dictionary<int, DumpPerson>();
         foreach (var p in dump.People)
         {
             if (p.Id <= 0 || !people.TryAdd(p.Id, p))
+            {
                 return false;
+            }
         }
 
         foreach (var p in dump.People)
@@ -149,16 +163,22 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
                 || p.FatherId is not null && p.FatherId == p.MotherId
                 || TooLong(p.BirthDate, 100) || TooLong(p.DeathDate, 100)
                 || TooLong(p.BirthPlace, 200) || TooLong(p.DeathPlace, 200))
+            {
                 return false;
+            }
         }
         if (HasCycle(people))
+        {
             return false;
+        }
 
         if (dump.Marriages.Any(m => m.Id <= 0 || m.Person1Id == m.Person2Id
                 || !people.ContainsKey(m.Person1Id) || !people.ContainsKey(m.Person2Id)
                 || TooLong(m.Date, 100) || TooLong(m.DivorceDate, 100) || TooLong(m.Place, 200))
             || dump.Marriages.Select(m => m.Id).Distinct().Count() != dump.Marriages.Count)
+        {
             return false;
+        }
 
         return dump.Photos.All(p => people.ContainsKey(p.PersonId) && p.Data is not null
                 && p.Data.Length <= PersonService.MaxPhotoBytes && PersonService.IsJpeg(p.Data))
@@ -176,12 +196,21 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         bool Visit(int id)
         {
             if (done.Contains(id))
+            {
                 return false;
+            }
+
             if (!onPath.Add(id))
+            {
                 return true;
+            }
+
             var p = people[id];
             if (p.FatherId is int f && Visit(f) || p.MotherId is int m && Visit(m))
+            {
                 return true;
+            }
+
             onPath.Remove(id);
             done.Add(id);
             return false;

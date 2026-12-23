@@ -49,7 +49,10 @@ public static class DatabaseMigrator
         string? Normalized(string? text)
         {
             if (!GenealogyDate.TryNormalize(text, out var value) || value == text)
+            {
                 return text;
+            }
+
             changes++;
             return value;
         }
@@ -63,7 +66,9 @@ public static class DatabaseMigrator
     {
         var pending = db.Database.GetPendingMigrations().ToList();
         if (pending.Count == 0 || db.Database.GetAppliedMigrations().FirstOrDefault() is null)
+        {
             return;
+        }
 
         // Named after the first migration to come: the copy is the database as it was before it.
         BackUp(db, pending[0][(pending[0].IndexOf('_') + 1)..]);
@@ -76,12 +81,16 @@ public static class DatabaseMigrator
     public static string? BackUp(FamilyTreeDbContext db, string name)
     {
         if (FileOf(db) is not { } path)
+        {
             return null;
+        }
 
         var backup = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,
             $"{Path.GetFileNameWithoutExtension(path)}.before-{name}{Path.GetExtension(path)}");
         if (File.Exists(backup))
+        {
             return backup;
+        }
 
         CopyTo(db, backup);
         return backup;
@@ -91,7 +100,9 @@ public static class DatabaseMigrator
     public static bool CopyTo(FamilyTreeDbContext db, string targetPath)
     {
         if (FileOf(db) is not { } path)
+        {
             return false;
+        }
 
         using var source = new SqliteConnection($"Data Source={path};Mode=ReadOnly;Pooling=False");
         using var target = new SqliteConnection($"Data Source={targetPath};Pooling=False");
@@ -105,7 +116,9 @@ public static class DatabaseMigrator
     {
         var (sourcePath, targetPath) = (FileOf(from), FileOf(to));
         if (sourcePath is null || targetPath is null)
+        {
             throw new InvalidOperationException("Only databases stored in files can be copied.");
+        }
 
         using var source = new SqliteConnection($"Data Source={sourcePath};Mode=ReadOnly;Pooling=False");
         using var target = new SqliteConnection($"Data Source={targetPath};Pooling=False");
@@ -143,23 +156,33 @@ public static class DatabaseMigrator
         var connection = db.Database.GetDbConnection();
         var wasClosed = connection.State != System.Data.ConnectionState.Open;
         if (wasClosed)
+        {
             connection.Open();
+        }
+
         try
         {
             var history = db.GetService<IHistoryRepository>();
             if (history.Exists() || !TableExists("People"))
+            {
                 return;
+            }
 
             var migrations = db.Database.GetMigrations().ToList();
             var applied = new List<string> { migrations.Single(m => m.EndsWith("_InitialCreate", StringComparison.Ordinal)) };
             if (TableExists("Marriages"))
+            {
                 applied.Add(migrations.Single(m => m.EndsWith("_AddMarriages", StringComparison.Ordinal)));
+            }
 
             var version = ProductInfo.GetVersion();
             using var transaction = connection.BeginTransaction();
             Execute(history.GetCreateScript());
             foreach (var id in applied)
+            {
                 Execute(history.GetInsertScript(new HistoryRow(id, version)));
+            }
+
             transaction.Commit();
 
             void Execute(string sql)
@@ -175,7 +198,9 @@ public static class DatabaseMigrator
         finally
         {
             if (wasClosed)
+            {
                 connection.Close();
+            }
         }
 
         bool TableExists(string name)

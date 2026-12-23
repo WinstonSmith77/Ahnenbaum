@@ -13,7 +13,11 @@ public sealed class PersonServiceTests : IDisposable
     {
         var options = new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options;
         var factory = new Factory(options);
-        using (var db = factory.CreateDbContext()) DatabaseMigrator.Migrate(db);
+        using (var db = factory.CreateDbContext())
+        {
+            DatabaseMigrator.Migrate(db);
+        }
+
         service = new PersonService(factory);
     }
 
@@ -211,7 +215,9 @@ public sealed class PersonServiceTests : IDisposable
     {
         var john = await Add("John");
         await using (var db = new Factory(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options).CreateDbContext())
+        {
             await db.People.Where(p => p.Id == john.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.BirthDate, "spring 1850"));
+        }
 
         var stored = (await service.FindAsync(john.Id))!;
         stored.Notes = "Farmer";

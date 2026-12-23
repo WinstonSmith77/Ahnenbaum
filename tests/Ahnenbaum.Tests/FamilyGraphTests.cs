@@ -55,14 +55,20 @@ public class FamilyGraphTests
 
         Assert.Equal(6, layout.Cards.Count);
         foreach (var person in People.Where(p => card.ContainsKey(p.Id)))
+        {
             foreach (var parent in new[] { person.FatherId, person.MotherId }.OfType<int>())
+            {
                 Assert.True(card[parent].Y < card[person.Id].Y);
+            }
+        }
 
         foreach (var row in layout.Cards.GroupBy(c => c.Y))
         {
             var xs = row.Select(c => c.X).Order().ToList();
             for (var i = 1; i < xs.Count; i++)
+            {
                 Assert.True(xs[i] - xs[i - 1] >= FamilyGraph.CardWidth);
+            }
         }
 
         Assert.All(layout.Cards, c => Assert.True(c.X >= 0 && c.X + FamilyGraph.CardWidth <= layout.Width));

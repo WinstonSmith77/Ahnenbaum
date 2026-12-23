@@ -48,9 +48,15 @@ public static class GedcomExporter
             WriteEvent(output, "BIRT", person.BirthDate, person.BirthPlace);
             WriteEvent(output, "DEAT", person.DeathDate, person.DeathPlace);
             if (familyOfChild.TryGetValue(person.Id, out var parents))
+            {
                 Line(output, 1, "FAMC", $"@F{parents.Number}@");
+            }
+
             foreach (var family in familiesOfParent[person.Id])
+            {
                 Line(output, 1, "FAMS", $"@F{family.Number}@");
+            }
+
             WriteNotes(output, person.Notes);
         }
 
@@ -58,11 +64,20 @@ public static class GedcomExporter
         {
             Line(output, 0, $"@F{family.Number}@ FAM");
             if (family.FatherId is int father)
+            {
                 Line(output, 1, "HUSB", $"@I{father}@");
+            }
+
             if (family.MotherId is int mother)
+            {
                 Line(output, 1, "WIFE", $"@I{mother}@");
+            }
+
             foreach (var child in family.Children)
+            {
                 Line(output, 1, "CHIL", $"@I{child}@");
+            }
+
             WriteMarriage(output, family.Marriage);
         }
 
@@ -98,10 +113,14 @@ public static class GedcomExporter
         foreach (var marriage in marriages.OrderBy(m => m.Id))
         {
             if (!byId.TryGetValue(marriage.Person1Id, out var first) || !byId.TryGetValue(marriage.Person2Id, out var second))
+            {
                 continue;
+            }
 
             if (first.Sex == Sex.Female || first.Sex != Sex.Male && second.Sex == Sex.Male)
+            {
                 (first, second) = (second, first);
+            }
 
             var family = families.FirstOrDefault(f => f.FatherId == first.Id && f.MotherId == second.Id && f.Marriage is null);
             if (family is null)
@@ -117,20 +136,30 @@ public static class GedcomExporter
     private static void WriteMarriage(StringBuilder output, Marriage? marriage)
     {
         if (marriage is null)
+        {
             return;
+        }
 
         // "Y" states that the event happened even though nothing more is known about it.
         if (string.IsNullOrWhiteSpace(marriage.Date) && string.IsNullOrWhiteSpace(marriage.Place))
+        {
             Line(output, 1, "MARR", "Y");
+        }
         else
+        {
             WriteEvent(output, "MARR", marriage.Date, marriage.Place);
+        }
 
         if (marriage.Divorced)
         {
             if (string.IsNullOrWhiteSpace(marriage.DivorceDate))
+            {
                 Line(output, 1, "DIV", "Y");
+            }
             else
+            {
                 WriteEvent(output, "DIV", marriage.DivorceDate, null);
+            }
         }
     }
 
@@ -165,19 +194,28 @@ public static class GedcomExporter
     private static void WriteEvent(StringBuilder output, string tag, string? date, string? place)
     {
         if (string.IsNullOrWhiteSpace(date) && string.IsNullOrWhiteSpace(place))
+        {
             return;
+        }
 
         Line(output, 1, tag);
         if (!string.IsNullOrWhiteSpace(date))
+        {
             Line(output, 2, "DATE", Text(GedcomDate.Convert(date)));
+        }
+
         if (!string.IsNullOrWhiteSpace(place))
+        {
             Line(output, 2, "PLAC", Text(place));
+        }
     }
 
     private static void WriteNotes(StringBuilder output, string? notes)
     {
         if (string.IsNullOrWhiteSpace(notes))
+        {
             return;
+        }
 
         var level = 1;
         var tag = "NOTE";
@@ -201,16 +239,23 @@ public static class GedcomExporter
     private static int SplitPosition(string text)
     {
         if (Escape(text).Length <= MaxNoteLength)
+        {
             return text.Length;
+        }
 
         // Every @ is written twice, so half the length always fits.
         var max = text.Contains('@') ? MaxNoteLength / 2 : MaxNoteLength;
         if (text.Length <= max)
+        {
             return text.Length;
+        }
+
         for (var i = max; i > 0; i--)
         {
             if (!char.IsWhiteSpace(text[i - 1]) && !char.IsWhiteSpace(text[i]) && !char.IsLowSurrogate(text[i]))
+            {
                 return i;
+            }
         }
 
         return max;
@@ -226,7 +271,10 @@ public static class GedcomExporter
     {
         output.Append(level).Append(' ').Append(tag);
         if (!string.IsNullOrEmpty(value))
+        {
             output.Append(' ').Append(value);
+        }
+
         output.Append("\r\n");
     }
 }

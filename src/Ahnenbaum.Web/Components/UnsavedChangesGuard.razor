@@ -11,11 +11,16 @@
     private async Task ConfirmAsync(LocationChangingContext context)
     {
         if (!HasChanges())
+        {
             return;
+        }
+
         try
         {
             if (!await JS.InvokeAsync<bool>("confirm", L["You have unsaved changes. Leave this page without saving?"].Value))
+            {
                 context.PreventNavigation();
+            }
         }
         catch (JSException)
         {

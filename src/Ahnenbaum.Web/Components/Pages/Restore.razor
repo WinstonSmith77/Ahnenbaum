@@ -65,7 +65,10 @@ else
     private async Task RestoreAsync()
     {
         if (restoring)
+        {
             return;
+        }
+
         restoring = true;
         try
         {

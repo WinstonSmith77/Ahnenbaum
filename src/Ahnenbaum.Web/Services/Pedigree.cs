@@ -15,7 +15,9 @@ public static class Pedigree
     {
         var result = new List<Ancestor>();
         if (!people.TryGetValue(subjectId, out var subject))
+        {
             return result;
+        }
 
         var path = new HashSet<int>();
         Visit(subject, 1, 0);
@@ -26,15 +28,22 @@ public static class Pedigree
         {
             // Guard against broken data in which someone would be their own ancestor.
             if (!path.Add(person.Id))
+            {
                 return;
+            }
 
             result.Add(new Ancestor(number, generation, person));
             if (generation < maxGenerations)
             {
                 if (person.FatherId is int fatherId && people.TryGetValue(fatherId, out var father))
+                {
                     Visit(father, number * 2, generation + 1);
+                }
+
                 if (person.MotherId is int motherId && people.TryGetValue(motherId, out var mother))
+                {
                     Visit(mother, number * 2 + 1, generation + 1);
+                }
             }
 
             path.Remove(person.Id);
@@ -57,7 +66,9 @@ public static class Pedigree
             foreach (var child in childrenOf[open.Pop()])
             {
                 if (child != personId && found.Add(child))
+                {
                     open.Push(child);
+                }
             }
         }
 
@@ -67,7 +78,11 @@ public static class Pedigree
     /// <summary>Describes the relationship of an ancestor number to the subject, e.g. "Great-grandmother".</summary>
     public static string Relationship(long number)
     {
-        if (number == 1) return "Subject";
+        if (number == 1)
+        {
+            return "Subject";
+        }
+
         var generation = (int)(63 - long.LeadingZeroCount(number));
         var male = number % 2 == 0;
         var parent = male ? "father" : "mother";

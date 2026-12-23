@@ -33,11 +33,15 @@ public static partial class GenealogyDate
     {
         value = string.IsNullOrWhiteSpace(text) ? null : Whitespace().Replace(text, " ").Trim();
         if (value is null)
+        {
             return true;
+        }
 
         var converted = GedcomDate.Convert(value);
         if (converted.StartsWith('('))
+        {
             return false;
+        }
 
         value = converted;
         return true;
@@ -49,11 +53,15 @@ public static partial class GenealogyDate
     public static string? Format(string? stored)
     {
         if (string.IsNullOrWhiteSpace(stored))
+        {
             return stored;
+        }
 
         var between = BetweenValue().Match(stored);
         if (between.Success && Single(between.Groups["from"].Value) is { } from && Single(between.Groups["to"].Value) is { } to)
+        {
             return Texts["between {0} and {1}", from, to];
+        }
 
         var qualified = QualifiedValue().Match(stored);
         if (qualified.Success && Single(qualified.Groups["date"].Value) is { } date)
@@ -78,15 +86,21 @@ public static partial class GenealogyDate
     public static (DateOnly? Earliest, DateOnly? Latest) Range(string? stored)
     {
         if (string.IsNullOrWhiteSpace(stored))
+        {
             return (null, null);
+        }
 
         var between = BetweenValue().Match(stored);
         if (between.Success)
+        {
             return (SingleRange(between.Groups["from"].Value).Earliest, SingleRange(between.Groups["to"].Value).Latest);
+        }
 
         var qualified = QualifiedValue().Match(stored);
         if (!qualified.Success)
+        {
             return SingleRange(stored);
+        }
 
         var (first, last) = SingleRange(qualified.Groups["date"].Value);
         return qualified.Groups["keyword"].Value switch
@@ -101,22 +115,34 @@ public static partial class GenealogyDate
     {
         var match = SingleValue().Match(value);
         if (!match.Success)
+        {
             return (null, null);
+        }
 
         var year = int.Parse(match.Groups["year"].Value, CultureInfo.InvariantCulture);
         if (year == 0)
+        {
             return (null, null);
+        }
+
         if (!match.Groups["month"].Success)
+        {
             return (new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
+        }
 
         var month = Array.IndexOf(MonthCodes, match.Groups["month"].Value) + 1;
         var days = DateTime.DaysInMonth(year, month);
         if (!match.Groups["day"].Success)
+        {
             return (new DateOnly(year, month, 1), new DateOnly(year, month, days));
+        }
 
         var day = int.Parse(match.Groups["day"].Value, CultureInfo.InvariantCulture);
         if (day < 1 || day > days)
+        {
             return (null, null);
+        }
+
         return (new DateOnly(year, month, day), new DateOnly(year, month, day));
     }
 
@@ -124,16 +150,22 @@ public static partial class GenealogyDate
     {
         var match = SingleValue().Match(value);
         if (!match.Success)
+        {
             return null;
+        }
 
         var culture = CultureInfo.CurrentUICulture;
         var year = match.Groups["year"].Value;
         if (!match.Groups["month"].Success)
+        {
             return year;
+        }
 
         var month = culture.DateTimeFormat.GetMonthName(Array.IndexOf(MonthCodes, match.Groups["month"].Value) + 1);
         if (!match.Groups["day"].Success)
+        {
             return $"{month} {year}";
+        }
 
         var day = match.Groups["day"].Value;
         return culture.TwoLetterISOLanguageName == "de" ? $"{day}. {month} {year}" : $"{day} {month} {year}";

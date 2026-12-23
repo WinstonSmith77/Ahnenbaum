@@ -48,7 +48,10 @@ public sealed class DatabaseMigratorTests : IDisposable
             """);
 
         using (var db = Context())
+        {
             Assert.Equal(2, DatabaseMigrator.Migrate(db));
+        }
+
         using (var db = Context())
         {
             var john = db.People.Single(p => p.Id == 1);
@@ -159,7 +162,10 @@ public sealed class DatabaseMigratorTests : IDisposable
     public void Moves_names_of_a_migrated_database_and_keeps_a_backup()
     {
         using (var db = Context())
+        {
             db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddMarriages", StringComparison.Ordinal)));
+        }
+
         Sql(OldPeople);
 
         Migrate();
@@ -187,7 +193,9 @@ public sealed class DatabaseMigratorTests : IDisposable
         Migrate();
 
         using (var db = Context())
+        {
             db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddMarriages", StringComparison.Ordinal)));
+        }
 
         using var connection = new SqliteConnection(ConnectionString);
         connection.Open();

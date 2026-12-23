@@ -38,7 +38,9 @@ public static class FamilyGraph
         var byId = people.ToDictionary(p => p.Id);
         var generations = new Dictionary<int, int>();
         if (!byId.ContainsKey(rootId))
+        {
             return generations;
+        }
 
         var children = ChildrenOf(people, byId);
         var spouses = SpousesOf(marriages, byId);
@@ -54,9 +56,22 @@ public static class FamilyGraph
             var generation = generations[id];
 
             foreach (var parent in new[] { person.FatherId, person.MotherId })
-                if (parent is int p && byId.ContainsKey(p)) Visit(p, generation - 1);
-            foreach (var child in children[id]) Visit(child, generation + 1);
-            foreach (var spouse in spouses[id]) Visit(spouse, generation);
+            {
+                if (parent is int p && byId.ContainsKey(p))
+                {
+                    Visit(p, generation - 1);
+                }
+            }
+
+            foreach (var child in children[id])
+            {
+                Visit(child, generation + 1);
+            }
+
+            foreach (var spouse in spouses[id])
+            {
+                Visit(spouse, generation);
+            }
         }
 
         return generations;
@@ -64,7 +79,9 @@ public static class FamilyGraph
         void Visit(int id, int generation)
         {
             if (generations.TryAdd(id, generation))
+            {
                 queue.Enqueue(id);
+            }
         }
     }
 
@@ -72,7 +89,9 @@ public static class FamilyGraph
     {
         var generations = Connected(people, marriages, rootId);
         if (generations.Count == 0)
+        {
             return FamilyGraphLayout.Empty;
+        }
 
         var byId = people.Where(p => generations.ContainsKey(p.Id)).ToDictionary(p => p.Id);
         var children = ChildrenOf(byId.Values, byId);
@@ -82,13 +101,26 @@ public static class FamilyGraph
         var partners = new Dictionary<int, HashSet<int>>();
         void Partner(int a, int b)
         {
-            if (a == b || generations[a] != generations[b]) return;
+            if (a == b || generations[a] != generations[b])
+            {
+                return;
+            }
+
             (partners.TryGetValue(a, out var pa) ? pa : partners[a] = []).Add(b);
             (partners.TryGetValue(b, out var pb) ? pb : partners[b] = []).Add(a);
         }
-        foreach (var m in shown) Partner(m.Person1Id, m.Person2Id);
+        foreach (var m in shown)
+        {
+            Partner(m.Person1Id, m.Person2Id);
+        }
+
         foreach (var p in byId.Values)
-            if (p.FatherId is int f && p.MotherId is int mo && byId.ContainsKey(f) && byId.ContainsKey(mo)) Partner(f, mo);
+        {
+            if (p.FatherId is int f && p.MotherId is int mo && byId.ContainsKey(f) && byId.ContainsKey(mo))
+            {
+                Partner(f, mo);
+            }
+        }
 
         // Discovery order (breadth-first from the root) is the starting order within each row.
         var order = generations.Keys.ToList();
@@ -100,7 +132,9 @@ public static class FamilyGraph
 
         var x = new Dictionary<int, double>();
         foreach (var row in rows)
+        {
             Place(row, x, _ => null);
+        }
 
         double? ParentsCenter(List<int> cluster) => Average(cluster.SelectMany(id =>
             new[] { byId[id].FatherId, byId[id].MotherId }.OfType<int>().Where(x.ContainsKey).Select(p => x[p])));
@@ -110,7 +144,10 @@ public static class FamilyGraph
         for (var sweep = 0; sweep < Sweeps; sweep++)
         {
             for (var r = rows.Count - 2; r >= 0; r--)
+            {
                 Place(rows[r], x, ChildrenCenter);
+            }
+
             for (var r = 1; r < rows.Count; r++)
             {
                 foreach (var cluster in rows[r])
@@ -118,7 +155,9 @@ public static class FamilyGraph
                     var first = ParentsCenter([cluster[0]]);
                     var last = ParentsCenter([cluster[^1]]);
                     if (cluster.Count > 1 && first is double f && last is double l && f > l)
+                    {
                         cluster.Reverse();
+                    }
                 }
                 Place(rows[r], x, ParentsCenter);
             }
@@ -155,7 +194,9 @@ public static class FamilyGraph
         {
             var parents = new[] { child.FatherId, child.MotherId }.OfType<int>().Where(byId.ContainsKey).Distinct().Order().ToList();
             if (parents.Count == 0)
+            {
                 continue;
+            }
 
             var aboveChild = parents.All(p => rowOf[p] == rowOf[child.Id] - 1);
             if (aboveChild && (parents.Count == 1 || Adjacent(parents[0], parents[1])))
@@ -174,8 +215,10 @@ public static class FamilyGraph
             {
                 var childCenter = x[child.Id] + CardWidth / 2;
                 foreach (var p in parents)
+                {
                     lines.Add(new GraphLine(
                         $"M {N(x[p] + CardWidth / 2)} {N(y[p] + CardHeight)} L {N(childCenter)} {N(y[child.Id])}", false, false));
+                }
             }
         }
 
@@ -196,7 +239,11 @@ public static class FamilyGraph
             {
                 var lane = laneEnds.FindIndex(end => end < span.From - 4);
                 if (lane < 0) { lane = laneEnds.Count; laneEnds.Add(span.To); }
-                else laneEnds[lane] = span.To;
+                else
+                {
+                    laneEnds[lane] = span.To;
+                }
+
                 lanes.Add(lane);
             }
 
@@ -223,10 +270,17 @@ public static class FamilyGraph
         // The path of a spouse line, and the middle of it, where the rings go.
         (string Path, double MiddleX, double MiddleY) SpousePath(int a, int b)
         {
-            if (x[a] > x[b]) (a, b) = (b, a);
+            if (x[a] > x[b])
+            {
+                (a, b) = (b, a);
+            }
+
             var middle = y[a] + CardHeight / 2;
             if (Adjacent(a, b))
+            {
                 return ($"M {N(x[a] + CardWidth)} {N(middle)} H {N(x[b])}", (x[a] + CardWidth + x[b]) / 2, middle);
+            }
+
             var (centerA, centerB) = (x[a] + CardWidth / 2, x[b] + CardWidth / 2);
             if (rowOf[a] == rowOf[b])
             {
@@ -263,9 +317,15 @@ public static class FamilyGraph
             var width = cluster.Count * CardWidth + (cluster.Count - 1) * HorizontalGap;
             var left = center is double c ? c - width / 2 : cursor ?? 0;
             if (cursor is double min && left < min)
+            {
                 left = min;
+            }
+
             for (var i = 0; i < cluster.Count; i++)
+            {
                 x[cluster[i]] = left + i * (CardWidth + HorizontalGap);
+            }
+
             cursor = left + width + HorizontalGap;
         }
     }
@@ -278,7 +338,9 @@ public static class FamilyGraph
         foreach (var id in row)
         {
             if (done.Contains(id))
+            {
                 continue;
+            }
 
             // Collect the whole cluster first, then walk it from an end.
             var members = new List<int>();
@@ -289,7 +351,12 @@ public static class FamilyGraph
                 var m = stack.Pop();
                 members.Add(m);
                 foreach (var p in partners.GetValueOrDefault(m, []))
-                    if (seen.Add(p)) stack.Push(p);
+                {
+                    if (seen.Add(p))
+                    {
+                        stack.Push(p);
+                    }
+                }
             }
 
             var start = members
@@ -304,10 +371,16 @@ public static class FamilyGraph
 
             void Walk(int m)
             {
-                if (chain.Contains(m)) return;
+                if (chain.Contains(m))
+                {
+                    return;
+                }
+
                 chain.Add(m);
                 foreach (var p in partners.GetValueOrDefault(m, []).OrderBy(p => p))
+                {
                     Walk(p);
+                }
             }
         }
 

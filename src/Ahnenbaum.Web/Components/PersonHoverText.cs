@@ -25,14 +25,24 @@ public static class PersonHoverText
         };
 
         var birth = Home.DateAndPlace(p.BirthDate, p.BirthPlace);
-        if (birth.Length > 0) lines.Add($"* {birth}");
+        if (birth.Length > 0)
+        {
+            lines.Add($"* {birth}");
+        }
+
         var death = Home.DateAndPlace(p.DeathDate, p.DeathPlace);
-        if (death.Length > 0) lines.Add($"† {death}");
+        if (death.Length > 0)
+        {
+            lines.Add($"† {death}");
+        }
 
         foreach (var m in marriages.Where(m => m.Involves(p.Id)))
         {
             if (!people.TryGetValue(m.SpouseOf(p.Id), out var spouse))
+            {
                 continue;
+            }
+
             var details = MarriageText(m, L, Jubilee(m, p, spouse));
             lines.Add(details.Length > 0 ? $"⚭ {spouse.FullName} ({details})" : $"⚭ {spouse.FullName}");
         }
@@ -60,12 +70,23 @@ public static class PersonHoverText
     {
         var married = Home.DateAndPlace(m.Date, m.Place);
         var parts = new List<string>();
-        if (married.Length > 0) parts.Add(L["married {0}", married]);
-        if (jubilee is not null) parts.Add(L["{0} after {1} years", L[jubilee.Name], jubilee.Years]);
+        if (married.Length > 0)
+        {
+            parts.Add(L["married {0}", married]);
+        }
+
+        if (jubilee is not null)
+        {
+            parts.Add(L["{0} after {1} years", L[jubilee.Name], jubilee.Years]);
+        }
         // Same word as the checkbox; resource keys ignore case, so the lower-case form is derived.
-        if (m.Divorced) parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate)
+        if (m.Divorced)
+        {
+            parts.Add(string.IsNullOrWhiteSpace(m.DivorceDate)
             ? L["Divorced"].Value.ToLower(CultureInfo.CurrentCulture)
             : L["divorced {0}", GenealogyDate.Format(m.DivorceDate)!]);
+        }
+
         return string.Join(", ", parts);
     }
 }

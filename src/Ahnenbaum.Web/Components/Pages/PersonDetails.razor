@@ -136,7 +136,10 @@ else
     {
         var generation = (int)(63 - long.LeadingZeroCount(number));
         if (generation < 5)
+        {
             return L[Pedigree.Relationship(number)];
+        }
+
         return L[number % 2 == 0 ? "{0}× great-grandfather" : "{0}× great-grandmother", generation - 2];
     }
 

@@ -16,7 +16,10 @@ public partial class LocalizationTests
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Ahnenbaum.slnx")))
+        {
             dir = dir.Parent;
+        }
+
         return Path.Combine(dir?.FullName ?? throw new InvalidOperationException("Repository not found."), "src", "Ahnenbaum.Web");
     }
 

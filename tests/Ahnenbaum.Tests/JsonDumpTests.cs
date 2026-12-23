@@ -28,7 +28,11 @@ public sealed class JsonDumpTests : IDisposable
         var options = new DbContextOptionsBuilder<FamilyTreeDbContext>()
             .UseSqlite($"Data Source={Path.Combine(directory, file)};Pooling=False").Options;
         var factory = new Factory(options);
-        using (var db = factory.CreateDbContext()) DatabaseMigrator.Migrate(db);
+        using (var db = factory.CreateDbContext())
+        {
+            DatabaseMigrator.Migrate(db);
+        }
+
         return (new PersonService(factory), new JsonDumpService(factory));
     }
 

@@ -35,21 +35,30 @@ public static partial class GedcomDate
         text = Whitespace().Replace(text, " ").Trim();
 
         if (ParseDate(text) is { } exact)
+        {
             return exact;
+        }
 
         var between = Between().Match(text);
         if (!between.Success)
+        {
             between = YearRange().Match(text);
+        }
+
         if (between.Success
             && ParseDate(between.Groups["from"].Value) is { } from
             && ParseDate(between.Groups["to"].Value) is { } to)
+        {
             return $"BET {from} AND {to}";
+        }
 
         foreach (var (pattern, keyword) in new[] { (About(), "ABT"), (Estimated(), "EST"), (Before(), "BEF"), (After(), "AFT") })
         {
             var match = pattern.Match(text);
             if (match.Success && ParseDate(match.Groups["date"].Value) is { } date)
+            {
                 return $"{keyword} {date}";
+            }
         }
 
         return $"({text})";
@@ -65,27 +74,41 @@ public static partial class GedcomDate
         {
             var match = pattern.Match(text);
             if (!match.Success)
+            {
                 continue;
+            }
 
             var year = Number(match.Groups["year"].Value);
             if (year == 0)
+            {
                 return null;
+            }
+
             var yearText = year.ToString("000", CultureInfo.InvariantCulture);
 
             if (!match.Groups["month"].Success)
+            {
                 return yearText;
+            }
 
             var monthText = match.Groups["month"].Value;
             var month = char.IsAsciiDigit(monthText[0]) ? Number(monthText) : Months.GetValueOrDefault(monthText);
             if (month is < 1 or > 12)
+            {
                 return null;
+            }
 
             if (!match.Groups["day"].Success)
+            {
                 return $"{MonthCodes[month - 1]} {yearText}";
+            }
 
             var day = Number(match.Groups["day"].Value);
             if (day < 1 || day > DateTime.DaysInMonth(year, month))
+            {
                 return null;
+            }
+
             return $"{day} {MonthCodes[month - 1]} {yearText}";
         }
 

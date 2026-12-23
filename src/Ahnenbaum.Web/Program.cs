@@ -28,7 +28,9 @@ using (var scope = app.Services.CreateScope())
     using var db = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FamilyTreeDbContext>>().CreateDbContext();
     var converted = DatabaseMigrator.Migrate(db);
     if (converted > 0)
+    {
         app.Logger.LogInformation("Converted {Count} dates to the stored date format.", converted);
+    }
 }
 
 if (!app.Environment.IsDevelopment())
@@ -51,7 +53,9 @@ app.MapGet("/photos/{personId:int}", async (int personId, PersonService people, 
 {
     var photo = await people.GetPhotoAsync(personId);
     if (photo is null)
+    {
         return Results.NotFound();
+    }
 
     context.Response.Headers.CacheControl = "private, max-age=31536000";
     return Results.File(photo.Data, "image/jpeg", lastModified: DateTime.SpecifyKind(photo.UpdatedAt, DateTimeKind.Utc));

@@ -32,7 +32,9 @@
     {
         var culture = e.Value?.ToString();
         if (string.IsNullOrEmpty(culture) || culture == Localization.Current)
+        {
             return;
+        }
 
         var here = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
         Navigation.NavigateTo(

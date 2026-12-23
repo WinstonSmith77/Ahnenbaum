@@ -37,29 +37,44 @@ public sealed record WeddingJubilee(int Years, string Name, string CssClass)
     public static WeddingJubilee? Of(Marriage marriage, Person spouse1, Person spouse2, DateOnly today)
     {
         if (GenealogyDate.Range(marriage.Date).Latest is not { } wedding)
+        {
             return null;
+        }
 
         var end = today;
         if (marriage.Divorced && !EndsAt(GenealogyDate.Range(marriage.DivorceDate).Earliest))
+        {
             return null;
+        }
 
         foreach (var spouse in new[] { spouse1, spouse2 })
         {
             if (IsDead(spouse, wedding, today) && !EndsAt(GenealogyDate.Range(spouse.DeathDate).Earliest))
+            {
                 return null;
+            }
         }
 
         var years = end.Year - wedding.Year;
         if (years > 0 && wedding.AddYears(years) > end)
+        {
             years--;
+        }
+
         return All.LastOrDefault(j => j.Years <= years) is { } reached ? reached with { Exceeded = years > reached.Years } : null;
 
         bool EndsAt(DateOnly? date)
         {
             if (date is not { } known)
+            {
                 return false;
+            }
+
             if (known < end)
+            {
                 end = known;
+            }
+
             return true;
         }
     }
@@ -67,7 +82,10 @@ public sealed record WeddingJubilee(int Years, string Name, string CssClass)
     private static bool IsDead(Person p, DateOnly wedding, DateOnly today)
     {
         if (!string.IsNullOrWhiteSpace(p.DeathDate) || !string.IsNullOrWhiteSpace(p.DeathPlace))
+        {
             return true;
+        }
+
         return GenealogyDate.Range(p.BirthDate).Latest is { } birth
             ? birth.Year + LongestLife < today.Year
             : wedding.Year + LongestMarriage < today.Year;

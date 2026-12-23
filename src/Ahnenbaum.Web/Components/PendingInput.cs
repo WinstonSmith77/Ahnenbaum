@@ -16,6 +16,8 @@ public sealed class PendingInput
     public void Set(object owner, bool hasInput)
     {
         if (hasInput ? owners.Add(owner) : owners.Remove(owner))
+        {
             Changed?.Invoke();
+        }
     }
 }

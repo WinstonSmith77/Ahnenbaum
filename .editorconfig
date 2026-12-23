@@ -21,6 +21,8 @@ dotnet_diagnostic.CA1307.severity = none
 
 # Code style, checked in the build.
 csharp_style_namespace_declarations = file_scoped
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = warning # braces around every body of if, else and loops
 dotnet_diagnostic.IDE0305.severity = none # [.. query] instead of query.ToList(): harder to read at the end of a long query
 dotnet_diagnostic.IDE0005.severity = warning
 dotnet_diagnostic.IDE0017.severity = warning

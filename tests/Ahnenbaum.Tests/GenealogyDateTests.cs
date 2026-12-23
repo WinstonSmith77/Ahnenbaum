@@ -58,7 +58,9 @@ public class GenealogyDateTests
         {
             Assert.Equal(shown, GenealogyDate.Format(stored));
             if (GenealogyDate.TryNormalize(shown, out var again))
+            {
                 Assert.Equal(stored, again);
+            }
         }
         finally
         {

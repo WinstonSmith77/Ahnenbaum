@@ -71,7 +71,10 @@ else
         {
             using var buffer = new MemoryStream();
             await using (var stream = e.File.OpenReadStream(JsonDumpService.MaxFileBytes))
+            {
                 await stream.CopyToAsync(buffer);
+            }
+
             buffer.Position = 0;
             (dump, error) = await JsonDumpService.ReadAsync(buffer);
         }
@@ -88,7 +91,10 @@ else
     private async Task ImportAsync()
     {
         if (dump is null || importing)
+        {
             return;
+        }
+
         importing = true;
         try
         {

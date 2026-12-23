@@ -126,7 +126,9 @@ else
             backingUp = false;
         }
         if (path is null)
+        {
             Navigation.NavigateTo("export/database", forceLoad: true);
+        }
     }
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)
