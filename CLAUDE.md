@@ -28,7 +28,7 @@ Shows all ancestors of a person (see README.md).
 - First names are a list per person (`Person.FirstNames`, a JSON array in the column), edited one field each in `Components/FirstNamesInput.razor`.
   `Person.FirstName` is all of them in one text (not stored; not usable in database queries).
   One of them is the main one, chosen with the star (`Person.MainFirstName`, null for the first one). The family view shows that one and the last name in bold
-  (`Person.ShortName`), below it in small text all first names if there are several, and the complete name in the hover text.
+  (`Person.ShortName`), below it in small text all first names if there are several and on a line of its own the birth name ("née Doe"), and the complete name in the hover text.
 - Last names live in the `LastNames` table (unique, case-insensitive); `Person.LastNameId` and `Person.BirthNameId` point to it.
   The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
   Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.

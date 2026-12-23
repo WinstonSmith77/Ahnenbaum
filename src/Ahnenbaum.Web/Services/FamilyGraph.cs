@@ -25,8 +25,8 @@ public record FamilyGraphLayout(
 public static class FamilyGraph
 {
     public const double CardWidth = 170;
-    /// <summary>Room for three lines: the short name, all first names and the dates.</summary>
-    public const double CardHeight = 60;
+    /// <summary>Room for four lines: the short name, all first names, the birth name and the dates.</summary>
+    public const double CardHeight = 68;
     /// <summary>Wide enough for the rings and the jubilee badge between a couple.</summary>
     public const double HorizontalGap = 48;
     public const double VerticalGap = 72;

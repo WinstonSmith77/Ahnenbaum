@@ -204,8 +204,9 @@ span.jubilee {
 .graph-card { position: absolute; justify-content: center; }
 .graph-card .text { display: flex; flex-direction: column; min-width: 0; }
 .graph-card .text { line-height: 1.25; }
-.graph-card .first-names-line { font-size: .49rem; color: var(--muted); }
-.graph-card .name, .graph-card .first-names-line, .graph-card .dates { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* All first names, and the last name at birth. */
+.graph-card .small-name { font-size: .49rem; color: var(--muted); }
+.graph-card .name, .graph-card .small-name, .graph-card .dates { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* How the person is related to the selected one, on the upper edge of the card. */
 .graph-card .relation {
     position: absolute; left: .4rem; top: -.88rem; max-width: calc(100% - .8rem); padding: 0 .4rem;

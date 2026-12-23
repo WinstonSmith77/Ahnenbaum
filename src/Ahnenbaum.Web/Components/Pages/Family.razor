@@ -127,7 +127,11 @@ else
                         <span class="name">@card.Person.ShortName</span>
                         @if (card.Person.FirstNames.Count > 1)
                         {
-                            <span class="first-names-line">@card.Person.FirstName</span>
+                            <span class="small-name">@card.Person.FirstName</span>
+                        }
+                        @if (card.Person.BirthName is not null && card.Person.BirthNameId != card.Person.LastNameId)
+                        {
+                            <span class="small-name">@L["née {0}", card.Person.BirthName.Name]</span>
                         }
                         <span class="dates">@card.Person.LifeDates</span>
                     </span>
