@@ -26,6 +26,7 @@
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Auch die Familien der Eingeheirateten anzeigen</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Es ist ein Fehler aufgetreten.</value></data>
+  <data name="Ancestors only" xml:space="preserve"><value>Nur Vorfahren</value></data>
   <data name="Aunt" xml:space="preserve"><value>Tante</value></data>
   <data name="Back to the list of people" xml:space="preserve"><value>Zurück zur Personenliste</value></data>
   <data name="Back to {0}" xml:space="preserve"><value>Zurück zu {0}</value></data>
@@ -143,12 +144,14 @@
   <data name="No OneDrive folder was found on this computer." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden.</value></data>
   <data name="No ancestors recorded yet. Add a father or mother in the family tree above." xml:space="preserve"><value>Noch keine Ahnen erfasst. Lege oben im Stammbaum Vater oder Mutter an.</value></data>
   <data name="No children recorded." xml:space="preserve"><value>Keine Kinder erfasst.</value></data>
+  <data name="No parents are recorded, so only this person is shown." xml:space="preserve"><value>Es sind keine Eltern erfasst, daher wird nur diese Person angezeigt.</value></data>
   <data name="No people yet." xml:space="preserve"><value>Noch keine Personen erfasst.</value></data>
   <data name="No spouses recorded." xml:space="preserve"><value>Keine Ehepartner erfasst.</value></data>
   <data name="No." xml:space="preserve"><value>Nr.</value></data>
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Niemand davon gehört zu einer Schwiegerfamilie, daher werden alle angezeigt.</value></data>
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
+  <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Nur die Vorfahren werden angezeigt: {0}.</value></data>
   <data name="Parent" xml:space="preserve"><value>Elternteil</value></data>
   <data name="Parent-in-law" xml:space="preserve"><value>Schwiegerelternteil</value></data>
   <data name="Parents" xml:space="preserve"><value>Eltern</value></data>
@@ -204,6 +207,7 @@
   <data name="Show family" xml:space="preserve"><value>Familie anzeigen</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Familienbaum anzeigen</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Zeigen, wie alle mit {0} verwandt sind, mit dem Verwandtschaftsgrad</value></data>
+  <data name="Show only the parents, grandparents and so on of {0}" xml:space="preserve"><value>Nur die Eltern, Großeltern usw. von {0} zeigen</value></data>
   <data name="Show people" xml:space="preserve"><value>Personen anzeigen</value></data>
   <data name="Sibling" xml:space="preserve"><value>Geschwister</value></data>
   <data name="Sibling-in-law" xml:space="preserve"><value>Schwager oder Schwägerin</value></data>

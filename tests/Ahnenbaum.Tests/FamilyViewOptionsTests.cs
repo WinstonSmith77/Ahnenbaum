@@ -5,17 +5,19 @@ namespace Ahnenbaum.Tests;
 public class FamilyViewOptionsTests
 {
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
-    public void Survives_being_saved_and_loaded(bool hideInLaws, bool showRelations)
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, true, true)]
+    public void Survives_being_saved_and_loaded(bool hideInLaws, bool showRelations, bool onlyAncestors)
     {
         var loaded = new FamilyViewOptions();
-        loaded.Load(new FamilyViewOptions { HideInLaws = hideInLaws, ShowRelations = showRelations }.Save());
+        loaded.Load(new FamilyViewOptions { HideInLaws = hideInLaws, ShowRelations = showRelations, OnlyAncestors = onlyAncestors }.Save());
 
         Assert.Equal(hideInLaws, loaded.HideInLaws);
         Assert.Equal(showRelations, loaded.ShowRelations);
+        Assert.Equal(onlyAncestors, loaded.OnlyAncestors);
     }
 
     [Theory]
@@ -29,5 +31,6 @@ public class FamilyViewOptionsTests
 
         Assert.False(options.HideInLaws);
         Assert.False(options.ShowRelations);
+        Assert.False(options.OnlyAncestors);
     }
 }

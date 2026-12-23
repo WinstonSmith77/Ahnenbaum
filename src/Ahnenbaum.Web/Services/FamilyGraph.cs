@@ -85,6 +85,19 @@ public static class FamilyGraph
         }
     }
 
+    /// <summary>The person and their ancestors: parents, grandparents and so on, without siblings, other spouses or descendants.</summary>
+    public static List<Person> OnlyAncestors(IReadOnlyCollection<Person> people, int rootId)
+    {
+        var byId = people.ToDictionary(p => p.Id);
+        if (!byId.ContainsKey(rootId))
+        {
+            return [];
+        }
+
+        var shown = AncestorsOf(rootId, byId);
+        return people.Where(p => shown.Contains(p.Id)).ToList();
+    }
+
     /// <summary>
     /// The person's blood relatives (their ancestors and all descendants of those) and the partners of these,
     /// but not the partners' own families.
@@ -98,32 +111,36 @@ public static class FamilyGraph
         }
 
         var children = ChildrenOf(people, byId);
-        var ancestors = Reach([rootId], id => new[] { byId[id].FatherId, byId[id].MotherId }.OfType<int>().Where(byId.ContainsKey));
-        var relatives = Reach(ancestors, id => children[id]);
+        var relatives = Reach(AncestorsOf(rootId, byId), id => children[id]);
 
         var spouses = SpousesOf(marriages, byId);
         var shown = relatives.Concat(relatives.SelectMany(id => spouses[id])).ToHashSet();
         // Parents of a common child belong together even without a marriage.
         shown.UnionWith(relatives.SelectMany(id => children[id]).SelectMany(id => new[] { byId[id].FatherId, byId[id].MotherId }.OfType<int>()));
         return people.Where(p => shown.Contains(p.Id)).ToList();
+    }
 
-        static HashSet<int> Reach(IEnumerable<int> start, Func<int, IEnumerable<int>> next)
+    /// <summary>The ids of the person and all their ancestors.</summary>
+    private static HashSet<int> AncestorsOf(int rootId, Dictionary<int, Person> byId) =>
+        Reach([rootId], id => new[] { byId[id].FatherId, byId[id].MotherId }.OfType<int>().Where(byId.ContainsKey));
+
+    /// <summary>Everyone found by following <paramref name="next"/> again and again, including the start.</summary>
+    private static HashSet<int> Reach(IEnumerable<int> start, Func<int, IEnumerable<int>> next)
+    {
+        var found = start.ToHashSet();
+        var open = new Stack<int>(found);
+        while (open.Count > 0)
         {
-            var found = start.ToHashSet();
-            var open = new Stack<int>(found);
-            while (open.Count > 0)
+            foreach (var id in next(open.Pop()))
             {
-                foreach (var id in next(open.Pop()))
+                if (found.Add(id))
                 {
-                    if (found.Add(id))
-                    {
-                        open.Push(id);
-                    }
+                    open.Push(id);
                 }
             }
-
-            return found;
         }
+
+        return found;
     }
 
     public static FamilyGraphLayout Build(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId)

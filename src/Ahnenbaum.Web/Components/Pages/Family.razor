@@ -21,14 +21,19 @@ else
     <div class="title-row">
         <h1>@L["Family of"] <a href="person/@root.Id">@root.FullName</a></h1>
         <div class="actions no-print">
-            @* Always there, so that it does not seem to switch off for people without in-laws, such as a child of both families. *@
-            <label class="checkbox" title="@L["Also show the families of the people who married in"]">
-                <input type="checkbox" checked="@(!Options.HideInLaws)" @onchange="ToggleInLaws" /> @L["In-laws"]
-            </label>
-            <label class="checkbox" title="@L["Show how everyone is related to {0}, with the degree of relationship", root.FullName]">
-                <input type="checkbox" @bind="Options.ShowRelations" @bind:after="SaveOptionsAsync" /> @L["Relationship"]
-            </label>
-            <ZoomControls Kind="family" PersonId="root.Id" Filtered="Options.HideInLaws" />
+            <div class="view-options">
+                <label class="checkbox" title="@L["Show only the parents, grandparents and so on of {0}", root.FullName]">
+                    <input type="checkbox" @bind="Options.OnlyAncestors" @bind:after="FilterChangedAsync" /> @L["Ancestors only"]
+                </label>
+                @* Always there, so that it does not seem to switch off for people without in-laws, such as a child of both families. *@
+                <label class="checkbox" title="@L["Also show the families of the people who married in"]">
+                    <input type="checkbox" checked="@(!Options.HideInLaws)" disabled="@Options.OnlyAncestors" @onchange="ToggleInLaws" /> @L["In-laws"]
+                </label>
+                <label class="checkbox" title="@L["Show how everyone is related to {0}, with the degree of relationship", root.FullName]">
+                    <input type="checkbox" @bind="Options.ShowRelations" @bind:after="SaveOptionsAsync" /> @L["Relationship"]
+                </label>
+            </div>
+            <ZoomControls Kind="family" PersonId="root.Id" Filter="@Filter" />
             @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
             <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
             <a class="button" href="person/@root.Id">@L["Back to {0}", root.FirstName]</a>
@@ -36,7 +41,11 @@ else
     </div>
     <p class="muted">
         @L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, Count(connected, "{0} person", "{0} people")]
-        @if (Options.HideInLaws)
+        @if (Options.OnlyAncestors)
+        {
+            <span>@(" " + (layout.Cards.Count == 1 ? L["No parents are recorded, so only this person is shown."] : L["Only the ancestors are shown: {0}.", Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
+        }
+        else if (Options.HideInLaws)
         {
             <span>@(" " + (inLaws == 0 ? L["None of them are in-laws, so everyone is shown."] : Count(inLaws, "{0} in-law is hidden.", "{0} in-laws are hidden.")))</span>
         }
@@ -164,6 +173,11 @@ else
     private async Task ToggleInLaws(ChangeEventArgs e)
     {
         Options.HideInLaws = e.Value is false;
+        await FilterChangedAsync();
+    }
+
+    private async Task FilterChangedAsync()
+    {
         BuildLayout();
         await SaveOptionsAsync();
     }
@@ -182,7 +196,15 @@ else
 
     private void BuildLayout() => layout = root is null
         ? FamilyGraphLayout.Empty
-        : FamilyGraph.Build(Options.HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, root.Id) : people, marriages, root.Id);
+        : FamilyGraph.Build(ShownPeople(root.Id), marriages, root.Id);
+
+    private List<Person> ShownPeople(int rootId) =>
+        Options.OnlyAncestors ? FamilyGraph.OnlyAncestors(people, rootId)
+        : Options.HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
+        : people;
+
+    /// <summary>Tells the zoom which part of the family is shown, so that it is fitted again when that changes.</summary>
+    private string Filter => Options.OnlyAncestors ? "ancestors" : Options.HideInLaws ? "without in-laws" : "";
 
     private static string Num(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 
