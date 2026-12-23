@@ -23,6 +23,7 @@ builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<JsonDumpService>();
 builder.Services.AddScoped<BackupService>();
 builder.Services.AddScoped<FamilyViewOptions>();
+builder.Services.AddScoped<LastView>();
 
 var app = builder.Build();
 

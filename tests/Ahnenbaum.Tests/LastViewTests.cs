@@ -1,0 +1,43 @@
+using Ahnenbaum.Web.Services;
+
+namespace Ahnenbaum.Tests;
+
+public class LastViewTests
+{
+    [Theory]
+    [InlineData("family/7")]
+    [InlineData("family")]
+    [InlineData("person/3")]
+    [InlineData("")]
+    public void Forms_return_to_the_view_before_them(string view)
+    {
+        var last = new LastView();
+        last.Visit("person/1");
+        last.Visit(view);
+        last.Visit("person/new?spouseOf=3");
+        last.Visit("marriage/2/edit?personId=3");
+        Assert.Equal(view, last.Or("person/9"));
+    }
+
+    [Fact]
+    public void Without_a_view_the_fallback_is_used()
+    {
+        var last = new LastView();
+        last.Visit("person/3/edit");
+        Assert.Equal("person/3", last.Or("person/3"));
+        Assert.Equal("", last.AfterDeleting(3));
+    }
+
+    [Theory]
+    [InlineData("person/3", "")]
+    [InlineData("family/3", "family")]
+    [InlineData("family/33", "family/33")]
+    [InlineData("family", "family")]
+    [InlineData("person/4", "person/4")]
+    public void After_deleting_a_person_their_own_pages_are_avoided(string view, string expected)
+    {
+        var last = new LastView();
+        last.Visit(view);
+        Assert.Equal(expected, last.AfterDeleting(3));
+    }
+}

@@ -3,6 +3,7 @@
 @inject PersonService People
 @inject ChangeHistory History
 @inject NavigationManager Navigation
+@inject LastView LastView
 
 <PageTitle>@Heading – Ahnenbaum</PageTitle>
 
@@ -228,7 +229,7 @@ else
         </div>;
 
     private string Heading => Id is null ? L["New person"] : L["Edit {0}", person?.FullName ?? ""];
-    private string BackUrl => Id is not null ? $"person/{Id}" : child is not null ? $"person/{child.Id}" : spouseOf is not null ? $"person/{spouseOf.Id}" : "";
+    private string BackUrl => Id is not null ? LastView.Or($"person/{Id}") : child is not null ? $"person/{child.Id}" : spouseOf is not null ? $"person/{spouseOf.Id}" : "";
 
     protected override async Task OnParametersSetAsync()
     {
@@ -398,7 +399,8 @@ else
             return null;
         }
 
-        return $"person/{person!.Id}";
+        // A new person is shown; after editing it goes on where the form was opened.
+        return Id is null ? $"person/{person!.Id}" : BackUrl;
     }
 
     /// <summary>
@@ -415,7 +417,7 @@ else
         var name = (await People.FindAsync(Id!.Value))?.FullName ?? "";
         await History.RecordAsync(ChangeHistory.DeletePerson, () => Task.FromResult(name), photoOf: Id,
             () => People.DeleteAsync(Id!.Value));
-        Leave("");
+        Leave(LastView.AfterDeleting(Id!.Value));
     }
 
     private string Display(Person p) => PersonEditDisplay.Format(p, L);

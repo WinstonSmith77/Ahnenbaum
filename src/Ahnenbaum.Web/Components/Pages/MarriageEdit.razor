@@ -3,6 +3,7 @@
 @inject PersonService People
 @inject ChangeHistory History
 @inject NavigationManager Navigation
+@inject LastView LastView
 
 <PageTitle>@Heading – Ahnenbaum</PageTitle>
 
@@ -55,7 +56,7 @@ else
 
         <div class="actions">
             <button type="submit" class="button primary">@L["Save"]</button>
-            <a class="button" href="person/@person.Id">@L["Cancel"]</a>
+            <a class="button" href="@BackUrl">@L["Cancel"]</a>
             @if (Id is not null)
             {
                 <span class="right">
@@ -88,6 +89,8 @@ else
     private bool notFound;
     private bool confirmDelete;
     private string? error;
+
+    private string BackUrl => LastView.Or($"person/{person!.Id}");
 
     private string Heading => Id is null ? L["New marriage"] : L["Edit marriage"];
 
@@ -170,7 +173,7 @@ else
             async () => error = await People.SaveMarriageAsync(marriage));
         if (error is null)
         {
-            Leave($"person/{person.Id}");
+            Leave(BackUrl);
         }
     }
 
@@ -178,7 +181,7 @@ else
     {
         await History.RecordAsync(ChangeHistory.RemoveMarriage, CoupleAsync, photoOf: null,
             () => People.DeleteMarriageAsync(Id!.Value));
-        Leave($"person/{person!.Id}");
+        Leave(BackUrl);
     }
 
     /// <summary>The names of both spouses, e.g. "John Doe &amp; Jane Roe".</summary>
