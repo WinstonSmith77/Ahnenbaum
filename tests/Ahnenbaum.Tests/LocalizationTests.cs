@@ -58,7 +58,7 @@ public partial class LocalizationTests
             .Concat(Enumerable.Range(1, 30).Select(n => Ahnenbaum.Web.Services.Pedigree.Relationship(n)).Where(r => !r.Contains('×')))
             .Concat(["Please enter a first name.", "The first names are too long (at most 200 characters)."])
             .Concat(Ahnenbaum.Web.Data.GenealogyDate.TextKeys)
-            .Concat(ChangeHistory.TextKeys).Concat(["Undone: {0}", "Redone: {0}"])
+            .Concat(ChangeHistory.TextKeys).Concat(["Undone: {0}", "Redone: {0}", "Photo created {0}"])
             .Concat(Ahnenbaum.Web.Services.WeddingJubilee.All.Select(j => j.Name)).Append("{0} after {1} years")
             // The names of relationships: every text in Kinship.cs starts with a capital letter or a placeholder.
             .Concat(Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", "Kinship.cs")), "(?<!name=)\"([A-Z{][^\"]*)\"").Select(m => m.Groups[1].Value))

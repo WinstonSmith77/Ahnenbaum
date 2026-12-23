@@ -111,7 +111,8 @@ else
                 var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
                 <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
-                   title="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
+                   title="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."],
+                              photosCreated.TryGetValue(card.Person.Id, out var created) ? created : null)"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     @if (hasPhoto)
                     {
@@ -157,6 +158,8 @@ else
     private int inLaws;
     private Dictionary<int, Relation> relations = [];
     private Dictionary<int, DateTime> photoDates = [];
+    // When the photos were taken, as far as they say so.
+    private Dictionary<int, DateOnly> photosCreated = [];
     private List<Marriage> marriages = [];
     private Dictionary<int, Person> byId = [];
     private bool loaded;
@@ -175,6 +178,7 @@ else
         relations = Kinship.Of(people, marriages, rootId);
         BuildLayout();
         photoDates = await People.GetPhotoDatesAsync();
+        photosCreated = await People.GetPhotoCreationDatesAsync();
         loaded = true;
     }
 

@@ -295,6 +295,24 @@ public sealed class PersonServiceTests : IDisposable
         Assert.Null(await service.GetPhotoAsync(john.Id));
     }
 
+    [Fact]
+    public async Task Knows_when_photos_were_taken()
+    {
+        var john = await Add("John");
+        var jane = await Add("Jane");
+        var jim = await Add("Jim");
+        // Larger than the part that is read.
+        byte[] dated = [.. JpegDateTests.Jpeg(true, (0x9003, "1985:07:14 12:30:00")), .. new byte[JpegDate.HeadBytes]];
+        Assert.Null(await service.SetPhotoAsync(john.Id, dated));
+        Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
+        Assert.Null(await service.SetPhotoAsync(jim.Id, dated));
+
+        var date = new DateOnly(1985, 7, 14);
+        Assert.Equal(new() { [john.Id] = date, [jim.Id] = date }, await service.GetPhotoCreationDatesAsync());
+        Assert.Equal(new() { [john.Id] = date }, await service.GetPhotoCreationDatesAsync(john.Id));
+        Assert.Empty(await service.GetPhotoCreationDatesAsync(jane.Id));
+    }
+
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
     {
         public FamilyTreeDbContext CreateDbContext() => new(options);

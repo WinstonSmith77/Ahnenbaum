@@ -140,6 +140,31 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         return await db.Photos.ToDictionaryAsync(p => p.PersonId, p => p.UpdatedAt);
     }
 
+    /// <summary>
+    /// When each photo was taken or scanned, by person id, for the photos that say so (see <see cref="JpegDate"/>);
+    /// only of <paramref name="personId"/> if given. Loads just the beginning of the images.
+    /// </summary>
+    public async Task<Dictionary<int, DateOnly>> GetPhotoCreationDatesAsync(int? personId = null)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var heads = await db.Database.SqlQuery<PhotoHead>(
+            $"SELECT PersonId, substr(Data, 1, {JpegDate.HeadBytes}) AS Head FROM Photos WHERE {personId} IS NULL OR PersonId = {personId}").ToListAsync();
+        var dates = new Dictionary<int, DateOnly>();
+        foreach (var photo in heads)
+        {
+            if (JpegDate.Read(photo.Head) is { } date)
+            {
+                dates[photo.PersonId] = date;
+            }
+        }
+
+        return dates;
+    }
+
+#pragma warning disable CA1812 // Created by EF Core for the rows of the query.
+    private sealed record PhotoHead(int PersonId, byte[] Head);
+#pragma warning restore CA1812
+
     /// <summary>Sets the person's photo, or removes it when <paramref name="jpeg"/> is null. Returns an error message, or null.</summary>
     public async Task<string?> SetPhotoAsync(int personId, byte[]? jpeg)
     {

@@ -50,7 +50,8 @@ else
         </dl>
         @if (photoDate is DateTime date)
         {
-            <img class="portrait" src="photos/@person.Id?v=@date.Ticks" alt="@L["Photo of {0}", person.FullName]" />
+            <img class="portrait" src="photos/@person.Id?v=@date.Ticks" alt="@L["Photo of {0}", person.FullName]"
+                 title="@(photoCreated is DateOnly created ? PersonHoverText.PhotoText(created, L) : null)" />
         }
     </div>
 
@@ -95,11 +96,13 @@ else
     private bool loaded;
 
     private DateTime? photoDate;
+    private DateOnly? photoCreated;
 
     protected override async Task OnParametersSetAsync()
     {
         person = await People.FindAsync(Id);
         photoDate = person is null ? null : await People.GetPhotoDateAsync(Id);
+        photoCreated = (await People.GetPhotoCreationDatesAsync(Id)).TryGetValue(Id, out var created) ? created : null;
         children = person is null ? [] : await People.GetChildrenAsync(Id);
         spouses = person is null ? [] : await People.GetSpousesAsync(Id);
         ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);
