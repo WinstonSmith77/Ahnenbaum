@@ -17,8 +17,8 @@ public sealed class JsonDumpTests : IDisposable
     public JsonDumpTests()
     {
         Directory.CreateDirectory(directory);
-        source = Open("source.db");
-        target = Open("target.db");
+        source = Open("source.abdb");
+        target = Open("target.abdb");
     }
 
     public void Dispose() => Directory.Delete(directory, recursive: true);

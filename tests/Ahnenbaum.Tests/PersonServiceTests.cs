@@ -6,7 +6,7 @@ namespace Ahnenbaum.Tests;
 
 public sealed class PersonServiceTests : IDisposable
 {
-    private readonly string path = Path.Combine(Path.GetTempPath(), $"ahnenbaum-test-{Guid.NewGuid()}.db");
+    private readonly string path = Path.Combine(Path.GetTempPath(), $"ahnenbaum-test-{Guid.NewGuid()}.abdb");
     private readonly PersonService service;
 
     public PersonServiceTests()

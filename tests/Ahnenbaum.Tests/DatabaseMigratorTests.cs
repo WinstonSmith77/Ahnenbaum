@@ -8,7 +8,7 @@ namespace Ahnenbaum.Tests;
 
 public sealed class DatabaseMigratorTests : IDisposable
 {
-    private readonly string path = Path.Combine(Path.GetTempPath(), $"ahnenbaum-migrate-{Guid.NewGuid()}.db");
+    private readonly string path = Path.Combine(Path.GetTempPath(), $"ahnenbaum-migrate-{Guid.NewGuid()}.abdb");
 
     private string ConnectionString => $"Data Source={path};Pooling=False";
 
@@ -61,7 +61,7 @@ public sealed class DatabaseMigratorTests : IDisposable
             Assert.Equal(0, DatabaseMigrator.Migrate(db));
         }
 
-        var backup = Path.ChangeExtension(path, null) + ".before-NormalizeDates.db";
+        var backup = Path.ChangeExtension(path, null) + ".before-NormalizeDates.abdb";
         Assert.True(File.Exists(backup));
         File.Delete(backup);
     }
@@ -171,7 +171,7 @@ public sealed class DatabaseMigratorTests : IDisposable
         Migrate();
 
         AssertNamesMoved();
-        var backup = Path.ChangeExtension(path, null) + ".before-AddLastNames.db";
+        var backup = Path.ChangeExtension(path, null) + ".before-AddLastNames.abdb";
         try
         {
             using var connection = new SqliteConnection($"Data Source={backup};Pooling=False");

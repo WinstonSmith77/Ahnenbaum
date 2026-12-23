@@ -7,5 +7,5 @@ namespace Ahnenbaum.Web.Data;
 public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<FamilyTreeDbContext>
 {
     public FamilyTreeDbContext CreateDbContext(string[] args) =>
-        new(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite("Data Source=design-time.db").Options);
+        new(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite("Data Source=design-time.abdb").Options);
 }

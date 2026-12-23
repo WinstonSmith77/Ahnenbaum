@@ -11,16 +11,17 @@ Shows all ancestors of a person (see README.md).
   (`LocalizationTests` fails otherwise). Error messages from `PersonService` are keys too.
   The language picker in the title bar sets the culture cookie via `GET /culture/set`; without it the browser language is used.
 - People are added in the UI and stored via EF Core in SQLite,
-  by default `~/ahnenbaum/ahnenbaum.db` in the user's home folder, outside the repo (setting `Database:Path`); its backups are saved next to it.
+  by default `~/ahnenbaum/ahnenbaum.abdb` in the user's home folder, outside the repo (setting `Database:Path`); its backups are saved next to it.
+  Up to 1.0.42 the extension was `.db`: at startup `Data/DatabaseFile.cs` renames such a file if there is no `.abdb` one yet, and a restore accepts both names in the zip.
 - The schema is managed with EF Core migrations (`src/Ahnenbaum.Web/Data/Migrations`), applied at startup by `Data/DatabaseMigrator.cs`.
   It also adopts databases created by the old `EnsureCreated` (no history table) by marking the migrations their tables already match.
-  Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.db`.
+  Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.abdb`.
 - Every schema change needs a new migration; never edit an applied one. Real data exists.
 - Data model: `Person` with `FatherId`/`MotherId`.
 - Dates are stored as GEDCOM date values ("12 MAR 1850", "ABT 1850", "BET 1850 AND 1860"), see `Data/GenealogyDate.cs`:
   `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged);
   the UI shows them translated (`GenealogyDate.Format`, words like "about {0}" are resource keys).
-  At startup `DatabaseMigrator.NormalizeDates` converts older dates (backup `ahnenbaum.before-NormalizeDates.db` first);
+  At startup `DatabaseMigrator.NormalizeDates` converts older dates (backup `ahnenbaum.before-NormalizeDates.abdb` first);
   unclear ones are kept and listed on the start page.
 - Last names live in the `LastNames` table (unique, case-insensitive); `Person.LastNameId` and `Person.BirthNameId` point to it.
   The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
@@ -51,14 +52,14 @@ Shows all ancestors of a person (see README.md).
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.
   Last names are text; marriages (in the first spouse) and the photo (base64) sit inside the person. An import numbers everyone anew.
   The page `/import` reads only this format, flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
-  all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.db`.
+  all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes.
 - Exports, imports, backup and restore are in the "Import / Export" menu of the start page (`<details class="menu">`, closed by `wwwroot/menus.js`).
 - "Back up database" in that menu (`Services/BackupService.cs`) writes the database zipped as `ahnenbaum.zip` to the OneDrive folder, replacing the last one.
   Only without such a folder, or when that fails, it is downloaded instead (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
 - "Restore from OneDrive" (page `/restore`) checks that zip (integrity, known migrations) and brings it up to the current schema in a temporary folder,
-  then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.db`.
+  then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.
 - Both trees zoom (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the levels are CSS variables on `<html>`
   (`--zoom-family`, `--zoom-tree`, kept in localStorage), so re-rendering never resets them. Printing ignores the zoom.
 - In both trees hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`, as `title`).
@@ -78,7 +79,7 @@ Shows all ancestors of a person (see README.md).
 - Test: `dotnet test`
 - Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096
 - New migration after a model change: `dotnet ef migrations add <Name> --project src/Ahnenbaum.Web --output-dir Data/Migrations` (`dotnet tool restore` first)
-- With a separate DB: `... -- --Database:Path=/path/to/test.db`
+- With a separate DB: `... -- --Database:Path=/path/to/test.abdb`
 
 ## Notes
 

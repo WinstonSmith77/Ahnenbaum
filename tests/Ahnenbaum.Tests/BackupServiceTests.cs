@@ -16,7 +16,7 @@ public sealed class BackupServiceTests : IDisposable
     public BackupServiceTests()
     {
         oneDrive = Path.Combine(directory, "OneDrive");
-        factory = Open(Path.Combine(directory, "source.db"));
+        factory = Open(Path.Combine(directory, "source.abdb"));
         using var db = factory.CreateDbContext();
         DatabaseMigrator.Migrate(db);
         Add("Max");
@@ -42,8 +42,8 @@ public sealed class BackupServiceTests : IDisposable
     {
         using var archive = new ZipArchive(zip);
         var entry = Assert.Single(archive.Entries);
-        Assert.Equal("ahnenbaum.db", entry.Name);
-        var path = Path.Combine(directory, $"{Guid.NewGuid()}.db");
+        Assert.Equal("ahnenbaum.abdb", entry.Name);
+        var path = Path.Combine(directory, $"{Guid.NewGuid()}.abdb");
         entry.ExtractToFile(path);
         using var db = Open(path).CreateDbContext();
         return db.People.OrderBy(p => p.Id).Select(p => p.FirstName).ToList();
@@ -113,6 +113,25 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Restores_backups_made_before_the_file_extension_changed()
+    {
+        Directory.CreateDirectory(oneDrive);
+        var copy = Path.Combine(directory, "copy.abdb");
+        using (var db = factory.CreateDbContext())
+        {
+            DatabaseMigrator.CopyTo(db, copy);
+        }
+
+        WriteZip("ahnenbaum.db", await File.ReadAllBytesAsync(copy));
+        Add("Ann");
+
+        var (_, _, error) = await Service().RestoreFromOneDriveAsync();
+
+        Assert.Null(error);
+        Assert.Equal(["Max"], Names());
+    }
+
+    [Fact]
     public async Task Refuses_missing_damaged_and_newer_backups_without_changing_anything()
     {
         await Refused("No OneDrive folder was found on this computer.");
@@ -125,18 +144,18 @@ public sealed class BackupServiceTests : IDisposable
 
         WriteZip("other.txt", "hello"u8.ToArray());
         await Refused("The backup is damaged or not from Ahnenbaum.");
-        WriteZip("ahnenbaum.db", new byte[5000].Select(_ => (byte)'x').ToArray());
+        WriteZip("ahnenbaum.abdb", new byte[5000].Select(_ => (byte)'x').ToArray());
         await Refused("The backup is damaged or not from Ahnenbaum.");
-        WriteZip("ahnenbaum.db", []);
+        WriteZip("ahnenbaum.abdb", []);
         await Refused("The backup is damaged or not from Ahnenbaum.");
 
-        var newer = Path.Combine(directory, "newer.db");
+        var newer = Path.Combine(directory, "newer.abdb");
         using (var db = Open(newer).CreateDbContext())
         {
             DatabaseMigrator.Migrate(db);
             await db.Database.ExecuteSqlRawAsync("INSERT INTO __EFMigrationsHistory VALUES ('29990101000000_Future', '99.0.0')");
         }
-        WriteZip("ahnenbaum.db", await File.ReadAllBytesAsync(newer));
+        WriteZip("ahnenbaum.abdb", await File.ReadAllBytesAsync(newer));
         await Refused("The backup was made by a newer version of Ahnenbaum. Please update the app first.");
 
         async Task Refused(string expected)
@@ -146,14 +165,15 @@ public sealed class BackupServiceTests : IDisposable
             Assert.Equal(["Max"], Names());
             Assert.Empty(Directory.GetFiles(directory, "*.before-*"));
         }
+    }
 
-        void WriteZip(string name, byte[] data)
-        {
-            File.Delete(zip);
-            using var archive = ZipFile.Open(zip, ZipArchiveMode.Create);
-            using var stream = archive.CreateEntry(name).Open();
-            stream.Write(data);
-        }
+    private void WriteZip(string name, byte[] data)
+    {
+        var zip = Path.Combine(oneDrive, BackupService.OneDriveFileName);
+        File.Delete(zip);
+        using var archive = ZipFile.Open(zip, ZipArchiveMode.Create);
+        using var stream = archive.CreateEntry(name).Open();
+        stream.Write(data);
     }
 
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>

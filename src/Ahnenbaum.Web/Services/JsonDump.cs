@@ -69,7 +69,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 
     /// <summary>
     /// Replaces all data in the database with the dump, in one transaction,
-    /// after copying the database to e.g. "ahnenbaum.before-Import-2026-12-21-153000.db".
+    /// after copying the database to e.g. "ahnenbaum.before-Import-2026-12-21-153000.abdb".
     /// Returns the file name of that copy, or null if there is none.
     /// </summary>
     public async Task<string?> ImportAsync(JsonDump dump)

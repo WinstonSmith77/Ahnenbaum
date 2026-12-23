@@ -26,7 +26,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         var folder = Directory.CreateTempSubdirectory("ahnenbaum-");
         try
         {
-            var copy = Path.Combine(folder.FullName, "ahnenbaum.db");
+            var copy = Path.Combine(folder.FullName, DatabaseFile.Name);
             await using (var db = await factory.CreateDbContextAsync())
             {
                 if (!DatabaseMigrator.CopyTo(db, copy))
@@ -38,7 +38,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             using var zip = new MemoryStream();
             await using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
             {
-                await archive.CreateEntryFromFileAsync(copy, "ahnenbaum.db", CompressionLevel.Optimal);
+                await archive.CreateEntryFromFileAsync(copy, DatabaseFile.Name, CompressionLevel.Optimal);
             }
 
             return zip.ToArray();
@@ -81,7 +81,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
 
     /// <summary>
     /// Replaces the database with the backup in OneDrive. The database of now is kept next to it under a new name,
-    /// e.g. "ahnenbaum.before-Restore-2026-12-23-153000.db", whose name is returned too.
+    /// e.g. "ahnenbaum.before-Restore-2026-12-23-153000.abdb", whose name is returned too.
     /// Its contents are swapped rather than the file itself, because the running app has the file open.
     /// </summary>
     public async Task<(BackupInfo? Restored, string? Previous, string? Error)> RestoreFromOneDriveAsync()
@@ -113,7 +113,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         var folder = Directory.CreateTempSubdirectory("ahnenbaum-");
         try
         {
-            var copy = Path.Combine(folder.FullName, "ahnenbaum.db");
+            var copy = Path.Combine(folder.FullName, DatabaseFile.Name);
             BackupInfo info;
             await using var backup = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>()
                 .UseSqlite($"Data Source={copy};Pooling=False").Options);
@@ -121,7 +121,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             {
                 await using (var archive = await ZipFile.OpenReadAsync(path))
                 {
-                    if (archive.GetEntry("ahnenbaum.db") is not { } entry)
+                    if ((archive.GetEntry(DatabaseFile.Name) ?? archive.GetEntry(DatabaseFile.OldName)) is not { } entry)
                     {
                         return (null, "The backup is damaged or not from Ahnenbaum.");
                     }

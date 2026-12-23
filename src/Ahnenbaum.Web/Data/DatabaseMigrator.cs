@@ -20,7 +20,7 @@ public static class DatabaseMigrator
     /// <summary>
     /// Converts dates typed before the format was enforced to the stored form, e.g. "about 1850" to "ABT 1850".
     /// Unclear dates are left as they are; the start page lists them. Runs at every start, but only changes
-    /// something (after a backup, "ahnenbaum.before-NormalizeDates.db") when there are dates to convert.
+    /// something (after a backup, "ahnenbaum.before-NormalizeDates.abdb") when there are dates to convert.
     /// </summary>
     public static int NormalizeDates(FamilyTreeDbContext db)
     {
@@ -59,7 +59,7 @@ public static class DatabaseMigrator
     }
 
     /// <summary>
-    /// Copies an existing database file before new migrations change it, e.g. "ahnenbaum.before-AddLastNames.db".
+    /// Copies an existing database file before new migrations change it, e.g. "ahnenbaum.before-AddLastNames.abdb".
     /// Migrations that rebuild tables in SQLite cannot run in a single transaction, so this is the way back.
     /// </summary>
     private static void BackUpBeforeMigrating(FamilyTreeDbContext db)
@@ -75,7 +75,7 @@ public static class DatabaseMigrator
     }
 
     /// <summary>
-    /// Copies the database file to e.g. "ahnenbaum.before-AddLastNames.db", unless that copy exists already.
+    /// Copies the database file to e.g. "ahnenbaum.before-AddLastNames.abdb", unless that copy exists already.
     /// Returns the path of the copy, or null for a database without a file.
     /// </summary>
     public static string? BackUp(FamilyTreeDbContext db, string name)

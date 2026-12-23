@@ -11,11 +11,12 @@ builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// By default the database lives in the user's home folder: ~/ahnenbaum/ahnenbaum.db.
+// By default the database lives in the user's home folder: ~/ahnenbaum/ahnenbaum.abdb.
 var dbPath = builder.Configuration["Database:Path"]
-    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "ahnenbaum", "ahnenbaum.db");
+    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "ahnenbaum", DatabaseFile.Name);
 dbPath = Path.Combine(builder.Environment.ContentRootPath, dbPath);
 Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
+DatabaseFile.AdoptOldExtension(dbPath);
 builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<JsonDumpService>();
