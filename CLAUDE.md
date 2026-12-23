@@ -61,7 +61,7 @@ Shows all ancestors of a person (see README.md).
 - "Restore from OneDrive" (page `/restore`) checks that zip (integrity, known migrations) and brings it up to the current schema in a temporary folder,
   then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.
 - Both trees zoom (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the levels are CSS variables on `<html>`
-  (`--zoom-family`, `--zoom-tree`, kept in localStorage), so re-rendering never resets them. Printing ignores the zoom.
+  (`--zoom-family`, `--zoom-tree`), so re-rendering never resets them. A tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
 - In both trees hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`, as `title`).
 - In both trees (ancestor chart, family view) a double click on a person opens their edit form: cards carry `data-edit-url`,
   handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.

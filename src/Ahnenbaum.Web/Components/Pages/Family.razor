@@ -20,7 +20,7 @@ else
         <h1>@L["Family of"] <a href="person/@root.Id">@root.FullName</a></h1>
         <div class="actions no-print">
             @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
-            <ZoomControls Kind="family" />
+            <ZoomControls Kind="family" PersonId="root.Id" />
             <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
             <a class="button" href="person/@root.Id">@L["Back to {0}", root.FirstName]</a>
         </div>

@@ -1,4 +1,6 @@
-@* Zoom buttons for a tree, handled by wwwroot/zoom.js; the level shown in the middle comes from CSS (app.css). *@
+@* Zoom buttons for a tree, handled by wwwroot/zoom.js; the level shown in the middle comes from CSS (app.css).
+   When a tree opens, it is fitted into the window. *@
+@inject IJSRuntime JS
 
 <span class="zoom no-print" data-zoom-kind="@Kind">
     <button type="button" class="button" data-zoom="out" title="@L["Zoom out (Ctrl + mouse wheel)"]" aria-label="@L["Zoom out (Ctrl + mouse wheel)"]">−</button>
@@ -9,6 +11,29 @@
 </span>
 
 @code {
-    /// <summary>"family" for the family view, "tree" for the ancestor chart; each keeps its own level.</summary>
+    /// <summary>"family" for the family view, "tree" for the ancestor chart; each has its own level.</summary>
     [Parameter, EditorRequired] public string Kind { get; set; } = "";
+
+    /// <summary>The id of the person whose tree is shown; the tree is fitted again when it changes.</summary>
+    [Parameter, EditorRequired] public int PersonId { get; set; }
+
+    private int? fittedFor;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (fittedFor == PersonId)
+        {
+            return;
+        }
+
+        fittedFor = PersonId;
+        try
+        {
+            await JS.InvokeVoidAsync("ahnenbaumFitTree", Kind);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // The tree is only not fitted; the zoom buttons still work.
+        }
+    }
 }
