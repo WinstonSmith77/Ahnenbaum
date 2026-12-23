@@ -118,11 +118,11 @@ public sealed class DatabaseMigratorTests : IDisposable
     {
         using var db = Context();
         var people = db.People.Include(p => p.LastName).Include(p => p.BirthName).OrderBy(p => p.Id).ToList();
-        Assert.Equal(new[] { "John Doe", "Mary Doe", "Baby" }, people.Select(p => p.FullName));
+        Assert.Equal(["John Doe", "Mary Doe", "Baby"], people.Select(p => p.FullName));
         Assert.Equal(people[0].LastNameId, people[1].LastNameId);
         Assert.Equal("Smith", people[1].BirthName!.Name);
         Assert.Null(people[2].LastNameId);
-        Assert.Equal(new[] { "Doe", "Smith" }, db.LastNames.OrderBy(n => n.Name).Select(n => n.Name));
+        Assert.Equal(["Doe", "Smith"], db.LastNames.OrderBy(n => n.Name).Select(n => n.Name));
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class DatabaseMigratorTests : IDisposable
     public void Moves_names_of_a_migrated_database_and_keeps_a_backup()
     {
         using (var db = Context())
-            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddMarriages")));
+            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddMarriages", StringComparison.Ordinal)));
         Sql(OldPeople);
 
         Migrate();
@@ -187,7 +187,7 @@ public sealed class DatabaseMigratorTests : IDisposable
         Migrate();
 
         using (var db = Context())
-            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddMarriages")));
+            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddMarriages", StringComparison.Ordinal)));
 
         using var connection = new SqliteConnection(ConnectionString);
         connection.Open();

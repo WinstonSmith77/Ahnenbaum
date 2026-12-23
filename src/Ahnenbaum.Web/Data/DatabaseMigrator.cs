@@ -151,9 +151,9 @@ public static class DatabaseMigrator
                 return;
 
             var migrations = db.Database.GetMigrations().ToList();
-            var applied = new List<string> { migrations.Single(m => m.EndsWith("_InitialCreate")) };
+            var applied = new List<string> { migrations.Single(m => m.EndsWith("_InitialCreate", StringComparison.Ordinal)) };
             if (TableExists("Marriages"))
-                applied.Add(migrations.Single(m => m.EndsWith("_AddMarriages")));
+                applied.Add(migrations.Single(m => m.EndsWith("_AddMarriages", StringComparison.Ordinal)));
 
             var version = ProductInfo.GetVersion();
             using var transaction = connection.BeginTransaction();
@@ -166,7 +166,9 @@ public static class DatabaseMigrator
             {
                 using var command = connection.CreateCommand();
                 command.Transaction = transaction;
+#pragma warning disable CA2100 // The SQL comes from EF Core, not from user input.
                 command.CommandText = sql;
+#pragma warning restore CA2100
                 command.ExecuteNonQuery();
             }
         }
@@ -184,7 +186,7 @@ public static class DatabaseMigrator
             parameter.ParameterName = "$name";
             parameter.Value = name;
             command.Parameters.Add(parameter);
-            return Convert.ToInt32(command.ExecuteScalar()) > 0;
+            return command.ExecuteScalar() is long and > 0;
         }
     }
 }

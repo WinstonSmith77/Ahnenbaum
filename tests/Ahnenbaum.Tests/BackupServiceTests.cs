@@ -95,7 +95,7 @@ public sealed class BackupServiceTests : IDisposable
 
         // A connection that stays open, as in the running app, sees the restored data.
         using var open = factory.CreateDbContext();
-        open.Database.OpenConnection();
+        await open.Database.OpenConnectionAsync();
         Assert.Equal(2, open.People.Count());
 
         var (restored, previous, error) = await Service().RestoreFromOneDriveAsync();
@@ -120,7 +120,7 @@ public sealed class BackupServiceTests : IDisposable
         await Refused("There is no backup in the OneDrive folder yet.");
 
         var zip = Path.Combine(oneDrive, BackupService.OneDriveFileName);
-        File.WriteAllText(zip, "not a zip file");
+        await File.WriteAllTextAsync(zip, "not a zip file");
         await Refused("The backup is damaged or not from Ahnenbaum.");
 
         WriteZip("other.txt", "hello"u8.ToArray());
@@ -134,9 +134,9 @@ public sealed class BackupServiceTests : IDisposable
         using (var db = Open(newer).CreateDbContext())
         {
             DatabaseMigrator.Migrate(db);
-            db.Database.ExecuteSqlRaw("INSERT INTO __EFMigrationsHistory VALUES ('29990101000000_Future', '99.0.0')");
+            await db.Database.ExecuteSqlRawAsync("INSERT INTO __EFMigrationsHistory VALUES ('29990101000000_Future', '99.0.0')");
         }
-        WriteZip("ahnenbaum.db", File.ReadAllBytes(newer));
+        WriteZip("ahnenbaum.db", await File.ReadAllBytesAsync(newer));
         await Refused("The backup was made by a newer version of Ahnenbaum. Please update the app first.");
 
         async Task Refused(string expected)

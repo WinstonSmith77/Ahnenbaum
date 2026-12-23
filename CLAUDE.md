@@ -67,6 +67,8 @@ Shows all ancestors of a person (see README.md).
 - Version `<major>.<minor>.<number of commits>`: the build counts the commits (`SetVersionFromCommits` in `Ahnenbaum.Web.csproj`), so every commit
   increases it without editing a file; only `VersionMajorMinor` is changed by hand. Shown in the title bar (`Services/AppVersion.cs`).
   A build made before a commit still shows the old number.
+- All .NET analyzers and the code style rules run in every build (`Directory.Build.props`); `.editorconfig` lists the rules that are off, with the reason.
+  The build has no warnings: fix new ones, or switch a rule off there only with a reason.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
 
 ## Commands

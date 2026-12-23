@@ -15,8 +15,8 @@ public class PedigreeTests
 
         var ancestors = Pedigree.Build(people, 1);
 
-        Assert.Equal(new long[] { 1, 2, 3, 4, 5, 11 }, ancestors.Select(a => a.Number));
-        Assert.Equal(new[] { 1, 2, 3, 4, 5, 6 }, ancestors.Select(a => a.Person.Id));
+        Assert.Equal([1, 2, 3, 4, 5, 11], ancestors.Select(a => a.Number));
+        Assert.Equal([1, 2, 3, 4, 5, 6], ancestors.Select(a => a.Person.Id));
         Assert.Equal(3, ancestors.Single(a => a.Number == 11).Generation);
     }
 
@@ -28,7 +28,7 @@ public class PedigreeTests
 
         var ancestors = Pedigree.Build(people, 1);
 
-        Assert.Equal(new long[] { 1, 2, 3, 4, 5, 6, 7 }, ancestors.Select(a => a.Number));
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7], ancestors.Select(a => a.Number));
         Assert.Equal(2, ancestors.Count(a => a.Person.Id == 4));
     }
 
@@ -39,7 +39,7 @@ public class PedigreeTests
 
         var ancestors = Pedigree.Build(people, 1);
 
-        Assert.Equal(new long[] { 1, 2 }, ancestors.Select(a => a.Number));
+        Assert.Equal([1, 2], ancestors.Select(a => a.Number));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class PedigreeTests
     {
         var people = new[] { P(1), P(2, 1), P(3, null, 2), P(4, 3), P(5) };
 
-        Assert.Equal(new[] { 2, 3, 4 }, Pedigree.Descendants(people, 1).Order());
+        Assert.Equal([2, 3, 4], Pedigree.Descendants(people, 1).Order());
     }
 
     [Theory]

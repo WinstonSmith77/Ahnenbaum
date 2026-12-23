@@ -1,0 +1,77 @@
+root = true
+
+[*.{cs,razor}]
+# All .NET analyzer rules are on (AnalysisLevel in Directory.Build.props), except those meant for libraries
+# that others build on, or for much larger loads than this app has:
+dotnet_diagnostic.CA1002.severity = none # List<T> in public members
+dotnet_diagnostic.CA1003.severity = none # events without EventHandler<T>
+dotnet_diagnostic.CA1034.severity = none # nested public types
+dotnet_diagnostic.CA1054.severity = none # URLs as strings
+dotnet_diagnostic.CA1056.severity = none # URLs as strings
+dotnet_diagnostic.CA1062.severity = none # null checks of arguments: nullable reference types cover them
+dotnet_diagnostic.CA1515.severity = none # public types in an application
+dotnet_diagnostic.CA1724.severity = none # type names that also occur as namespaces
+dotnet_diagnostic.CA1819.severity = none # arrays as properties: photos are byte[] in EF Core
+dotnet_diagnostic.CA1848.severity = none # LoggerMessage delegates: only a few messages are ever logged
+dotnet_diagnostic.CA1873.severity = none # cost of log arguments, likewise
+# ConfigureAwait(false) must not be used in Blazor components and changes nothing elsewhere in ASP.NET Core.
+dotnet_diagnostic.CA2007.severity = none
+# Asks for StringComparison even where the default is ordinal; CA1310 finds the calls that depend on the culture.
+dotnet_diagnostic.CA1307.severity = none
+
+# Code style, checked in the build.
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0305.severity = none # [.. query] instead of query.ToList(): harder to read at the end of a long query
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.IDE0017.severity = warning
+dotnet_diagnostic.IDE0018.severity = warning
+dotnet_diagnostic.IDE0019.severity = warning
+dotnet_diagnostic.IDE0020.severity = warning
+dotnet_diagnostic.IDE0028.severity = warning
+dotnet_diagnostic.IDE0029.severity = warning
+dotnet_diagnostic.IDE0031.severity = warning
+dotnet_diagnostic.IDE0032.severity = warning
+dotnet_diagnostic.IDE0034.severity = warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0054.severity = warning
+dotnet_diagnostic.IDE0056.severity = warning
+dotnet_diagnostic.IDE0057.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
+dotnet_diagnostic.IDE0062.severity = warning
+dotnet_diagnostic.IDE0063.severity = warning
+dotnet_diagnostic.IDE0066.severity = warning
+dotnet_diagnostic.IDE0071.severity = warning
+dotnet_diagnostic.IDE0074.severity = warning
+dotnet_diagnostic.IDE0078.severity = warning
+dotnet_diagnostic.IDE0083.severity = warning
+dotnet_diagnostic.IDE0090.severity = warning
+dotnet_diagnostic.IDE0100.severity = warning
+dotnet_diagnostic.IDE0110.severity = warning
+dotnet_diagnostic.IDE0161.severity = warning
+dotnet_diagnostic.IDE0180.severity = warning
+dotnet_diagnostic.IDE0200.severity = warning
+dotnet_diagnostic.IDE0220.severity = warning
+dotnet_diagnostic.IDE0251.severity = warning
+dotnet_diagnostic.IDE0270.severity = warning
+dotnet_diagnostic.IDE0290.severity = warning
+dotnet_diagnostic.IDE0300.severity = warning
+dotnet_diagnostic.IDE0301.severity = warning
+dotnet_diagnostic.IDE0302.severity = warning
+dotnet_diagnostic.IDE0303.severity = warning
+dotnet_diagnostic.IDE0304.severity = warning
+dotnet_diagnostic.IDE0306.severity = warning
+dotnet_diagnostic.IDE0330.severity = warning
+dotnet_diagnostic.IDE0340.severity = warning
+dotnet_diagnostic.IDE0350.severity = warning
+
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none # test names with underscores
+dotnet_diagnostic.CA1861.severity = none # constant arrays as expected values
+dotnet_diagnostic.CA2100.severity = none # SQL written in the tests themselves
+
+[src/Ahnenbaum.Web/Data/Migrations/*.cs]
+generated_code = true

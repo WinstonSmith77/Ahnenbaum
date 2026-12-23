@@ -12,7 +12,19 @@
     {
         if (!HasChanges())
             return;
-        if (!await JS.InvokeAsync<bool>("confirm", L["You have unsaved changes. Leave this page without saving?"].Value))
+        try
+        {
+            if (!await JS.InvokeAsync<bool>("confirm", L["You have unsaved changes. Leave this page without saving?"].Value))
+                context.PreventNavigation();
+        }
+        catch (JSException)
+        {
+            // Without an answer the changes must not be lost.
             context.PreventNavigation();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab is gone, and the form with it.
+        }
     }
 }

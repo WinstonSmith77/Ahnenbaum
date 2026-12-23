@@ -62,9 +62,9 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         await using var db = await dbFactory.CreateDbContextAsync();
         var data = Copy(person);
         var stored = person.Id == 0 ? null : await db.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == person.Id);
-        if (CheckDate(data.BirthDate, stored?.BirthDate, out var birth) is false)
+        if (!CheckDate(data.BirthDate, stored?.BirthDate, out var birth))
             return "Please check the date of birth. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
-        if (CheckDate(data.DeathDate, stored?.DeathDate, out var death) is false)
+        if (!CheckDate(data.DeathDate, stored?.DeathDate, out var death))
             return "Please check the date of death. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
         data.BirthDate = birth;
         data.DeathDate = death;
@@ -306,9 +306,9 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             DivorceDate = marriage.Divorced ? NullIfBlank(marriage.DivorceDate) : null,
         };
         var stored = data.Id == 0 ? null : await db.Marriages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == data.Id);
-        if (CheckDate(data.Date, stored?.Date, out var date) is false)
+        if (!CheckDate(data.Date, stored?.Date, out var date))
             return "Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
-        if (CheckDate(data.DivorceDate, stored?.DivorceDate, out var divorce) is false)
+        if (!CheckDate(data.DivorceDate, stored?.DivorceDate, out var divorce))
             return "Please check the date of divorce. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
         data.Date = date;
         data.DivorceDate = divorce;

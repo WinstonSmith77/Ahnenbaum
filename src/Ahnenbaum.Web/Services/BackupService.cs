@@ -17,6 +17,9 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     /// <summary>Always the same name in OneDrive, so that a new backup replaces the last one (OneDrive keeps older versions itself).</summary>
     public const string OneDriveFileName = "ahnenbaum.zip";
 
+    /// <summary>The environment variables in which OneDrive on Windows keeps its folder.</summary>
+    private static readonly string[] OneDriveVariables = ["OneDriveConsumer", "OneDrive", "OneDriveCommercial"];
+
     /// <summary>A zip file with a complete copy of the database, made safely while the app is running.</summary>
     public async Task<byte[]> CreateZipAsync()
     {
@@ -31,8 +34,8 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             }
 
             using var zip = new MemoryStream();
-            using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
-                archive.CreateEntryFromFile(copy, "ahnenbaum.db", CompressionLevel.Optimal);
+            await using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
+                await archive.CreateEntryFromFileAsync(copy, "ahnenbaum.db", CompressionLevel.Optimal);
             return zip.ToArray();
         }
         finally
@@ -104,11 +107,11 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                 .UseSqlite($"Data Source={copy};Pooling=False").Options);
             try
             {
-                using (var archive = ZipFile.OpenRead(path))
+                await using (var archive = await ZipFile.OpenReadAsync(path))
                 {
                     if (archive.GetEntry("ahnenbaum.db") is not { } entry)
                         return (null, "The backup is damaged or not from Ahnenbaum.");
-                    entry.ExtractToFile(copy);
+                    await entry.ExtractToFileAsync(copy);
                 }
 
                 var check = await backup.Database.SqlQueryRaw<string>("SELECT integrity_check AS Value FROM pragma_integrity_check").ToListAsync();
@@ -151,7 +154,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var cloudStorage = Path.Combine(home, "Library", "CloudStorage");
-        return new[] { "OneDriveConsumer", "OneDrive", "OneDriveCommercial" }
+        return OneDriveVariables
             .Select(Environment.GetEnvironmentVariable)
             .Append(Path.Combine(home, "OneDrive"))
             .Append(Path.Combine(cloudStorage, "OneDrive-Personal"))

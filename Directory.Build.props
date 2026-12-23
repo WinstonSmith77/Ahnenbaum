@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- Analyzers for all projects; the rules that are switched off, and why, are in .editorconfig. -->
+  <PropertyGroup>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- The build only finds unnecessary usings (IDE0005) when it also reads the doc comments; not every member needs one (CS1591). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

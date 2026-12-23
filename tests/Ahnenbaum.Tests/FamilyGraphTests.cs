@@ -24,7 +24,7 @@ public class FamilyGraphTests
     {
         var connected = FamilyGraph.Connected(People, Marriages, 1);
 
-        Assert.Equal(new[] { 1, 2, 3, 4, 5, 6 }, connected.Keys.Order());
+        Assert.Equal([1, 2, 3, 4, 5, 6], connected.Keys.Order());
         Assert.Equal(0, connected[1]);
         Assert.Equal(0, connected[2]);
         Assert.Equal(1, connected[3]);

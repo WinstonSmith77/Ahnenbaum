@@ -314,13 +314,13 @@ public static class FamilyGraph
         return clusters;
     }
 
-    private static ILookup<int, int> ChildrenOf(IEnumerable<Person> people, IReadOnlyDictionary<int, Person> byId) => people
+    private static ILookup<int, int> ChildrenOf(IEnumerable<Person> people, Dictionary<int, Person> byId) => people
         .SelectMany(p => new[] { (Parent: p.FatherId, Child: p.Id), (Parent: p.MotherId, Child: p.Id) })
         .Where(x => x.Parent is int parent && byId.ContainsKey(parent))
         .Distinct()
         .ToLookup(x => x.Parent!.Value, x => x.Child);
 
-    private static ILookup<int, int> SpousesOf(IEnumerable<Marriage> marriages, IReadOnlyDictionary<int, Person> byId) => marriages
+    private static ILookup<int, int> SpousesOf(IEnumerable<Marriage> marriages, Dictionary<int, Person> byId) => marriages
         .Where(m => byId.ContainsKey(m.Person1Id) && byId.ContainsKey(m.Person2Id))
         .SelectMany(m => new[] { (m.Person1Id, m.Person2Id), (m.Person2Id, m.Person1Id) })
         .ToLookup(x => x.Item1, x => x.Item2);

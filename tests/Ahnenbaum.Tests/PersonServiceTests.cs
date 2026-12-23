@@ -35,8 +35,8 @@ public sealed class PersonServiceTests : IDisposable
 
         var ancestors = await service.GetAncestorsAsync(child.Id);
 
-        Assert.Equal(new[] { "Jane", "John", "Otto" }, ancestors.Select(a => a.Person.FirstName));
-        Assert.Equal(new long[] { 1, 2, 4 }, ancestors.Select(a => a.Number));
+        Assert.Equal(["Jane", "John", "Otto"], ancestors.Select(a => a.Person.FirstName));
+        Assert.Equal([1, 2, 4], ancestors.Select(a => a.Number));
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class PersonServiceTests : IDisposable
         Assert.NotNull(first);
         Assert.Equal(first, second);
         Assert.Null(await service.GetOrAddLastNameAsync("   "));
-        Assert.Equal(new[] { "van der Berg" }, (await service.GetLastNamesAsync()).Select(n => n.Name));
+        Assert.Equal(["van der Berg"], (await service.GetLastNamesAsync()).Select(n => n.Name));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public sealed class PersonServiceTests : IDisposable
 
         Assert.Equal(father.Id, (await service.FindAsync(anna.Id))!.FatherId);
         Assert.Null((await service.FindAsync(ben.Id))!.FatherId);
-        Assert.Equal(new[] { "Anna" }, (await service.GetChildrenAsync(father.Id)).Select(c => c.FirstName));
+        Assert.Equal(["Anna"], (await service.GetChildrenAsync(father.Id)).Select(c => c.FirstName));
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class PersonServiceTests : IDisposable
         Assert.Null(await service.SetSpousesAsync(john.Id, [mary.Id, kate.Id]));
 
         var spouses = await service.GetSpousesAsync(john.Id);
-        Assert.Equal(new[] { "Kate", "Mary" }, spouses.Select(s => s.Person.FirstName).Order());
+        Assert.Equal(["Kate", "Mary"], spouses.Select(s => s.Person.FirstName).Order());
         Assert.Equal("1985", spouses.Single(s => s.Person.Id == mary.Id).Marriage.Date);
         Assert.Empty(await service.GetSpousesAsync(ann.Id));
         Assert.NotNull(await service.SetSpousesAsync(john.Id, [john.Id]));

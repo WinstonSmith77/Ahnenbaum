@@ -70,7 +70,7 @@ public static class GedcomExporter
         return output.ToString();
     }
 
-    private record Family(int Number, int? FatherId, int? MotherId, List<int> Children)
+    private sealed record Family(int Number, int? FatherId, int? MotherId, List<int> Children)
     {
         public Marriage? Marriage { get; set; }
     }

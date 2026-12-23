@@ -94,7 +94,7 @@ public class GedcomExporterTests
 
         var lines = Export(person);
         var text = string.Concat(lines
-            .Where(l => l.StartsWith("1 NOTE ") || l.StartsWith("2 CONC "))
+            .Where(l => l.StartsWith("1 NOTE ", StringComparison.Ordinal) || l.StartsWith("2 CONC ", StringComparison.Ordinal))
             .Select(l => l["1 NOTE ".Length..]));
 
         Assert.All(lines, l => Assert.True(l.Length <= 253));
@@ -160,6 +160,6 @@ public class GedcomExporterTests
 
         Assert.Equal(new[] { "1 HUSB @I1@", "1 WIFE @I2@", "1 MARR Y", "1 DIV Y" }, Record(lines, "0 @F1@ FAM"));
         Assert.Equal(new[] { "1 HUSB @I1@", "1 WIFE @I3@", "1 MARR Y", "1 DIV", "2 DATE 1990" }, Record(lines, "0 @F2@ FAM"));
-        Assert.Equal(new[] { "1 FAMS @F1@", "1 FAMS @F2@" }, Record(lines, "0 @I1@ INDI").Where(l => l.Contains("FAMS")));
+        Assert.Equal(["1 FAMS @F1@", "1 FAMS @F2@"], Record(lines, "0 @I1@ INDI").Where(l => l.Contains("FAMS")));
     }
 }
