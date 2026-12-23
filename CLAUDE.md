@@ -83,5 +83,8 @@ Shows all ancestors of a person (see README.md).
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
 - Run git as plain commands, one per call, the way the user would type them (`git status`, `git add -A`, `git commit -m "..."`, `git push`):
   no `cd ... &&` in front, no chaining, pipes, redirects or heredocs, no scripts around them.
+- Browser tests must not open save or file dialogs on the user's screen. Before clicking an export or backup button, block the download in the page
+  (`navigation.addEventListener('navigate', e => { if (new URL(e.destination.url).pathname.startsWith('/export/')) e.preventDefault(); })`,
+  again after each page load) and check the file itself with `curl`. Give file inputs their file directly instead of clicking them.
 - Never commit real family data, especially of living people. Use made-up data for tests.
 
