@@ -31,7 +31,7 @@ else
                     <div class="spouse">
                         <a href="person/@spouse.Person.Id">@spouse.Person.FullName</a>
                         @if (PersonHoverText.MarriageText(spouse.Marriage, L, jubilee) is { Length: > 0 } text) { <span class="muted"> · @text</span> }
-                        @if (jubilee is not null) { <span class="jubilee @jubilee.CssClass" aria-hidden="true">@jubilee.Years</span> }
+                        @if (jubilee is not null) { <span class="jubilee @jubilee.CssClass" aria-hidden="true">@jubilee.Label</span> }
                         <a class="small-link" href="marriage/@spouse.Marriage.Id/edit?personId=@person.Id">@L["Edit marriage"]</a>
                     </div>
                 }

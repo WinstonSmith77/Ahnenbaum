@@ -72,9 +72,9 @@ else
                         @if (jubilee is not null)
                         {
                             @* Above the rings; beside them where cards or the edge would be in the way. *@
-                            <g class="jubilee @jubilee.CssClass" transform="@(ring.SideBySide ? "translate(0 -16)" : "translate(21 0)")">
-                                <rect x="-10" y="-6.5" width="20" height="13" rx="6.5" />
-                                @((MarkupString)$"<text y=\"3.5\">{jubilee.Years}</text>")
+                            <g class="jubilee @jubilee.CssClass" transform="@(ring.SideBySide ? "translate(0 -16)" : "translate(23 0)")">
+                                <rect x="-12" y="-6.5" width="24" height="13" rx="6.5" />
+                                @((MarkupString)$"<text y=\"3.5\">{jubilee.Label}</text>")
                             </g>
                         }
                     </g>

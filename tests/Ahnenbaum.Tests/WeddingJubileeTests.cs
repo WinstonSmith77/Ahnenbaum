@@ -38,6 +38,16 @@ public class WeddingJubileeTests
     public void The_first_death_ends_the_count(string wedding, string? death1, string? death2, int? expected) =>
         Assert.Equal(expected, Years(wedding, death1, death2));
 
+    [Theory]
+    [InlineData("1 MAY 1925", "25")]
+    [InlineData("30 APR 1926", "25")] // not yet 26 years
+    [InlineData("1 MAY 1926", "25+")]
+    [InlineData("1 MAY 1930", "30")]
+    [InlineData("1 MAY 1980", "75+")]
+    public void A_plus_marks_a_marriage_longer_than_the_jubilee(string death, string label) =>
+        Assert.Equal(label, WeddingJubilee.Of(
+            new Marriage { Date = "1 MAY 1900" }, new Person { DeathDate = death }, new Person { DeathDate = "1990" }, Today)?.Label);
+
     [Fact]
     public void A_divorce_ends_the_count()
     {

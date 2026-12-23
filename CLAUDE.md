@@ -44,7 +44,7 @@ Shows all ancestors of a person (see README.md).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce
-  or today, as a colored badge at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
+  or today, as a colored badge ("50", or "50+" if the marriage lasted longer) at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
   (`GenealogyDate.Range`); with an unknown end (undated divorce, or a spouse who must be dead without a date) none is shown.
 - JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 2):
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
