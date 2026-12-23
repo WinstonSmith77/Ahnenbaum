@@ -26,7 +26,8 @@ public static class FamilyGraph
 {
     public const double CardWidth = 170;
     public const double CardHeight = 52;
-    public const double HorizontalGap = 28;
+    /// <summary>Wide enough for the rings and the jubilee badge between a couple.</summary>
+    public const double HorizontalGap = 48;
     public const double VerticalGap = 72;
     private const double Margin = 16;
     private const int Sweeps = 4;

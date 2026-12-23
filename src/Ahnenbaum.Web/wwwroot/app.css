@@ -170,7 +170,7 @@ span.jubilee {
     print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
 .graph .jubilee rect { fill: var(--badge); stroke: rgba(0,0,0,.35); stroke-width: .75; }
-.graph .jubilee text { fill: var(--badge-text); font-size: 9.5px; font-weight: 700; text-anchor: middle; }
+.graph .jubilee text { fill: var(--badge-text); font-size: 9.5px; font-weight: 600; text-anchor: middle; }
 .graph { min-height: 190px; }
 .graph-card { position: absolute; justify-content: center; }
 .graph-card .text { display: flex; flex-direction: column; min-width: 0; }
