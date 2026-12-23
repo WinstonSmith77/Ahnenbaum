@@ -6,6 +6,7 @@
     <nav>
         <NavLink href="" Match="NavLinkMatch.All">@L["People"]</NavLink>
         <NavLink href="person/new">@L["New person"]</NavLink>
+        <NavLink href="family" title="@L["Show everyone connected to the first person entered"]">@L["Show family tree"]</NavLink>
     </nav>
     <span class="version">v@(AppVersion.Current)</span>
     <select class="language" value="@Localization.Current" @onchange="ChangeLanguage" aria-label="@L["Language"]" title="@L["Language"]">

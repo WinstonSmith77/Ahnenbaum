@@ -39,8 +39,14 @@ section { margin-top: 2rem; }
 .header a { color: #fff; text-decoration: none; }
 .header .brand { font-weight: 700; font-size: 1.15rem; }
 .header nav { display: flex; gap: 1rem; }
-.header nav a { opacity: .8; padding: .25rem .5rem; border-radius: 4px; }
+.header nav a { opacity: .8; white-space: nowrap; padding: .25rem .5rem; border-radius: 4px; }
 .header nav a.active, .header nav a:hover { opacity: 1; background: rgba(255,255,255,.15); }
+@media (max-width: 900px) {
+    /* The links get a line of their own. */
+    .header { flex-wrap: wrap; row-gap: .4rem; }
+    .header nav { order: 1; width: 100%; flex-wrap: wrap; gap: .25rem .5rem; }
+    .header nav a:first-child { margin-left: -.5rem; }
+}
 
 .content { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
 

@@ -40,7 +40,7 @@ Shows all ancestors of a person (see README.md).
   checked by the JPEG signature), served by `GET /photos/{personId}?v=<ticks>` and shown on the person page
   and as a miniature on the family view cards, which grows on hover (`PersonService.GetPhotoDatesAsync`).
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
-- Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
+- Family view `/family/{id}` (`/family` = first person entered, linked in the title bar): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.
