@@ -100,11 +100,11 @@ else
                         <label>@L["Father"]
                             <select @key="parentVersion" value="@person.FatherId" @onchange="e => ParentChosen(e, father: true)">
                                 <option value="">@L["– unknown –"]</option>
+                                <option value="new">@L["+ New person…"]</option>
                                 @foreach (var p in ParentOptions(father: true))
                                 {
                                     <option value="@p.Id">@Display(p)</option>
                                 }
-                                <option value="new">@L["+ New person…"]</option>
                             </select>
                         </label>
                         @if (newParent == "father")
@@ -118,11 +118,11 @@ else
                         <label>@L["Mother"]
                             <select @key="parentVersion" value="@person.MotherId" @onchange="e => ParentChosen(e, father: false)">
                                 <option value="">@L["– unknown –"]</option>
+                                <option value="new">@L["+ New person…"]</option>
                                 @foreach (var p in ParentOptions(father: false))
                                 {
                                     <option value="@p.Id">@Display(p)</option>
                                 }
-                                <option value="new">@L["+ New person…"]</option>
                             </select>
                         </label>
                         @if (newParent == "mother")

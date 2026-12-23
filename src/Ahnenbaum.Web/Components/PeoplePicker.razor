@@ -32,13 +32,13 @@ else
     @* Recreated after each choice, so that it shows the "add" entry again. *@
     <select @key="version" @onchange="AddAsync" aria-label="@AddText">
         <option value="">@AddText</option>
-        @foreach (var person in Candidates.Where(c => Selected.All(s => s.Id != c.Id)))
-        {
-            <option value="@person.Id">@Display(person)</option>
-        }
         @if (CreateDraft is not null)
         {
             <option value="new">@L["+ New person…"]</option>
+        }
+        @foreach (var person in Candidates.Where(c => Selected.All(s => s.Id != c.Id)))
+        {
+            <option value="@person.Id">@Display(person)</option>
         }
     </select>
 }
