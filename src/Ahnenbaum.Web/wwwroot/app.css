@@ -81,6 +81,7 @@ input, select, textarea {
 .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
 .actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .actions .right { margin-left: auto; display: flex; gap: .5rem; align-items: center; }
+.form .actions.top { margin: 1rem 0; }
 
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.25rem; margin: 0; }
 .facts dt { color: var(--muted); }

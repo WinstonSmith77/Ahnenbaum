@@ -27,6 +27,12 @@ else
     <EditForm Model="person" OnValidSubmit="SaveAsync" FormName="person" class="form" Context="form">
         <DataAnnotationsValidator />
 
+        @Buttons("top")
+        @if (error is not null)
+        {
+            <p class="error">@L[error]</p>
+        }
+
         <fieldset>
             <legend>@L["Name"]</legend>
             <label>@L["First name"] <InputText @bind-Value="person.FirstName" autofocus /></label>
@@ -162,25 +168,7 @@ else
             <p class="error">@L[error]</p>
         }
 
-        <div class="actions">
-            <button type="submit" class="button primary">@L["Save"]</button>
-            <a class="button" href="@BackUrl">@L["Cancel"]</a>
-            @if (Id is not null)
-            {
-                <span class="right">
-                    @if (confirmDelete)
-                    {
-                        <span>@L["Really delete? Children will lose their link to this person."]</span>
-                        <button type="button" class="button danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
-                        <button type="button" class="button" @onclick="() => confirmDelete = false">@L["No"]</button>
-                    }
-                    else
-                    {
-                        <button type="button" class="button danger" @onclick="() => confirmDelete = true">@L["Delete"]</button>
-                    }
-                </span>
-            }
-        </div>
+        @Buttons("bottom")
     </EditForm>
     </CascadingValue>
 }
@@ -209,8 +197,32 @@ else
     private string? newLastName;
     private string? newBirthName;
     private bool notFound;
-    private bool confirmDelete;
+
+    /// <summary>The row of buttons ("top" or "bottom") that asks whether to really delete.</summary>
+    private string? confirmDeleteAt;
     private string? error;
+
+    /// <summary>Save, Cancel and Delete, shown above and below the long form.</summary>
+    private RenderFragment Buttons(string place) =>
+        @<div class="actions @place">
+            <button type="submit" class="button primary">@L["Save"]</button>
+            <a class="button" href="@BackUrl">@L["Cancel"]</a>
+            @if (Id is not null)
+            {
+                <span class="right">
+                    @if (confirmDeleteAt == place)
+                    {
+                        <span>@L["Really delete? Children will lose their link to this person."]</span>
+                        <button type="button" class="button danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
+                        <button type="button" class="button" @onclick="() => confirmDeleteAt = null">@L["No"]</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="button danger" @onclick="() => confirmDeleteAt = place">@L["Delete"]</button>
+                    }
+                </span>
+            }
+        </div>;
 
     private string Heading => Id is null ? L["New person"] : L["Edit {0}", person?.FullName ?? ""];
     private string BackUrl => Id is not null ? $"person/{Id}" : child is not null ? $"person/{child.Id}" : spouseOf is not null ? $"person/{spouseOf.Id}" : "";
@@ -218,7 +230,7 @@ else
     protected override async Task OnParametersSetAsync()
     {
         error = null;
-        confirmDelete = false;
+        confirmDeleteAt = null;
         child = ChildOf is int childId ? await People.FindAsync(childId) : null;
         spouseOf = child is null && SpouseOf is int spouseId ? await People.FindAsync(spouseId) : null;
 
