@@ -44,8 +44,12 @@
   <data name="Click to open, double-click to edit." xml:space="preserve"><value>Klick: öffnen, Doppelklick: bearbeiten.</value></data>
   <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klick: Familie anzeigen, Doppelklick: bearbeiten.</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
-  <data name="Cousin" xml:space="preserve"><value>Cousin(e)</value></data>
-  <data name="Cousin of degree {0}" xml:space="preserve"><value>Cousin(e) {0}. Grades</value></data>
+  <data name="Cousin" xml:space="preserve"><value>Cousin oder Cousine</value></data>
+  <data name="Cousin (female)" xml:space="preserve"><value>Cousine</value></data>
+  <data name="Cousin (male)" xml:space="preserve"><value>Cousin</value></data>
+  <data name="Cousin of degree {0}" xml:space="preserve"><value>Cousin oder Cousine {0}. Grades</value></data>
+  <data name="Cousin of degree {0} (female)" xml:space="preserve"><value>Cousine {0}. Grades</value></data>
+  <data name="Cousin of degree {0} (male)" xml:space="preserve"><value>Cousin {0}. Grades</value></data>
   <data name="Date and place of a marriage can be added on the person's page after saving." xml:space="preserve"><value>Datum und Ort einer Ehe kannst du nach dem Speichern auf der Seite der Person ergänzen.</value></data>
   <data name="Date of birth" xml:space="preserve"><value>Geburtsdatum</value></data>
   <data name="Date of death" xml:space="preserve"><value>Sterbedatum</value></data>

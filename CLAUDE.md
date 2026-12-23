@@ -7,7 +7,8 @@ Shows all ancestors of a person (see README.md).
 - Blazor Web App (.NET 11, Interactive Server) in `src/Ahnenbaum.Web`, tests (xUnit) in `tests/Ahnenbaum.Tests`.
 - Code is in English. The UI is translated: English (default) and German.
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,
-  German lives in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx`. Every new UI text needs a German entry there
+  German lives in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx`. `SharedResource.en.resx` only has the few keys that say more than the English text
+  (e.g. "Cousin (female)", which is "Cousine" in German). Every new UI text needs a German entry there
   (`LocalizationTests` fails otherwise). Error messages from `PersonService` are keys too.
   The language picker in the title bar sets the culture cookie via `GET /culture/set`; without it the browser language is used.
 - People are added in the UI and stored via EF Core in SQLite,

@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Ahnenbaum.Web;
+using Ahnenbaum.Web.Data;
+using Ahnenbaum.Web.Services;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -89,13 +91,20 @@ public partial class LocalizationTests
             CultureInfo.CurrentUICulture = new CultureInfo("de-DE");
             Assert.Equal("Speichern", localizer["Save"]);
             Assert.Equal("3 Generationen", localizer["{0} generations", 3]);
+            Assert.Equal("Cousin", Cousin(Sex.Male));
+            Assert.Equal("Cousine", Cousin(Sex.Female));
+            Assert.Equal("Cousine 2. Grades", Kinship.Blood(3, 3, Sex.Female).Text(localizer));
 
             CultureInfo.CurrentUICulture = new CultureInfo("en");
             Assert.Equal("Save", localizer["Save"]);
+            Assert.Equal("Cousin", Cousin(Sex.Male));
+            Assert.Equal("Cousin", Cousin(Sex.Female));
         }
         finally
         {
             CultureInfo.CurrentUICulture = previous;
         }
+
+        string Cousin(Sex sex) => Kinship.Blood(2, 2, sex).Text(localizer);
     }
 }

@@ -166,7 +166,10 @@ public static class Kinship
         Relation Cousin()
         {
             var level = Math.Min(up, down) - 1;
-            var cousin = level == 1 ? new Relation("Cousin", degree) : new Relation("Cousin of degree {0}", degree, level);
+            // Only some languages tell male and female cousins apart; SharedResource.en.resx says "Cousin" for all.
+            var cousin = level == 1
+                ? By("Cousin (male)", "Cousin (female)", "Cousin")
+                : By("Cousin of degree {0} (male)", "Cousin of degree {0} (female)", "Cousin of degree {0}", level);
             return up == down ? cousin : new Relation("{0}, {1}× removed", degree, Math.Abs(up - down), cousin);
         }
     }

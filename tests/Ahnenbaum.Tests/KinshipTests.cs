@@ -52,8 +52,8 @@ public class KinshipTests
     [InlineData(14, "Grandniece", 4)]
     [InlineData(15, "Uncle", 3)]
     [InlineData(16, "Aunt (by marriage)", 3)]
-    [InlineData(17, "Cousin", 4)]
-    [InlineData(18, "Cousin, 1× removed", 5)]
+    [InlineData(17, "Cousin (female)", 4)]
+    [InlineData(18, "Cousin (male), 1× removed", 5)]
     [InlineData(19, "Half-sister", 2)]
     [InlineData(20, "Father-in-law", 1)]
     [InlineData(22, "Sister-in-law", 2)]
@@ -86,8 +86,8 @@ public class KinshipTests
     [InlineData(3, 1, "Great-uncle")]
     [InlineData(4, 1, "1× great-grand-uncle")]
     [InlineData(1, 4, "1× great-grandnephew")]
-    [InlineData(3, 3, "Cousin of degree 2")]
-    [InlineData(4, 2, "Cousin, 2× removed")]
+    [InlineData(3, 3, "Cousin of degree 2 (male)")]
+    [InlineData(4, 2, "Cousin (male), 2× removed")]
     public void Counts_distant_relatives(int up, int down, string expected) =>
         Assert.Equal(expected, Describe(Kinship.Blood(up, down, Sex.Male)));
 
