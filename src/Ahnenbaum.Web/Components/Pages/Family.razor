@@ -86,8 +86,9 @@ else
                 @foreach (var ring in layout.Rings)
                 {
                     var jubilee = Jubilee(ring.Marriage);
-                    <g class="ring @(ring.Marriage.Divorced ? "divorced" : "")" transform="translate(@Num(ring.X) @Num(ring.Y))">
-                        <title>@RingText(ring.Marriage, jubilee)</title>
+                    var ringText = RingText(ring.Marriage, jubilee);
+                    <g class="ring @(ring.Marriage.Divorced ? "divorced" : "")" transform="translate(@Num(ring.X) @Num(ring.Y))"
+                       role="img" aria-label="@ringText" data-hover="@ringText">
                         <rect class="ring-background" x="-10" y="-7" width="20" height="14" rx="7" />
                         <circle cx="-3" cy="0" r="4.5" />
                         <circle cx="3" cy="0" r="4.5" />
@@ -111,23 +112,15 @@ else
                 var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
                 <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
-                   title="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
+                   data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     @if (hasPhoto)
                     {
                         @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
                         var hasCreated = photosCreated.TryGetValue(card.Person.Id, out var created);
-                        @* The empty title keeps the hover text of the card away from the picture, which has its caption. *@
-                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")"
-                              style="--lines: @(hasCreated ? 2 : 1)" title="">
-                            <img class="thumb" src="photos/@card.Person.Id?v=@photoDate.Ticks" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" title="" />
-                            <span class="caption" aria-hidden="true">
-                                <span>@L["Photo of {0}", card.Person.FullName]</span>
-                                @if (hasCreated)
-                                {
-                                    <span>@PersonHoverText.PhotoCreatedText(created, L)</span>
-                                }
-                            </span>
+                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below
+                              data-hover="@(L["Photo of {0}", card.Person.FullName] + (hasCreated ? "\n" + PersonHoverText.PhotoCreatedText(created, L) : ""))">
+                            <img class="thumb" src="photos/@card.Person.Id?v=@photoDate.Ticks" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                         </span>
                     }
                     @if (Options.ShowRelations && relations.TryGetValue(card.Person.Id, out var relation))

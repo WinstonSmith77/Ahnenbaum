@@ -214,39 +214,29 @@ span.jubilee {
     border: 1px solid var(--accent); border-radius: 1rem; background: var(--accent-light); color: var(--accent);
     print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
-/* A miniature photo that grows while the mouse is on it, with a caption right below the large picture. */
+/* A miniature photo that grows while the mouse is on it, with a caption right below the large picture (hover-text.js). */
 .graph-card.with-photo { flex-direction: row; align-items: center; gap: .45rem; padding-left: .35rem; }
-.graph-card .thumb-box {
-    /* The caption stays readable when the tree is zoomed out. */
-    --caption-font: max(.65rem, calc(.72rem / var(--zoom-family, 1)));
-    --caption-height: calc(var(--lines) * 1.3 * var(--caption-font) + 6px);
-    flex: none; position: relative; width: 32px; height: 40px;
-}
-.graph-card .caption {
-    display: none; position: absolute; left: 0; z-index: 1; box-sizing: border-box; height: var(--caption-height);
-    min-width: 112px; width: max-content; max-width: max(170px, calc(15rem / var(--zoom-family, 1))); padding: 2px .5em;
-    font-size: var(--caption-font); line-height: 1.3; border: 1px solid var(--line); border-radius: 0 0 6px 6px;
-    background: var(--surface); color: var(--text); box-shadow: 0 2px 10px rgb(0 0 0 / .25);
-}
-.graph-card .caption span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.graph-card .thumb-box:hover .caption { display: block; }
-.graph-card .grow-down .caption { top: 140px; pointer-events: none; }
-.graph-card .grow-up .caption { bottom: 0; }
+.graph-card .thumb-box { --grow: 3.5; flex: none; width: 32px; height: 40px; }
 .graph-card .thumb {
     display: block; width: 32px; height: 40px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line);
     background: var(--surface); transition: transform .15s ease-out, box-shadow .15s ease-out;
 }
 .graph-card .grow-down .thumb { transform-origin: left top; }
 .graph-card .grow-up .thumb { transform-origin: left bottom; }
-.graph-card .thumb-box:hover .thumb { transform: scale(3.5); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
-/* Upwards, the picture makes room for the caption, so that it stays inside the graph in the lowest row. */
-.graph-card .grow-up:hover .thumb { transform: translateY(calc(-1 * var(--caption-height))) scale(3.5); }
+.graph-card .thumb-box:hover .thumb { transform: scale(var(--grow)); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
 .graph-card:has(.thumb-box:hover) { z-index: 10; }
 .graph-card:has(.thumb-box:hover) .relation { visibility: hidden; }
 .graph-card.root { box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 4px var(--accent); }
 
 /* Last name picker */
 .form label .new-name { margin-top: .3rem; }
+
+/* The texts of data-hover (hover-text.js), twice as large as the browser's own tooltips. */
+.hover-text {
+    position: fixed; z-index: 40; box-sizing: border-box; width: max-content; max-width: min(44rem, calc(100vw - 16px));
+    padding: .3em .55em; font-size: 1.44rem; line-height: 1.3; white-space: pre-line; overflow-wrap: anywhere; pointer-events: none;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); box-shadow: 0 2px 10px rgb(0 0 0 / .25);
+}
 
 /* Undo and redo */
 .undo-buttons { display: flex; gap: .15rem; }
@@ -338,7 +328,7 @@ body:has(.family-page) { display: flex; flex-direction: column; height: 100vh; h
 @page family { size: landscape; margin: 1cm; }
 @media print {
     body { background: #fff; }
-    .header, .no-print, #blazor-error-ui, #components-reconnect-modal { display: none !important; }
+    .header, .hover-text, .no-print, #blazor-error-ui, #components-reconnect-modal { display: none !important; }
     .print-only { display: block; }
     .content { max-width: none; padding: 0; }
     body:has(.family-page), .content:has(.family-page), .family-page { display: block; height: auto; }
@@ -349,5 +339,4 @@ body:has(.family-page) { display: flex; flex-direction: column; height: 100vh; h
     .graph, .graph * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     .graph-card { background: #fff; }
     .graph-card .thumb { transform: none !important; box-shadow: none !important; }
-    .graph-card .caption { display: none !important; }
 }
