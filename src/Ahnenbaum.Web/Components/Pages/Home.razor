@@ -1,5 +1,8 @@
 @page "/"
 @inject PersonService People
+@inject BackupService Backup
+@inject NavigationManager Navigation
+@inject ILogger<Home> Logger
 
 <PageTitle>@L["People"] – Ahnenbaum</PageTitle>
 
@@ -11,11 +14,17 @@
             <a class="button" href="family" title="@L["Show everyone connected to the first person entered"]">@L["Show family tree"]</a>
             <a class="button" href="export/gedcom" download title="@L["Download all people as a GEDCOM 5.5.1 file for other genealogy programs"]">@L["Export GEDCOM"]</a>
             <a class="button" href="export/json" download title="@L["Download all data with photos as a JSON file, to keep as a backup or to import again"]">@L["Export JSON"]</a>
+            <button type="button" class="button" disabled="@backingUp" @onclick="BackUpAsync" title="@L["Download the database as a zip file and copy it to your OneDrive folder, replacing the last copy"]">@L["Back up database"]</button>
         }
         <a class="button" href="import" title="@L["Replace all data with a JSON file exported before"]">@L["Import JSON"]</a>
         <a class="button primary" href="person/new">@L["+ New person"]</a>
     </div>
 </div>
+
+@if (backupMessage is not null)
+{
+    <p class="@(backupFailed ? "error" : "note")" role="status">@backupMessage</p>
+}
 
 @if (all is null)
 {
@@ -72,12 +81,40 @@ else
     private Dictionary<int, Person> byId = [];
     private string search = "";
     private List<UnclearDate> unclear = [];
+    private bool backingUp;
+    private bool backupFailed;
+    private string? backupMessage;
 
     protected override async Task OnInitializedAsync()
     {
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
         unclear = await People.GetUnclearDatesAsync();
+    }
+
+    /// <summary>Copies the zipped database to OneDrive, if there is one, and then downloads it.</summary>
+    private async Task BackUpAsync()
+    {
+        backingUp = true;
+        backupFailed = false;
+        try
+        {
+            var path = await Backup.CopyToOneDriveAsync();
+            backupMessage = path is null
+                ? L["The database is being downloaded. No OneDrive folder was found on this computer."]
+                : L["The database is being downloaded and was copied to {0}.", path];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "The backup could not be copied to OneDrive.");
+            backupFailed = true;
+            backupMessage = L["The database is being downloaded, but could not be copied to OneDrive: {0}", e.Message];
+        }
+        finally
+        {
+            backingUp = false;
+        }
+        Navigation.NavigateTo("export/database", forceLoad: true);
     }
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)

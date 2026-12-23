@@ -19,6 +19,7 @@ Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<JsonDumpService>();
+builder.Services.AddScoped<BackupService>();
 
 var app = builder.Build();
 
@@ -65,6 +66,11 @@ app.MapGet("/export/json", async (JsonDumpService dump) => Results.File(
     await dump.ExportAsync(),
     "application/json",
     $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.json"));
+// The database itself as a zip file; the button on the start page also copies it to OneDrive.
+app.MapGet("/export/database", async (BackupService backup) => Results.File(
+    await backup.CreateZipAsync(),
+    "application/zip",
+    $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.zip"));
 // Called by the language picker; the page is then reloaded in the new language.
 app.MapGet("/culture/set", (string culture, string? redirectUri, HttpContext context) =>
 {

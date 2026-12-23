@@ -27,6 +27,7 @@
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Es ist ein Fehler aufgetreten.</value></data>
   <data name="Back to the list of people" xml:space="preserve"><value>Zurück zur Personenliste</value></data>
   <data name="Back to {0}" xml:space="preserve"><value>Zurück zu {0}</value></data>
+  <data name="Back up database" xml:space="preserve"><value>Datenbank sichern</value></data>
   <data name="Birth name" xml:space="preserve"><value>Geburtsname</value></data>
   <data name="Born" xml:space="preserve"><value>Geboren</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
@@ -46,6 +47,7 @@
   <data name="Divorced" xml:space="preserve"><value>Geschieden</value></data>
   <data name="Download all data with photos as a JSON file, to keep as a backup or to import again" xml:space="preserve"><value>Alle Daten mit Fotos als JSON-Datei herunterladen, als Sicherung oder zum späteren Import</value></data>
   <data name="Download all people as a GEDCOM 5.5.1 file for other genealogy programs" xml:space="preserve"><value>Alle Personen als GEDCOM-5.5.1-Datei für andere Genealogie-Programme herunterladen</value></data>
+  <data name="Download the database as a zip file and copy it to your OneDrive folder, replacing the last copy" xml:space="preserve"><value>Die Datenbank als Zip-Datei herunterladen und in den OneDrive-Ordner kopieren; die letzte Kopie wird ersetzt</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="Edit marriage" xml:space="preserve"><value>Ehe bearbeiten</value></data>
   <data name="Edit {0}" xml:space="preserve"><value>{0} bearbeiten</value></data>
@@ -151,6 +153,9 @@
   <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Beginne mit dir selbst (oder der Person, deren Ahnen du sehen willst) und füge dann Schritt für Schritt Eltern hinzu.</value></data>
   <data name="Starting from the first person entered." xml:space="preserve"><value>Ausgehend von der zuerst erfassten Person.</value></data>
   <data name="Subject" xml:space="preserve"><value>Proband</value></data>
+  <data name="The database is being downloaded and was copied to {0}." xml:space="preserve"><value>Die Datenbank wird heruntergeladen und wurde nach {0} kopiert.</value></data>
+  <data name="The database is being downloaded, but could not be copied to OneDrive: {0}" xml:space="preserve"><value>Die Datenbank wird heruntergeladen, konnte aber nicht nach OneDrive kopiert werden: {0}</value></data>
+  <data name="The database is being downloaded. No OneDrive folder was found on this computer." xml:space="preserve"><value>Die Datenbank wird heruntergeladen. Auf diesem Computer wurde kein OneDrive-Ordner gefunden.</value></data>
   <data name="The file contains invalid data and was not imported." xml:space="preserve"><value>Die Datei enthält ungültige Daten und wurde nicht importiert.</value></data>
   <data name="The file is too large (at most 200 MB)." xml:space="preserve"><value>Die Datei ist zu groß (höchstens 200 MB).</value></data>
   <data name="The file was exported on {0} and contains {1} people, {2} marriages and {3} photos." xml:space="preserve"><value>Die Datei wurde am {0} exportiert und enthält {1} Personen, {2} Ehen und {3} Fotos.</value></data>

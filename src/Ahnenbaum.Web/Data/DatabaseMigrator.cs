@@ -75,8 +75,7 @@ public static class DatabaseMigrator
     /// </summary>
     public static string? BackUp(FamilyTreeDbContext db, string name)
     {
-        var path = new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource;
-        if (string.IsNullOrEmpty(path) || path == ":memory:" || !File.Exists(path))
+        if (FileOf(db) is not { } path)
             return null;
 
         var backup = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,
@@ -84,11 +83,27 @@ public static class DatabaseMigrator
         if (File.Exists(backup))
             return backup;
 
+        CopyTo(db, backup);
+        return backup;
+    }
+
+    /// <summary>Copies the database, including changes not yet in its main file, to a new file. Returns false for a database without a file.</summary>
+    public static bool CopyTo(FamilyTreeDbContext db, string targetPath)
+    {
+        if (FileOf(db) is not { } path)
+            return false;
+
         using var source = new SqliteConnection($"Data Source={path};Mode=ReadOnly;Pooling=False");
-        using var target = new SqliteConnection($"Data Source={backup};Pooling=False");
+        using var target = new SqliteConnection($"Data Source={targetPath};Pooling=False");
         source.Open();
         source.BackupDatabase(target);
-        return backup;
+        return true;
+    }
+
+    private static string? FileOf(FamilyTreeDbContext db)
+    {
+        var path = new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource;
+        return string.IsNullOrEmpty(path) || path == ":memory:" || !File.Exists(path) ? null : path;
     }
 
     /// <summary>
