@@ -45,7 +45,7 @@ public sealed class PersonHoverTextTests : IDisposable
             new() { Id = 3, Person1Id = 2, Person2Id = 3 },
         ];
 
-        var text = PersonHoverText.Build(max, marriages, people, localizer, "Click me.", new DateOnly(1885, 7, 4));
+        var text = PersonHoverText.Build(max, marriages, people, localizer, "Click me.");
 
         Assert.Equal(
             """
@@ -54,12 +54,21 @@ public sealed class PersonHoverTextTests : IDisposable
             † 1920
             ⚭ Ann Smith (married 1875, divorced 1880)
             ⚭ Eve Brown
-            Photo created 4 July 1885
             Farmer. Moved to the city.
 
             Click me.
             """.ReplaceLineEndings("\n"),
             text);
+    }
+
+    [Fact]
+    public void The_picture_has_a_text_of_its_own()
+    {
+        var max = P(1, "Max", "Doe");
+
+        Assert.Equal("Photo of Max Doe, created 4 July 1985", PersonHoverText.PhotoText(max, new DateOnly(1985, 7, 4), localizer));
+        Assert.Equal("created 4 July 1985", PersonHoverText.PhotoCreatedText(new DateOnly(1985, 7, 4), localizer));
+        Assert.Equal("Photo of Max Doe", PersonHoverText.PhotoText(max, null, localizer));
     }
 
     [Fact]

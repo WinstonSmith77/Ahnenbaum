@@ -111,14 +111,24 @@ else
                 var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
                 <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
-                   title="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."],
-                              photosCreated.TryGetValue(card.Person.Id, out var created) ? created : null)"
+                   title="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     @if (hasPhoto)
                     {
                         @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
-                        <img class="thumb @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")"
-                             src="photos/@card.Person.Id?v=@photoDate.Ticks" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                        var hasCreated = photosCreated.TryGetValue(card.Person.Id, out var created);
+                        @* The empty title keeps the hover text of the card away from the picture, which has its caption. *@
+                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")"
+                              style="--lines: @(hasCreated ? 2 : 1)" title="">
+                            <img class="thumb" src="photos/@card.Person.Id?v=@photoDate.Ticks" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" title="" />
+                            <span class="caption" aria-hidden="true">
+                                <span>@L["Photo of {0}", card.Person.FullName]</span>
+                                @if (hasCreated)
+                                {
+                                    <span>@PersonHoverText.PhotoCreatedText(created, L)</span>
+                                }
+                            </span>
+                        </span>
                     }
                     @if (Options.ShowRelations && relations.TryGetValue(card.Person.Id, out var relation))
                     {

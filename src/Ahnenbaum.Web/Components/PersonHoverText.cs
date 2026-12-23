@@ -14,10 +14,10 @@ public static class PersonHoverText
 
     /// <summary>
     /// What is shown when hovering over a person in a tree, one fact per line: name and birth name, birth, death,
-    /// marriages, the date of the photo, the beginning of the notes, and last <paramref name="hint"/> (what a click does).
+    /// marriages, the beginning of the notes, and last <paramref name="hint"/> (what a click does).
     /// </summary>
     public static string Build(Person p, IEnumerable<Marriage> marriages, IReadOnlyDictionary<int, Person> people,
-        IStringLocalizer L, string? hint = null, DateOnly? photoCreated = null)
+        IStringLocalizer L, string? hint = null)
     {
         var lines = new List<string>
         {
@@ -47,11 +47,6 @@ public static class PersonHoverText
             lines.Add(details.Length > 0 ? $"⚭ {spouse.FullName} ({details})" : $"⚭ {spouse.FullName}");
         }
 
-        if (photoCreated is { } created)
-        {
-            lines.Add(PhotoText(created, L));
-        }
-
         if (!string.IsNullOrWhiteSpace(p.Notes))
         {
             var notes = string.Join(' ', p.Notes.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
@@ -66,9 +61,20 @@ public static class PersonHoverText
         return string.Join('\n', lines);
     }
 
-    /// <summary>E.g. "Photo created 14 July 1985", in the same form as the other dates.</summary>
-    public static string PhotoText(DateOnly created, IStringLocalizer L) => L["Photo created {0}",
-        GenealogyDate.Format(created.ToString("d MMM yyyy", CultureInfo.InvariantCulture).ToUpperInvariant())!];
+    /// <summary>
+    /// What is shown when hovering over the picture itself, e.g. "Photo of Max Doe, created 14 July 1985",
+    /// or without the date if the file has none.
+    /// </summary>
+    public static string PhotoText(Person p, DateOnly? created, IStringLocalizer L) => created is { } date
+        ? L["Photo of {0}, created {1}", p.FullName, Day(date)]
+        : L["Photo of {0}", p.FullName];
+
+    /// <summary>E.g. "created 14 July 1985", the second line below the enlarged picture in the family view.</summary>
+    public static string PhotoCreatedText(DateOnly created, IStringLocalizer L) => L["created {0}", Day(created)];
+
+    /// <summary>The day in the same form as the dates of the people.</summary>
+    private static string Day(DateOnly date) =>
+        GenealogyDate.Format(date.ToString("d MMM yyyy", CultureInfo.InvariantCulture).ToUpperInvariant())!;
 
     /// <summary>The highest wedding jubilee the couple reached until today, their divorce or the first death.</summary>
     public static WeddingJubilee? Jubilee(Marriage m, Person spouse1, Person spouse2) =>

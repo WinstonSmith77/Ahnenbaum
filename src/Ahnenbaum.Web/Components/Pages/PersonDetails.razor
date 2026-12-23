@@ -51,7 +51,7 @@ else
         @if (photoDate is DateTime date)
         {
             <img class="portrait" src="photos/@person.Id?v=@date.Ticks" alt="@L["Photo of {0}", person.FullName]"
-                 title="@(photoCreated is DateOnly created ? PersonHoverText.PhotoText(created, L) : null)" />
+                 title="@PersonHoverText.PhotoText(person, photoCreated, L)" />
         }
     </div>
 

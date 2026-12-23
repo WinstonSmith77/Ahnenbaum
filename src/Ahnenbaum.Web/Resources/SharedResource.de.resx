@@ -166,8 +166,8 @@
   <data name="People" xml:space="preserve"><value>Personen</value></data>
   <data name="Person" xml:space="preserve"><value>Person</value></data>
   <data name="Photo" xml:space="preserve"><value>Foto</value></data>
-  <data name="Photo created {0}" xml:space="preserve"><value>Foto erstellt am {0}</value></data>
   <data name="Photo of {0}" xml:space="preserve"><value>Foto von {0}</value></data>
+  <data name="Photo of {0}, created {1}" xml:space="preserve"><value>Foto von {0}, erstellt am {1}</value></data>
   <data name="Place of birth" xml:space="preserve"><value>Geburtsort</value></data>
   <data name="Place of death" xml:space="preserve"><value>Sterbeort</value></data>
   <data name="Place of marriage" xml:space="preserve"><value>Hochzeitsort</value></data>
@@ -282,6 +282,7 @@
   <data name="before {0}" xml:space="preserve"><value>vor {0}</value></data>
   <data name="between {0} and {1}" xml:space="preserve"><value>zwischen {0} und {1}</value></data>
   <data name="blue sapphire wedding" xml:space="preserve"><value>Eiserne Hochzeit</value></data>
+  <data name="created {0}" xml:space="preserve"><value>erstellt am {0}</value></data>
   <data name="crown jewel wedding" xml:space="preserve"><value>Kronjuwelenhochzeit</value></data>
   <data name="diamond wedding" xml:space="preserve"><value>Diamantene Hochzeit</value></data>
   <data name="divorced {0}" xml:space="preserve"><value>geschieden {0}</value></data>

@@ -51,7 +51,8 @@ Shows all ancestors of a person (see README.md).
   kept apart so that loading people never loads images. Uploaded in the person form (applied on Save, max 5 MB,
   checked by the JPEG signature), served by `GET /photos/{personId}?v=<ticks>` and shown on the person page
   and as a miniature on the family view cards, which grows on hover (`PersonService.GetPhotoDatesAsync`).
-  When a photo was taken (or else scanned) is read from its EXIF data on each view (`Services/JpegDate.cs`), not stored, and shown on hover.
+  When a photo was taken (or else scanned) is read from its EXIF data on each view (`Services/JpegDate.cs`), not stored, and shown when hovering over the picture,
+  apart from the text of the person: in the family view as a caption right below the enlarged picture, on the person page as `title`.
 - The person page lists the ancestors as a table; the only tree is the family view.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered, linked in the title bar): everyone connected via parents, children and marriages,
