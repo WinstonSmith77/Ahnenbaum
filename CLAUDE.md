@@ -45,7 +45,7 @@ Shows all ancestors of a person (see README.md).
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
   The "In-laws" checkbox hides the families of people who married in, but not these spouses themselves (`FamilyGraph.WithoutInLaws`), and fits the tree again.
   "Relationship" labels each card with the relationship to the selected person and its degree, e.g. "Uncle · 3" (`Services/Kinship.cs`; the names are resource keys).
-  These choices last until the page is reloaded (`Services/FamilyViewOptions.cs`, scoped to the circuit).
+  These choices (`Services/FamilyViewOptions.cs`, scoped to the circuit) are also kept in a session cookie, so that they survive a reload such as a change of language.
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce

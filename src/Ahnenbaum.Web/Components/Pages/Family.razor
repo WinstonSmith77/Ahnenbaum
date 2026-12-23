@@ -2,6 +2,7 @@
 @page "/family/{Id:int}"
 @inject PersonService People
 @inject FamilyViewOptions Options
+@inject IJSRuntime JS
 
 <PageTitle>@(root is null ? L["Family"] : L["Family of {0}", root.FullName]) – Ahnenbaum</PageTitle>
 
@@ -25,7 +26,7 @@ else
                 <input type="checkbox" checked="@(!Options.HideInLaws)" @onchange="ToggleInLaws" /> @L["In-laws"]
             </label>
             <label class="checkbox" title="@L["Show how everyone is related to {0}, with the degree of relationship", root.FullName]">
-                <input type="checkbox" @bind="Options.ShowRelations" /> @L["Relationship"]
+                <input type="checkbox" @bind="Options.ShowRelations" @bind:after="SaveOptionsAsync" /> @L["Relationship"]
             </label>
             <ZoomControls Kind="family" PersonId="root.Id" Filtered="Options.HideInLaws" />
             @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
@@ -160,10 +161,23 @@ else
         loaded = true;
     }
 
-    private void ToggleInLaws(ChangeEventArgs e)
+    private async Task ToggleInLaws(ChangeEventArgs e)
     {
         Options.HideInLaws = e.Value is false;
         BuildLayout();
+        await SaveOptionsAsync();
+    }
+
+    private async Task SaveOptionsAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("ahnenbaumSaveFamilyOptions", FamilyViewOptions.CookieName, Options.Save());
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // They still apply until the page is loaded again.
+        }
     }
 
     private void BuildLayout() => layout = root is null

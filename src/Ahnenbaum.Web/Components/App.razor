@@ -13,13 +13,18 @@
 </head>
 
 <body>
-    <Routes @rendermode="InteractiveServer" />
+    <Routes FamilyOptions="@HttpContext?.Request.Cookies[FamilyViewOptions.CookieName]" @rendermode="InteractiveServer" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["tree-clicks.js"]"></script>
     <script src="@Assets["print.js"]"></script>
     <script src="@Assets["zoom.js"]"></script>
     <script src="@Assets["menus.js"]"></script>
+    <script src="@Assets["family-options.js"]"></script>
 </body>
 
 </html>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+}
