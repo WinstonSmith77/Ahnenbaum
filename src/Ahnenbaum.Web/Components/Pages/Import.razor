@@ -1,6 +1,7 @@
 @page "/import"
 @inject PersonService People
 @inject JsonDumpService Dumps
+@inject ChangeHistory History
 
 <PageTitle>@L["Import JSON"] – Ahnenbaum</PageTitle>
 
@@ -99,6 +100,7 @@ else
         try
         {
             backup = await Dumps.ImportAsync(dump);
+            await History.ClearAsync();
             imported = dump;
         }
         finally

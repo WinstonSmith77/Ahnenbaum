@@ -1,0 +1,85 @@
+@* Undo and redo of saved changes, in the title bar. Keyboard shortcuts: wwwroot/undo.js. *@
+@implements IDisposable
+@inject ChangeHistory History
+@inject PersonService People
+@inject NavigationManager Navigation
+
+<div class="undo-buttons">
+    <button type="button" class="undo" disabled="@(busy || InForm || History.NextUndo is null)" @onclick="() => MoveAsync(back: true)"
+            title="@Hint(L["Undo"], History.NextUndo)" aria-label="@Hint(L["Undo"], History.NextUndo)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3" /></svg>
+    </button>
+    <button type="button" class="redo" disabled="@(busy || InForm || History.NextRedo is null)" @onclick="() => MoveAsync(back: false)"
+            title="@Hint(L["Redo"], History.NextRedo)" aria-label="@Hint(L["Redo"], History.NextRedo)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5M20 10H10a5.5 5.5 0 0 0 0 11h3" /></svg>
+    </button>
+</div>
+<div role="status">
+    @if (message is not null)
+    {
+        <p class="toast @(failed ? "error" : null)" @key="messageNumber">@message</p>
+    }
+</div>
+
+@code {
+    /// <summary>Called after the data changed, so that the open page is loaded again.</summary>
+    [Parameter] public EventCallback Moved { get; set; }
+
+    private bool busy;
+    private bool failed;
+    private string? message;
+    private int messageNumber;
+
+    protected override void OnInitialized()
+    {
+        History.Changed += Refresh;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    public void Dispose()
+    {
+        History.Changed -= Refresh;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => Refresh();
+
+    private string[] Path => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Split('/');
+
+    /// <summary>Not while a form is open: it shows the data of before, and what was typed would be lost.</summary>
+    private bool InForm => Path[^1] is "edit" or "new" or "import" or "restore";
+
+    private string Hint(string action, ChangeInfo? change) =>
+        change is null ? action : InForm ? L["{0}: please save or close the form first", action] : $"{action}: {L[change.Text, change.Name]}";
+
+    private async Task MoveAsync(bool back)
+    {
+        if (busy || (back ? History.NextUndo : History.NextRedo) is not { } change)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var error = back ? await History.UndoAsync() : await History.RedoAsync();
+            failed = error is not null;
+            message = error is not null ? L[error] : L[back ? "Undone: {0}" : "Redone: {0}", L[change.Text, change.Name].Value];
+            messageNumber++;
+        }
+        finally
+        {
+            busy = false;
+        }
+
+        // The person shown may be gone now.
+        if (Path is ["person" or "family", var id] && int.TryParse(id, out var personId) && await People.FindAsync(personId) is null)
+        {
+            Navigation.NavigateTo(Path[0] == "family" ? "family" : "");
+        }
+
+        await Moved.InvokeAsync();
+    }
+}

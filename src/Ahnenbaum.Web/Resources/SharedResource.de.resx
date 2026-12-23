@@ -22,6 +22,8 @@
   <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="Add a new person as spouse" xml:space="preserve"><value>Neue Person als Ehepartner anlegen</value></data>
   <data name="Add the first person" xml:space="preserve"><value>Erste Person anlegen</value></data>
+  <data name="Add the marriage of {0}" xml:space="preserve"><value>Ehe von {0} hinzufügen</value></data>
+  <data name="Add {0}" xml:space="preserve"><value>{0} hinzufügen</value></data>
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Auch die Familien der Eingeheirateten anzeigen</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Es ist ein Fehler aufgetreten.</value></data>
@@ -57,6 +59,7 @@
   <data name="Daughter" xml:space="preserve"><value>Tochter</value></data>
   <data name="Daughter-in-law" xml:space="preserve"><value>Schwiegertochter</value></data>
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Delete {0}" xml:space="preserve"><value>{0} löschen</value></data>
   <data name="Died" xml:space="preserve"><value>Gestorben</value></data>
   <data name="Distant in-law" xml:space="preserve"><value>Entfernt verschwägert</value></data>
   <data name="Divorced" xml:space="preserve"><value>Geschieden</value></data>
@@ -64,6 +67,7 @@
   <data name="Download all people as a GEDCOM 5.5.1 file for other genealogy programs" xml:space="preserve"><value>Alle Personen als GEDCOM-5.5.1-Datei für andere Genealogie-Programme herunterladen</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="Edit marriage" xml:space="preserve"><value>Ehe bearbeiten</value></data>
+  <data name="Edit the marriage of {0}" xml:space="preserve"><value>Ehe von {0} bearbeiten</value></data>
   <data name="Edit {0}" xml:space="preserve"><value>{0} bearbeiten</value></data>
   <data name="Error" xml:space="preserve"><value>Fehler</value></data>
   <data name="Everyone connected to {0} through parents, children and marriages: {1}." xml:space="preserve"><value>Alle, die über Eltern, Kinder und Ehen mit {0} verbunden sind: {1}.</value></data>
@@ -182,6 +186,8 @@
   <data name="Printed on {0}" xml:space="preserve"><value>Gedruckt am {0}</value></data>
   <data name="Really delete? Children will lose their link to this person." xml:space="preserve"><value>Wirklich löschen? Kinder verlieren dabei die Verknüpfung zu dieser Person.</value></data>
   <data name="Really remove this marriage? Both people are kept." xml:space="preserve"><value>Diese Ehe wirklich entfernen? Beide Personen bleiben erhalten.</value></data>
+  <data name="Redo" xml:space="preserve"><value>Wiederholen</value></data>
+  <data name="Redone: {0}" xml:space="preserve"><value>Wiederholt: {0}</value></data>
   <data name="Rejoin failed, trying again in" xml:space="preserve"><value>Verbindung fehlgeschlagen, neuer Versuch in</value></data>
   <data name="Rejoining the server…" xml:space="preserve"><value>Verbindung zum Server wird wiederhergestellt …</value></data>
   <data name="Relationship" xml:space="preserve"><value>Beziehung</value></data>
@@ -189,6 +195,7 @@
   <data name="Remove" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Remove marriage" xml:space="preserve"><value>Ehe entfernen</value></data>
   <data name="Remove photo" xml:space="preserve"><value>Foto entfernen</value></data>
+  <data name="Remove the marriage of {0}" xml:space="preserve"><value>Ehe von {0} entfernen</value></data>
   <data name="Remove {0}" xml:space="preserve"><value>{0} entfernen</value></data>
   <data name="Replace all data" xml:space="preserve"><value>Alle Daten ersetzen</value></data>
   <data name="Replace all data with a JSON file exported before" xml:space="preserve"><value>Alle Daten durch eine früher exportierte JSON-Datei ersetzen</value></data>
@@ -248,6 +255,7 @@
   <data name="This file has an older format that can no longer be imported." xml:space="preserve"><value>Diese Datei hat ein älteres Format, das nicht mehr importiert werden kann.</value></data>
   <data name="This file is not an Ahnenbaum JSON dump." xml:space="preserve"><value>Diese Datei ist kein JSON-Export von Ahnenbaum.</value></data>
   <data name="This file was made by a newer version of Ahnenbaum." xml:space="preserve"><value>Diese Datei stammt von einer neueren Version von Ahnenbaum.</value></data>
+  <data name="This is no longer possible, as the data was changed in another way." xml:space="preserve"><value>Das geht nicht mehr, weil die Daten auf anderem Weg geändert wurden.</value></data>
   <data name="This marriage or person does not exist." xml:space="preserve"><value>Diese Ehe oder Person gibt es nicht.</value></data>
   <data name="This page does not exist." xml:space="preserve"><value>Diese Seite gibt es nicht.</value></data>
   <data name="This person does not exist." xml:space="preserve"><value>Diese Person gibt es nicht.</value></data>
@@ -256,6 +264,8 @@
   <data name="Type the new last name" xml:space="preserve"><value>Neuen Nachnamen eingeben</value></data>
   <data name="Uncle" xml:space="preserve"><value>Onkel</value></data>
   <data name="Uncle or aunt" xml:space="preserve"><value>Onkel oder Tante</value></data>
+  <data name="Undo" xml:space="preserve"><value>Rückgängig</value></data>
+  <data name="Undone: {0}" xml:space="preserve"><value>Rückgängig gemacht: {0}</value></data>
   <data name="Wife" xml:space="preserve"><value>Ehefrau</value></data>
   <data name="Will be added as the father of" xml:space="preserve"><value>Wird eingetragen als Vater von</value></data>
   <data name="Will be added as the mother of" xml:space="preserve"><value>Wird eingetragen als Mutter von</value></data>
@@ -304,6 +314,7 @@
   <data name="{0} person" xml:space="preserve"><value>{0} Person</value></data>
   <data name="{0} person is not connected." xml:space="preserve"><value>{0} Person ist nicht verbunden.</value></data>
   <data name="{0}, {1}× removed" xml:space="preserve"><value>{0}, {1} Gen. versetzt</value></data>
+  <data name="{0}: please save or close the form first" xml:space="preserve"><value>{0}: Bitte zuerst das Formular speichern oder schließen</value></data>
   <data name="{0}× great-grand-aunt" xml:space="preserve"><value>{0}× Urgroßtante</value></data>
   <data name="{0}× great-grand-uncle" xml:space="preserve"><value>{0}× Urgroßonkel</value></data>
   <data name="{0}× great-grand-uncle or -aunt" xml:space="preserve"><value>{0}× Urgroßonkel oder -tante</value></data>

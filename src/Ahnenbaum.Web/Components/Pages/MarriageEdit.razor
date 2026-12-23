@@ -1,6 +1,7 @@
 @page "/marriage/new"
 @page "/marriage/{Id:int}/edit"
 @inject PersonService People
+@inject ChangeHistory History
 @inject NavigationManager Navigation
 
 <PageTitle>@Heading – Ahnenbaum</PageTitle>
@@ -165,7 +166,8 @@ else
             marriage.Person1Id = spouseId;
         }
 
-        error = await People.SaveMarriageAsync(marriage);
+        await History.RecordAsync(Id is null ? ChangeHistory.AddMarriage : ChangeHistory.EditMarriage, CoupleAsync, photoOf: null,
+            async () => error = await People.SaveMarriageAsync(marriage));
         if (error is null)
         {
             Leave($"person/{person.Id}");
@@ -174,9 +176,17 @@ else
 
     private async Task DeleteAsync()
     {
-        await People.DeleteMarriageAsync(Id!.Value);
+        await History.RecordAsync(ChangeHistory.RemoveMarriage, CoupleAsync, photoOf: null,
+            () => People.DeleteMarriageAsync(Id!.Value));
         Leave($"person/{person!.Id}");
     }
+
+    /// <summary>The names of both spouses, e.g. "John Doe &amp; Jane Roe".</summary>
+    private async Task<string> CoupleAsync() => string.Join(" & ", new[]
+    {
+        (await People.FindAsync(marriage!.Person1Id))?.FullName,
+        (await People.FindAsync(marriage.Person2Id))?.FullName,
+    });
 
     private static string Display(Person p) =>
         string.IsNullOrEmpty(p.LifeDates) ? p.FullName : $"{p.FullName} ({p.LifeDates})";

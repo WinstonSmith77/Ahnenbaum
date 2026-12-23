@@ -8,6 +8,7 @@
         <NavLink href="family" title="@L["Show everyone connected to the first person entered"]">@L["Show family tree"]</NavLink>
     </nav>
     <ImportExportMenu />
+    <UndoButtons Moved="() => dataVersion++" />
     <span class="version">v@(AppVersion.Current)</span>
     @* A menu, as the entries of a <select> cannot hold the pictures of the flags. *@
     <details class="menu language">
@@ -23,7 +24,8 @@
     </details>
 </header>
 
-<main class="content">
+@* A new key builds the page anew, so that it shows the data after undo or redo. *@
+<main class="content" @key="dataVersion">
     @Body
 </main>
 
@@ -34,6 +36,8 @@
 </div>
 
 @code {
+    private int dataVersion;
+
     /// <summary>Stores the choice in a cookie and reloads, as the language of a running page cannot change.</summary>
     private void ChangeLanguage(string culture)
     {

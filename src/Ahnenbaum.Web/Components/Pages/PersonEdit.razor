@@ -1,6 +1,7 @@
 @page "/person/new"
 @page "/person/{Id:int}/edit"
 @inject PersonService People
+@inject ChangeHistory History
 @inject NavigationManager Navigation
 
 <PageTitle>@Heading – Ahnenbaum</PageTitle>
@@ -301,11 +302,25 @@ else
 
     private async Task SaveAsync()
     {
+        string? next = null;
+        await History.RecordAsync(Id is null ? ChangeHistory.AddPerson : ChangeHistory.EditPerson,
+            async () => (await People.FindAsync(person!.Id))?.FullName ?? person.FullName,
+            photoOf: person!.Id,
+            async () => next = await SaveAllAsync());
+        if (next is not null)
+        {
+            Leave(next);
+        }
+    }
+
+    /// <summary>Returns the page to go on with, or null after an error.</summary>
+    private async Task<string?> SaveAllAsync()
+    {
         if (string.IsNullOrWhiteSpace(newLastName) && newLastName is not null ||
             string.IsNullOrWhiteSpace(newBirthName) && newBirthName is not null)
         {
             error = "Please type the new last name, or choose one from the list.";
-            return;
+            return null;
         }
 
         // New names are added to the list first; an existing spelling is reused.
@@ -328,19 +343,19 @@ else
         error = await SaveDraftsAsync();
         if (error is not null)
         {
-            return;
+            return null;
         }
 
         error = await People.SaveAsync(person!);
         if (error is not null)
         {
-            return;
+            return null;
         }
 
         error = await SavePhotoAsync(person!.Id);
         if (error is not null)
         {
-            return;
+            return null;
         }
 
         if (Id is null && child is not null)
@@ -357,11 +372,10 @@ else
             error = await People.SaveAsync(child);
             if (error is not null)
             {
-                return;
+                return null;
             }
 
-            Leave($"person/{child.Id}");
-            return;
+            return $"person/{child.Id}";
         }
 
         if (Id is null && spouseOf is not null)
@@ -371,21 +385,20 @@ else
             error = await People.SaveMarriageAsync(marriage);
             if (error is not null)
             {
-                return;
+                return null;
             }
 
-            Leave($"marriage/{marriage.Id}/edit?personId={spouseOf.Id}");
-            return;
+            return $"marriage/{marriage.Id}/edit?personId={spouseOf.Id}";
         }
 
         error = await People.SetChildrenAsync(person!.Id, person.Sex, children.Select(c => c.Id).ToList())
             ?? await People.SetSpousesAsync(person.Id, spouses.Select(s => s.Id).ToList());
         if (error is not null)
         {
-            return;
+            return null;
         }
 
-        Leave($"person/{person!.Id}");
+        return $"person/{person!.Id}";
     }
 
     /// <summary>
@@ -398,7 +411,10 @@ else
 
     private async Task DeleteAsync()
     {
-        await People.DeleteAsync(Id!.Value);
+        // The name as saved, not as changed in the form.
+        var name = (await People.FindAsync(Id!.Value))?.FullName ?? "";
+        await History.RecordAsync(ChangeHistory.DeletePerson, () => Task.FromResult(name), photoOf: Id,
+            () => People.DeleteAsync(Id!.Value));
         Leave("");
     }
 

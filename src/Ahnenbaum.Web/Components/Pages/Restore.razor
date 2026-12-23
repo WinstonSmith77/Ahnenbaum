@@ -1,6 +1,7 @@
 @page "/restore"
 @inject PersonService People
 @inject BackupService Backup
+@inject ChangeHistory History
 
 <PageTitle>@L["Restore from OneDrive"] – Ahnenbaum</PageTitle>
 
@@ -73,6 +74,7 @@ else
         try
         {
             (restored, previous, error) = await Backup.RestoreFromOneDriveAsync();
+            await History.ClearAsync();
         }
         finally
         {

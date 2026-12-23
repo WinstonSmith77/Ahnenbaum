@@ -46,7 +46,7 @@ section { margin-top: 2rem; }
     .header { flex-wrap: wrap; row-gap: .2rem; column-gap: .5rem; }
     .header::before { content: ""; order: 1; width: 100%; }
     .header nav { order: 1; flex-wrap: wrap; gap: .25rem .5rem; margin-left: -.5rem; }
-    .header .menu { order: 1; }
+    .header .menu, .header .undo-buttons { order: 1; }
 }
 @media (min-width: 901px) { .header .menu { margin-left: -1rem; } }
 .header .menu summary { cursor: pointer; }
@@ -228,6 +228,20 @@ span.jubilee {
 
 /* Last name picker */
 .form label .new-name { margin-top: .3rem; }
+
+/* Undo and redo */
+.undo-buttons { display: flex; gap: .15rem; }
+.undo-buttons button { display: flex; padding: .3rem; border: none; border-radius: 4px; background: none; color: #fff; opacity: .85; cursor: pointer; }
+.undo-buttons button:hover:enabled { opacity: 1; background: rgba(255,255,255,.15); }
+.undo-buttons button:disabled { opacity: .35; cursor: default; }
+.undo-buttons svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.toast {
+    position: fixed; left: 50%; bottom: 1.5rem; z-index: 30; max-width: 90vw; margin: 0; padding: .55rem 1rem; translate: -50%;
+    border-radius: 8px; background: var(--text); color: var(--surface); box-shadow: 0 6px 20px rgba(0,0,0,.25);
+    pointer-events: none; animation: toast 4s forwards;
+}
+.toast.error { background: var(--danger); animation-duration: 8s; }
+@keyframes toast { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 
 /* Language picker */
 .header .version { margin-left: auto; font-size: .8rem; opacity: .8; }
