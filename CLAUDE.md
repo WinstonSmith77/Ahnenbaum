@@ -54,8 +54,8 @@ Shows all ancestors of a person (see README.md).
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.db`.
   Bump `JsonTree.CurrentVersion` when the format changes.
 - Exports, imports, backup and restore are in the "Import / Export" menu of the start page (`<details class="menu">`, closed by `wwwroot/menus.js`).
-- "Back up database" in that menu (`Services/BackupService.cs`) downloads the database zipped (`GET /export/database`) and writes the same
-  as `ahnenbaum.zip` to the OneDrive folder, replacing the last one, if there is such a folder. The setting `Backup:OneDrivePath` overrides
+- "Back up database" in that menu (`Services/BackupService.cs`) writes the database zipped as `ahnenbaum.zip` to the OneDrive folder, replacing the last one.
+  Only without such a folder, or when that fails, it is downloaded instead (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
 - "Restore from OneDrive" (page `/restore`) checks that zip (integrity, known migrations) and brings it up to the current schema in a temporary folder,
   then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.db`.

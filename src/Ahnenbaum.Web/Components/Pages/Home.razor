@@ -20,7 +20,7 @@
                 {
                     <a href="export/gedcom" download title="@L["Download all people as a GEDCOM 5.5.1 file for other genealogy programs"]">@L["Export GEDCOM"]</a>
                     <a href="export/json" download title="@L["Download all data with photos as a JSON file, to keep as a backup or to import again"]">@L["Export JSON"]</a>
-                    <button type="button" disabled="@backingUp" @onclick="BackUpAsync" title="@L["Download the database as a zip file and copy it to your OneDrive folder, replacing the last copy"]">@L["Back up database"]</button>
+                    <button type="button" disabled="@backingUp" @onclick="BackUpAsync" title="@L["Save the database as a zip file in your OneDrive folder, replacing the last copy"]">@L["Back up database"]</button>
                     <hr />
                 }
                 <a href="import" title="@L["Replace all data with a JSON file exported before"]">@L["Import JSON"]</a>
@@ -102,29 +102,31 @@ else
         unclear = await People.GetUnclearDatesAsync();
     }
 
-    /// <summary>Copies the zipped database to OneDrive, if there is one, and then downloads it.</summary>
+    /// <summary>Saves the zipped database in OneDrive. Only when that is not possible, it is downloaded instead.</summary>
     private async Task BackUpAsync()
     {
         backingUp = true;
         backupFailed = false;
+        string? path = null;
         try
         {
-            var path = await Backup.CopyToOneDriveAsync();
+            path = await Backup.CopyToOneDriveAsync();
             backupMessage = path is null
-                ? L["The database is being downloaded. No OneDrive folder was found on this computer."]
-                : L["The database is being downloaded and was copied to {0}.", path];
+                ? L["No OneDrive folder was found on this computer, so the backup is being downloaded instead."]
+                : L["The database was backed up to {0}.", path];
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Logger.LogError(e, "The backup could not be copied to OneDrive.");
             backupFailed = true;
-            backupMessage = L["The database is being downloaded, but could not be copied to OneDrive: {0}", e.Message];
+            backupMessage = L["The backup could not be saved in OneDrive and is being downloaded instead: {0}", e.Message];
         }
         finally
         {
             backingUp = false;
         }
-        Navigation.NavigateTo("export/database", forceLoad: true);
+        if (path is null)
+            Navigation.NavigateTo("export/database", forceLoad: true);
     }
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)
