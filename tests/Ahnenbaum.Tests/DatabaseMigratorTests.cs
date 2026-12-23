@@ -43,7 +43,7 @@ public sealed class DatabaseMigratorTests : IDisposable
     {
         Migrate();
         Sql("""
-            INSERT INTO People (Id, FirstName, Sex, BirthDate, DeathDate) VALUES (1, 'John', 1, 'about 1850', 'spring 1910'), (2, 'Mary', 2, '1852', NULL);
+            INSERT INTO People (Id, FirstNames, Sex, BirthDate, DeathDate) VALUES (1, '["John"]', 1, 'about 1850', 'spring 1910'), (2, '["Mary"]', 2, '1852', NULL);
             INSERT INTO Marriages (Person1Id, Person2Id, Date, Divorced) VALUES (1, 2, '12.3.1875', 0);
             """);
 
@@ -183,6 +183,44 @@ public sealed class DatabaseMigratorTests : IDisposable
         finally
         {
             File.Delete(backup);
+        }
+    }
+
+    [Fact]
+    public void Splits_first_names_at_the_spaces_and_joins_them_again_when_migrating_down()
+    {
+        using (var db = Context())
+        {
+            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddPhotos", StringComparison.Ordinal)));
+        }
+
+        Sql("""
+            INSERT INTO People (Id, FirstName, Sex) VALUES (1, 'Jörg', 1), (2, '  Johann   Georg Wilhelm ', 1), (3, 'Anna-Lena "Leni" \x', 2);
+            INSERT INTO People (Id, FirstName, Sex, FatherId, MotherId) VALUES (4, 'Kid' || char(9) || 'Two', 0, 1, 3);
+            """);
+
+        try
+        {
+            Migrate();
+
+            using var db = Context();
+            var people = db.People.OrderBy(p => p.Id).ToList();
+            Assert.Equal(["Jörg"], people[0].FirstNames);
+            Assert.Equal(["Johann", "Georg", "Wilhelm"], people[1].FirstNames);
+            Assert.Equal(["Anna-Lena", "\"Leni\"", "\\x"], people[2].FirstNames);
+            Assert.Equal(["Kid", "Two"], people[3].FirstNames);
+            Assert.Equal((1, 3), (people[3].FatherId, people[3].MotherId));
+
+            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddPhotos", StringComparison.Ordinal)));
+            using var connection = new SqliteConnection(ConnectionString);
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT group_concat(\"FirstName\", '/') FROM (SELECT \"FirstName\" FROM \"People\" ORDER BY \"Id\")";
+            Assert.Equal("Jörg/Johann Georg Wilhelm/Anna-Lena \"Leni\" \\x/Kid Two", command.ExecuteScalar());
+        }
+        finally
+        {
+            File.Delete(Path.ChangeExtension(path, null) + ".before-AddFirstNames.abdb");
         }
     }
 

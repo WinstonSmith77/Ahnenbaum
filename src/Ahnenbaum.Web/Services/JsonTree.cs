@@ -15,7 +15,10 @@ namespace Ahnenbaum.Web.Services;
 public static class JsonTree
 {
     public const string FormatName = "ahnenbaum";
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
+
+    /// <summary>Version 2 had all first names in one text ("firstName"); such files can still be imported.</summary>
+    private const int OldestVersion = 2;
 
     public record TreeFile
     {
@@ -30,6 +33,9 @@ public static class JsonTree
     {
         public int? Ref { get; init; }
         public int? Key { get; init; }
+        public List<string>? FirstNames { get; init; }
+
+        /// <summary>Only in files of version 2.</summary>
         public string? FirstName { get; init; }
         public string? LastName { get; init; }
         public string? BirthName { get; init; }
@@ -115,7 +121,7 @@ public static class JsonTree
             return new Node
             {
                 Key = keys.TryGetValue(id, out var key) ? key : null,
-                FirstName = p.FirstName,
+                FirstNames = p.FirstNames,
                 LastName = p.LastNameId is int l ? names[l] : null,
                 BirthName = p.BirthNameId is int b ? names[b] : null,
                 Sex = p.Sex,
@@ -165,7 +171,7 @@ public static class JsonTree
             return (null, "This file was made by a newer version of Ahnenbaum.");
         }
 
-        if (file.Version < CurrentVersion)
+        if (file.Version < OldestVersion)
         {
             return (null, "This file has an older format that can no longer be imported.");
         }
@@ -218,7 +224,7 @@ public static class JsonTree
         {
             if (node.Ref is int reference)
             {
-                return node.Key is null && node.FirstName is null && node.Father is null && node.Mother is null
+                return node.Key is null && node.FirstNames is null && node.FirstName is null && node.Father is null && node.Mother is null
                     ? new Link(null, reference) : null;
             }
 
@@ -240,7 +246,7 @@ public static class JsonTree
             }
 
             people[id - 1] = (new DumpPerson(
-                id, node.FirstName ?? "", lastName, birthName, node.Sex ?? Sex.Unknown,
+                id, node.FirstNames ?? Person.SplitFirstNames(node.FirstName), lastName, birthName, node.Sex ?? Sex.Unknown,
                 node.BirthDate, node.BirthPlace, node.DeathDate, node.DeathPlace, node.Notes,
                 null, null), father, mother);
             foreach (var m in node.Marriages ?? [])

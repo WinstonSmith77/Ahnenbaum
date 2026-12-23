@@ -1,0 +1,73 @@
+@* The first names of a person, one text field each: they can be added, removed and moved up or down. *@
+
+<div class="first-names" role="group" aria-label="@L["First names"]">
+    @for (var i = 0; i < rows.Count; i++)
+    {
+        var row = rows[i];
+        var index = i;
+        <div class="first-name" @key="row">
+            <input form="@Form" value="@row.Text" @oninput="e => TypedAsync(row, e)" maxlength="200"
+                   aria-label="@L["First name {0}", index + 1]" autofocus="@(Autofocus && index == 0)" />
+            @if (rows.Count > 1)
+            {
+                <button type="button" class="button" disabled="@(index == 0)" title="@L["Move up"]"
+                        aria-label="@L["Move up"]" @onclick="() => MoveAsync(index, -1)">↑</button>
+                <button type="button" class="button" disabled="@(index == rows.Count - 1)" title="@L["Move down"]"
+                        aria-label="@L["Move down"]" @onclick="() => MoveAsync(index, 1)">↓</button>
+                <button type="button" class="button" title="@L["Remove"]"
+                        aria-label="@L["Remove"]" @onclick="() => RemoveAsync(row)">×</button>
+            }
+        </div>
+    }
+    <button type="button" class="button add-first-name" @onclick="() => rows.Add(new Row())">@L["+ Add first name"]</button>
+</div>
+
+@code {
+    /// <summary>The names as they are saved: trimmed and without empty fields.</summary>
+    [Parameter, EditorRequired] public List<string> Value { get; set; } = [];
+    [Parameter] public EventCallback<List<string>> ValueChanged { get; set; }
+
+    /// <summary>The id of the form the fields belong to; without it, the one around them.</summary>
+    [Parameter] public string? Form { get; set; }
+    [Parameter] public bool Autofocus { get; set; }
+
+    private sealed class Row
+    {
+        public string Text { get; set; } = "";
+    }
+
+    // Also holds fields that are still empty, so there is always at least one.
+    private readonly List<Row> rows = [];
+
+    private List<string> Names => Person.CleanFirstNames(rows.Select(r => r.Text));
+
+    protected override void OnParametersSet()
+    {
+        // Only when other names come from outside, so that empty fields stay while typing.
+        if (rows.Count == 0 || !Names.SequenceEqual(Value))
+        {
+            rows.Clear();
+            rows.AddRange(Value.DefaultIfEmpty("").Select(name => new Row { Text = name }));
+        }
+    }
+
+    private Task TypedAsync(Row row, ChangeEventArgs e)
+    {
+        row.Text = e.Value?.ToString() ?? "";
+        return ChangedAsync();
+    }
+
+    private Task MoveAsync(int index, int by)
+    {
+        (rows[index], rows[index + by]) = (rows[index + by], rows[index]);
+        return ChangedAsync();
+    }
+
+    private Task RemoveAsync(Row row)
+    {
+        rows.Remove(row);
+        return ChangedAsync();
+    }
+
+    private Task ChangedAsync() => ValueChanged.InvokeAsync(Names);
+}

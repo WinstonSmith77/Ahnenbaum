@@ -100,6 +100,32 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
+    public async Task Several_first_names_survive_export_and_import()
+    {
+        var person = new Person { FirstNames = ["Johann", " Georg ", "", "Anna Lena"] };
+        Assert.Null(await source.People.SaveAsync(person));
+
+        await target.Dumps.ImportAsync((await Read(await source.Dumps.ExportAsync()))!);
+
+        var imported = Assert.Single(await target.People.GetAllAsync());
+        Assert.Equal(["Johann", "Georg", "Anna Lena"], imported.FirstNames);
+        Assert.Equal("Johann Georg Anna Lena", imported.FullName);
+
+        // Another order is a change too.
+        imported.FirstNames = ["Georg", "Johann"];
+        Assert.Null(await target.People.SaveAsync(imported));
+        Assert.Equal(["Georg", "Johann"], (await target.People.FindAsync(imported.Id))!.FirstNames);
+    }
+
+    [Fact]
+    public async Task Splits_the_first_names_of_version_2()
+    {
+        var dump = await Read("""{"format":"ahnenbaum","version":2,"people":[{"firstName":"Johann  Georg"}]}"""u8.ToArray());
+
+        Assert.Equal(["Johann", "Georg"], Assert.Single(dump!.People).FirstNames);
+    }
+
+    [Fact]
     public async Task Import_backs_up_the_database_first()
     {
         await Add(target.People, "Someone else");
@@ -125,13 +151,13 @@ public sealed class JsonDumpTests : IDisposable
         using var json = JsonDocument.Parse(await source.Dumps.ExportAsync());
 
         var root = json.RootElement;
-        Assert.Equal(2, root.GetProperty("version").GetInt32());
+        Assert.Equal(3, root.GetProperty("version").GetInt32());
         Assert.DoesNotContain("\"id\"", root.GetRawText());
         var people = root.GetProperty("people").EnumerateArray().ToList();
-        Assert.Equal(["Jane", "Jim"], people.Select(p => p.GetProperty("firstName").GetString()));
+        Assert.Equal(["Jane", "Jim"], people.Select(p => p.GetProperty("firstNames")[0].GetString()));
         var janesFather = people[0].GetProperty("father");
         var janesMother = people[0].GetProperty("mother");
-        Assert.Equal("John", janesFather.GetProperty("firstName").GetString());
+        Assert.Equal("John", janesFather.GetProperty("firstNames")[0].GetString());
         Assert.Equal("Doe", janesFather.GetProperty("lastName").GetString());
         Assert.Equal("Smith", janesMother.GetProperty("lastName").GetString());
         // Keys only for people pointed to, in the order of the file; not for Jane and Jim.
@@ -141,7 +167,7 @@ public sealed class JsonDumpTests : IDisposable
         Assert.Equal(2, janesFather.GetProperty("marriages")[0].GetProperty("spouse").GetInt32());
         // Jim's parents were written in full under Jane already.
         Assert.Equal(1, people[1].GetProperty("father").GetProperty("ref").GetInt32());
-        Assert.False(people[1].GetProperty("father").TryGetProperty("firstName", out _));
+        Assert.False(people[1].GetProperty("father").TryGetProperty("firstNames", out _));
         Assert.Equal(2, people[1].GetProperty("mother").GetProperty("ref").GetInt32());
     }
 
@@ -167,6 +193,8 @@ public sealed class JsonDumpTests : IDisposable
     [InlineData("""{"firstName":"Jane","sex":"Female","father":{"ref":7}}""")]
     // No first name.
     [InlineData("""{"firstName":" ","sex":"Female"}""")]
+    [InlineData("""{"firstNames":[],"sex":"Female"}""")]
+    [InlineData("""{"firstNames":["Jane"," "],"sex":"Female"}""")]
     // The same key twice.
     [InlineData("""{"key":1,"firstName":"Jane","sex":"Female"},{"key":1,"firstName":"John","sex":"Male"}""")]
     // A pointer at the top.
@@ -191,7 +219,7 @@ public sealed class JsonDumpTests : IDisposable
               {"key":2,"firstName":"Ann"}]}
             """u8.ToArray());
 
-        var byName = dump!.People.ToDictionary(p => p.FirstName);
+        var byName = dump!.People.ToDictionary(p => p.FirstNames.Single());
         Assert.Equal(byName["John"].Id, byName["Jim"].FatherId);
         Assert.Equal(byName["John"].Id, byName["Jane"].FatherId);
         var marriage = Assert.Single(dump.Marriages);

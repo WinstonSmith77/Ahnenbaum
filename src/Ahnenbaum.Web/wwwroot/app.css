@@ -108,8 +108,14 @@ input, select, textarea {
 .form { max-width: 720px; }
 .form fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin: 0 0 1rem; padding: 1rem; }
 .form legend { font-weight: 600; padding: 0 .3rem; }
-.form label { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .6rem; font-size: .9rem; color: var(--muted); }
-.form label > * { color: var(--text); }
+.form label, .form .field { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .6rem; font-size: .9rem; color: var(--muted); }
+.form label > *, .form .field > * { color: var(--text); }
+.first-names { display: flex; flex-direction: column; gap: .35rem; align-items: stretch; }
+.first-name { display: flex; gap: .3rem; }
+.first-name input { flex: 1; min-width: 0; }
+.first-name .button { padding: .3rem .65rem; }
+.first-name .button:disabled { opacity: .35; cursor: default; }
+.add-first-name { align-self: flex-start; padding: .3rem .7rem; font-size: .85rem; }
 .form textarea { width: 100%; }
 .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
 .actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }

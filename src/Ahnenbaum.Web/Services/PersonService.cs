@@ -21,9 +21,11 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task<List<Person>> GetAllAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await WithNames(db.People)
-            .OrderBy(p => p.LastName!.Name).ThenBy(p => p.FirstName)
-            .ToListAsync();
+        // Sorted here: in the database the first names are a JSON array.
+        return (await WithNames(db.People).ToListAsync())
+            .OrderBy(p => p.LastName?.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(p => p.FirstName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
     }
 
     public async Task<Person?> FindAsync(int id)
@@ -35,10 +37,9 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task<List<Person>> GetChildrenAsync(int id)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await WithNames(db.People)
-            .Where(p => p.FatherId == id || p.MotherId == id)
-            .OrderBy(p => p.FirstName)
-            .ToListAsync();
+        return (await WithNames(db.People).Where(p => p.FatherId == id || p.MotherId == id).ToListAsync())
+            .OrderBy(p => p.FirstName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
     }
 
     public async Task<IReadOnlyList<Ancestor>> GetAncestorsAsync(int id)
@@ -498,7 +499,7 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     private static Person Copy(Person p) => new()
     {
         Id = p.Id,
-        FirstName = p.FirstName.Trim(),
+        FirstNames = Person.CleanFirstNames(p.FirstNames),
         LastNameId = p.LastNameId,
         BirthNameId = p.BirthNameId,
         Sex = p.Sex,

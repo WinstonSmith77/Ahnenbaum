@@ -19,7 +19,7 @@ public record JsonDump
 public record DumpLastName(int Id, string Name);
 
 public record DumpPerson(
-    int Id, string FirstName, int? LastNameId, int? BirthNameId, Sex Sex,
+    int Id, List<string> FirstNames, int? LastNameId, int? BirthNameId, Sex Sex,
     string? BirthDate, string? BirthPlace, string? DeathDate, string? DeathPlace, string? Notes,
     int? FatherId, int? MotherId);
 
@@ -41,7 +41,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             ExportedAt = DateTime.UtcNow,
             LastNames = await db.LastNames.OrderBy(n => n.Id).Select(n => new DumpLastName(n.Id, n.Name)).ToListAsync(),
             People = await db.People.OrderBy(p => p.Id).Select(p => new DumpPerson(
-                p.Id, p.FirstName, p.LastNameId, p.BirthNameId, p.Sex,
+                p.Id, p.FirstNames, p.LastNameId, p.BirthNameId, p.Sex,
                 p.BirthDate, p.BirthPlace, p.DeathDate, p.DeathPlace, p.Notes,
                 p.FatherId, p.MotherId)).ToListAsync(),
             Marriages = await db.Marriages.OrderBy(m => m.Id).Select(m => new DumpMarriage(
@@ -95,7 +95,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         // Parents are set in a second step, so that the order of the people does not matter.
         var people = dump.People.Select(p => new Person
         {
-            Id = p.Id, FirstName = p.FirstName.Trim(), LastNameId = p.LastNameId, BirthNameId = p.BirthNameId, Sex = p.Sex,
+            Id = p.Id, FirstNames = Person.CleanFirstNames(p.FirstNames), LastNameId = p.LastNameId, BirthNameId = p.BirthNameId, Sex = p.Sex,
             BirthDate = p.BirthDate, BirthPlace = p.BirthPlace, DeathDate = p.DeathDate, DeathPlace = p.DeathPlace, Notes = p.Notes,
         }).ToList();
         db.People.AddRange(people);
@@ -154,7 +154,8 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 
         foreach (var p in dump.People)
         {
-            if (string.IsNullOrWhiteSpace(p.FirstName) || p.FirstName.Trim().Length > 200
+            if (p.FirstNames is null || p.FirstNames.Count == 0 || p.FirstNames.Any(string.IsNullOrWhiteSpace)
+                || string.Join(' ', p.FirstNames).Length > 200
                 || !Enum.IsDefined(p.Sex)
                 || p.LastNameId is int l && !names.Contains(l)
                 || p.BirthNameId is int b && !names.Contains(b)

@@ -35,7 +35,9 @@ else
 
         <fieldset>
             <legend>@L["Name"]</legend>
-            <label>@L["First name"] <InputText @bind-Value="person.FirstName" autofocus /></label>
+            <div class="field">@L["First names"]
+                <FirstNamesInput @bind-Value="person.FirstNames" Autofocus="true" />
+            </div>
             @foreach (var message in form.GetValidationMessages(() => person.FirstName))
             {
                 <div class="validation-message">@L[message]</div>
@@ -283,7 +285,7 @@ else
 
     private string State() => string.Join('\u001f', new object?[]
     {
-        person!.FirstName, person.LastNameId, person.BirthNameId, person.Sex,
+        string.Join('\u001e', person!.FirstNames), person.LastNameId, person.BirthNameId, person.Sex,
         person.BirthDate, person.BirthPlace, person.DeathDate, person.DeathPlace, person.Notes,
         person.FatherId, person.MotherId, newLastName, newBirthName,
         string.Join(',', spouses.Select(p => p.Id)), string.Join(',', children.Select(p => p.Id)),
@@ -482,7 +484,7 @@ else
         var draft = new Person
         {
             Id = nextDraftId--,
-            FirstName = d.FirstName,
+            FirstNames = d.FirstNames,
             LastNameId = d.LastNameId,
             Sex = d.Sex,
             BirthDate = d.BirthDate,

@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="+ Add child…" xml:space="preserve"><value>+ Kind hinzufügen …</value></data>
+  <data name="+ Add first name" xml:space="preserve"><value>+ Vorname hinzufügen</value></data>
   <data name="+ Add spouse" xml:space="preserve"><value>+ Ehepartner hinzufügen</value></data>
   <data name="+ Add spouse…" xml:space="preserve"><value>+ Ehepartner hinzufügen …</value></data>
   <data name="+ New last name…" xml:space="preserve"><value>+ Neuer Nachname …</value></data>
@@ -79,7 +80,8 @@
   <data name="Father" xml:space="preserve"><value>Vater</value></data>
   <data name="Father and mother cannot be the same person." xml:space="preserve"><value>Vater und Mutter können nicht dieselbe Person sein.</value></data>
   <data name="Father-in-law" xml:space="preserve"><value>Schwiegervater</value></data>
-  <data name="First name" xml:space="preserve"><value>Vorname</value></data>
+  <data name="First name {0}" xml:space="preserve"><value>Vorname {0}</value></data>
+  <data name="First names" xml:space="preserve"><value>Vornamen</value></data>
   <data name="Fit" xml:space="preserve"><value>Einpassen</value></data>
   <data name="Fit the whole family into the window" xml:space="preserve"><value>Die ganze Familie ins Fenster einpassen</value></data>
   <data name="Generation {0}" xml:space="preserve"><value>Generation {0}</value></data>
@@ -122,6 +124,8 @@
   <data name="Married" xml:space="preserve"><value>Verheiratet</value></data>
   <data name="Mother" xml:space="preserve"><value>Mutter</value></data>
   <data name="Mother-in-law" xml:space="preserve"><value>Schwiegermutter</value></data>
+  <data name="Move down" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="Move up" xml:space="preserve"><value>Nach oben</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="Nephew" xml:space="preserve"><value>Neffe</value></data>
   <data name="Nephew or niece" xml:space="preserve"><value>Neffe oder Nichte</value></data>
@@ -231,6 +235,7 @@
   <data name="The file contains invalid data and was not imported." xml:space="preserve"><value>Die Datei enthält ungültige Daten und wurde nicht importiert.</value></data>
   <data name="The file is too large (at most 200 MB)." xml:space="preserve"><value>Die Datei ist zu groß (höchstens 200 MB).</value></data>
   <data name="The file was exported on {0} and contains {1} people, {2} marriages and {3} photos." xml:space="preserve"><value>Die Datei wurde am {0} exportiert und enthält {1} Personen, {2} Ehen und {3} Fotos.</value></data>
+  <data name="The first names are too long (at most 200 characters)." xml:space="preserve"><value>Die Vornamen sind zu lang (höchstens 200 Zeichen).</value></data>
   <data name="The number is the degree of relationship: the steps through parents and children." xml:space="preserve"><value>Die Zahl ist der Verwandtschaftsgrad: die Schritte über Eltern und Kinder.</value></data>
   <data name="The photo is too large (at most 5 MB)." xml:space="preserve"><value>Das Foto ist zu groß (höchstens 5 MB).</value></data>
   <data name="The previous data was saved as {0} next to the database." xml:space="preserve"><value>Die bisherigen Daten wurden als {0} neben der Datenbank gesichert.</value></data>

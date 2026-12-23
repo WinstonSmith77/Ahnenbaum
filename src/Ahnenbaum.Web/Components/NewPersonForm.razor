@@ -3,9 +3,9 @@
 
 <div class="new-person">
     <div class="new-person-title">@Title</div>
-    <label>@L["First name"]
-        <input form="@DetachedForm" value="@firstName" @oninput="e => firstName = e.Value?.ToString() ?? string.Empty" />
-    </label>
+    <div class="field">@L["First names"]
+        <FirstNamesInput @bind-Value="firstNames" Form="@DetachedForm" />
+    </div>
     @if (error is not null)
     {
         <div class="validation-message">@L[error]</div>
@@ -48,7 +48,7 @@
     [Parameter] public EventCallback<NewPersonDraft> OnAdd { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
 
-    private string firstName = "";
+    private List<string> firstNames = [];
     private int? lastNameId;
     private string? newLastName;
     private Sex sex;
@@ -65,7 +65,7 @@
     }
 
     private bool HasInput =>
-        !string.IsNullOrWhiteSpace(firstName) || !string.IsNullOrWhiteSpace(birthDate) || !string.IsNullOrWhiteSpace(newLastName)
+        firstNames.Count > 0 || !string.IsNullOrWhiteSpace(birthDate) || !string.IsNullOrWhiteSpace(newLastName)
         || lastNameId != DefaultLastNameId || sex != (FixedSex ?? DefaultSex);
 
     // Every change of a field renders the form again.
@@ -76,7 +76,7 @@
 
     private async Task AddAsync()
     {
-        if (string.IsNullOrWhiteSpace(firstName))
+        if (firstNames.Count == 0)
         {
             error = "Please enter a first name.";
             return;
@@ -94,7 +94,7 @@
         }
 
         await OnAdd.InvokeAsync(new NewPersonDraft(
-            firstName.Trim(), newLastName is null ? lastNameId : null, newLastName?.Trim(), FixedSex ?? sex,
+            firstNames, newLastName is null ? lastNameId : null, newLastName?.Trim(), FixedSex ?? sex,
             string.IsNullOrWhiteSpace(birthDate) ? null : birthDate.Trim()));
     }
 }

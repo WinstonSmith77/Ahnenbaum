@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Ahnenbaum.Web.Data;
 
@@ -13,9 +14,27 @@ public class Person
 {
     public int Id { get; set; }
 
+    /// <summary>The first names in their order, stored as a JSON array.</summary>
+#pragma warning disable CA2227 // The form replaces the whole list.
+    public List<string> FirstNames { get; set; } = [];
+#pragma warning restore CA2227
+
+    /// <summary>All first names in one text, e.g. "Johann Georg". Setting it splits the text at the spaces.</summary>
+    [NotMapped]
     [Required(ErrorMessage = "Please enter a first name.")]
-    [MaxLength(200)]
-    public string FirstName { get; set; } = "";
+    [MaxLength(200, ErrorMessage = "The first names are too long (at most 200 characters).")]
+    public string FirstName
+    {
+        get => string.Join(' ', FirstNames);
+        set => FirstNames = SplitFirstNames(value);
+    }
+
+    public static List<string> SplitFirstNames(string? text) =>
+        [.. (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)];
+
+    /// <summary>The names trimmed and without empty ones.</summary>
+    public static List<string> CleanFirstNames(IEnumerable<string?> names) =>
+        [.. names.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n!.Trim())];
 
     public int? LastNameId { get; set; }
     public LastName? LastName { get; set; }
