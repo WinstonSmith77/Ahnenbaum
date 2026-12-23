@@ -86,6 +86,7 @@ Shows all ancestors of a person (see README.md).
 
 - Talk to the user in Englisch.
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
+- After each change to the app, once it is built and tested, restart the running app (http://localhost:5096) without asking, so that the user sees it right away.
 - Run git as plain commands, one per call, the way the user would type them (`git status`, `git add -A`, `git commit -m "..."`, `git push`):
   no `cd ... &&` in front, no chaining, pipes, redirects or heredocs, no scripts around them.
 - Browser tests must not open save or file dialogs on the user's screen. Before clicking an export or backup button, block the download in the page
