@@ -147,6 +147,9 @@
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
   <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Nur die Vorfahren werden angezeigt: {0}.</value></data>
   <data name="Parent" xml:space="preserve"><value>Elternteil</value></data>
+  <data name="Parent's cousin" xml:space="preserve"><value>Großcousin oder Großcousine</value></data>
+  <data name="Parent's cousin (female)" xml:space="preserve"><value>Großcousine</value></data>
+  <data name="Parent's cousin (male)" xml:space="preserve"><value>Großcousin</value></data>
   <data name="Parent-in-law" xml:space="preserve"><value>Schwiegerelternteil</value></data>
   <data name="Parents" xml:space="preserve"><value>Eltern</value></data>
   <data name="Partner" xml:space="preserve"><value>Partner(in)</value></data>

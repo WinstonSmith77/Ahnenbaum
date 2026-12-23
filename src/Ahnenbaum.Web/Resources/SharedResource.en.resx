@@ -8,4 +8,7 @@
   <data name="Cousin (male)" xml:space="preserve"><value>Cousin</value></data>
   <data name="Cousin of degree {0} (female)" xml:space="preserve"><value>Cousin of degree {0}</value></data>
   <data name="Cousin of degree {0} (male)" xml:space="preserve"><value>Cousin of degree {0}</value></data>
+  <data name="Parent's cousin" xml:space="preserve"><value>Cousin, 1× removed</value></data>
+  <data name="Parent's cousin (female)" xml:space="preserve"><value>Cousin, 1× removed</value></data>
+  <data name="Parent's cousin (male)" xml:space="preserve"><value>Cousin, 1× removed</value></data>
 </root>

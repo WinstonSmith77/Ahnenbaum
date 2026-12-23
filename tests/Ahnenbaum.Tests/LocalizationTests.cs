@@ -94,11 +94,14 @@ public partial class LocalizationTests
             Assert.Equal("Cousin", Cousin(Sex.Male));
             Assert.Equal("Cousine", Cousin(Sex.Female));
             Assert.Equal("Cousine 2. Grades", Kinship.Blood(3, 3, Sex.Female).Text(localizer));
+            Assert.Equal("Großcousin", ChildOfGreatUncle(Sex.Male));
+            Assert.Equal("Großcousine", ChildOfGreatUncle(Sex.Female));
 
             CultureInfo.CurrentUICulture = new CultureInfo("en");
             Assert.Equal("Save", localizer["Save"]);
             Assert.Equal("Cousin", Cousin(Sex.Male));
             Assert.Equal("Cousin", Cousin(Sex.Female));
+            Assert.Equal("Cousin, 1× removed", ChildOfGreatUncle(Sex.Female));
         }
         finally
         {
@@ -106,5 +109,6 @@ public partial class LocalizationTests
         }
 
         string Cousin(Sex sex) => Kinship.Blood(2, 2, sex).Text(localizer);
+        string ChildOfGreatUncle(Sex sex) => Kinship.Blood(3, 2, sex).Text(localizer);
     }
 }

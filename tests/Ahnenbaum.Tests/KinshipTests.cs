@@ -87,6 +87,8 @@ public class KinshipTests
     [InlineData(4, 1, "1× great-grand-uncle")]
     [InlineData(1, 4, "1× great-grandnephew")]
     [InlineData(3, 3, "Cousin of degree 2 (male)")]
+    [InlineData(3, 2, "Parent's cousin (male)")]
+    [InlineData(2, 3, "Cousin (male), 1× removed")]
     [InlineData(4, 2, "Cousin (male), 2× removed")]
     public void Counts_distant_relatives(int up, int down, string expected) =>
         Assert.Equal(expected, Describe(Kinship.Blood(up, down, Sex.Male)));

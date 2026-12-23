@@ -158,6 +158,8 @@ public static class Kinship
             (2, 1) => By("Uncle", "Aunt", "Uncle or aunt"),
             (3, 1) => By("Great-uncle", "Great-aunt", "Great-uncle or great-aunt"),
             (_, 1) => By("{0}× great-grand-uncle", "{0}× great-grand-aunt", "{0}× great-grand-uncle or -aunt", up - 3),
+            // Children of a great-uncle or great-aunt: German has a word of its own; SharedResource.en.resx calls them cousins, 1× removed.
+            (3, 2) => By("Parent's cousin (male)", "Parent's cousin (female)", "Parent's cousin"),
             _ => Cousin(),
         };
 
