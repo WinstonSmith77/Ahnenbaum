@@ -55,6 +55,9 @@ Shows all ancestors of a person (see README.md).
 - In both trees hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`, as `title`).
 - In both trees (ancestor chart, family view) a double click on a person opens their edit form: cards carry `data-edit-url`,
   handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.
+- Version `<major>.<minor>.<number of commits>`: the build counts the commits (`SetVersionFromCommits` in `Ahnenbaum.Web.csproj`), so every commit
+  increases it without editing a file; only `VersionMajorMinor` is changed by hand. Shown in the title bar (`Services/AppVersion.cs`).
+  A build made before a commit still shows the old number.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
 
 ## Commands

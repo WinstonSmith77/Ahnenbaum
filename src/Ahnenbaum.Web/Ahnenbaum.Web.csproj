@@ -5,7 +5,23 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- The third part of the version is the number of commits, see SetVersionFromCommits. -->
+    <VersionMajorMinor>1.0</VersionMajorMinor>
   </PropertyGroup>
+
+  <!-- Every commit increases the version by itself. Without git (e.g. a source download) it is <major>.<minor>.0. -->
+  <Target Name="SetVersionFromCommits" BeforeTargets="GetAssemblyVersion">
+    <Exec Command="git rev-list --count HEAD" WorkingDirectory="$(MSBuildProjectDirectory)"
+          ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low"
+          IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="CommitCount" />
+      <Output TaskParameter="ExitCode" PropertyName="CommitCountExitCode" />
+    </Exec>
+    <PropertyGroup>
+      <CommitCount Condition="'$(CommitCountExitCode)' != '0'">0</CommitCount>
+      <Version>$(VersionMajorMinor).$(CommitCount)</Version>
+    </PropertyGroup>
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">

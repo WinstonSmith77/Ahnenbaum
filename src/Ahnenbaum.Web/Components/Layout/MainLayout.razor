@@ -7,6 +7,7 @@
         <NavLink href="" Match="NavLinkMatch.All">@L["People"]</NavLink>
         <NavLink href="person/new">@L["New person"]</NavLink>
     </nav>
+    <span class="version">v@(AppVersion.Current)</span>
     <select class="language" value="@Localization.Current" @onchange="ChangeLanguage" aria-label="@L["Language"]" title="@L["Language"]">
         @foreach (var (culture, name) in Localization.Languages)
         {
