@@ -17,16 +17,19 @@
     /// <summary>The id of the person whose tree is shown; the tree is fitted again when it changes.</summary>
     [Parameter, EditorRequired] public int PersonId { get; set; }
 
-    private int? fittedFor;
+    /// <summary>Whether only a part of the tree is shown; it is fitted again when this changes too.</summary>
+    [Parameter] public bool Filtered { get; set; }
+
+    private (int, bool)? fittedFor;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (fittedFor == PersonId)
+        if (fittedFor == (PersonId, Filtered))
         {
             return;
         }
 
-        fittedFor = PersonId;
+        fittedFor = (PersonId, Filtered);
         try
         {
             await JS.InvokeVoidAsync("ahnenbaumFitTree", Kind);

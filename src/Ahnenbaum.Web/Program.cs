@@ -21,6 +21,7 @@ builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite($"Dat
 builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<JsonDumpService>();
 builder.Services.AddScoped<BackupService>();
+builder.Services.AddScoped<FamilyViewOptions>();
 
 var app = builder.Build();
 

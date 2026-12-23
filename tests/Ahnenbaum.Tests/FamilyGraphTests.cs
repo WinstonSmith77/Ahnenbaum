@@ -33,6 +33,20 @@ public class FamilyGraphTests
         Assert.Equal(2, connected[6]);
     }
 
+    [Theory]
+    [InlineData(1, new[] { 1, 2, 3, 4, 6 })] // Without 5, the parent of the daughter-in-law 4.
+    [InlineData(3, new[] { 1, 2, 3, 4, 6 })]
+    [InlineData(4, new[] { 3, 4, 5, 6 })] // Seen from 4, the parents of the husband 3 are the in-laws.
+    [InlineData(6, new[] { 1, 2, 3, 4, 5, 6 })] // The child is related to both families.
+    [InlineData(7, new[] { 7 })]
+    [InlineData(99, new int[0])]
+    public void Leaves_out_the_families_of_in_laws(int root, int[] expected) =>
+        Assert.Equal(expected, FamilyGraph.WithoutInLaws(People, Marriages, root).Select(p => p.Id).Order());
+
+    [Fact]
+    public void Keeps_the_other_parent_of_a_child_without_a_marriage() =>
+        Assert.Equal([1, 2, 3], FamilyGraph.WithoutInLaws([P(1), P(2, 4), P(3, 1, 2), P(4)], [], 1).Select(p => p.Id).Order());
+
     [Fact]
     public void Unknown_root_gives_empty_layout() =>
         Assert.Empty(FamilyGraph.Build(People, Marriages, 99).Cards);

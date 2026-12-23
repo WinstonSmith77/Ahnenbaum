@@ -1,6 +1,7 @@
 @page "/family"
 @page "/family/{Id:int}"
 @inject PersonService People
+@inject FamilyViewOptions Options
 
 <PageTitle>@(root is null ? L["Family"] : L["Family of {0}", root.FullName]) – Ahnenbaum</PageTitle>
 
@@ -19,14 +20,22 @@ else
     <div class="title-row">
         <h1>@L["Family of"] <a href="person/@root.Id">@root.FullName</a></h1>
         <div class="actions no-print">
+            @* Always there, so that it does not seem to switch off for people without in-laws, such as a child of both families. *@
+            <label class="checkbox" title="@L["Also show the families of the people who married in"]">
+                <input type="checkbox" checked="@(!Options.HideInLaws)" @onchange="ToggleInLaws" /> @L["In-laws"]
+            </label>
+            <ZoomControls Kind="family" PersonId="root.Id" Filtered="Options.HideInLaws" />
             @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
-            <ZoomControls Kind="family" PersonId="root.Id" />
             <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
             <a class="button" href="person/@root.Id">@L["Back to {0}", root.FirstName]</a>
         </div>
     </div>
     <p class="muted">
-        @L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, Count(layout.Cards.Count, "{0} person", "{0} people")]
+        @L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, Count(connected, "{0} person", "{0} people")]
+        @if (Options.HideInLaws)
+        {
+            <span>@(" " + (inLaws == 0 ? L["None of them are in-laws, so everyone is shown."] : Count(inLaws, "{0} in-law is hidden.", "{0} in-laws are hidden.")))</span>
+        }
         @if (notConnected > 0)
         {
             <span>@(" " + Count(notConnected, "{0} person is not connected.", "{0} people are not connected."))</span>
@@ -112,7 +121,11 @@ else
 
     private Person? root;
     private FamilyGraphLayout layout = FamilyGraphLayout.Empty;
+    private int connected;
     private int notConnected;
+    private List<Person> people = [];
+    // How many only came in with the family of someone who married in.
+    private int inLaws;
     private Dictionary<int, DateTime> photoDates = [];
     private List<Marriage> marriages = [];
     private Dictionary<int, Person> byId = [];
@@ -120,17 +133,29 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        var people = await People.GetAllAsync();
+        people = await People.GetAllAsync();
         marriages = await People.GetAllMarriagesAsync();
         byId = people.ToDictionary(p => p.Id);
 
         var rootId = Id ?? (people.Count == 0 ? 0 : people.Min(p => p.Id));
         root = people.FirstOrDefault(p => p.Id == rootId);
-        layout = root is null ? FamilyGraphLayout.Empty : FamilyGraph.Build(people, marriages, root.Id);
-        notConnected = people.Count - layout.Cards.Count;
+        connected = FamilyGraph.Connected(people, marriages, rootId).Count;
+        notConnected = people.Count - connected;
+        inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, rootId).Count;
+        BuildLayout();
         photoDates = await People.GetPhotoDatesAsync();
         loaded = true;
     }
+
+    private void ToggleInLaws(ChangeEventArgs e)
+    {
+        Options.HideInLaws = e.Value is false;
+        BuildLayout();
+    }
+
+    private void BuildLayout() => layout = root is null
+        ? FamilyGraphLayout.Empty
+        : FamilyGraph.Build(Options.HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, root.Id) : people, marriages, root.Id);
 
     private static string Num(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 

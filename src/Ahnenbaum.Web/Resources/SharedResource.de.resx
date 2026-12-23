@@ -23,6 +23,7 @@
   <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="Add a new person as spouse" xml:space="preserve"><value>Neue Person als Ehepartner anlegen</value></data>
   <data name="Add the first person" xml:space="preserve"><value>Erste Person anlegen</value></data>
+  <data name="Also show the families of the people who married in" xml:space="preserve"><value>Auch die Familien der Eingeheirateten anzeigen</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Es ist ein Fehler aufgetreten.</value></data>
   <data name="Back to the list of people" xml:space="preserve"><value>Zurück zur Personenliste</value></data>
@@ -79,6 +80,7 @@
   <data name="Import / Export" xml:space="preserve"><value>Import / Export</value></data>
   <data name="Import JSON" xml:space="preserve"><value>JSON importieren</value></data>
   <data name="Imported {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} Personen, {1} Ehen und {2} Fotos importiert.</value></data>
+  <data name="In-laws" xml:space="preserve"><value>Schwiegerfamilien</value></data>
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Last name" xml:space="preserve"><value>Nachname</value></data>
   <data name="Life dates" xml:space="preserve"><value>Lebensdaten</value></data>
@@ -103,6 +105,7 @@
   <data name="No people yet." xml:space="preserve"><value>Noch keine Personen erfasst.</value></data>
   <data name="No spouses recorded." xml:space="preserve"><value>Keine Ehepartner erfasst.</value></data>
   <data name="No." xml:space="preserve"><value>Nr.</value></data>
+  <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Niemand davon gehört zu einer Schwiegerfamilie, daher werden alle angezeigt.</value></data>
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
   <data name="Parents" xml:space="preserve"><value>Eltern</value></data>
@@ -224,6 +227,8 @@
   <data name="{0} entry" xml:space="preserve"><value>{0} Eintrag</value></data>
   <data name="{0} generation" xml:space="preserve"><value>{0} Generation</value></data>
   <data name="{0} generations" xml:space="preserve"><value>{0} Generationen</value></data>
+  <data name="{0} in-law is hidden." xml:space="preserve"><value>{0} Person aus den Schwiegerfamilien ist ausgeblendet.</value></data>
+  <data name="{0} in-laws are hidden." xml:space="preserve"><value>{0} Personen aus den Schwiegerfamilien sind ausgeblendet.</value></data>
   <data name="{0} of {1} people" xml:space="preserve"><value>{0} von {1} Personen</value></data>
   <data name="{0} people" xml:space="preserve"><value>{0} Personen</value></data>
   <data name="{0} people are not connected." xml:space="preserve"><value>{0} Personen sind nicht verbunden.</value></data>
