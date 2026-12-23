@@ -60,6 +60,23 @@ section { margin-top: 2rem; }
 .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .button.danger { color: var(--danger); border-color: var(--danger); }
 
+/* Drop-down menu: <details class="menu">, closed again by menus.js. */
+.menu { position: relative; }
+.menu summary { list-style: none; user-select: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary::after { content: " ▾"; color: var(--muted); }
+.menu-items {
+    position: absolute; right: 0; top: calc(100% + .3rem); z-index: 20; min-width: 100%; padding: .3rem;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 6px 20px rgba(0,0,0,.15);
+}
+.menu-items a, .menu-items button {
+    display: block; width: 100%; padding: .45rem .7rem; border: none; border-radius: 5px; background: none; color: var(--text);
+    font: inherit; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.menu-items a:hover, .menu-items button:hover { background: var(--accent-light); }
+.menu-items button:disabled { color: var(--muted); cursor: default; }
+.menu-items hr { margin: .3rem 0; border: none; border-top: 1px solid var(--line); }
+
 input, select, textarea {
     font: inherit; padding: .4rem .55rem; border: 1px solid var(--line);
     border-radius: 6px; background: var(--surface); color: var(--text);

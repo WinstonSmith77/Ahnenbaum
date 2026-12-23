@@ -76,6 +76,7 @@
   <data name="Great-great-grandfather" xml:space="preserve"><value>Ururgroßvater</value></data>
   <data name="Great-great-grandmother" xml:space="preserve"><value>Ururgroßmutter</value></data>
   <data name="Import" xml:space="preserve"><value>Importieren</value></data>
+  <data name="Import / Export" xml:space="preserve"><value>Import / Export</value></data>
   <data name="Import JSON" xml:space="preserve"><value>JSON importieren</value></data>
   <data name="Imported {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} Personen, {1} Ehen und {2} Fotos importiert.</value></data>
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
