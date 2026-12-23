@@ -1,0 +1,79 @@
+@page "/restore"
+@inject PersonService People
+@inject BackupService Backup
+
+<PageTitle>@L["Restore from OneDrive"] – Ahnenbaum</PageTitle>
+
+<h1>@L["Restore from OneDrive"]</h1>
+
+@if (restored is not null)
+{
+    <p>@L["Restored {0} people, {1} marriages and {2} photos.", restored.People, restored.Marriages, restored.Photos]</p>
+    @if (previous is not null)
+    {
+        <p class="muted">@L["The previous database was kept as {0} in the same folder.", previous]</p>
+    }
+    <a class="button primary" href="">@L["Show people"]</a>
+}
+else if (loading)
+{
+    <p>@L["Loading …"]</p>
+}
+else
+{
+    @if (error is not null)
+    {
+        <p class="error">@L[error]</p>
+    }
+    @if (found is not null)
+    {
+        <div class="import-summary">
+            <p>@L["The backup {0} was saved on {1} and contains {2} people, {3} marriages and {4} photos.",
+                found.Path, found.SavedAt.ToString("g"), found.People, found.Marriages, found.Photos]</p>
+            @if (currentCount > 0)
+            {
+                <p><strong>@L["This replaces the database with its {0} people. The database of now is kept under a new name.", currentCount]</strong></p>
+            }
+            <div class="actions">
+                <button type="button" class="button danger" disabled="@restoring" @onclick="RestoreAsync">@L["Restore"]</button>
+                <a class="button" href="">@L["Cancel"]</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <a class="button" href="">@L["Back to the list of people"]</a>
+    }
+}
+
+@code {
+    private BackupInfo? found;
+    private BackupInfo? restored;
+    private string? previous;
+    private string? error;
+    private int currentCount;
+    private bool loading = true;
+    private bool restoring;
+
+    protected override async Task OnInitializedAsync()
+    {
+        currentCount = (await People.GetAllAsync()).Count;
+        (found, error) = await Backup.InspectOneDriveAsync();
+        loading = false;
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (restoring)
+            return;
+        restoring = true;
+        try
+        {
+            (restored, previous, error) = await Backup.RestoreFromOneDriveAsync();
+        }
+        finally
+        {
+            restoring = false;
+        }
+    }
+}

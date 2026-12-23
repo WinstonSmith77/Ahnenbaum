@@ -100,6 +100,33 @@ public static class DatabaseMigrator
         return true;
     }
 
+    /// <summary>Replaces everything in the target database with the source, in one step. Both need the same schema.</summary>
+    public static void CopyInto(FamilyTreeDbContext from, FamilyTreeDbContext to)
+    {
+        var (sourcePath, targetPath) = (FileOf(from), FileOf(to));
+        if (sourcePath is null || targetPath is null)
+            throw new InvalidOperationException("Only databases stored in files can be copied.");
+
+        using var source = new SqliteConnection($"Data Source={sourcePath};Mode=ReadOnly;Pooling=False");
+        using var target = new SqliteConnection($"Data Source={targetPath};Pooling=False");
+        source.Open();
+        target.Open();
+        source.BackupDatabase(target);
+
+        // The copy resets the journal mode; WAL is what EF Core creates databases with. The data is complete without it.
+        try
+        {
+            using var command = target.CreateCommand();
+            command.CommandText = "PRAGMA journal_mode = 'wal'";
+            command.CommandTimeout = 2;
+            command.ExecuteNonQuery();
+        }
+        catch (SqliteException)
+        {
+            // Another connection is busy right now.
+        }
+    }
+
     private static string? FileOf(FamilyTreeDbContext db)
     {
         var path = new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource;

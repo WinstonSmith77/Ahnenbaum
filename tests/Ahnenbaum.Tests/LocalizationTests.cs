@@ -45,7 +45,7 @@ public partial class LocalizationTests
         var german = GermanKeys();
         var messages = Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", "PersonService.cs")), "return \"([^\"]+)\";")
             .Select(m => m.Groups[1].Value)
-            .Concat(new[] { "JsonDump.cs", "JsonTree.cs" }
+            .Concat(new[] { "JsonDump.cs", "JsonTree.cs", "BackupService.cs" }
                 .SelectMany(f => Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", f)), "\\(null, \"([^\"]+)\"\\)"))
                 .Select(m => m.Groups[1].Value))
             .Concat(Directory.EnumerateFiles(Path.Combine(WebProject, "Components"), "*.razor", SearchOption.AllDirectories)

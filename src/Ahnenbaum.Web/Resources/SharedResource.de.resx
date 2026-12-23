@@ -95,6 +95,7 @@
   <data name="New spouse" xml:space="preserve"><value>Neuer Ehepartner</value></data>
   <data name="New: {0}" xml:space="preserve"><value>Neu: {0}</value></data>
   <data name="No" xml:space="preserve"><value>Nein</value></data>
+  <data name="No OneDrive folder was found on this computer." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden.</value></data>
   <data name="No ancestors recorded yet. Add a father or mother in the family tree above." xml:space="preserve"><value>Noch keine Ahnen erfasst. Lege oben im Stammbaum Vater oder Mutter an.</value></data>
   <data name="No children recorded." xml:space="preserve"><value>Keine Kinder erfasst.</value></data>
   <data name="No people yet." xml:space="preserve"><value>Noch keine Personen erfasst.</value></data>
@@ -136,7 +137,11 @@
   <data name="Remove {0}" xml:space="preserve"><value>{0} entfernen</value></data>
   <data name="Replace all data" xml:space="preserve"><value>Alle Daten ersetzen</value></data>
   <data name="Replace all data with a JSON file exported before" xml:space="preserve"><value>Alle Daten durch eine früher exportierte JSON-Datei ersetzen</value></data>
+  <data name="Replace the database with the last copy in your OneDrive folder" xml:space="preserve"><value>Die Datenbank durch die letzte Kopie im OneDrive-Ordner ersetzen</value></data>
   <data name="Reset zoom to 100%" xml:space="preserve"><value>Zoom auf 100 % zurücksetzen</value></data>
+  <data name="Restore" xml:space="preserve"><value>Wiederherstellen</value></data>
+  <data name="Restore from OneDrive" xml:space="preserve"><value>Aus OneDrive wiederherstellen</value></data>
+  <data name="Restored {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} Personen, {1} Ehen und {2} Fotos wiederhergestellt.</value></data>
   <data name="Resume" xml:space="preserve"><value>Fortsetzen</value></data>
   <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
@@ -153,6 +158,10 @@
   <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Beginne mit dir selbst (oder der Person, deren Ahnen du sehen willst) und füge dann Schritt für Schritt Eltern hinzu.</value></data>
   <data name="Starting from the first person entered." xml:space="preserve"><value>Ausgehend von der zuerst erfassten Person.</value></data>
   <data name="Subject" xml:space="preserve"><value>Proband</value></data>
+  <data name="The backup in OneDrive could not be read." xml:space="preserve"><value>Die Sicherung in OneDrive konnte nicht gelesen werden.</value></data>
+  <data name="The backup is damaged or not from Ahnenbaum." xml:space="preserve"><value>Die Sicherung ist beschädigt oder nicht von Ahnenbaum.</value></data>
+  <data name="The backup was made by a newer version of Ahnenbaum. Please update the app first." xml:space="preserve"><value>Die Sicherung stammt aus einer neueren Version von Ahnenbaum. Bitte zuerst die App aktualisieren.</value></data>
+  <data name="The backup {0} was saved on {1} and contains {2} people, {3} marriages and {4} photos." xml:space="preserve"><value>Die Sicherung {0} wurde am {1} gespeichert und enthält {2} Personen, {3} Ehen und {4} Fotos.</value></data>
   <data name="The database is being downloaded and was copied to {0}." xml:space="preserve"><value>Die Datenbank wird heruntergeladen und wurde nach {0} kopiert.</value></data>
   <data name="The database is being downloaded, but could not be copied to OneDrive: {0}" xml:space="preserve"><value>Die Datenbank wird heruntergeladen, konnte aber nicht nach OneDrive kopiert werden: {0}</value></data>
   <data name="The database is being downloaded. No OneDrive folder was found on this computer." xml:space="preserve"><value>Die Datenbank wird heruntergeladen. Auf diesem Computer wurde kein OneDrive-Ordner gefunden.</value></data>
@@ -161,7 +170,9 @@
   <data name="The file was exported on {0} and contains {1} people, {2} marriages and {3} photos." xml:space="preserve"><value>Die Datei wurde am {0} exportiert und enthält {1} Personen, {2} Ehen und {3} Fotos.</value></data>
   <data name="The photo is too large (at most 5 MB)." xml:space="preserve"><value>Das Foto ist zu groß (höchstens 5 MB).</value></data>
   <data name="The previous data was saved as {0} next to the database." xml:space="preserve"><value>Die bisherigen Daten wurden als {0} neben der Datenbank gesichert.</value></data>
+  <data name="The previous database was kept as {0} in the same folder." xml:space="preserve"><value>Die bisherige Datenbank wurde als {0} im selben Ordner aufgehoben.</value></data>
   <data name="The session has been paused by the server." xml:space="preserve"><value>Die Sitzung wurde vom Server pausiert.</value></data>
+  <data name="There is no backup in the OneDrive folder yet." xml:space="preserve"><value>Im OneDrive-Ordner gibt es noch keine Sicherung.</value></data>
   <data name="These dates could not be read. Please correct them:" xml:space="preserve"><value>Diese Daten konnten nicht gelesen werden. Bitte korrigiere sie:</value></data>
   <data name="These two people are already recorded as spouses." xml:space="preserve"><value>Diese beiden Personen sind bereits als Ehepartner erfasst.</value></data>
   <data name="This file has an older format that can no longer be imported." xml:space="preserve"><value>Diese Datei hat ein älteres Format, das nicht mehr importiert werden kann.</value></data>
@@ -170,6 +181,7 @@
   <data name="This marriage or person does not exist." xml:space="preserve"><value>Diese Ehe oder Person gibt es nicht.</value></data>
   <data name="This page does not exist." xml:space="preserve"><value>Diese Seite gibt es nicht.</value></data>
   <data name="This person does not exist." xml:space="preserve"><value>Diese Person gibt es nicht.</value></data>
+  <data name="This replaces the database with its {0} people. The database of now is kept under a new name." xml:space="preserve"><value>Das ersetzt die jetzige Datenbank mit {0} Personen. Sie wird unter einem neuen Namen aufgehoben.</value></data>
   <data name="This replaces the {0} people in the database now. A copy of the database is saved first." xml:space="preserve"><value>Das ersetzt die {0} Personen, die jetzt in der Datenbank sind. Vorher wird eine Kopie der Datenbank gesichert.</value></data>
   <data name="Type the new last name" xml:space="preserve"><value>Neuen Nachnamen eingeben</value></data>
   <data name="Will be added as the father of" xml:space="preserve"><value>Wird eingetragen als Vater von</value></data>

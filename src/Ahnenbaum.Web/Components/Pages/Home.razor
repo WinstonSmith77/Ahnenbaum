@@ -16,6 +16,7 @@
             <a class="button" href="export/json" download title="@L["Download all data with photos as a JSON file, to keep as a backup or to import again"]">@L["Export JSON"]</a>
             <button type="button" class="button" disabled="@backingUp" @onclick="BackUpAsync" title="@L["Download the database as a zip file and copy it to your OneDrive folder, replacing the last copy"]">@L["Back up database"]</button>
         }
+        <a class="button" href="restore" title="@L["Replace the database with the last copy in your OneDrive folder"]">@L["Restore from OneDrive"]</a>
         <a class="button" href="import" title="@L["Replace all data with a JSON file exported before"]">@L["Import JSON"]</a>
         <a class="button primary" href="person/new">@L["+ New person"]</a>
     </div>

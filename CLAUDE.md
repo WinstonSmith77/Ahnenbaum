@@ -56,6 +56,8 @@ Shows all ancestors of a person (see README.md).
 - "Back up database" on the start page (`Services/BackupService.cs`) downloads the database zipped (`GET /export/database`) and writes the same
   as `ahnenbaum.zip` to the OneDrive folder, replacing the last one, if there is such a folder. The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
+- "Restore from OneDrive" (page `/restore`) checks that zip (integrity, known migrations) and brings it up to the current schema in a temporary folder,
+  then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.db`.
 - Both trees zoom (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the levels are CSS variables on `<html>`
   (`--zoom-family`, `--zoom-tree`, kept in localStorage), so re-rendering never resets them. Printing ignores the zoom.
 - In both trees hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`, as `title`).

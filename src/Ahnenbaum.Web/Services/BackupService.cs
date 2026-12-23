@@ -1,11 +1,18 @@
 using System.IO.Compression;
 using Ahnenbaum.Web.Data;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Web.Services;
 
-/// <summary>Backs up the database as a zip file, for the download and for the OneDrive folder of this computer.</summary>
-public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConfiguration configuration)
+/// <summary>What a backup contains.</summary>
+public record BackupInfo(string Path, DateTime SavedAt, int People, int Marriages, int Photos);
+
+/// <summary>
+/// Backs up the database as a zip file, for the download and for the OneDrive folder of this computer,
+/// and restores it from there.
+/// </summary>
+public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConfiguration configuration, ILogger<BackupService> logger)
 {
     /// <summary>Always the same name in OneDrive, so that a new backup replaces the last one (OneDrive keeps older versions itself).</summary>
     public const string OneDriveFileName = "ahnenbaum.zip";
@@ -56,6 +63,84 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             File.Delete(temporary);
         }
         return path;
+    }
+
+    /// <summary>Checks the backup in OneDrive without changing anything. Returns what it contains, or an error message (a UI text key).</summary>
+    public async Task<(BackupInfo? Backup, string? Error)> InspectOneDriveAsync() =>
+        await OpenOneDriveBackupAsync((_, _) => { });
+
+    /// <summary>
+    /// Replaces the database with the backup in OneDrive. The database of now is kept next to it under a new name,
+    /// e.g. "ahnenbaum.before-Restore-2026-12-23-153000.db", whose name is returned too.
+    /// Its contents are swapped rather than the file itself, because the running app has the file open.
+    /// </summary>
+    public async Task<(BackupInfo? Restored, string? Previous, string? Error)> RestoreFromOneDriveAsync()
+    {
+        string? previous = null;
+        var (restored, error) = await OpenOneDriveBackupAsync((live, backup) =>
+        {
+            previous = DatabaseMigrator.BackUp(live, $"Restore-{DateTime.Now:yyyy-MM-dd-HHmmss}")
+                ?? throw new InvalidOperationException("The database is not stored in a file.");
+            DatabaseMigrator.CopyInto(backup, live);
+        });
+        return (restored, error is null ? Path.GetFileName(previous) : null, error);
+    }
+
+    /// <summary>Unpacks the backup to a temporary folder, checks it, brings it up to the current schema and hands it to <paramref name="use"/>.</summary>
+    private async Task<(BackupInfo? Backup, string? Error)> OpenOneDriveBackupAsync(Action<FamilyTreeDbContext, FamilyTreeDbContext> use)
+    {
+        if (FindOneDrive() is not { } oneDrive)
+            return (null, "No OneDrive folder was found on this computer.");
+        var path = Path.Combine(oneDrive, OneDriveFileName);
+        if (!File.Exists(path))
+            return (null, "There is no backup in the OneDrive folder yet.");
+
+        var folder = Directory.CreateTempSubdirectory("ahnenbaum-");
+        try
+        {
+            var copy = Path.Combine(folder.FullName, "ahnenbaum.db");
+            BackupInfo info;
+            await using var backup = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>()
+                .UseSqlite($"Data Source={copy};Pooling=False").Options);
+            try
+            {
+                using (var archive = ZipFile.OpenRead(path))
+                {
+                    if (archive.GetEntry("ahnenbaum.db") is not { } entry)
+                        return (null, "The backup is damaged or not from Ahnenbaum.");
+                    entry.ExtractToFile(copy);
+                }
+
+                var check = await backup.Database.SqlQueryRaw<string>("SELECT integrity_check AS Value FROM pragma_integrity_check").ToListAsync();
+                var applied = (await backup.Database.GetAppliedMigrationsAsync()).ToList();
+                if (check is not ["ok"] || applied.Count == 0)
+                    return (null, "The backup is damaged or not from Ahnenbaum.");
+                if (applied.Except(backup.Database.GetMigrations()).Any())
+                    return (null, "The backup was made by a newer version of Ahnenbaum. Please update the app first.");
+
+                DatabaseMigrator.Migrate(backup);
+                info = new BackupInfo(path, File.GetLastWriteTime(path),
+                    await backup.People.CountAsync(), await backup.Marriages.CountAsync(), await backup.Photos.CountAsync());
+            }
+            catch (Exception e) when (e is InvalidDataException or SqliteException)
+            {
+                logger.LogError(e, "The backup in OneDrive cannot be used.");
+                return (null, "The backup is damaged or not from Ahnenbaum.");
+            }
+
+            await using var live = await factory.CreateDbContextAsync();
+            use(live, backup);
+            return (info, null);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            logger.LogError(e, "The backup in OneDrive could not be read.");
+            return (null, "The backup in OneDrive could not be read.");
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
     }
 
     /// <summary>The OneDrive folder: the setting "Backup:OneDrivePath", else where Windows or macOS keep it.</summary>

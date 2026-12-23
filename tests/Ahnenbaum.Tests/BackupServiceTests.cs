@@ -3,6 +3,7 @@ using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ahnenbaum.Tests;
 
@@ -34,7 +35,8 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     private BackupService Service() => new(factory, new ConfigurationBuilder()
-        .AddInMemoryCollection(new Dictionary<string, string?> { ["Backup:OneDrivePath"] = oneDrive }).Build());
+        .AddInMemoryCollection(new Dictionary<string, string?> { ["Backup:OneDrivePath"] = oneDrive }).Build(),
+        NullLogger<BackupService>.Instance);
 
     private List<string> NamesIn(Stream zip)
     {
@@ -61,7 +63,7 @@ public sealed class BackupServiceTests : IDisposable
         Add("Ann");
         await Service().CopyToOneDriveAsync();
 
-        Assert.Equal([path], Directory.GetFiles(oneDrive));
+        Assert.Equal([path!], Directory.GetFiles(oneDrive));
         using var file = File.OpenRead(path!);
         Assert.Equal(["Max", "Ann"], NamesIn(file));
     }
@@ -71,6 +73,87 @@ public sealed class BackupServiceTests : IDisposable
     {
         Assert.Null(await Service().CopyToOneDriveAsync());
         Assert.False(Directory.Exists(oneDrive));
+    }
+
+    private List<string> Names(string? file = null)
+    {
+        using var db = (file is null ? factory : Open(Path.Combine(directory, file))).CreateDbContext();
+        return db.People.OrderBy(p => p.Id).Select(p => p.FirstName).ToList();
+    }
+
+    [Fact]
+    public async Task Restores_the_copy_and_keeps_the_database_of_now_under_a_new_name()
+    {
+        Directory.CreateDirectory(oneDrive);
+        await Service().CopyToOneDriveAsync();
+        Add("Ann");
+
+        var (found, inspectError) = await Service().InspectOneDriveAsync();
+        Assert.Null(inspectError);
+        Assert.Equal(1, found!.People);
+        Assert.Equal(["Max", "Ann"], Names());
+
+        // A connection that stays open, as in the running app, sees the restored data.
+        using var open = factory.CreateDbContext();
+        open.Database.OpenConnection();
+        Assert.Equal(2, open.People.Count());
+
+        var (restored, previous, error) = await Service().RestoreFromOneDriveAsync();
+
+        Assert.Null(error);
+        Assert.Equal(1, restored!.People);
+        Assert.Equal(["Max"], Names());
+        Assert.Equal(1, open.People.Count());
+        Assert.Equal("wal", open.Database.SqlQueryRaw<string>("SELECT journal_mode AS Value FROM pragma_journal_mode").Single());
+        Assert.StartsWith("source.before-Restore-", previous);
+        Assert.Equal(["Max", "Ann"], Names(previous));
+
+        Add("Eve");
+        Assert.Equal(["Max", "Eve"], Names());
+    }
+
+    [Fact]
+    public async Task Refuses_missing_damaged_and_newer_backups_without_changing_anything()
+    {
+        await Refused("No OneDrive folder was found on this computer.");
+        Directory.CreateDirectory(oneDrive);
+        await Refused("There is no backup in the OneDrive folder yet.");
+
+        var zip = Path.Combine(oneDrive, BackupService.OneDriveFileName);
+        File.WriteAllText(zip, "not a zip file");
+        await Refused("The backup is damaged or not from Ahnenbaum.");
+
+        WriteZip("other.txt", "hello"u8.ToArray());
+        await Refused("The backup is damaged or not from Ahnenbaum.");
+        WriteZip("ahnenbaum.db", new byte[5000].Select(_ => (byte)'x').ToArray());
+        await Refused("The backup is damaged or not from Ahnenbaum.");
+        WriteZip("ahnenbaum.db", []);
+        await Refused("The backup is damaged or not from Ahnenbaum.");
+
+        var newer = Path.Combine(directory, "newer.db");
+        using (var db = Open(newer).CreateDbContext())
+        {
+            DatabaseMigrator.Migrate(db);
+            db.Database.ExecuteSqlRaw("INSERT INTO __EFMigrationsHistory VALUES ('29990101000000_Future', '99.0.0')");
+        }
+        WriteZip("ahnenbaum.db", File.ReadAllBytes(newer));
+        await Refused("The backup was made by a newer version of Ahnenbaum. Please update the app first.");
+
+        async Task Refused(string expected)
+        {
+            Assert.Equal((null, expected), await Service().InspectOneDriveAsync());
+            Assert.Equal((null, null, expected), await Service().RestoreFromOneDriveAsync());
+            Assert.Equal(["Max"], Names());
+            Assert.Empty(Directory.GetFiles(directory, "*.before-*"));
+        }
+
+        void WriteZip(string name, byte[] data)
+        {
+            File.Delete(zip);
+            using var archive = ZipFile.Open(zip, ZipArchiveMode.Create);
+            using var stream = archive.CreateEntry(name).Open();
+            stream.Write(data);
+        }
     }
 
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
