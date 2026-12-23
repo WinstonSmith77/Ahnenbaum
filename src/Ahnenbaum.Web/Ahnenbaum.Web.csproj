@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <!-- The third part of the version is the number of commits, see SetVersionFromCommits. -->
-    <VersionMajorMinor>1.0</VersionMajorMinor>
+    <VersionMajorMinor>0.0</VersionMajorMinor>
   </PropertyGroup>
 
   <!-- Every commit increases the version by itself. Without git (e.g. a source download) it is <major>.<minor>.0. -->

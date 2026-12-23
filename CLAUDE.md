@@ -87,7 +87,7 @@ Shows all ancestors of a person (see README.md).
 - In the family view a double click on a person opens their edit form: cards carry `data-edit-url`,
   handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.
 - Version `<major>.<minor>.<number of commits>`: the build counts the commits (`SetVersionFromCommits` in `Ahnenbaum.Web.csproj`), so every commit
-  increases it without editing a file; only `VersionMajorMinor` is changed by hand. Shown in the title bar (`Services/AppVersion.cs`).
+  increases it without editing a file; only `VersionMajorMinor` is changed by hand (it was 1.0 up to 1.0.66, then 0.0). Shown in the title bar (`Services/AppVersion.cs`).
   A build made before a commit still shows the old number.
 - All .NET analyzers and the code style rules run in every build (`Directory.Build.props`); `.editorconfig` lists the rules that are off, with the reason.
   The build has no warnings: fix new ones, or switch a rule off there only with a reason.
