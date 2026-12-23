@@ -42,7 +42,7 @@ Shows all ancestors of a person (see README.md).
 - Family view `/family/{id}` (`/family` = first person entered): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
-  Each marriage line carries two rings (`GraphRing`, struck through after a divorce) with the marriage as tooltip.
+  Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.
 - JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 2):
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.

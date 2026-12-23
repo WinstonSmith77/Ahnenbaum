@@ -9,6 +9,9 @@
     --male: #3d6a9a;
     --female: #a24d6b;
     --danger: #b3261e;
+    --gold: #d4a017;
+    --gold-light: #ffe98f;
+    --gold-dark: #a87408;
     color-scheme: light;
 }
 
@@ -141,10 +144,13 @@ input, select, textarea {
 .graph path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .graph path.spouse-line { stroke: var(--accent); stroke-width: 2; }
 .graph path.dashed { stroke-dasharray: 5 4; }
-/* Two rings on each marriage line, struck through after a divorce. */
+/* Two golden rings on each marriage line, grey and struck through after a divorce. */
 .graph svg.rings { pointer-events: none; }
 .graph .ring { pointer-events: auto; cursor: default; }
-.graph .ring circle, .graph .ring line { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.graph .ring circle, .graph .ring line { fill: none; stroke: url(#ring-gold) var(--gold); stroke-width: 2.2; }
+.graph .gold { stop-color: var(--gold); }
+.graph .gold-light { stop-color: var(--gold-light); }
+.graph .gold-dark { stop-color: var(--gold-dark); }
 .graph .ring-background { fill: var(--surface); stroke: none; }
 .graph .ring.divorced circle, .graph .ring.divorced line { stroke: var(--muted); }
 .graph { min-height: 190px; }
