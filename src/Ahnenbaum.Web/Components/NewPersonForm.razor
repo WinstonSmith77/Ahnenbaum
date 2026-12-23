@@ -4,7 +4,7 @@
 <div class="new-person">
     <div class="new-person-title">@Title</div>
     <div class="field">@L["First names"]
-        <FirstNamesInput @bind-Value="firstNames" Form="@DetachedForm" />
+        <FirstNamesInput @bind-Value="firstNames" @bind-Main="mainFirstName" Form="@DetachedForm" />
     </div>
     @if (error is not null)
     {
@@ -49,6 +49,7 @@
     [Parameter] public EventCallback OnCancel { get; set; }
 
     private List<string> firstNames = [];
+    private string? mainFirstName;
     private int? lastNameId;
     private string? newLastName;
     private Sex sex;
@@ -94,7 +95,7 @@
         }
 
         await OnAdd.InvokeAsync(new NewPersonDraft(
-            firstNames, newLastName is null ? lastNameId : null, newLastName?.Trim(), FixedSex ?? sex,
+            firstNames, mainFirstName, newLastName is null ? lastNameId : null, newLastName?.Trim(), FixedSex ?? sex,
             string.IsNullOrWhiteSpace(birthDate) ? null : birthDate.Trim()));
     }
 }

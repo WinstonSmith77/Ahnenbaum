@@ -500,6 +500,7 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     {
         Id = p.Id,
         FirstNames = Person.CleanFirstNames(p.FirstNames),
+        MainFirstName = Person.CleanMainFirstName(Person.CleanFirstNames(p.FirstNames), p.MainFirstName),
         LastNameId = p.LastNameId,
         BirthNameId = p.BirthNameId,
         Sex = p.Sex,

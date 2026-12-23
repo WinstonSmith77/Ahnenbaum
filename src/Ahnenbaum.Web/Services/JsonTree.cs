@@ -15,9 +15,9 @@ namespace Ahnenbaum.Web.Services;
 public static class JsonTree
 {
     public const string FormatName = "ahnenbaum";
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
-    /// <summary>Version 2 had all first names in one text ("firstName"); such files can still be imported.</summary>
+    /// <summary>Files since version 2 can be imported: that one had all first names in one text ("firstName"), version 3 no "mainFirstName".</summary>
     private const int OldestVersion = 2;
 
     public record TreeFile
@@ -34,6 +34,9 @@ public static class JsonTree
         public int? Ref { get; init; }
         public int? Key { get; init; }
         public List<string>? FirstNames { get; init; }
+
+        /// <summary>The name the person goes by, if it is not the first one.</summary>
+        public string? MainFirstName { get; init; }
 
         /// <summary>Only in files of version 2.</summary>
         public string? FirstName { get; init; }
@@ -122,6 +125,7 @@ public static class JsonTree
             {
                 Key = keys.TryGetValue(id, out var key) ? key : null,
                 FirstNames = p.FirstNames,
+                MainFirstName = p.MainFirstName,
                 LastName = p.LastNameId is int l ? names[l] : null,
                 BirthName = p.BirthNameId is int b ? names[b] : null,
                 Sex = p.Sex,
@@ -246,7 +250,7 @@ public static class JsonTree
             }
 
             people[id - 1] = (new DumpPerson(
-                id, node.FirstNames ?? Person.SplitFirstNames(node.FirstName), lastName, birthName, node.Sex ?? Sex.Unknown,
+                id, node.FirstNames ?? Person.SplitFirstNames(node.FirstName), node.MainFirstName, lastName, birthName, node.Sex ?? Sex.Unknown,
                 node.BirthDate, node.BirthPlace, node.DeathDate, node.DeathPlace, node.Notes,
                 null, null), father, mother);
             foreach (var m in node.Marriages ?? [])

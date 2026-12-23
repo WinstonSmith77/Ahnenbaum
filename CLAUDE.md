@@ -26,6 +26,8 @@ Shows all ancestors of a person (see README.md).
   unclear ones are kept and listed on the start page.
 - First names are a list per person (`Person.FirstNames`, a JSON array in the column), edited one field each in `Components/FirstNamesInput.razor`.
   `Person.FirstName` is all of them in one text (not stored; not usable in database queries).
+  One of them is the main one, chosen with the star (`Person.MainFirstName`, null for the first one). The family view shows that one and the last name in bold
+  (`Person.ShortName`), below it in small text all first names if there are several, and the complete name in the hover text.
 - Last names live in the `LastNames` table (unique, case-insensitive); `Person.LastNameId` and `Person.BirthNameId` point to it.
   The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
   Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.
@@ -55,11 +57,11 @@ Shows all ancestors of a person (see README.md).
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce
   or today, as a colored badge ("50", or "50+" if the marriage lasted longer) at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
   (`GenealogyDate.Range`); with an unknown end (undated divorce, or a spouse who must be dead without a date) none is shown.
-- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 3):
+- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 4):
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.
   Last names are text; marriages (in the first spouse) and the photo (base64) sit inside the person. An import numbers everyone anew.
-  The page `/import` reads this format and version 2 (all first names in one text), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
+  The page `/import` reads this format and versions 2 (all first names in one text) and 3 (no main first name), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes.
 - Exports, imports, backup and restore are in the "Import / Export" menu of the title bar (`Components/ImportExportMenu.razor`, a `<details class="menu">` closed by `wwwroot/menus.js`).

@@ -102,7 +102,7 @@ public sealed class JsonDumpTests : IDisposable
     [Fact]
     public async Task Several_first_names_survive_export_and_import()
     {
-        var person = new Person { FirstNames = ["Johann", " Georg ", "", "Anna Lena"] };
+        var person = new Person { FirstNames = ["Johann", " Georg ", "", "Anna Lena"], MainFirstName = "Georg" };
         Assert.Null(await source.People.SaveAsync(person));
 
         await target.Dumps.ImportAsync((await Read(await source.Dumps.ExportAsync()))!);
@@ -110,11 +110,16 @@ public sealed class JsonDumpTests : IDisposable
         var imported = Assert.Single(await target.People.GetAllAsync());
         Assert.Equal(["Johann", "Georg", "Anna Lena"], imported.FirstNames);
         Assert.Equal("Johann Georg Anna Lena", imported.FullName);
+        Assert.Equal(("Georg", "Georg"), (imported.MainFirstName, imported.ShortName));
 
         // Another order is a change too.
         imported.FirstNames = ["Georg", "Johann"];
         Assert.Null(await target.People.SaveAsync(imported));
-        Assert.Equal(["Georg", "Johann"], (await target.People.FindAsync(imported.Id))!.FirstNames);
+        var reordered = (await target.People.FindAsync(imported.Id))!;
+        Assert.Equal(["Georg", "Johann"], reordered.FirstNames);
+        // The first one is the main one anyway.
+        Assert.Null(reordered.MainFirstName);
+        Assert.Equal("Georg", reordered.CallName);
     }
 
     [Fact]
@@ -151,7 +156,7 @@ public sealed class JsonDumpTests : IDisposable
         using var json = JsonDocument.Parse(await source.Dumps.ExportAsync());
 
         var root = json.RootElement;
-        Assert.Equal(3, root.GetProperty("version").GetInt32());
+        Assert.Equal(4, root.GetProperty("version").GetInt32());
         Assert.DoesNotContain("\"id\"", root.GetRawText());
         var people = root.GetProperty("people").EnumerateArray().ToList();
         Assert.Equal(["Jane", "Jim"], people.Select(p => p.GetProperty("firstNames")[0].GetString()));
@@ -195,6 +200,7 @@ public sealed class JsonDumpTests : IDisposable
     [InlineData("""{"firstName":" ","sex":"Female"}""")]
     [InlineData("""{"firstNames":[],"sex":"Female"}""")]
     [InlineData("""{"firstNames":["Jane"," "],"sex":"Female"}""")]
+    [InlineData("""{"firstNames":["Jane"],"mainFirstName":"Ann","sex":"Female"}""")]
     // The same key twice.
     [InlineData("""{"key":1,"firstName":"Jane","sex":"Female"},{"key":1,"firstName":"John","sex":"Male"}""")]
     // A pointer at the top.

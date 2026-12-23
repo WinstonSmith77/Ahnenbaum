@@ -1,4 +1,5 @@
-@* The first names of a person, one text field each: they can be added, removed and moved up or down. *@
+@* The first names of a person, one text field each: they can be added, removed and moved up or down.
+   The star marks the main one, which the family view shows. *@
 
 <div class="first-names" role="group" aria-label="@L["First names"]">
     @for (var i = 0; i < rows.Count; i++)
@@ -10,6 +11,9 @@
                    aria-label="@L["First name {0}", index + 1]" autofocus="@(Autofocus && index == 0)" />
             @if (rows.Count > 1)
             {
+                <button type="button" class="button star @(row == MainRow ? "main" : "")" aria-pressed="@(row == MainRow ? "true" : "false")"
+                        title="@L["Main name, shown in the family tree"]" aria-label="@L["Main name, shown in the family tree"]"
+                        @onclick="() => MakeMainAsync(row)">@(row == MainRow ? "★" : "☆")</button>
                 <button type="button" class="button" disabled="@(index == 0)" title="@L["Move up"]"
                         aria-label="@L["Move up"]" @onclick="() => MoveAsync(index, -1)">↑</button>
                 <button type="button" class="button" disabled="@(index == rows.Count - 1)" title="@L["Move down"]"
@@ -27,6 +31,10 @@
     [Parameter, EditorRequired] public List<string> Value { get; set; } = [];
     [Parameter] public EventCallback<List<string>> ValueChanged { get; set; }
 
+    /// <summary>The main name as it is saved: null for the first one.</summary>
+    [Parameter] public string? Main { get; set; }
+    [Parameter] public EventCallback<string?> MainChanged { get; set; }
+
     /// <summary>The id of the form the fields belong to; without it, the one around them.</summary>
     [Parameter] public string? Form { get; set; }
     [Parameter] public bool Autofocus { get; set; }
@@ -39,15 +47,21 @@
     // Also holds fields that are still empty, so there is always at least one.
     private readonly List<Row> rows = [];
 
+    // The star stays with its field when that is moved or typed in; without a choice it is the first one.
+    private Row? chosen;
+    private Row MainRow => chosen ?? rows[0];
+    private string? MainName => Person.CleanMainFirstName(Names, MainRow.Text);
+
     private List<string> Names => Person.CleanFirstNames(rows.Select(r => r.Text));
 
     protected override void OnParametersSet()
     {
         // Only when other names come from outside, so that empty fields stay while typing.
-        if (rows.Count == 0 || !Names.SequenceEqual(Value))
+        if (rows.Count == 0 || !Names.SequenceEqual(Value) || MainName != Person.CleanMainFirstName(Value, Main))
         {
             rows.Clear();
             rows.AddRange(Value.DefaultIfEmpty("").Select(name => new Row { Text = name }));
+            chosen = Main is null ? null : rows.Find(r => r.Text == Main);
         }
     }
 
@@ -57,8 +71,15 @@
         return ChangedAsync();
     }
 
+    private Task MakeMainAsync(Row row)
+    {
+        chosen = row;
+        return ChangedAsync();
+    }
+
     private Task MoveAsync(int index, int by)
     {
+        chosen = MainRow;
         (rows[index], rows[index + by]) = (rows[index + by], rows[index]);
         return ChangedAsync();
     }
@@ -66,8 +87,18 @@
     private Task RemoveAsync(Row row)
     {
         rows.Remove(row);
+        if (chosen == row)
+        {
+            chosen = null;
+        }
+
         return ChangedAsync();
     }
 
-    private Task ChangedAsync() => ValueChanged.InvokeAsync(Names);
+    private async Task ChangedAsync()
+    {
+        // Both are set before anything is rendered again, as nothing is awaited in between.
+        await ValueChanged.InvokeAsync(Names);
+        await MainChanged.InvokeAsync(MainName);
+    }
 }

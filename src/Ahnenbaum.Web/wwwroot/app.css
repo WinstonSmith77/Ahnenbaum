@@ -114,6 +114,7 @@ input, select, textarea {
 .first-name { display: flex; gap: .3rem; }
 .first-name input { flex: 1; min-width: 0; }
 .first-name .button { padding: .3rem .65rem; }
+.first-name .star.main { color: var(--gold-dark); }
 .first-name .button:disabled { opacity: .35; cursor: default; }
 .add-first-name { align-self: flex-start; padding: .3rem .7rem; font-size: .85rem; }
 .form textarea { width: 100%; }
@@ -202,7 +203,9 @@ span.jubilee {
 .graph { min-height: 190px; }
 .graph-card { position: absolute; justify-content: center; }
 .graph-card .text { display: flex; flex-direction: column; min-width: 0; }
-.graph-card .name, .graph-card .dates { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.graph-card .text { line-height: 1.25; }
+.graph-card .first-names-line { font-size: .49rem; color: var(--muted); }
+.graph-card .name, .graph-card .first-names-line, .graph-card .dates { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* How the person is related to the selected one, on the upper edge of the card. */
 .graph-card .relation {
     position: absolute; left: .4rem; top: -.88rem; max-width: calc(100% - .8rem); padding: 0 .4rem;

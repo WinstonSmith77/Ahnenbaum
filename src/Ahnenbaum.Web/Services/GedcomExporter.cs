@@ -169,17 +169,27 @@ public static class GedcomExporter
         var birthName = person.BirthName?.Name;
         if (string.IsNullOrWhiteSpace(birthName))
         {
-            Line(output, 1, "NAME", Name(person.FirstName, lastName));
+            WriteName(lastName);
             return;
         }
 
         // Genealogy programs treat the first name as the main one, which by convention is the birth name.
-        Line(output, 1, "NAME", Name(person.FirstName, birthName));
+        WriteName(birthName);
         Line(output, 2, "TYPE", "birth");
         if (!string.IsNullOrWhiteSpace(lastName))
         {
-            Line(output, 1, "NAME", Name(person.FirstName, lastName));
+            WriteName(lastName);
             Line(output, 2, "TYPE", "married");
+        }
+
+        void WriteName(string last)
+        {
+            Line(output, 1, "NAME", Name(person.FirstName, last));
+            if (Person.CleanMainFirstName(person.FirstNames, person.MainFirstName) is { } main)
+            {
+                // Not in the standard, but the usual tag for it in German genealogy programs.
+                Line(output, 2, "_RUFNAME", Text(main));
+            }
         }
     }
 

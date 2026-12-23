@@ -14,6 +14,8 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         var person = modelBuilder.Entity<Person>();
         person.ToTable("People");
         person.Ignore(p => p.FullName);
+        person.Ignore(p => p.CallName);
+        person.Ignore(p => p.ShortName);
         person.Ignore(p => p.LifeDates);
 
         // When a person is deleted, their children only lose the reference to them.

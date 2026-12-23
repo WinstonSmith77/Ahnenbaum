@@ -120,6 +120,7 @@
   <data name="Life dates" xml:space="preserve"><value>Lebensdaten</value></data>
   <data name="List of ancestors" xml:space="preserve"><value>Ahnenliste</value></data>
   <data name="Loading …" xml:space="preserve"><value>Lade …</value></data>
+  <data name="Main name, shown in the family tree" xml:space="preserve"><value>Rufname, wird im Familienbaum angezeigt</value></data>
   <data name="Marriage" xml:space="preserve"><value>Ehe</value></data>
   <data name="Married" xml:space="preserve"><value>Verheiratet</value></data>
   <data name="Mother" xml:space="preserve"><value>Mutter</value></data>

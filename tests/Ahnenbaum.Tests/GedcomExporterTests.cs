@@ -162,4 +162,17 @@ public class GedcomExporterTests
         Assert.Equal(new[] { "1 HUSB @I1@", "1 WIFE @I3@", "1 MARR Y", "1 DIV", "2 DATE 1990" }, Record(lines, "0 @F2@ FAM"));
         Assert.Equal(["1 FAMS @F1@", "1 FAMS @F2@"], Record(lines, "0 @I1@ INDI").Where(l => l.Contains("FAMS")));
     }
+
+    [Fact]
+    public void Writes_the_main_first_name_unless_it_is_the_first()
+    {
+        var last = new LastName { Name = "Doe" };
+        var text = GedcomExporter.Export([
+            new Person { Id = 1, FirstNames = ["Johann", "Georg"], MainFirstName = "Georg", LastName = last },
+            new Person { Id = 2, FirstNames = ["Anna", "Maria"], LastName = last },
+        ]).ReplaceLineEndings("\n");
+
+        Assert.Contains("1 NAME Johann Georg /Doe/\n2 _RUFNAME Georg\n", text, StringComparison.Ordinal);
+        Assert.Single(text.Split('\n'), l => l.Contains("_RUFNAME", StringComparison.Ordinal));
+    }
 }

@@ -19,6 +19,10 @@ public class Person
     public List<string> FirstNames { get; set; } = [];
 #pragma warning restore CA2227
 
+    /// <summary>The one of <see cref="FirstNames"/> the person goes by; null for the first of them.</summary>
+    [MaxLength(200)]
+    public string? MainFirstName { get; set; }
+
     /// <summary>All first names in one text, e.g. "Johann Georg". Setting it splits the text at the spaces.</summary>
     [NotMapped]
     [Required(ErrorMessage = "Please enter a first name.")]
@@ -31,6 +35,10 @@ public class Person
 
     public static List<string> SplitFirstNames(string? text) =>
         [.. (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)];
+
+    /// <summary>The main name as it is stored: null unless it is one of the names, but not the first.</summary>
+    public static string? CleanMainFirstName(IReadOnlyList<string> names, string? main) =>
+        main?.Trim() is { } name && names.Contains(name) && names[0] != name ? name : null;
 
     /// <summary>The names trimmed and without empty ones.</summary>
     public static List<string> CleanFirstNames(IEnumerable<string?> names) =>
@@ -67,6 +75,12 @@ public class Person
     public Person? Mother { get; set; }
 
     public string FullName => LastName is null ? FirstName : $"{FirstName} {LastName.Name}";
+
+    /// <summary>The first name the person goes by.</summary>
+    public string CallName => CleanMainFirstName(FirstNames, MainFirstName) ?? FirstNames.FirstOrDefault() ?? "";
+
+    /// <summary>The main first name and the last name, as shown in the family view.</summary>
+    public string ShortName => LastName is null ? CallName : $"{CallName} {LastName.Name}";
 
     public string LifeDates
     {

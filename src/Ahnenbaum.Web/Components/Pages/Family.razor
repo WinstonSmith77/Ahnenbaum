@@ -36,7 +36,7 @@ else
             <ZoomControls PersonId="root.Id" Filter="@Filter" />
             @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
             <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
-            <a class="button" href="person/@root.Id">@L["Back to {0}", root.FirstNames.FirstOrDefault() ?? root.FullName]</a>
+            <a class="button" href="person/@root.Id">@L["Back to {0}", root.CallName]</a>
         </div>
     </div>
     <p class="muted">
@@ -124,7 +124,11 @@ else
                         <span class="relation">@relation.Text(L)@(relation.Degree is int degree ? $" · {degree}" : "")</span>
                     }
                     <span class="text">
-                        <span class="name">@card.Person.FullName</span>
+                        <span class="name">@card.Person.ShortName</span>
+                        @if (card.Person.FirstNames.Count > 1)
+                        {
+                            <span class="first-names-line">@card.Person.FirstName</span>
+                        }
                         <span class="dates">@card.Person.LifeDates</span>
                     </span>
                 </a>
