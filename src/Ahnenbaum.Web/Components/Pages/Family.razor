@@ -24,6 +24,9 @@ else
             <label class="checkbox" title="@L["Also show the families of the people who married in"]">
                 <input type="checkbox" checked="@(!Options.HideInLaws)" @onchange="ToggleInLaws" /> @L["In-laws"]
             </label>
+            <label class="checkbox" title="@L["Show how everyone is related to {0}, with the degree of relationship", root.FullName]">
+                <input type="checkbox" @bind="Options.ShowRelations" /> @L["Relationship"]
+            </label>
             <ZoomControls Kind="family" PersonId="root.Id" Filtered="Options.HideInLaws" />
             @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
             <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
@@ -43,6 +46,10 @@ else
         @if (Id is null)
         {
             <span>@(" " + L["Starting from the first person entered."])</span>
+        }
+        @if (Options.ShowRelations)
+        {
+            <span>@(" " + L["The number is the degree of relationship: the steps through parents and children."])</span>
         }
     </p>
 
@@ -102,6 +109,10 @@ else
                         <img class="thumb @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")"
                              src="photos/@card.Person.Id?v=@photoDate.Ticks" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                     }
+                    @if (Options.ShowRelations && relations.TryGetValue(card.Person.Id, out var relation))
+                    {
+                        <span class="relation">@relation.Text(L)@(relation.Degree is int degree ? $" · {degree}" : "")</span>
+                    }
                     <span class="text">
                         <span class="name">@card.Person.FullName</span>
                         <span class="dates">@card.Person.LifeDates</span>
@@ -126,6 +137,7 @@ else
     private List<Person> people = [];
     // How many only came in with the family of someone who married in.
     private int inLaws;
+    private Dictionary<int, Relation> relations = [];
     private Dictionary<int, DateTime> photoDates = [];
     private List<Marriage> marriages = [];
     private Dictionary<int, Person> byId = [];
@@ -142,6 +154,7 @@ else
         connected = FamilyGraph.Connected(people, marriages, rootId).Count;
         notConnected = people.Count - connected;
         inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, rootId).Count;
+        relations = Kinship.Of(people, marriages, rootId);
         BuildLayout();
         photoDates = await People.GetPhotoDatesAsync();
         loaded = true;

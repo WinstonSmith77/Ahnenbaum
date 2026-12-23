@@ -26,12 +26,17 @@
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Auch die Familien der Eingeheirateten anzeigen</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Es ist ein Fehler aufgetreten.</value></data>
+  <data name="Aunt" xml:space="preserve"><value>Tante</value></data>
   <data name="Back to the list of people" xml:space="preserve"><value>Zurück zur Personenliste</value></data>
   <data name="Back to {0}" xml:space="preserve"><value>Zurück zu {0}</value></data>
   <data name="Back up database" xml:space="preserve"><value>Datenbank sichern</value></data>
   <data name="Birth name" xml:space="preserve"><value>Geburtsname</value></data>
   <data name="Born" xml:space="preserve"><value>Geboren</value></data>
+  <data name="Brother" xml:space="preserve"><value>Bruder</value></data>
+  <data name="Brother-in-law" xml:space="preserve"><value>Schwager</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Child" xml:space="preserve"><value>Kind</value></data>
+  <data name="Child-in-law" xml:space="preserve"><value>Schwiegerkind</value></data>
   <data name="Children" xml:space="preserve"><value>Kinder</value></data>
   <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Wähle eine von Ahnenbaum exportierte JSON-Datei. Der Import ersetzt alle Personen, Nachnamen, Ehen und Fotos.</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
@@ -39,13 +44,18 @@
   <data name="Click to open, double-click to edit." xml:space="preserve"><value>Klick: öffnen, Doppelklick: bearbeiten.</value></data>
   <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klick: Familie anzeigen, Doppelklick: bearbeiten.</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Cousin" xml:space="preserve"><value>Cousin(e)</value></data>
+  <data name="Cousin of degree {0}" xml:space="preserve"><value>Cousin(e) {0}. Grades</value></data>
   <data name="Date and place of a marriage can be added on the person's page after saving." xml:space="preserve"><value>Datum und Ort einer Ehe kannst du nach dem Speichern auf der Seite der Person ergänzen.</value></data>
   <data name="Date of birth" xml:space="preserve"><value>Geburtsdatum</value></data>
   <data name="Date of death" xml:space="preserve"><value>Sterbedatum</value></data>
   <data name="Date of divorce" xml:space="preserve"><value>Scheidungsdatum</value></data>
   <data name="Date of marriage" xml:space="preserve"><value>Hochzeitsdatum</value></data>
+  <data name="Daughter" xml:space="preserve"><value>Tochter</value></data>
+  <data name="Daughter-in-law" xml:space="preserve"><value>Schwiegertochter</value></data>
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Died" xml:space="preserve"><value>Gestorben</value></data>
+  <data name="Distant in-law" xml:space="preserve"><value>Entfernt verschwägert</value></data>
   <data name="Divorced" xml:space="preserve"><value>Geschieden</value></data>
   <data name="Download all data with photos as a JSON file, to keep as a backup or to import again" xml:space="preserve"><value>Alle Daten mit Fotos als JSON-Datei herunterladen, als Sicherung oder zum späteren Import</value></data>
   <data name="Download all people as a GEDCOM 5.5.1 file for other genealogy programs" xml:space="preserve"><value>Alle Personen als GEDCOM-5.5.1-Datei für andere Genealogie-Programme herunterladen</value></data>
@@ -54,6 +64,9 @@
   <data name="Edit {0}" xml:space="preserve"><value>{0} bearbeiten</value></data>
   <data name="Error" xml:space="preserve"><value>Fehler</value></data>
   <data name="Everyone connected to {0} through parents, children and marriages: {1}." xml:space="preserve"><value>Alle, die über Eltern, Kinder und Ehen mit {0} verbunden sind: {1}.</value></data>
+  <data name="Ex-husband" xml:space="preserve"><value>Ex-Mann</value></data>
+  <data name="Ex-spouse" xml:space="preserve"><value>Ex-Ehepartner</value></data>
+  <data name="Ex-wife" xml:space="preserve"><value>Ex-Frau</value></data>
   <data name="Export GEDCOM" xml:space="preserve"><value>GEDCOM exportieren</value></data>
   <data name="Export JSON" xml:space="preserve"><value>JSON exportieren</value></data>
   <data name="Failed to rejoin." xml:space="preserve"><value>Verbindung konnte nicht wiederhergestellt werden.</value></data>
@@ -64,18 +77,38 @@
   <data name="Family tree" xml:space="preserve"><value>Stammbaum</value></data>
   <data name="Father" xml:space="preserve"><value>Vater</value></data>
   <data name="Father and mother cannot be the same person." xml:space="preserve"><value>Vater und Mutter können nicht dieselbe Person sein.</value></data>
+  <data name="Father-in-law" xml:space="preserve"><value>Schwiegervater</value></data>
   <data name="First name" xml:space="preserve"><value>Vorname</value></data>
   <data name="Fit" xml:space="preserve"><value>Einpassen</value></data>
   <data name="Fit the whole family into the window" xml:space="preserve"><value>Die ganze Familie ins Fenster einpassen</value></data>
   <data name="Fit the whole tree into the window" xml:space="preserve"><value>Den ganzen Stammbaum ins Fenster einpassen</value></data>
   <data name="Generation {0}" xml:space="preserve"><value>Generation {0}</value></data>
   <data name="Generations" xml:space="preserve"><value>Generationen</value></data>
+  <data name="Grandchild" xml:space="preserve"><value>Enkelkind</value></data>
+  <data name="Granddaughter" xml:space="preserve"><value>Enkelin</value></data>
   <data name="Grandfather" xml:space="preserve"><value>Großvater</value></data>
   <data name="Grandmother" xml:space="preserve"><value>Großmutter</value></data>
+  <data name="Grandnephew" xml:space="preserve"><value>Großneffe</value></data>
+  <data name="Grandnephew or grandniece" xml:space="preserve"><value>Großneffe oder Großnichte</value></data>
+  <data name="Grandniece" xml:space="preserve"><value>Großnichte</value></data>
+  <data name="Grandparent" xml:space="preserve"><value>Großelternteil</value></data>
+  <data name="Grandson" xml:space="preserve"><value>Enkel</value></data>
+  <data name="Great-aunt" xml:space="preserve"><value>Großtante</value></data>
+  <data name="Great-grandchild" xml:space="preserve"><value>Urenkelkind</value></data>
+  <data name="Great-granddaughter" xml:space="preserve"><value>Urenkelin</value></data>
   <data name="Great-grandfather" xml:space="preserve"><value>Urgroßvater</value></data>
   <data name="Great-grandmother" xml:space="preserve"><value>Urgroßmutter</value></data>
+  <data name="Great-grandparent" xml:space="preserve"><value>Urgroßelternteil</value></data>
+  <data name="Great-grandson" xml:space="preserve"><value>Urenkel</value></data>
   <data name="Great-great-grandfather" xml:space="preserve"><value>Ururgroßvater</value></data>
   <data name="Great-great-grandmother" xml:space="preserve"><value>Ururgroßmutter</value></data>
+  <data name="Great-great-grandparent" xml:space="preserve"><value>Ururgroßelternteil</value></data>
+  <data name="Great-uncle" xml:space="preserve"><value>Großonkel</value></data>
+  <data name="Great-uncle or great-aunt" xml:space="preserve"><value>Großonkel oder Großtante</value></data>
+  <data name="Half-brother" xml:space="preserve"><value>Halbbruder</value></data>
+  <data name="Half-sibling" xml:space="preserve"><value>Halbgeschwister</value></data>
+  <data name="Half-sister" xml:space="preserve"><value>Halbschwester</value></data>
+  <data name="Husband" xml:space="preserve"><value>Ehemann</value></data>
   <data name="Import" xml:space="preserve"><value>Importieren</value></data>
   <data name="Import / Export" xml:space="preserve"><value>Import / Export</value></data>
   <data name="Import JSON" xml:space="preserve"><value>JSON importieren</value></data>
@@ -89,7 +122,10 @@
   <data name="Marriage" xml:space="preserve"><value>Ehe</value></data>
   <data name="Married" xml:space="preserve"><value>Verheiratet</value></data>
   <data name="Mother" xml:space="preserve"><value>Mutter</value></data>
+  <data name="Mother-in-law" xml:space="preserve"><value>Schwiegermutter</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Nephew" xml:space="preserve"><value>Neffe</value></data>
+  <data name="Nephew or niece" xml:space="preserve"><value>Neffe oder Nichte</value></data>
   <data name="New child" xml:space="preserve"><value>Neues Kind</value></data>
   <data name="New father" xml:space="preserve"><value>Neuer Vater</value></data>
   <data name="New marriage" xml:space="preserve"><value>Neue Ehe</value></data>
@@ -97,6 +133,7 @@
   <data name="New person" xml:space="preserve"><value>Neue Person</value></data>
   <data name="New spouse" xml:space="preserve"><value>Neuer Ehepartner</value></data>
   <data name="New: {0}" xml:space="preserve"><value>Neu: {0}</value></data>
+  <data name="Niece" xml:space="preserve"><value>Nichte</value></data>
   <data name="No" xml:space="preserve"><value>Nein</value></data>
   <data name="No OneDrive folder was found on this computer, so the backup is being downloaded instead." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden, daher wird die Sicherung stattdessen heruntergeladen.</value></data>
   <data name="No OneDrive folder was found on this computer." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden.</value></data>
@@ -108,7 +145,11 @@
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Niemand davon gehört zu einer Schwiegerfamilie, daher werden alle angezeigt.</value></data>
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
+  <data name="Parent" xml:space="preserve"><value>Elternteil</value></data>
+  <data name="Parent-in-law" xml:space="preserve"><value>Schwiegerelternteil</value></data>
   <data name="Parents" xml:space="preserve"><value>Eltern</value></data>
+  <data name="Partner" xml:space="preserve"><value>Partner(in)</value></data>
+  <data name="Partner: {0}" xml:space="preserve"><value>Partner(in): {0}</value></data>
   <data name="People" xml:space="preserve"><value>Personen</value></data>
   <data name="Person" xml:space="preserve"><value>Person</value></data>
   <data name="Photo" xml:space="preserve"><value>Foto</value></data>
@@ -158,11 +199,25 @@
   <data name="Show everyone connected to {0}" xml:space="preserve"><value>Alle anzeigen, die mit {0} verbunden sind</value></data>
   <data name="Show family" xml:space="preserve"><value>Familie anzeigen</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Familienbaum anzeigen</value></data>
+  <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Zeigen, wie alle mit {0} verwandt sind, mit dem Verwandtschaftsgrad</value></data>
   <data name="Show people" xml:space="preserve"><value>Personen anzeigen</value></data>
+  <data name="Sibling" xml:space="preserve"><value>Geschwister</value></data>
+  <data name="Sibling-in-law" xml:space="preserve"><value>Schwager oder Schwägerin</value></data>
+  <data name="Sister" xml:space="preserve"><value>Schwester</value></data>
+  <data name="Sister-in-law" xml:space="preserve"><value>Schwägerin</value></data>
+  <data name="Son" xml:space="preserve"><value>Sohn</value></data>
+  <data name="Son-in-law" xml:space="preserve"><value>Schwiegersohn</value></data>
+  <data name="Spouse" xml:space="preserve"><value>Ehepartner</value></data>
   <data name="Spouse not recorded yet?" xml:space="preserve"><value>Ehepartner noch nicht erfasst?</value></data>
   <data name="Spouses" xml:space="preserve"><value>Ehepartner</value></data>
   <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Beginne mit dir selbst (oder der Person, deren Ahnen du sehen willst) und füge dann Schritt für Schritt Eltern hinzu.</value></data>
   <data name="Starting from the first person entered." xml:space="preserve"><value>Ausgehend von der zuerst erfassten Person.</value></data>
+  <data name="Step-parent" xml:space="preserve"><value>Stiefelternteil</value></data>
+  <data name="Stepchild" xml:space="preserve"><value>Stiefkind</value></data>
+  <data name="Stepdaughter" xml:space="preserve"><value>Stieftochter</value></data>
+  <data name="Stepfather" xml:space="preserve"><value>Stiefvater</value></data>
+  <data name="Stepmother" xml:space="preserve"><value>Stiefmutter</value></data>
+  <data name="Stepson" xml:space="preserve"><value>Stiefsohn</value></data>
   <data name="Subject" xml:space="preserve"><value>Proband</value></data>
   <data name="The backup could not be saved in OneDrive and is being downloaded instead: {0}" xml:space="preserve"><value>Die Sicherung konnte nicht in OneDrive gespeichert werden und wird stattdessen heruntergeladen: {0}</value></data>
   <data name="The backup in OneDrive could not be read." xml:space="preserve"><value>Die Sicherung in OneDrive konnte nicht gelesen werden.</value></data>
@@ -173,6 +228,7 @@
   <data name="The file contains invalid data and was not imported." xml:space="preserve"><value>Die Datei enthält ungültige Daten und wurde nicht importiert.</value></data>
   <data name="The file is too large (at most 200 MB)." xml:space="preserve"><value>Die Datei ist zu groß (höchstens 200 MB).</value></data>
   <data name="The file was exported on {0} and contains {1} people, {2} marriages and {3} photos." xml:space="preserve"><value>Die Datei wurde am {0} exportiert und enthält {1} Personen, {2} Ehen und {3} Fotos.</value></data>
+  <data name="The number is the degree of relationship: the steps through parents and children." xml:space="preserve"><value>Die Zahl ist der Verwandtschaftsgrad: die Schritte über Eltern und Kinder.</value></data>
   <data name="The photo is too large (at most 5 MB)." xml:space="preserve"><value>Das Foto ist zu groß (höchstens 5 MB).</value></data>
   <data name="The previous data was saved as {0} next to the database." xml:space="preserve"><value>Die bisherigen Daten wurden als {0} neben der Datenbank gesichert.</value></data>
   <data name="The previous database was kept as {0} in the same folder." xml:space="preserve"><value>Die bisherige Datenbank wurde als {0} im selben Ordner aufgehoben.</value></data>
@@ -189,6 +245,9 @@
   <data name="This replaces the database with its {0} people. The database of now is kept under a new name." xml:space="preserve"><value>Das ersetzt die jetzige Datenbank mit {0} Personen. Sie wird unter einem neuen Namen aufgehoben.</value></data>
   <data name="This replaces the {0} people in the database now. A copy of the database is saved first." xml:space="preserve"><value>Das ersetzt die {0} Personen, die jetzt in der Datenbank sind. Vorher wird eine Kopie der Datenbank gesichert.</value></data>
   <data name="Type the new last name" xml:space="preserve"><value>Neuen Nachnamen eingeben</value></data>
+  <data name="Uncle" xml:space="preserve"><value>Onkel</value></data>
+  <data name="Uncle or aunt" xml:space="preserve"><value>Onkel oder Tante</value></data>
+  <data name="Wife" xml:space="preserve"><value>Ehefrau</value></data>
   <data name="Will be added as the father of" xml:space="preserve"><value>Wird eingetragen als Vater von</value></data>
   <data name="Will be added as the mother of" xml:space="preserve"><value>Wird eingetragen als Mutter von</value></data>
   <data name="Will be added as the spouse of" xml:space="preserve"><value>Wird eingetragen als Ehepartner von</value></data>
@@ -221,6 +280,7 @@
   <data name="seconds." xml:space="preserve"><value>Sekunden.</value></data>
   <data name="silver wedding" xml:space="preserve"><value>Silberhochzeit</value></data>
   <data name="unknown" xml:space="preserve"><value>unbekannt</value></data>
+  <data name="{0} (by marriage)" xml:space="preserve"><value>{0} (angeheiratet)</value></data>
   <data name="{0} across {1}, numbered by the Ahnentafel system (father = 2·n, mother = 2·n+1)." xml:space="preserve"><value>{0} über {1}, nummeriert nach Kekulé (Vater = 2·n, Mutter = 2·n+1).</value></data>
   <data name="{0} after {1} years" xml:space="preserve"><value>{0} nach {1} Jahren</value></data>
   <data name="{0} entries" xml:space="preserve"><value>{0} Einträge</value></data>
@@ -234,8 +294,19 @@
   <data name="{0} people are not connected." xml:space="preserve"><value>{0} Personen sind nicht verbunden.</value></data>
   <data name="{0} person" xml:space="preserve"><value>{0} Person</value></data>
   <data name="{0} person is not connected." xml:space="preserve"><value>{0} Person ist nicht verbunden.</value></data>
+  <data name="{0}, {1}× removed" xml:space="preserve"><value>{0}, {1} Gen. versetzt</value></data>
+  <data name="{0}× great-grand-aunt" xml:space="preserve"><value>{0}× Urgroßtante</value></data>
+  <data name="{0}× great-grand-uncle" xml:space="preserve"><value>{0}× Urgroßonkel</value></data>
+  <data name="{0}× great-grand-uncle or -aunt" xml:space="preserve"><value>{0}× Urgroßonkel oder -tante</value></data>
+  <data name="{0}× great-grandchild" xml:space="preserve"><value>{0}× Urenkelkind</value></data>
+  <data name="{0}× great-granddaughter" xml:space="preserve"><value>{0}× Urenkelin</value></data>
   <data name="{0}× great-grandfather" xml:space="preserve"><value>{0}× Urgroßvater</value></data>
   <data name="{0}× great-grandmother" xml:space="preserve"><value>{0}× Urgroßmutter</value></data>
+  <data name="{0}× great-grandnephew" xml:space="preserve"><value>{0}× Urgroßneffe</value></data>
+  <data name="{0}× great-grandnephew or -niece" xml:space="preserve"><value>{0}× Urgroßneffe oder -nichte</value></data>
+  <data name="{0}× great-grandniece" xml:space="preserve"><value>{0}× Urgroßnichte</value></data>
+  <data name="{0}× great-grandparent" xml:space="preserve"><value>{0}× Urgroßelternteil</value></data>
+  <data name="{0}× great-grandson" xml:space="preserve"><value>{0}× Urenkel</value></data>
   <data name="– none –" xml:space="preserve"><value>– keiner –</value></data>
   <data name="– please choose –" xml:space="preserve"><value>– bitte wählen –</value></data>
   <data name="– same as last name –" xml:space="preserve"><value>– wie Nachname –</value></data>

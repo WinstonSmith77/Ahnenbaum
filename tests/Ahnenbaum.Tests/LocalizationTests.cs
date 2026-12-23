@@ -57,6 +57,8 @@ public partial class LocalizationTests
             .Append("Please enter a first name.")
             .Concat(Ahnenbaum.Web.Data.GenealogyDate.TextKeys)
             .Concat(Ahnenbaum.Web.Services.WeddingJubilee.All.Select(j => j.Name)).Append("{0} after {1} years")
+            // The names of relationships: every text in Kinship.cs starts with a capital letter or a placeholder.
+            .Concat(Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", "Kinship.cs")), "(?<!name=)\"([A-Z{][^\"]*)\"").Select(m => m.Groups[1].Value))
             .Concat(["Date of birth", "Date of death", "Date of marriage", "Date of divorce"])
             .Distinct();
 
