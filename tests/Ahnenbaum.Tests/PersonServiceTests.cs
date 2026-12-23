@@ -31,6 +31,14 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Knows_whether_anyone_is_recorded()
+    {
+        Assert.False(await service.AnyAsync());
+        await service.SaveAsync(new Person { FirstName = "Max" });
+        Assert.True(await service.AnyAsync());
+    }
+
+    [Fact]
     public async Task Saves_and_returns_ancestors()
     {
         var grandpa = await Add("Otto");

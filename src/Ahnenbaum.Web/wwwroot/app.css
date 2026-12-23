@@ -39,14 +39,24 @@ section { margin-top: 2rem; }
 .header a { color: #fff; text-decoration: none; }
 .header .brand { font-weight: 700; font-size: 1.15rem; }
 .header nav { display: flex; gap: 1rem; }
-.header nav a { opacity: .8; white-space: nowrap; padding: .25rem .5rem; border-radius: 4px; }
-.header nav a.active, .header nav a:hover { opacity: 1; background: rgba(255,255,255,.15); }
+.header nav a, .header .menu summary { opacity: .8; white-space: nowrap; padding: .25rem .5rem; border-radius: 4px; }
+.header nav a.active, .header nav a:hover, .header .menu summary:hover, .header .menu[open] summary { opacity: 1; background: rgba(255,255,255,.15); }
 @media (max-width: 900px) {
-    /* The links get a line of their own. */
-    .header { flex-wrap: wrap; row-gap: .4rem; }
-    .header nav { order: 1; width: 100%; flex-wrap: wrap; gap: .25rem .5rem; }
-    .header nav a:first-child { margin-left: -.5rem; }
+    /* The links and the menu get a line of their own, started by an empty item as wide as the bar. */
+    .header { flex-wrap: wrap; row-gap: .2rem; column-gap: .5rem; }
+    .header::before { content: ""; order: 1; width: 100%; }
+    .header nav { order: 1; flex-wrap: wrap; gap: .25rem .5rem; margin-left: -.5rem; }
+    .header .menu { order: 1; }
 }
+@media (min-width: 901px) { .header .menu { margin-left: -1rem; } }
+.header .menu summary { cursor: pointer; }
+.header .menu summary::after { color: inherit; }
+.header .menu-items { left: 0; right: auto; }
+.header:has(.header-message) { flex-wrap: wrap; row-gap: .5rem; }
+.header-message { order: 2; width: 100%; margin: 0; display: flex; justify-content: space-between; gap: 1rem; color: var(--text); }
+.header-message.error { background: var(--surface); padding: .5rem .75rem; border-radius: 6px; color: var(--danger); }
+.header-message span { overflow-wrap: anywhere; }
+.header-message button { border: none; background: none; color: inherit; cursor: pointer; font: inherit; }
 
 .content { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
 
@@ -142,7 +152,6 @@ input, select, textarea {
 
 @media (max-width: 640px) {
     .two-columns { grid-template-columns: 1fr; }
-    .header { gap: 1rem; }
 }
 
 .blazor-error-boundary {

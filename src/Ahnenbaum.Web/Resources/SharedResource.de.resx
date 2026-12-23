@@ -36,6 +36,7 @@
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
   <data name="Click to open, double-click to edit." xml:space="preserve"><value>Klick: öffnen, Doppelklick: bearbeiten.</value></data>
   <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klick: Familie anzeigen, Doppelklick: bearbeiten.</value></data>
+  <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="Date and place of a marriage can be added on the person's page after saving." xml:space="preserve"><value>Datum und Ort einer Ehe kannst du nach dem Speichern auf der Seite der Person ergänzen.</value></data>
   <data name="Date of birth" xml:space="preserve"><value>Geburtsdatum</value></data>
   <data name="Date of death" xml:space="preserve"><value>Sterbedatum</value></data>

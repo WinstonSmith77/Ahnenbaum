@@ -11,6 +11,13 @@ public record Spouse(Marriage Marriage, Person Person);
 
 public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 {
+    /// <summary>Whether anyone is recorded yet.</summary>
+    public async Task<bool> AnyAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await db.People.AnyAsync();
+    }
+
     public async Task<List<Person>> GetAllAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();

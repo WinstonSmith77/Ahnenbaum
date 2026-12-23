@@ -40,13 +40,15 @@
     // Rounded down, as set() keeps whole percents: rounding up would leave a scroll bar.
     const down = zoom => Math.floor(100 * zoom) / 100;
 
-    // The whole graph in its scroll area. Its size at 100 % is in its style.
+    // The whole graph in its scroll area. Its size at 100 % is in its style; app.css gives flat ones a minimum height.
     const fitFamily = () => {
         const area = document.querySelector(".graph-scroll");
         const graph = area?.querySelector(".graph");
-        const width = parseFloat(graph?.style.width), height = parseFloat(graph?.style.height);
+        const width = parseFloat(graph?.style.width);
+        let height = parseFloat(graph?.style.height);
         if (!(width > 0 && height > 0))
             return;
+        height = Math.max(height, parseFloat(getComputedStyle(graph).minHeight) || 0);
         set("family", down(Math.min(fitMax, (area.clientWidth - 4) / width, (area.clientHeight - 4) / height)));
         area.scrollLeft = area.scrollTop = 0;
     };

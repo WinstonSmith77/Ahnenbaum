@@ -54,7 +54,8 @@ Shows all ancestors of a person (see README.md).
   The page `/import` reads only this format, flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes.
-- Exports, imports, backup and restore are in the "Import / Export" menu of the start page (`<details class="menu">`, closed by `wwwroot/menus.js`).
+- Exports, imports, backup and restore are in the "Import / Export" menu of the title bar (`Components/ImportExportMenu.razor`, a `<details class="menu">` closed by `wwwroot/menus.js`).
+  It offers exports and the backup only when there are people, so that an empty backup never replaces a good one.
 - "Back up database" in that menu (`Services/BackupService.cs`) writes the database zipped as `ahnenbaum.zip` to the OneDrive folder, replacing the last one.
   Only without such a folder, or when that fails, it is downloaded instead (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.

@@ -1,35 +1,11 @@
 @page "/"
 @inject PersonService People
-@inject BackupService Backup
-@inject NavigationManager Navigation
-@inject ILogger<Home> Logger
 
 <PageTitle>@L["People"] – Ahnenbaum</PageTitle>
 
 <div class="title-row">
     <h1>@L["People"]</h1>
-    <div class="actions">
-        <details class="menu">
-            <summary class="button">@L["Import / Export"]</summary>
-            <div class="menu-items">
-                @if (all is { Count: > 0 })
-                {
-                    <a href="export/gedcom" download title="@L["Download all people as a GEDCOM 5.5.1 file for other genealogy programs"]">@L["Export GEDCOM"]</a>
-                    <a href="export/json" download title="@L["Download all data with photos as a JSON file, to keep as a backup or to import again"]">@L["Export JSON"]</a>
-                    <button type="button" disabled="@backingUp" @onclick="BackUpAsync" title="@L["Save the database as a zip file in your OneDrive folder, replacing the last copy"]">@L["Back up database"]</button>
-                    <hr />
-                }
-                <a href="import" title="@L["Replace all data with a JSON file exported before"]">@L["Import JSON"]</a>
-                <a href="restore" title="@L["Replace the database with the last copy in your OneDrive folder"]">@L["Restore from OneDrive"]</a>
-            </div>
-        </details>
-    </div>
 </div>
-
-@if (backupMessage is not null)
-{
-    <p class="@(backupFailed ? "error" : "note")" role="status">@backupMessage</p>
-}
 
 @if (all is null)
 {
@@ -86,44 +62,12 @@ else
     private Dictionary<int, Person> byId = [];
     private string search = "";
     private List<UnclearDate> unclear = [];
-    private bool backingUp;
-    private bool backupFailed;
-    private string? backupMessage;
 
     protected override async Task OnInitializedAsync()
     {
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
         unclear = await People.GetUnclearDatesAsync();
-    }
-
-    /// <summary>Saves the zipped database in OneDrive. Only when that is not possible, it is downloaded instead.</summary>
-    private async Task BackUpAsync()
-    {
-        backingUp = true;
-        backupFailed = false;
-        string? path = null;
-        try
-        {
-            path = await Backup.CopyToOneDriveAsync();
-            backupMessage = path is null
-                ? L["No OneDrive folder was found on this computer, so the backup is being downloaded instead."]
-                : L["The database was backed up to {0}.", path];
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Logger.LogError(e, "The backup could not be copied to OneDrive.");
-            backupFailed = true;
-            backupMessage = L["The backup could not be saved in OneDrive and is being downloaded instead: {0}", e.Message];
-        }
-        finally
-        {
-            backingUp = false;
-        }
-        if (path is null)
-        {
-            Navigation.NavigateTo("export/database", forceLoad: true);
-        }
     }
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)

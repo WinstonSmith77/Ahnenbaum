@@ -11,5 +11,5 @@ Then open http://localhost:5096. People are added in the web UI and stored local
 
 ## Export
 
-**Export GEDCOM** on the People page downloads everyone as a GEDCOM 5.5.1 file (`.ged`), which most genealogy programs can import.
+**Export GEDCOM** in the "Import / Export" menu downloads everyone as a GEDCOM 5.5.1 file (`.ged`), which most genealogy programs can import.
 The file contains all recorded data, including that of living people, so be careful when sharing it.

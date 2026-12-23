@@ -1,0 +1,84 @@
+@* The "Import / Export" menu of the title bar, and below the bar what became of a backup. Closed by wwwroot/menus.js. *@
+@implements IDisposable
+@inject PersonService People
+@inject BackupService Backup
+@inject NavigationManager Navigation
+@inject ILogger<ImportExportMenu> Logger
+
+<details class="menu" @ontoggle="RefreshAsync">
+    <summary>@L["Import / Export"]</summary>
+    <div class="menu-items">
+        @* Not without people: an empty backup would replace the last good one. *@
+        @if (hasPeople)
+        {
+            <a href="export/gedcom" download title="@L["Download all people as a GEDCOM 5.5.1 file for other genealogy programs"]">@L["Export GEDCOM"]</a>
+            <a href="export/json" download title="@L["Download all data with photos as a JSON file, to keep as a backup or to import again"]">@L["Export JSON"]</a>
+            <button type="button" disabled="@backingUp" @onclick="BackUpAsync" title="@L["Save the database as a zip file in your OneDrive folder, replacing the last copy"]">@L["Back up database"]</button>
+            <hr />
+        }
+        <a href="import" title="@L["Replace all data with a JSON file exported before"]">@L["Import JSON"]</a>
+        <a href="restore" title="@L["Replace the database with the last copy in your OneDrive folder"]">@L["Restore from OneDrive"]</a>
+    </div>
+</details>
+
+@if (message is not null)
+{
+    <p class="header-message @(failed ? "error" : "note")" role="status">
+        <span>@message</span>
+        <button type="button" @onclick="() => message = null" title="@L["Close"]" aria-label="@L["Close"]">✕</button>
+    </p>
+}
+
+@code {
+    private bool hasPeople;
+    private bool backingUp;
+    private bool failed;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        await RefreshAsync();
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
+    /// <summary>Called whenever the menu opens or closes: people may have been added or replaced since.</summary>
+    private async Task RefreshAsync() => hasPeople = await People.AnyAsync();
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        message = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>Saves the zipped database in OneDrive. Only when that is not possible, it is downloaded instead.</summary>
+    private async Task BackUpAsync()
+    {
+        backingUp = true;
+        failed = false;
+        string? path = null;
+        try
+        {
+            path = await Backup.CopyToOneDriveAsync();
+            message = path is null
+                ? L["No OneDrive folder was found on this computer, so the backup is being downloaded instead."]
+                : L["The database was backed up to {0}.", path];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "The backup could not be copied to OneDrive.");
+            failed = true;
+            message = L["The backup could not be saved in OneDrive and is being downloaded instead: {0}", e.Message];
+        }
+        finally
+        {
+            backingUp = false;
+        }
+
+        if (path is null)
+        {
+            Navigation.NavigateTo("export/database", forceLoad: true);
+        }
+    }
+}
