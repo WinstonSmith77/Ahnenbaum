@@ -69,5 +69,7 @@ Shows all ancestors of a person (see README.md).
 
 - Talk to the user in Englisch.
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
+- Run git as plain commands, one per call, the way the user would type them (`git status`, `git add -A`, `git commit -m "..."`, `git push`):
+  no `cd ... &&` in front, no chaining, pipes, redirects or heredocs, no scripts around them.
 - Never commit real family data, especially of living people. Use made-up data for tests.
 
