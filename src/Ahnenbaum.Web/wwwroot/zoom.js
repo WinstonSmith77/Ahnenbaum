@@ -1,6 +1,6 @@
-// Zoom of the trees: "family" (the family view's graph) and "tree" (the ancestor chart).
+// Zoom of the family view's graph; the buttons come from ZoomControls.razor.
 // The level lives in CSS variables on <html> (app.css applies them), so Blazor's re-rendering never resets it.
-// A tree is fitted into the window when it opens. Buttons come from ZoomControls.razor.
+// A tree is fitted into the window when it opens.
 (() => {
     const min = 0.25, max = 2.5;
     const steps = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5];
@@ -33,8 +33,6 @@
         area.scrollTop = pointY * zoom - y;
     };
 
-    const zoomTo = (kind, zoom, x, y) => kind === "family" ? zoomFamily(zoom, x, y) : set(kind, zoom);
-
     // Fit enlarges small trees too, but only up to this.
     const fitMax = 2;
     // Rounded down, as set() keeps whole percents: rounding up would leave a scroll bar.
@@ -53,41 +51,19 @@
         area.scrollLeft = area.scrollTop = 0;
     };
 
-    // The whole ancestor chart in the window below its heading. Its columns share the width,
-    // so the height decides, unless the columns' minimum width makes the chart too wide.
-    // Only sets the zoom: the chart fits once the page is scrolled to its heading.
-    const fitTree = () => {
-        const tree = document.querySelector(".tree");
-        if (!tree)
-            return;
-        const box = tree.getBoundingClientRect();
-        const above = box.top - (tree.closest("section") ?? tree).getBoundingClientRect().top;
-        set("tree", down(Math.min(fitMax, (window.innerHeight - above - 12) / (box.height / get("tree")))));
-        for (let i = 0; i < 5 && tree.scrollWidth > tree.clientWidth + 1; i++)
-            set("tree", down(get("tree") * tree.clientWidth / tree.scrollWidth));
-    };
-
-    const fit = kind => kind === "family" ? fitFamily() : fitTree();
-
     // Called by ZoomControls.razor when a tree opens, and right here for one that is already in the loaded page.
-    window.ahnenbaumFitTree = fit;
-    for (const controls of document.querySelectorAll("[data-zoom-kind]"))
-        fit(controls.dataset.zoomKind);
+    window.ahnenbaumFitTree = fitFamily;
+    fitFamily();
 
     document.addEventListener("click", e => {
         const button = e.target.closest?.("[data-zoom]");
-        const kind = button?.closest("[data-zoom-kind]")?.dataset.zoomKind;
-        if (!kind)
+        if (!button)
             return;
         switch (button.dataset.zoom) {
-            case "in": zoomTo(kind, next(get(kind), 1)); break;
-            case "out": zoomTo(kind, next(get(kind), -1)); break;
-            case "reset": zoomTo(kind, 1); break;
-            case "fit":
-                fit(kind);
-                if (kind === "tree")
-                    (document.querySelector(".tree")?.closest("section"))?.scrollIntoView({ block: "start" });
-                break;
+            case "in": zoomFamily(next(get("family"), 1)); break;
+            case "out": zoomFamily(next(get("family"), -1)); break;
+            case "reset": zoomFamily(1); break;
+            case "fit": fitFamily(); break;
         }
     });
 
@@ -95,13 +71,12 @@
     document.addEventListener("wheel", e => {
         if (!e.ctrlKey && !e.metaKey)
             return;
-        const area = e.target.closest?.(".graph-scroll, .tree");
+        const area = e.target.closest?.(".graph-scroll");
         if (!area)
             return;
         e.preventDefault();
-        const kind = area.matches(".tree") ? "tree" : "family";
-        const zoom = get(kind) * Math.exp(-e.deltaY * 0.002);
+        const zoom = get("family") * Math.exp(-e.deltaY * 0.002);
         const box = area.getBoundingClientRect();
-        zoomTo(kind, zoom, e.clientX - box.left, e.clientY - box.top);
+        zoomFamily(zoom, e.clientX - box.left, e.clientY - box.top);
     }, { passive: false });
 })();

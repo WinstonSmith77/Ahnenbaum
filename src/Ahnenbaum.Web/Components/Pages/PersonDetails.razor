@@ -13,7 +13,6 @@ else
     <div class="title-row">
         <h1><span class="symbol">@Home.Symbol(person)</span> @person.FullName</h1>
         <div class="actions">
-            <a class="button" href="family/@person.Id" title="@L["Show everyone connected to {0}", person.FullName]">@L["Show family"]</a>
             <a class="button" href="person/@person.Id/edit">@L["Edit"]</a>
         </div>
     </div>
@@ -56,28 +55,10 @@ else
     </div>
 
     <section>
-        <div class="title-row">
-            <h2>@L["Family tree"]</h2>
-            <div class="actions">
-                <label class="muted">@L["Generations"]
-                    <select @bind="generations">
-                        @for (var g = 2; g <= 6; g++)
-                        {
-                            <option value="@g">@g</option>
-                        }
-                    </select>
-                </label>
-                <ZoomControls Kind="tree" PersonId="person.Id" />
-            </div>
-        </div>
-        <AncestorChart Ancestors="ancestors" Generations="generations" People="everyone" Marriages="allMarriages" />
-    </section>
-
-    <section>
         <h2>@L["List of ancestors"]</h2>
         @if (ancestors.Count <= 1)
         {
-            <p class="muted">@L["No ancestors recorded yet. Add a father or mother in the family tree above."]</p>
+            <p class="muted">@L["No ancestors recorded yet. Use Edit to add a father or mother."]</p>
         }
         else
         {
@@ -111,9 +92,6 @@ else
     private List<Person> children = [];
     private List<Spouse> spouses = [];
     private IReadOnlyList<Ancestor> ancestors = [];
-    private Dictionary<int, Person> everyone = [];
-    private List<Marriage> allMarriages = [];
-    private int generations = 4;
     private bool loaded;
 
     private DateTime? photoDate;
@@ -125,9 +103,6 @@ else
         children = person is null ? [] : await People.GetChildrenAsync(Id);
         spouses = person is null ? [] : await People.GetSpousesAsync(Id);
         ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);
-        // For the hover texts of the chart.
-        everyone = person is null ? [] : (await People.GetAllAsync()).ToDictionary(p => p.Id);
-        allMarriages = person is null ? [] : await People.GetAllMarriagesAsync();
         loaded = true;
     }
 

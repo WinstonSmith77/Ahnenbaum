@@ -122,17 +122,6 @@ input, select, textarea {
 .notes { white-space: pre-wrap; }
 .chip { display: inline-block; margin: 0 .4rem .3rem 0; padding: .1rem .55rem; border-radius: 99px; background: var(--accent-light); text-decoration: none; }
 
-/* Family tree */
-.tree {
-    display: flex; gap: 1.25rem; overflow-x: auto;
-    min-height: calc(var(--rows) * 4.2rem);
-    padding: .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
-}
-.column { display: flex; flex-direction: column; flex: 1 0 170px; max-width: 320px; }
-.slot { flex: 1; display: flex; align-items: center; padding: .2rem 0; position: relative; }
-.column + .column .slot:has(.card)::before {
-    content: ""; position: absolute; left: -1.25rem; width: 1.25rem; top: 50%; border-top: 1px solid var(--line);
-}
 .card {
     display: flex; flex-direction: column; width: 100%;
     padding: .35rem .6rem; border-radius: 6px; text-decoration: none;
@@ -143,8 +132,6 @@ input, select, textarea {
 .card.female { border-left-color: var(--female); }
 .card .name { font-weight: 600; font-size: .9rem; }
 .card .dates { font-size: .78rem; color: var(--muted); }
-.card.missing { border-style: dashed; border-left-width: 1px; background: transparent; color: var(--muted); font-size: .85rem; align-items: center; }
-.card.missing:hover { color: var(--accent); }
 
 .valid.modified:not([type=checkbox]) { outline: 1px solid #26b050; }
 .invalid { outline: 1px solid #e50000; }
@@ -281,9 +268,9 @@ span.jubilee {
 .portrait-preview { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 @media (max-width: 600px) { .person-head { flex-direction: column-reverse; } }
 
-/* Pages with a tree use the whole width of the window; the family view also the rest of its height,
+/* The family view uses the whole width of the window and the rest of its height,
    with the graph scrolling inside it. */
-.content:has(.tree, .family-page) { max-width: none; }
+.content:has(.family-page) { max-width: none; }
 body:has(.family-page) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .content:has(.family-page) { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; padding-bottom: .5rem; }
 .family-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -291,18 +278,15 @@ body:has(.family-page) { display: flex; flex-direction: column; height: 100vh; h
 .family-page .graph { margin: 0 auto; }
 .family-page > p:last-of-type { margin-bottom: 0; }
 
-/* Zoom of the trees (zoom.js keeps the levels on <html>). Printing uses its own scale for the graph. */
+/* Zoom of the family view (zoom.js keeps the level on <html>). Printing uses its own scale for the graph. */
 .graph { zoom: var(--zoom-family, 1); }
-.tree { zoom: var(--zoom-tree, 1); }
 .zoom { display: inline-flex; }
 .zoom .button { padding: .45rem .7rem; border-radius: 0; margin-left: -1px; }
 .zoom .button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
 .zoom .button:last-child { border-radius: 0 6px 6px 0; }
 .zoom .button:hover { position: relative; }
 .zoom-level { min-width: 4.4em; font-variant-numeric: tabular-nums; }
-.zoom-level::after { content: counter(zoom) "\2009%"; }
-.zoom[data-zoom-kind="family"] .zoom-level::after { counter-reset: zoom var(--zoom-family-percent, 100); }
-.zoom[data-zoom-kind="tree"] .zoom-level::after { counter-reset: zoom var(--zoom-tree-percent, 100); }
+.zoom-level::after { content: counter(zoom) "\2009%"; counter-reset: zoom var(--zoom-family-percent, 100); }
 
 .import-summary { margin-top: 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 

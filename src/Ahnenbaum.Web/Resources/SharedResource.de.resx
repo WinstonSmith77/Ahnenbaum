@@ -5,8 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="+ Add child…" xml:space="preserve"><value>+ Kind hinzufügen …</value></data>
-  <data name="+ Add father" xml:space="preserve"><value>+ Vater anlegen</value></data>
-  <data name="+ Add mother" xml:space="preserve"><value>+ Mutter anlegen</value></data>
   <data name="+ Add spouse" xml:space="preserve"><value>+ Ehepartner hinzufügen</value></data>
   <data name="+ Add spouse…" xml:space="preserve"><value>+ Ehepartner hinzufügen …</value></data>
   <data name="+ New last name…" xml:space="preserve"><value>+ Neuer Nachname …</value></data>
@@ -42,7 +40,6 @@
   <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Wähle eine von Ahnenbaum exportierte JSON-Datei. Der Import ersetzt alle Personen, Nachnamen, Ehen und Fotos.</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
-  <data name="Click to open, double-click to edit." xml:space="preserve"><value>Klick: öffnen, Doppelklick: bearbeiten.</value></data>
   <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klick: Familie anzeigen, Doppelklick: bearbeiten.</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="Cousin" xml:space="preserve"><value>Cousin oder Cousine</value></data>
@@ -79,16 +76,13 @@
   <data name="Family" xml:space="preserve"><value>Familie</value></data>
   <data name="Family of" xml:space="preserve"><value>Familie von</value></data>
   <data name="Family of {0}" xml:space="preserve"><value>Familie von {0}</value></data>
-  <data name="Family tree" xml:space="preserve"><value>Stammbaum</value></data>
   <data name="Father" xml:space="preserve"><value>Vater</value></data>
   <data name="Father and mother cannot be the same person." xml:space="preserve"><value>Vater und Mutter können nicht dieselbe Person sein.</value></data>
   <data name="Father-in-law" xml:space="preserve"><value>Schwiegervater</value></data>
   <data name="First name" xml:space="preserve"><value>Vorname</value></data>
   <data name="Fit" xml:space="preserve"><value>Einpassen</value></data>
   <data name="Fit the whole family into the window" xml:space="preserve"><value>Die ganze Familie ins Fenster einpassen</value></data>
-  <data name="Fit the whole tree into the window" xml:space="preserve"><value>Den ganzen Stammbaum ins Fenster einpassen</value></data>
   <data name="Generation {0}" xml:space="preserve"><value>Generation {0}</value></data>
-  <data name="Generations" xml:space="preserve"><value>Generationen</value></data>
   <data name="Grandchild" xml:space="preserve"><value>Enkelkind</value></data>
   <data name="Granddaughter" xml:space="preserve"><value>Enkelin</value></data>
   <data name="Grandfather" xml:space="preserve"><value>Großvater</value></data>
@@ -142,7 +136,7 @@
   <data name="No" xml:space="preserve"><value>Nein</value></data>
   <data name="No OneDrive folder was found on this computer, so the backup is being downloaded instead." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden, daher wird die Sicherung stattdessen heruntergeladen.</value></data>
   <data name="No OneDrive folder was found on this computer." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden.</value></data>
-  <data name="No ancestors recorded yet. Add a father or mother in the family tree above." xml:space="preserve"><value>Noch keine Ahnen erfasst. Lege oben im Stammbaum Vater oder Mutter an.</value></data>
+  <data name="No ancestors recorded yet. Use Edit to add a father or mother." xml:space="preserve"><value>Noch keine Ahnen erfasst. Über „Bearbeiten“ kannst du Vater oder Mutter hinzufügen.</value></data>
   <data name="No children recorded." xml:space="preserve"><value>Keine Kinder erfasst.</value></data>
   <data name="No parents are recorded, so only this person is shown." xml:space="preserve"><value>Es sind keine Eltern erfasst, daher wird nur diese Person angezeigt.</value></data>
   <data name="No people yet." xml:space="preserve"><value>Noch keine Personen erfasst.</value></data>
@@ -203,8 +197,6 @@
   <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Wähle als Geschlecht männlich oder weiblich, um Kinder hinzuzufügen.</value></data>
   <data name="Sex" xml:space="preserve"><value>Geschlecht</value></data>
   <data name="Show everyone connected to the first person entered" xml:space="preserve"><value>Alle anzeigen, die mit der zuerst erfassten Person verbunden sind</value></data>
-  <data name="Show everyone connected to {0}" xml:space="preserve"><value>Alle anzeigen, die mit {0} verbunden sind</value></data>
-  <data name="Show family" xml:space="preserve"><value>Familie anzeigen</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Familienbaum anzeigen</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Zeigen, wie alle mit {0} verwandt sind, mit dem Verwandtschaftsgrad</value></data>
   <data name="Show only the parents, grandparents and so on of {0}" xml:space="preserve"><value>Nur die Eltern, Großeltern usw. von {0} zeigen</value></data>

@@ -1,19 +1,16 @@
-@* Zoom buttons for a tree, handled by wwwroot/zoom.js; the level shown in the middle comes from CSS (app.css).
+@* Zoom buttons for the family view, handled by wwwroot/zoom.js; the level shown in the middle comes from CSS (app.css).
    When a tree opens, it is fitted into the window. *@
 @inject IJSRuntime JS
 
-<span class="zoom no-print" data-zoom-kind="@Kind">
+<span class="zoom no-print">
     <button type="button" class="button" data-zoom="out" title="@L["Zoom out (Ctrl + mouse wheel)"]" aria-label="@L["Zoom out (Ctrl + mouse wheel)"]">−</button>
     <button type="button" class="button zoom-level" data-zoom="reset" title="@L["Reset zoom to 100%"]" aria-label="@L["Reset zoom to 100%"]"></button>
     <button type="button" class="button" data-zoom="in" title="@L["Zoom in (Ctrl + mouse wheel)"]" aria-label="@L["Zoom in (Ctrl + mouse wheel)"]">+</button>
     <button type="button" class="button" data-zoom="fit"
-            title="@(Kind == "family" ? L["Fit the whole family into the window"] : L["Fit the whole tree into the window"])">@L["Fit"]</button>
+            title="@L["Fit the whole family into the window"]">@L["Fit"]</button>
 </span>
 
 @code {
-    /// <summary>"family" for the family view, "tree" for the ancestor chart; each has its own level.</summary>
-    [Parameter, EditorRequired] public string Kind { get; set; } = "";
-
     /// <summary>The id of the person whose tree is shown; the tree is fitted again when it changes.</summary>
     [Parameter, EditorRequired] public int PersonId { get; set; }
 
@@ -32,7 +29,7 @@
         fittedFor = (PersonId, Filter);
         try
         {
-            await JS.InvokeVoidAsync("ahnenbaumFitTree", Kind);
+            await JS.InvokeVoidAsync("ahnenbaumFitTree");
         }
         catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
         {
