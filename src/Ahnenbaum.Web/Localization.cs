@@ -4,11 +4,12 @@ namespace Ahnenbaum.Web;
 
 public static class Localization
 {
-    /// <summary>The languages of the UI, named with their flag. The first one is used when nothing else is known.</summary>
-    public static readonly IReadOnlyList<(string Culture, string Name)> Languages =
+    /// <summary>The languages of the UI, each with its flag. The first one is used when nothing else is known.
+    /// The flags are pictures, as Windows shows flag emojis only as letters.</summary>
+    public static readonly IReadOnlyList<(string Culture, string Name, string Flag)> Languages =
     [
-        ("en", "🇺🇸 English"),
-        ("de", "🇩🇪 Deutsch"),
+        ("en", "English", "flags/us.svg"),
+        ("de", "Deutsch", "flags/de.svg"),
     ];
 
     public static string[] Cultures => Languages.Select(l => l.Culture).ToArray();

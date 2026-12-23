@@ -11,6 +11,7 @@ Shows all ancestors of a person (see README.md).
   (e.g. "Cousin (female)", which is "Cousine" in German). Every new UI text needs a German entry there
   (`LocalizationTests` fails otherwise). Error messages from `PersonService` are keys too.
   The language picker in the title bar sets the culture cookie via `GET /culture/set`; without it the browser language is used.
+  Flags are pictures in `wwwroot/flags`: Windows has no flag emojis.
 - People are added in the UI and stored via EF Core in SQLite,
   by default `~/ahnenbaum/ahnenbaum.abdb` in the user's home folder, outside the repo (setting `Database:Path`); its backups are saved next to it.
   Up to 1.0.42 the extension was `.db`: at startup `Data/DatabaseFile.cs` renames such a file if there is no `.abdb` one yet, and a restore accepts both names in the zip.

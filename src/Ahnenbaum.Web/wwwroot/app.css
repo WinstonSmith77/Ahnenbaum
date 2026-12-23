@@ -231,11 +231,11 @@ span.jubilee {
 
 /* Language picker */
 .header .version { margin-left: auto; font-size: .8rem; opacity: .8; }
-.header .language {
-    padding: .25rem .5rem; font-size: .9rem;
-    background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4);
-}
-.header .language option { color: var(--text); background: var(--surface); }
+.header .language { order: 0; margin-left: 0; font-size: .9rem; }
+.header .language summary { opacity: 1; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.4); border-radius: 6px; }
+.header .language .menu-items { left: auto; right: 0; }
+.language img { width: 1.35em; height: .9em; margin-right: .45em; vertical-align: -.08em; border-radius: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+.language button[aria-current] { font-weight: 600; }
 
 /* Spouses and children in the person form */
 .form .boxes { align-items: start; }

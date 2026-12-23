@@ -9,12 +9,18 @@
     </nav>
     <ImportExportMenu />
     <span class="version">v@(AppVersion.Current)</span>
-    <select class="language" value="@Localization.Current" @onchange="ChangeLanguage" aria-label="@L["Language"]" title="@L["Language"]">
-        @foreach (var (culture, name) in Localization.Languages)
-        {
-            <option value="@culture">@name</option>
-        }
-    </select>
+    @* A menu, as the entries of a <select> cannot hold the pictures of the flags. *@
+    <details class="menu language">
+        @{ var current = Localization.Languages.First(l => l.Culture == Localization.Current); }
+        <summary aria-label="@L["Language"]: @current.Name" title="@L["Language"]"><img src="@current.Flag" alt="" />@current.Name</summary>
+        <div class="menu-items">
+            @foreach (var (culture, name, flag) in Localization.Languages)
+            {
+                <button type="button" lang="@culture" aria-current="@(culture == current.Culture ? "true" : null)"
+                        @onclick="() => ChangeLanguage(culture)"><img src="@flag" alt="" />@name</button>
+            }
+        </div>
+    </details>
 </header>
 
 <main class="content">
@@ -29,10 +35,9 @@
 
 @code {
     /// <summary>Stores the choice in a cookie and reloads, as the language of a running page cannot change.</summary>
-    private void ChangeLanguage(ChangeEventArgs e)
+    private void ChangeLanguage(string culture)
     {
-        var culture = e.Value?.ToString();
-        if (string.IsNullOrEmpty(culture) || culture == Localization.Current)
+        if (culture == Localization.Current)
         {
             return;
         }
