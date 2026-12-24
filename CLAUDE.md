@@ -42,6 +42,8 @@ Shows all ancestors of a person (see README.md).
   The buttons are off while a form is open. Afterwards `MainLayout` builds the page anew by its `@key`.
 - The person and marriage forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`):
   each form compares `State()` with the state it was opened with, and leaves through `Leave(url)` after saving or deleting.
+  Escape clicks the Cancel button marked `data-cancel` (`wwwroot/cancel.js`): that of an inline `NewPersonForm` the focus is in, else the page's;
+  an open menu takes Escape first (`menus.js` calls `preventDefault`).
   Inline `NewPersonForm`s report typed input that was not added yet through the cascading `PendingInput`.
 - After Save, Cancel or Delete an edit form returns to the view it was opened from (`Services/LastView.cs`, noted by `MainLayout`), e.g. the family tree;
   only a new person is shown on their own page.

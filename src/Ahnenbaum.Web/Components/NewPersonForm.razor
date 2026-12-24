@@ -29,7 +29,7 @@
     </label>
     <div class="actions">
         <button type="button" class="button primary" @onclick="AddAsync">@L["Add"]</button>
-        <button type="button" class="button" @onclick="() => OnCancel.InvokeAsync()">@L["Cancel"]</button>
+        <button type="button" class="button" data-cancel @onclick="() => OnCancel.InvokeAsync()">@L["Cancel"]</button>
     </div>
 </div>
 

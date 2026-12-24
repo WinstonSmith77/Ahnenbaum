@@ -244,7 +244,7 @@ else
     private RenderFragment Buttons(string place) =>
         @<div class="actions @place">
             <button type="submit" class="button primary">@L["Save"]</button>
-            <a class="button" href="@BackUrl">@L["Cancel"]</a>
+            <a class="button" href="@BackUrl" data-cancel>@L["Cancel"]</a>
             @if (Id is not null)
             {
                 <span class="right">

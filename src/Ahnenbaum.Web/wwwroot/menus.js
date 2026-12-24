@@ -14,5 +14,7 @@ document.addEventListener('keydown', e => {
     for (const menu of document.querySelectorAll('details.menu[open]')) {
         menu.open = false;
         menu.querySelector('summary').focus();
+        // Only the menu closes, not also the form behind it (cancel.js).
+        e.preventDefault();
     }
 });
