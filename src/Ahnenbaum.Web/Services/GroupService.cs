@@ -137,7 +137,7 @@ public class GroupService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
         var groups = db.GroupMembers.Where(m => m.PersonId == personId).Select(m => m.GroupId);
-        var nicknames = await db.Nicknames.Include(n => n.Group).Where(n => groups.Contains(n.GroupId)).ToListAsync();
+        var nicknames = await db.Nicknames.AsNoTracking().Include(n => n.Group).Where(n => groups.Contains(n.GroupId)).ToListAsync();
         return nicknames
             .GroupBy(n => n.PersonId)
             .ToDictionary(g => g.Key, g => string.Join(" / ", g

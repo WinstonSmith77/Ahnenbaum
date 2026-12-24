@@ -58,7 +58,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        currentCount = (await People.GetAllAsync()).Count;
+        currentCount = await People.CountAsync();
         (found, error) = await Backup.InspectOneDriveAsync();
         loading = false;
     }

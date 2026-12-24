@@ -60,7 +60,7 @@ else
     private bool reading;
     private bool importing;
 
-    protected override async Task OnInitializedAsync() => currentCount = (await People.GetAllAsync()).Count;
+    protected override async Task OnInitializedAsync() => currentCount = await People.CountAsync();
 
     private async Task FileChosenAsync(InputFileChangeEventArgs e)
     {

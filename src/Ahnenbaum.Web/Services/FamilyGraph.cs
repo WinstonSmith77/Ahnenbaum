@@ -325,7 +325,11 @@ public static class FamilyGraph
             foreach (var span in spans)
             {
                 var lane = laneEnds.FindIndex(end => end < span.From - 4);
-                if (lane < 0) { lane = laneEnds.Count; laneEnds.Add(span.To); }
+                if (lane < 0)
+                {
+                    lane = laneEnds.Count;
+                    laneEnds.Add(span.To);
+                }
                 else
                 {
                     laneEnds[lane] = span.To;

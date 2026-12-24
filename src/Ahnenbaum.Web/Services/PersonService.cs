@@ -18,6 +18,13 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         return await db.People.AnyAsync();
     }
 
+    /// <summary>How many people are recorded.</summary>
+    public async Task<int> CountAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await db.People.CountAsync();
+    }
+
     public async Task<List<Person>> GetAllAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
@@ -49,9 +56,11 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     }
 
     /// <summary>People who can be chosen as a parent of <paramref name="personId"/>.</summary>
-    public async Task<List<Person>> GetPossibleParentsAsync(int? personId)
+    public async Task<List<Person>> GetPossibleParentsAsync(int? personId) => PossibleParents(await GetAllAsync(), personId);
+
+    /// <summary>Those of <paramref name="all"/> who can be chosen as a parent of <paramref name="personId"/>.</summary>
+    public static List<Person> PossibleParents(List<Person> all, int? personId)
     {
-        var all = await GetAllAsync();
         if (personId is not int id)
         {
             return all;
@@ -205,9 +214,11 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     }
 
     /// <summary>People who can be chosen as a child of <paramref name="personId"/>: not the person or one of their ancestors.</summary>
-    public async Task<List<Person>> GetPossibleChildrenAsync(int? personId)
+    public async Task<List<Person>> GetPossibleChildrenAsync(int? personId) => PossibleChildren(await GetAllAsync(), personId);
+
+    /// <summary>Those of <paramref name="all"/> who can be chosen as a child of <paramref name="personId"/>.</summary>
+    public static List<Person> PossibleChildren(List<Person> all, int? personId)
     {
-        var all = await GetAllAsync();
         if (personId is not int id)
         {
             return all;
