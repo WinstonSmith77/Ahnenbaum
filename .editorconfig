@@ -1,5 +1,10 @@
 root = true
 
+[*]
+# Like .gitattributes: LF on Windows and macOS alike.
+end_of_line = lf
+insert_final_newline = true
+
 [*.{cs,razor}]
 # All .NET analyzer rules are on (AnalysisLevel in Directory.Build.props), except those meant for libraries
 # that others build on, or for much larger loads than this app has:
