@@ -2,6 +2,8 @@ using System.IO.Compression;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -165,6 +167,79 @@ public sealed class BackupServiceTests : IDisposable
             Assert.Equal(["Max"], Names());
             Assert.Empty(Directory.GetFiles(directory, "*.before-*"));
         }
+    }
+
+    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
+
+    [Fact]
+    public async Task The_zip_holds_the_photos_and_restoring_brings_them_back()
+    {
+        Directory.CreateDirectory(oneDrive);
+        var people = new PersonService(factory);
+        Assert.Null(await people.SetPhotoAsync(1, Jpeg));
+        await Service().CopyToOneDriveAsync();
+
+        using (var archive = await ZipFile.OpenReadAsync(Path.Combine(oneDrive, BackupService.OneDriveFileName)))
+        {
+            var photo = Assert.Single(archive.Entries, e => e.FullName.StartsWith("images/", StringComparison.Ordinal));
+            Assert.True(PhotoFiles.IsPhotoFileName(photo.Name));
+        }
+
+        Assert.Null(await people.SetPhotoAsync(1, [.. Jpeg, 9]));
+        var (restored, _, error) = await Service().RestoreFromOneDriveAsync();
+
+        Assert.Null(error);
+        Assert.Equal(1, restored!.Photos);
+        Assert.Equal(Jpeg, (await people.GetPhotoAsync(1))?.Data);
+        // The photo of before the restore stays for the copy kept of that database.
+        Assert.Equal(2, Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName), "*.jpg").Length);
+    }
+
+    [Fact]
+    public async Task Restores_backups_with_the_photos_inside_the_database()
+    {
+        Directory.CreateDirectory(oneDrive);
+        var old = Path.Combine(Directory.CreateTempSubdirectory("ahnenbaum-old-").FullName, "ahnenbaum.abdb");
+        try
+        {
+            using (var db = Open(old).CreateDbContext())
+            {
+                await db.GetService<IMigrator>().MigrateAsync(db.Database.GetMigrations().Single(m => m.EndsWith("_AddGroups", StringComparison.Ordinal)));
+                await db.Database.ExecuteSqlRawAsync("""
+                    INSERT INTO People (Id, FirstNames, Sex) VALUES (1, '["Old"]', 1);
+                    INSERT INTO Photos (PersonId, Data, UpdatedAt) VALUES (1, X'FFD8FFE0010203', '2026-12-20 10:30:00');
+                    """);
+            }
+
+            WriteZip("ahnenbaum.abdb", await File.ReadAllBytesAsync(old));
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(old)!, recursive: true);
+        }
+
+        var (restored, _, error) = await Service().RestoreFromOneDriveAsync();
+
+        Assert.Null(error);
+        Assert.Equal(1, restored!.Photos);
+        Assert.Equal(["Old"], Names());
+        Assert.Equal(Jpeg, (await new PersonService(factory).GetPhotoAsync(1))?.Data);
+    }
+
+    [Fact]
+    public async Task Refuses_a_backup_whose_photo_is_missing()
+    {
+        Directory.CreateDirectory(oneDrive);
+        Assert.Null(await new PersonService(factory).SetPhotoAsync(1, Jpeg));
+        var copy = Path.Combine(directory, "copy.abdb");
+        using (var db = factory.CreateDbContext())
+        {
+            DatabaseMigrator.CopyTo(db, copy);
+        }
+
+        WriteZip("ahnenbaum.abdb", await File.ReadAllBytesAsync(copy));
+
+        Assert.Equal((null, "The backup is damaged or not from Ahnenbaum."), await Service().InspectOneDriveAsync());
     }
 
     private void WriteZip(string name, byte[] data)

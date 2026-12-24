@@ -52,8 +52,11 @@ Shows all ancestors of a person (see README.md).
   only a new person is shown on their own page.
 - "+ New person…" in the Father/Mother dropdowns (`Components/ParentsInput.razor`) and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
-- Photos: one JPEG per person as a blob in the `Photos` table (`PersonPhoto`, key `PersonId`, deleted with the person),
-  kept apart so that loading people never loads images. Uploaded in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save, max 5 MB,
+- Photos: one JPEG per person as a file in the folder `images` next to the database, named `<personId>-<UpdatedAt ticks>.jpg` (`Data/PhotoFiles.cs`);
+  the `Photos` table (`PersonPhoto`, key `PersonId`, deleted with the person) only holds `UpdatedAt`, which names the file. Files are never changed: a new photo gets a new file,
+  and the old one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
+  that neither the database nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
+  Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files. Uploaded in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save, max 5 MB,
   checked by the JPEG signature), served by `GET /photos/{personId}?v=<ticks>` and shown on the person page
   and as a miniature on the family view cards, which grows on hover (`PersonService.GetPhotoDatesAsync`).
   When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo and its `UpdatedAt` (`Services/PhotoDateCache.cs`), and shown when hovering over the picture,
@@ -91,11 +94,11 @@ Shows all ancestors of a person (see README.md).
   Bump `JsonTree.CurrentVersion` when the format changes.
 - Exports, imports, backup and restore are in the "Import / Export" menu of the title bar (`Components/ImportExportMenu.razor`, a `<details class="menu">` closed by `wwwroot/menus.js`).
   It offers exports and the backup only when there are people, so that an empty backup never replaces a good one.
-- "Back up database" in that menu (`Services/BackupService.cs`) writes the database zipped as `ahnenbaum.zip` to the OneDrive folder, replacing the last one.
+- "Back up database" in that menu (`Services/BackupService.cs`) writes the database with its photo files (`images/…`, uncompressed) zipped as `ahnenbaum.zip` to the OneDrive folder, replacing the last one.
   Only without such a folder, or when that fails, it is downloaded instead (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
-- "Restore from OneDrive" (page `/restore`) checks that zip (integrity, known migrations) and brings it up to the current schema in a temporary folder,
-  then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.
+- "Restore from OneDrive" (page `/restore`) checks that zip (integrity, known migrations, a file for every photo) and brings it up to the current schema in a temporary folder
+  (older zips with the photos inside the database get them written out there), copies the photo files that are new into `images`, then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.
 - The family view zooms (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the level is a CSS variable on `<html>`
   (`--zoom-family`), so re-rendering never resets it. The tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
 - In the family view hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`).

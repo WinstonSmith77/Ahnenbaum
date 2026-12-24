@@ -30,15 +30,14 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
     public static IReadOnlyList<string> TextKeys { get; } =
         [AddPerson, EditPerson, DeletePerson, AddMarriage, EditMarriage, RemoveMarriage, AddGroup, EditGroup, DeleteGroup, Outdated];
 
-    /// <summary>How many changes are kept. Photos make up nearly all of their size.</summary>
+    /// <summary>How many changes are kept.</summary>
     public const int MaxChanges = 50;
 
-    private const string PhotosTable = "Photos";
-
     // In the order in which rows can be written: names before people, people before what belongs to them.
+    // A photo row only names its file, which stays until the next start (see PhotoFiles), so undo can point back to it.
     private static readonly (string Name, string Key)[] Tables =
         [("LastNames", "Id"), ("People", "Id"), ("Groups", "Id"), ("GroupMembers", "Id"), ("Nicknames", "Id"),
-         ("Marriages", "Id"), (PhotosTable, "PersonId")];
+         ("Marriages", "Id"), ("Photos", "PersonId")];
 
     /// <summary>A row before and after a change; null where it did not exist.</summary>
     private sealed record RowChange(string Table, long Key, Row? Before, Row? After);
@@ -68,24 +67,22 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
 
     /// <summary>
     /// Runs <paramref name="action"/> and remembers what it wrote as one change, even if it stopped halfway.
-    /// Only the photo of <paramref name="photoOf"/> may be replaced or removed: loading all of them each time would be slow.
     /// <paramref name="text"/> is one of the texts above, and <paramref name="name"/> gives the name for it, called after the action.
     /// </summary>
-    public async Task RecordAsync(string text, Func<Task<string>> name, int? photoOf, Func<Task> action)
+    public async Task RecordAsync(string text, Func<Task<string>> name, Func<Task> action)
     {
         await gate.WaitAsync();
         try
         {
             await using var db = await dbFactory.CreateDbContextAsync();
             var before = await ReadAllAsync(db);
-            var photo = photoOf is int id ? await ReadRowAsync(db, PhotosTable, id) : null;
             try
             {
                 await action();
             }
             finally
             {
-                await RememberAsync(db, before, photoOf, photo, text, name);
+                await RememberAsync(db, before, text, name);
             }
         }
         finally
@@ -131,7 +128,7 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
         NextRedo = redo.LastOrDefault()?.Info;
     }
 
-    private async Task RememberAsync(FamilyTreeDbContext db, Dictionary<(string, long), Row> before, int? photoOf, Row? photo, string text, Func<Task<string>> name)
+    private async Task RememberAsync(FamilyTreeDbContext db, Dictionary<(string, long), Row> before, string text, Func<Task<string>> name)
     {
         var after = await ReadAllAsync(db);
         var rows = new List<RowChange>();
@@ -142,18 +139,6 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
             if (old is null ? now is null : old.SameAs(now))
             {
                 continue;
-            }
-
-            if (table == PhotosTable)
-            {
-                if (old is not null && key != photoOf)
-                {
-                    throw new InvalidOperationException("The photo of another person was changed, which cannot be undone.");
-                }
-
-                // So far only its date is known.
-                old = old is null ? null : photo;
-                now = now is null ? null : await ReadRowAsync(db, table, key);
             }
 
             rows.Add(new RowChange(table, key, old, now));
@@ -247,14 +232,13 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
         return true;
     }
 
-    /// <summary>All rows by table and key; of the photos only the date, not the image.</summary>
+    /// <summary>All rows by table and key.</summary>
     private static async Task<Dictionary<(string, long), Row>> ReadAllAsync(FamilyTreeDbContext db)
     {
         var result = new Dictionary<(string, long), Row>();
         foreach (var (table, key) in Tables)
         {
-            var columns = table == PhotosTable ? "\"PersonId\", \"UpdatedAt\"" : "*";
-            foreach (var row in await QueryAsync(db, $"SELECT {columns} FROM \"{table}\""))
+            foreach (var row in await QueryAsync(db, $"SELECT * FROM \"{table}\""))
             {
                 result[(table, (long)row.Values[Array.IndexOf(row.Columns, key)])] = row;
             }

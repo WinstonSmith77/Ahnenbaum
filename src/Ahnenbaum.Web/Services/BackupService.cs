@@ -20,25 +20,44 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     /// <summary>The environment variables in which OneDrive on Windows keeps its folder.</summary>
     private static readonly string[] OneDriveVariables = ["OneDriveConsumer", "OneDrive", "OneDriveCommercial"];
 
-    /// <summary>A zip file with a complete copy of the database, made safely while the app is running.</summary>
+    /// <summary>
+    /// A zip file with a complete copy of the database, made safely while the app is running,
+    /// and the photos it uses in the folder "images" (see <see cref="PhotoFiles"/>).
+    /// </summary>
     public async Task<byte[]> CreateZipAsync()
     {
         var folder = Directory.CreateTempSubdirectory("ahnenbaum-");
         try
         {
             var copy = Path.Combine(folder.FullName, DatabaseFile.Name);
+            string? photos;
             await using (var db = await factory.CreateDbContextAsync())
             {
                 if (!DatabaseMigrator.CopyTo(db, copy))
                 {
                     throw new InvalidOperationException("The database is not stored in a file.");
                 }
+
+                photos = PhotoFiles.FolderOf(db);
             }
 
             using var zip = new MemoryStream();
             await using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
             {
                 await archive.CreateEntryFromFileAsync(copy, DatabaseFile.Name, CompressionLevel.Optimal);
+                foreach (var name in PhotoFileNames(copy))
+                {
+                    var file = Path.Combine(photos!, name);
+                    if (File.Exists(file))
+                    {
+                        // JPEGs are compressed already.
+                        await archive.CreateEntryFromFileAsync(file, $"{PhotoFiles.FolderName}/{name}", CompressionLevel.NoCompression);
+                    }
+                    else
+                    {
+                        logger.LogWarning("The photo file {Name} is missing and is not in the backup.", name);
+                    }
+                }
             }
 
             return zip.ToArray();
@@ -91,6 +110,8 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         {
             previous = DatabaseMigrator.BackUp(live, $"Restore-{DateTime.Now:yyyy-MM-dd-HHmmss}")
                 ?? throw new InvalidOperationException("The database is not stored in a file.");
+            // The photos first; the ones of now stay, as the copy just made still points to them.
+            CopyPhotos(PhotoFiles.FolderOf(backup)!, PhotoFiles.FolderOf(live)!);
             DatabaseMigrator.CopyInto(backup, live);
         });
         return (restored, error is null ? Path.GetFileName(previous) : null, error);
@@ -127,6 +148,16 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                     }
 
                     await entry.ExtractToFileAsync(copy);
+
+                    // Only files named like photos, so that no entry can write outside the folder.
+                    var photos = Path.Combine(folder.FullName, PhotoFiles.FolderName);
+                    Directory.CreateDirectory(photos);
+                    foreach (var photo in archive.Entries.Where(e =>
+                        e.FullName.StartsWith(PhotoFiles.FolderName + "/", StringComparison.Ordinal) && PhotoFiles.IsPhotoFileName(e.Name)
+                        && e.FullName.Length == PhotoFiles.FolderName.Length + 1 + e.Name.Length))
+                    {
+                        await photo.ExtractToFileAsync(Path.Combine(photos, photo.Name));
+                    }
                 }
 
                 var check = await backup.Database.SqlQueryRaw<string>("SELECT integrity_check AS Value FROM pragma_integrity_check").ToListAsync();
@@ -141,7 +172,12 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                     return (null, "The backup was made by a newer version of Ahnenbaum. Please update the app first.");
                 }
 
+                // Backups from before the photos became files have them in the database: the migration writes them out.
                 DatabaseMigrator.Migrate(backup);
+                if (PhotoFileNames(copy).Any(name => !File.Exists(Path.Combine(folder.FullName, PhotoFiles.FolderName, name))))
+                {
+                    return (null, "The backup is damaged or not from Ahnenbaum.");
+                }
                 info = new BackupInfo(path, File.GetLastWriteTime(path),
                     await backup.People.CountAsync(), await backup.Marriages.CountAsync(), await backup.Photos.CountAsync());
             }
@@ -163,6 +199,38 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         finally
         {
             folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>The names of the photo files the database file at <paramref name="databasePath"/> points to.</summary>
+    private static List<string> PhotoFileNames(string databasePath)
+    {
+        using var connection = new SqliteConnection($"Data Source={databasePath};Mode=ReadOnly;Pooling=False");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT PersonId, UpdatedAt FROM Photos";
+        using var reader = command.ExecuteReader();
+        var names = new List<string>();
+        while (reader.Read())
+        {
+            names.Add(PhotoFiles.FileName(reader.GetInt32(0), reader.GetDateTime(1)));
+        }
+
+        return names;
+    }
+
+    /// <summary>Copies the photo files that are not in <paramref name="to"/> yet; a file with the same name is the same picture.</summary>
+    private static void CopyPhotos(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var file in Directory.EnumerateFiles(from).Where(f => PhotoFiles.IsPhotoFileName(Path.GetFileName(f))))
+        {
+            var target = Path.Combine(to, Path.GetFileName(file));
+            if (!File.Exists(target))
+            {
+                File.Copy(file, target + ".tmp", overwrite: true);
+                File.Move(target + ".tmp", target);
+            }
         }
     }
 

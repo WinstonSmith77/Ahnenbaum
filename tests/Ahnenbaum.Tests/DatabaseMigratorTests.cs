@@ -8,14 +8,15 @@ namespace Ahnenbaum.Tests;
 
 public sealed class DatabaseMigratorTests : IDisposable
 {
-    private readonly string path = Path.Combine(Path.GetTempPath(), $"ahnenbaum-migrate-{Guid.NewGuid()}.abdb");
+    // In a folder of its own, as the photo files go next to the database.
+    private readonly string path = Path.Combine(Directory.CreateTempSubdirectory("ahnenbaum-migrate-").FullName, "test.abdb");
 
     private string ConnectionString => $"Data Source={path};Pooling=False";
 
     private FamilyTreeDbContext Context() =>
         new(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite(ConnectionString).Options);
 
-    public void Dispose() => File.Delete(path);
+    public void Dispose() => Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
 
     private void Sql(string sql)
     {
@@ -222,6 +223,71 @@ public sealed class DatabaseMigratorTests : IDisposable
         {
             File.Delete(Path.ChangeExtension(path, null) + ".before-AddFirstNames.abdb");
         }
+    }
+
+    [Fact]
+    public void Writes_the_photos_of_an_older_database_to_files_before_dropping_them()
+    {
+        using (var db = Context())
+        {
+            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddGroups", StringComparison.Ordinal)));
+        }
+
+        Sql("""
+            INSERT INTO People (Id, FirstNames, Sex) VALUES (1, '["John"]', 1), (2, '["Mary"]', 2);
+            INSERT INTO Photos (PersonId, Data, UpdatedAt) VALUES (1, X'FFD8FFE00102', '2026-12-20 10:30:00.1234567'), (2, X'FFD8FFE00304', '2026-12-21 08:00:00');
+            """);
+
+        Migrate();
+
+        var folder = Path.Combine(Path.GetDirectoryName(path)!, PhotoFiles.FolderName);
+        using var after = Context();
+        var photos = after.Photos.OrderBy(p => p.PersonId).ToList();
+        Assert.Equal(2, photos.Count);
+        Assert.Equal([0xFF, 0xD8, 0xFF, 0xE0, 1, 2], File.ReadAllBytes(PhotoFiles.PathOf(folder, 1, photos[0].UpdatedAt)));
+        Assert.Equal([0xFF, 0xD8, 0xFF, 0xE0, 3, 4], File.ReadAllBytes(PhotoFiles.PathOf(folder, 2, photos[1].UpdatedAt)));
+        Assert.Equal(new DateTime(2026, 12, 20, 10, 30, 0).AddTicks(1234567), photos[0].UpdatedAt);
+        Assert.True(File.Exists(Path.ChangeExtension(path, null) + ".before-MovePhotosToFiles.abdb"));
+        Assert.Equal(0, after.Database.SqlQueryRaw<int>("SELECT freelist_count AS Value FROM pragma_freelist_count").Single());
+    }
+
+    [Fact]
+    public void Deletes_only_photo_files_that_no_database_in_the_folder_uses()
+    {
+        Migrate();
+        Sql("""
+            INSERT INTO People (Id, FirstNames, Sex) VALUES (1, '["John"]', 1), (2, '["Mary"]', 2);
+            INSERT INTO Photos (PersonId, UpdatedAt) VALUES (1, '2026-12-20 10:30:00');
+            """);
+        var folder = Path.Combine(Path.GetDirectoryName(path)!, PhotoFiles.FolderName);
+        var used = new DateTime(2026, 12, 20, 10, 30, 0);
+        var older = new DateTime(2026, 12, 19, 9, 0, 0);
+        PhotoFiles.Write(folder, 1, used, [0xFF, 0xD8, 0xFF]);
+        PhotoFiles.Write(folder, 1, older, [0xFF, 0xD8, 0xFF]);
+        PhotoFiles.Write(folder, 2, older, [0xFF, 0xD8, 0xFF]);
+        File.WriteAllText(Path.Combine(folder, "notes.txt"), "not a photo");
+
+        // A safety copy still points to Mary's older photo.
+        using (var db = Context())
+        {
+            DatabaseMigrator.BackUp(db, "Import-test");
+        }
+
+        Sql("DELETE FROM Photos; INSERT INTO Photos (PersonId, UpdatedAt) VALUES (1, '2026-12-20 10:30:00');");
+        var copy = new SqliteConnectionStringBuilder { DataSource = Path.ChangeExtension(path, null) + ".before-Import-test.abdb", Pooling = false };
+        using (var connection = new SqliteConnection(copy.ToString()))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO Photos (PersonId, UpdatedAt) VALUES (2, '2026-12-19 09:00:00')";
+            command.ExecuteNonQuery();
+        }
+
+        Assert.Equal(1, PhotoFiles.DeleteUnused(path));
+        Assert.True(File.Exists(PhotoFiles.PathOf(folder, 1, used)));
+        Assert.False(File.Exists(PhotoFiles.PathOf(folder, 1, older)));
+        Assert.True(File.Exists(PhotoFiles.PathOf(folder, 2, older)));
+        Assert.True(File.Exists(Path.Combine(folder, "notes.txt")));
     }
 
     [Fact]

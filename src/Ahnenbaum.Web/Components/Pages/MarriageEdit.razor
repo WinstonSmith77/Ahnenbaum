@@ -169,7 +169,7 @@ else
             marriage.Person1Id = spouseId;
         }
 
-        await History.RecordAsync(Id is null ? ChangeHistory.AddMarriage : ChangeHistory.EditMarriage, CoupleAsync, photoOf: null,
+        await History.RecordAsync(Id is null ? ChangeHistory.AddMarriage : ChangeHistory.EditMarriage, CoupleAsync,
             async () => error = await People.SaveMarriageAsync(marriage));
         if (error is null)
         {
@@ -179,7 +179,7 @@ else
 
     private async Task DeleteAsync()
     {
-        await History.RecordAsync(ChangeHistory.RemoveMarriage, CoupleAsync, photoOf: null,
+        await History.RecordAsync(ChangeHistory.RemoveMarriage, CoupleAsync,
             () => People.DeleteMarriageAsync(Id!.Value));
         Leave(BackUrl);
     }

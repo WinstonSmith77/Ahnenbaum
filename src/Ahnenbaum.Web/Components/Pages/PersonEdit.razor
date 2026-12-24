@@ -255,7 +255,6 @@ else
         string? next = null;
         await History.RecordAsync(Id is null ? ChangeHistory.AddPerson : ChangeHistory.EditPerson,
             async () => (await People.FindAsync(person!.Id))?.FullName ?? person.FullName,
-            photoOf: person!.Id,
             async () => next = await SaveAllAsync());
         if (next is not null)
         {
@@ -369,7 +368,7 @@ else
     {
         // The name as saved, not as changed in the form.
         var name = (await People.FindAsync(Id!.Value))?.FullName ?? "";
-        await History.RecordAsync(ChangeHistory.DeletePerson, () => Task.FromResult(name), photoOf: Id,
+        await History.RecordAsync(ChangeHistory.DeletePerson, () => Task.FromResult(name),
             () => People.DeleteAsync(Id!.Value));
         Leave(LastView.AfterDeleting(Id!.Value));
     }

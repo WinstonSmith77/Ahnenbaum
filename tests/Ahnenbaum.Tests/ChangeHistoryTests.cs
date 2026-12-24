@@ -8,7 +8,8 @@ public sealed class ChangeHistoryTests : IDisposable
 {
     private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
 
-    private readonly string path = Path.Combine(Path.GetTempPath(), $"ahnenbaum-undo-{Guid.NewGuid()}.abdb");
+    // In a folder of its own, as the photo files go next to the database.
+    private readonly string path = Path.Combine(Directory.CreateTempSubdirectory("ahnenbaum-undo-").FullName, "test.abdb");
     private readonly PersonService people;
     private readonly JsonDumpService dumps;
     private readonly ChangeHistory history;
@@ -29,11 +30,11 @@ public sealed class ChangeHistoryTests : IDisposable
     public void Dispose()
     {
         history.Dispose();
-        File.Delete(path);
+        Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
     }
 
-    private Task Record(Func<Task> action, int? photoOf = null, string name = "John") =>
-        history.RecordAsync(ChangeHistory.EditPerson, () => Task.FromResult(name), photoOf, action);
+    private Task Record(Func<Task> action, string name = "John") =>
+        history.RecordAsync(ChangeHistory.EditPerson, () => Task.FromResult(name), action);
 
     private async Task<Person> Add(string firstName, Sex sex = Sex.Unknown, int? father = null, int? mother = null)
     {
@@ -53,10 +54,10 @@ public sealed class ChangeHistoryTests : IDisposable
     }
 
     /// <summary>Undoing must give the state of before, and redoing the one of after.</summary>
-    private async Task CheckBothWays(Func<Task> action, int? photoOf = null)
+    private async Task CheckBothWays(Func<Task> action)
     {
         var before = await State();
-        await Record(action, photoOf);
+        await Record(action);
         var after = await State();
         Assert.NotEqual(before, after);
 
@@ -89,7 +90,7 @@ public sealed class ChangeHistoryTests : IDisposable
         await people.SetPhotoAsync(john.Id, Jpeg);
         await people.SetPhotoAsync(jane.Id, Jpeg);
 
-        await CheckBothWays(() => people.DeleteAsync(john.Id), john.Id);
+        await CheckBothWays(() => people.DeleteAsync(john.Id));
 
         Assert.Equal(Jpeg, (await people.GetPhotoAsync(john.Id))?.Data);
         Assert.Equal(Jpeg, (await people.GetPhotoAsync(jane.Id))?.Data);
@@ -112,7 +113,7 @@ public sealed class ChangeHistoryTests : IDisposable
             await people.SetPhotoAsync(john.Id, Jpeg);
             await people.SetChildrenAsync(john.Id, Sex.Male, [jim.Id]);
             await people.SetSpousesAsync(john.Id, [jane.Id]);
-        }, john.Id);
+        });
         Assert.Null(history.NextUndo);
     }
 
@@ -121,8 +122,8 @@ public sealed class ChangeHistoryTests : IDisposable
     {
         var john = await Add("John");
         await people.SetPhotoAsync(john.Id, Jpeg);
-        await CheckBothWays(() => people.SetPhotoAsync(john.Id, [.. Jpeg, 9]), john.Id);
-        await CheckBothWays(() => people.SetPhotoAsync(john.Id, null), john.Id);
+        await CheckBothWays(() => people.SetPhotoAsync(john.Id, [.. Jpeg, 9]));
+        await CheckBothWays(() => people.SetPhotoAsync(john.Id, null));
     }
 
     [Fact]

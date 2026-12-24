@@ -1,8 +1,8 @@
 namespace Ahnenbaum.Web.Data;
 
 /// <summary>
-/// The photo of a person, a JPEG stored as a blob. It has a table of its own,
-/// so that loading people never loads the image data.
+/// The photo of a person. The JPEG itself is a file in the folder "images" next to the database,
+/// named after the person and <see cref="UpdatedAt"/> (see <see cref="PhotoFiles"/>).
 /// </summary>
 public class PersonPhoto
 {
@@ -10,8 +10,6 @@ public class PersonPhoto
     public int PersonId { get; set; }
     public Person? Person { get; set; }
 
-    public byte[] Data { get; set; } = [];
-
-    /// <summary>When the photo was set, also used to tell browsers that an old copy is out of date.</summary>
+    /// <summary>When the photo was set: part of its file name, and tells browsers that an old copy is out of date.</summary>
     public DateTime UpdatedAt { get; set; }
 }

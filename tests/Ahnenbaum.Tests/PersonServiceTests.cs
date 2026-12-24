@@ -6,7 +6,8 @@ namespace Ahnenbaum.Tests;
 
 public sealed class PersonServiceTests : IDisposable
 {
-    private readonly string path = Path.Combine(Path.GetTempPath(), $"ahnenbaum-test-{Guid.NewGuid()}.abdb");
+    // In a folder of its own, as the photo files go next to the database.
+    private readonly string path = Path.Combine(Directory.CreateTempSubdirectory("ahnenbaum-test-").FullName, "test.abdb");
     private readonly PersonService service;
 
     public PersonServiceTests()
@@ -21,7 +22,7 @@ public sealed class PersonServiceTests : IDisposable
         service = new PersonService(factory);
     }
 
-    public void Dispose() => File.Delete(path);
+    public void Dispose() => Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
 
     private async Task<Person> Add(string firstName, int? father = null, int? mother = null)
     {

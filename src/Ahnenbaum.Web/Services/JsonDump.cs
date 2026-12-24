@@ -45,6 +45,17 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task<JsonDump> CreateAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
+        var folder = PhotoFiles.FolderOf(db);
+        var photos = new List<DumpPhoto>();
+        foreach (var p in await db.Photos.OrderBy(p => p.PersonId).ToListAsync())
+        {
+            // SQLite returns the times without a kind; they are stored as UTC. A missing file leaves the person without a photo.
+            if (folder is not null && await PhotoFiles.ReadAsync(folder, p.PersonId, p.UpdatedAt) is { } data)
+            {
+                photos.Add(new DumpPhoto(p.PersonId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), data));
+            }
+        }
+
         return new JsonDump
         {
             ExportedAt = DateTime.UtcNow,
@@ -55,9 +66,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
                 p.FatherId, p.MotherId)).ToListAsync(),
             Marriages = await db.Marriages.OrderBy(m => m.Id).Select(m => new DumpMarriage(
                 m.Id, m.Person1Id, m.Person2Id, m.Date, m.Place, m.Divorced, m.DivorceDate)).ToListAsync(),
-            // SQLite returns the times without a kind; they are stored as UTC.
-            Photos = (await db.Photos.OrderBy(p => p.PersonId).ToListAsync())
-                .Select(p => new DumpPhoto(p.PersonId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), p.Data)).ToList(),
+            Photos = photos,
             Groups = await db.Groups.OrderBy(g => g.Id).Select(g => new DumpGroup(g.Id, g.Name)).ToListAsync(),
             GroupMembers = await db.GroupMembers.OrderBy(m => m.Id).Select(m => new DumpGroupMember(m.GroupId, m.PersonId)).ToListAsync(),
             Nicknames = await db.Nicknames.OrderBy(n => n.Id).Select(n => new DumpNickname(n.GroupId, n.PersonId, n.Name)).ToListAsync(),
@@ -93,6 +102,22 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 
         await using var db = await dbFactory.CreateDbContextAsync();
         var backup = DatabaseMigrator.BackUp(db, $"Import-{DateTime.Now:yyyy-MM-dd-HHmmss}");
+
+        // The photo files first: should the import fail later, they are only unused files, deleted at the next start.
+        var photos = dump.Photos.Select(p => new PersonPhoto
+        {
+            PersonId = p.PersonId,
+            UpdatedAt = p.UpdatedAt.Kind == DateTimeKind.Unspecified ? p.UpdatedAt : p.UpdatedAt.ToUniversalTime(),
+        }).ToList();
+        if (photos.Count > 0)
+        {
+            var folder = PhotoFiles.FolderOf(db) ?? throw new InvalidOperationException("Photos need a database stored in a file.");
+            foreach (var (photo, source) in photos.Zip(dump.Photos))
+            {
+                await PhotoFiles.WriteAsync(folder, photo.PersonId, photo.UpdatedAt, source.Data);
+            }
+        }
+
         await using var transaction = await db.Database.BeginTransactionAsync();
 
         await db.Nicknames.ExecuteDeleteAsync();
@@ -128,11 +153,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             Id = m.Id, Person1Id = m.Person1Id, Person2Id = m.Person2Id,
             Date = m.Date, Place = m.Place, Divorced = m.Divorced, DivorceDate = m.DivorceDate,
         }));
-        db.Photos.AddRange(dump.Photos.Select(p => new PersonPhoto
-        {
-            PersonId = p.PersonId, Data = p.Data,
-            UpdatedAt = p.UpdatedAt.Kind == DateTimeKind.Unspecified ? p.UpdatedAt : p.UpdatedAt.ToUniversalTime(),
-        }));
+        db.Photos.AddRange(photos);
         db.Groups.AddRange(dump.Groups.Select(g => new PersonGroup { Id = g.Id, Name = g.Name.Trim() }));
         db.GroupMembers.AddRange(dump.GroupMembers.Select(m => new GroupMember { GroupId = m.GroupId, PersonId = m.PersonId }));
         db.Nicknames.AddRange(dump.Nicknames.Select(n => new Nickname { GroupId = n.GroupId, PersonId = n.PersonId, Name = n.Name.Trim() }));

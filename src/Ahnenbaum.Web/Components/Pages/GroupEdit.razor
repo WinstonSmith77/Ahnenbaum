@@ -117,7 +117,7 @@ else
             return;
         }
 
-        await History.RecordAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()), photoOf: null,
+        await History.RecordAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()),
             async () => error = await Groups.SaveAsync(group!, members.Select(p => p.Id).ToList()));
         if (error is null)
         {
@@ -127,7 +127,7 @@ else
 
     private async Task DeleteAsync()
     {
-        await History.RecordAsync(ChangeHistory.DeleteGroup, () => Task.FromResult(storedName), photoOf: null,
+        await History.RecordAsync(ChangeHistory.DeleteGroup, () => Task.FromResult(storedName),
             () => Groups.DeleteAsync(Id!.Value));
         Leave();
     }

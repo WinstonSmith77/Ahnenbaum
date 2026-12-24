@@ -37,6 +37,13 @@ using (var scope = app.Services.CreateScope())
     {
         app.Logger.LogInformation("Converted {Count} dates to the stored date format.", converted);
     }
+
+    // Photos replaced or deleted in the last session, kept until now for undo.
+    var unused = PhotoFiles.DeleteUnused(dbPath);
+    if (unused > 0)
+    {
+        app.Logger.LogInformation("Deleted {Count} photo files that are no longer used.", unused);
+    }
 }
 
 if (!app.Environment.IsDevelopment())

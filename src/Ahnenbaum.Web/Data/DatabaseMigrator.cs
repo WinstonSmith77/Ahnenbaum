@@ -13,8 +13,57 @@ public static class DatabaseMigrator
     {
         AdoptDatabaseWithoutHistory(db);
         BackUpBeforeMigrating(db);
+        var photosMoved = WritePhotosToFiles(db);
         db.Database.Migrate();
+        if (photosMoved)
+        {
+            // SQLite keeps the space of the dropped photos until the file is rebuilt.
+            db.Database.ExecuteSqlRaw("VACUUM");
+        }
+
         return NormalizeDates(db);
+    }
+
+    /// <summary>
+    /// Up to 0.0.84 the photos were blobs in the table Photos. Before the migration MovePhotosToFiles drops that column,
+    /// each photo is written to its file in the folder next to the database (see <see cref="PhotoFiles"/>).
+    /// Returns whether the database had them.
+    /// </summary>
+    private static bool WritePhotosToFiles(FamilyTreeDbContext db)
+    {
+        if (!db.Database.GetPendingMigrations().Any(m => m.EndsWith("_MovePhotosToFiles", StringComparison.Ordinal))
+            || PhotoFiles.FolderOf(db) is not { } folder)
+        {
+            return false;
+        }
+
+        var connection = db.Database.GetDbConnection();
+        connection.Open();
+        try
+        {
+            using (var check = connection.CreateCommand())
+            {
+                check.CommandText = "SELECT COUNT(*) FROM pragma_table_info('Photos') WHERE name = 'Data'";
+                if (check.ExecuteScalar() is not (long and > 0))
+                {
+                    return false;
+                }
+            }
+
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT PersonId, UpdatedAt, Data FROM Photos";
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                PhotoFiles.Write(folder, reader.GetInt32(0), reader.GetDateTime(1), (byte[])reader.GetValue(2));
+            }
+
+            return true;
+        }
+        finally
+        {
+            connection.Close();
+        }
     }
 
     /// <summary>

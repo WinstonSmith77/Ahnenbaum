@@ -6,6 +6,9 @@ namespace Ahnenbaum.Web.Services;
 /// <summary>A date that could not be read; <see cref="Field"/> is the UI text naming it.</summary>
 public record UnclearDate(string Who, string Field, string Value, string EditUrl);
 
+/// <summary>A photo as a JPEG, with when it was set.</summary>
+public record PhotoContent(byte[] Data, DateTime UpdatedAt);
+
 /// <summary>A spouse of a person, together with the marriage that links them.</summary>
 public record Spouse(Marriage Marriage, Person Person);
 
@@ -134,10 +137,14 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
     public static bool IsJpeg(ReadOnlySpan<byte> data) =>
         data.Length > 3 && data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF;
 
-    public async Task<PersonPhoto?> GetPhotoAsync(int personId)
+    /// <summary>The person's photo with when it was set, or null without a photo (or if its file is missing).</summary>
+    public async Task<PhotoContent?> GetPhotoAsync(int personId)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.PersonId == personId);
+        var photo = await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.PersonId == personId);
+        return photo is not null && PhotoFiles.FolderOf(db) is { } folder && await PhotoFiles.ReadAsync(folder, personId, photo.UpdatedAt) is { } data
+            ? new PhotoContent(data, photo.UpdatedAt)
+            : null;
     }
 
     /// <summary>When the person's photo was set, or null without a photo. Does not load the image.</summary>
@@ -166,21 +173,19 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
             .Select(p => new { p.PersonId, p.UpdatedAt })
             .ToListAsync();
         var dates = new Dictionary<int, DateOnly>();
+        var folder = PhotoFiles.FolderOf(db);
         foreach (var photo in photos)
         {
             if (!photoDates.TryGet(photo.PersonId, photo.UpdatedAt, out var date))
             {
-                var head = await db.Database.SqlQuery<PhotoHead>(
-                    $"SELECT PersonId, UpdatedAt, substr(Data, 1, {JpegDate.HeadBytes}) AS Head FROM Photos WHERE PersonId = {photo.PersonId}")
-                    .FirstOrDefaultAsync();
-                if (head is null)
+                if (folder is null || await PhotoFiles.ReadHeadAsync(folder, photo.PersonId, photo.UpdatedAt, JpegDate.HeadBytes) is not { } head)
                 {
-                    // Removed meanwhile.
+                    // The file is missing.
                     continue;
                 }
 
-                date = JpegDate.Read(head.Head);
-                photoDates.Set(head.PersonId, head.UpdatedAt, date);
+                date = JpegDate.Read(head);
+                photoDates.Set(photo.PersonId, photo.UpdatedAt, date);
             }
 
             if (date is DateOnly taken)
@@ -191,10 +196,6 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
 
         return dates;
     }
-
-#pragma warning disable CA1812 // Created by EF Core for the rows of the query.
-    private sealed record PhotoHead(int PersonId, DateTime UpdatedAt, byte[] Head);
-#pragma warning restore CA1812
 
     /// <summary>Sets the person's photo, or removes it when <paramref name="jpeg"/> is null. Returns an error message, or null.</summary>
     public async Task<string?> SetPhotoAsync(int personId, byte[]? jpeg)
@@ -221,14 +222,21 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
             return "This person does not exist.";
         }
 
+        if (PhotoFiles.FolderOf(db) is not { } folder)
+        {
+            throw new InvalidOperationException("Photos need a database stored in a file.");
+        }
+
+        // A new file each time; the old one stays for undo until the next start (see PhotoFiles).
+        var updatedAt = DateTime.UtcNow;
+        await PhotoFiles.WriteAsync(folder, personId, updatedAt, jpeg);
         var photo = await db.Photos.FirstOrDefaultAsync(p => p.PersonId == personId);
         if (photo is null)
         {
             db.Photos.Add(photo = new PersonPhoto { PersonId = personId });
         }
 
-        photo.Data = jpeg;
-        photo.UpdatedAt = DateTime.UtcNow;
+        photo.UpdatedAt = updatedAt;
         await db.SaveChangesAsync();
         return null;
     }

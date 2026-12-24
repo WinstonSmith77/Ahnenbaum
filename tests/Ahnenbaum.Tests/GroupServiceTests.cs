@@ -180,7 +180,7 @@ public sealed class GroupServiceTests : IDisposable
     public async Task Undo_takes_back_a_new_group()
     {
         var anna = await Add(db.People, "Anna");
-        await db.History.RecordAsync(ChangeHistory.AddGroup, () => Task.FromResult("Kids"), null,
+        await db.History.RecordAsync(ChangeHistory.AddGroup, () => Task.FromResult("Kids"),
             () => db.Groups.SaveAsync(new PersonGroup { Name = "Kids" }, [anna.Id]));
 
         Assert.Null(await db.History.UndoAsync());
