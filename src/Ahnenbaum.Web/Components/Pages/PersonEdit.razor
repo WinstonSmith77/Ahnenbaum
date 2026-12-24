@@ -77,47 +77,8 @@ else
 
         @if (child is null)
         {
-            <fieldset>
-                <legend>@L["Parents"]</legend>
-                <div class="two-columns">
-                    <div>
-                        <label>@L["Father"]
-                            <select @key="parentVersion" value="@person.FatherId" @onchange="e => ParentChosen(e, father: true)">
-                                <option value="">@L["– unknown –"]</option>
-                                <option value="new">@L["+ New person…"]</option>
-                                @foreach (var p in ParentOptions(father: true))
-                                {
-                                    <option value="@p.Id">@Display(p)</option>
-                                }
-                            </select>
-                        </label>
-                        @if (newParent == "father")
-                        {
-                            <NewPersonForm Title="@L["New father"]" LastNames="lastNames" FixedSex="Sex.Male"
-                                           DefaultLastNameId="person.LastNameId"
-                                           OnAdd="d => ParentAdded(d, father: true)" OnCancel="CancelNewParent" />
-                        }
-                    </div>
-                    <div>
-                        <label>@L["Mother"]
-                            <select @key="parentVersion" value="@person.MotherId" @onchange="e => ParentChosen(e, father: false)">
-                                <option value="">@L["– unknown –"]</option>
-                                <option value="new">@L["+ New person…"]</option>
-                                @foreach (var p in ParentOptions(father: false))
-                                {
-                                    <option value="@p.Id">@Display(p)</option>
-                                }
-                            </select>
-                        </label>
-                        @if (newParent == "mother")
-                        {
-                            <NewPersonForm Title="@L["New mother"]" LastNames="lastNames" FixedSex="Sex.Female"
-                                           OnAdd="d => ParentAdded(d, father: false)" OnCancel="CancelNewParent" />
-                        }
-                    </div>
-                </div>
-                <p class="muted">@L["Choose “+ New person…” to add someone not recorded yet."]</p>
-            </fieldset>
+            <ParentsInput Person="person" Candidates="possibleParents" LastNames="lastNames"
+                          CreateDraft="CreateDraft" FindDraft="FindDraft" Changed="StateHasChanged" />
         }
 
         @if (child is null && spouseOf is null)
@@ -142,26 +103,7 @@ else
             </div>
         }
 
-        <fieldset>
-            <legend>@L["Nicknames"]</legend>
-            @if (groups.Count == 0)
-            {
-                <p class="muted">@L["Nicknames such as “Grandpa” belong to a group of people who use them."] <a href="groups/new">@L["Create a group"]</a></p>
-            }
-            else
-            {
-                <div class="two-columns">
-                    @foreach (var g in groups)
-                    {
-                        <label>@L["Called by {0}", g.Group.Name]
-                            <input type="text" maxlength="@Nickname.MaxLength" value="@nicknames.GetValueOrDefault(g.Group.Id)"
-                                   @onchange="e => nicknames[g.Group.Id] = e.Value?.ToString()" />
-                        </label>
-                    }
-                </div>
-                <p class="muted">@L["What the members of each group call this person; leave it empty if they have no nickname for them."]</p>
-            }
-        </fieldset>
+        <NicknamesInput Groups="groups" Nicknames="nicknames" Changed="StateHasChanged" />
 
         <fieldset>
             <legend>@L["Notes"]</legend>
@@ -432,24 +374,14 @@ else
         Leave(LastView.AfterDeleting(Id!.Value));
     }
 
-    private string Display(Person p) => PersonEditDisplay.Format(p, L);
-
     // People typed in with "+ New person…" get negative ids until they are saved together with this person.
     private readonly Dictionary<int, (Person Person, string? NewLastName)> drafts = [];
     private int nextDraftId = -1;
-    private string? newParent;
 
     // The photo: the saved one, a newly chosen one, or removed (see PhotoInput). Applied on Save.
     private PhotoChoice photo = new(null, null);
 
-    // Bumped to rebuild the parent dropdowns, so that they show the chosen parent again after "+ New person…".
-    private int parentVersion;
-
-    private void CancelNewParent()
-    {
-        newParent = null;
-        parentVersion++;
-    }
+    private Person? FindDraft(int id) => drafts.TryGetValue(id, out var draft) ? draft.Person : null;
 
     private Person CreateDraft(NewPersonDraft d)
     {
@@ -466,44 +398,6 @@ else
         };
         drafts[draft.Id] = (draft, d.NewLastName);
         return draft;
-    }
-
-    private IEnumerable<Person> ParentOptions(bool father)
-    {
-        var chosen = father ? person!.FatherId : person!.MotherId;
-        var saved = possibleParents.Where(p => father ? p.Sex != Sex.Female : p.Sex != Sex.Male);
-        return chosen is int id && drafts.TryGetValue(id, out var draft) ? saved.Append(draft.Person) : saved;
-    }
-
-    private void ParentChosen(ChangeEventArgs e, bool father)
-    {
-        var value = e.Value?.ToString();
-        if (value == "new")
-        {
-            newParent = father ? "father" : "mother";
-            return;
-        }
-
-        SetParent(father, int.TryParse(value, out var parsed) ? parsed : null);
-    }
-
-    private void SetParent(bool father, int? id)
-    {
-        if (father)
-        {
-            person!.FatherId = id;
-        }
-        else
-        {
-            person!.MotherId = id;
-        }
-    }
-
-    private void ParentAdded(NewPersonDraft d, bool father)
-    {
-        SetParent(father, CreateDraft(d).Id);
-        newParent = null;
-        parentVersion++;
     }
 
     /// <summary>Saves the new people this person refers to and puts their real ids in place of the temporary ones.</summary>

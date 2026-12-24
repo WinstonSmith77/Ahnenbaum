@@ -32,6 +32,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
 
         await test.OneSpouseAsync(anna, ben);
         await test.EscapeAsync(ben);
+        await test.NewParentAsync(ben);
+        await test.NicknameAsync(anna, ben);
         await test.PhotoAsync(ben);
 
         Console.WriteLine(test.failures == 0 ? "All checks passed." : $"{test.failures} checks failed.");
@@ -106,6 +108,51 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForURLAsync(new Regex("/groups$"));
         Check(true, "Escape cancels the group form");
+    }
+
+    private async Task NewParentAsync(int ben)
+    {
+        await GoAsync($"person/{ben}/edit");
+        var father = page.GetByLabel("Father");
+        await father.SelectOptionAsync("new");
+        await page.Locator(".new-person").WaitForAsync();
+        await page.Locator(".new-person").GetByLabel("First name 1").FillAsync("Carl");
+        await page.Locator(".new-person").GetByRole(AriaRole.Button, new() { Name = "Add", Exact = true }).ClickAsync();
+        await SettleAsync();
+        Check(await page.Locator(".new-person").CountAsync() == 0
+            && (await father.Locator("option:checked").InnerTextAsync()).Contains("Carl", StringComparison.Ordinal),
+            "'+ New person…' as father adds Carl and chooses him");
+
+        await SaveAsync(ben);
+        await GoAsync($"person/{ben}/edit");
+        var chosen = await father.InputValueAsync();
+        Check(int.TryParse(chosen, CultureInfo.InvariantCulture, out var id) && id > 0
+            && (await father.Locator("option:checked").InnerTextAsync()).Contains("Carl", StringComparison.Ordinal),
+            "saves the new father with the person");
+    }
+
+    private async Task NicknameAsync(int anna, int ben)
+    {
+        await GoAsync("groups/new");
+        await page.GetByLabel("Name").FillAsync("Grandchildren");
+        await page.Locator("select[aria-label='+ Add member…']").SelectOptionAsync(Id(anna));
+        await SettleAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.WaitForURLAsync(new Regex("/groups$"));
+
+        await GoAsync($"person/{ben}/edit");
+        await page.EvaluateAsync("window.__answer = false; window.__asked = 0");
+        var field = page.GetByLabel("Called by Grandchildren");
+        await field.FillAsync("Opa");
+        await page.Keyboard.PressAsync("Escape");
+        await SettleAsync();
+        Check(await AskedAsync() == 1 && IsEditPage(), "counts a typed nickname as an unsaved change");
+
+        await SaveAsync(ben);
+        await GoAsync($"person/{ben}/edit");
+        Check(await field.InputValueAsync() == "Opa", "saves the nickname and shows it again");
+        await GoAsync("groups");
+        Check(await page.GetByText("„Opa“").CountAsync() == 1, "lists the nickname on the Groups page");
     }
 
     private async Task PhotoAsync(int ben)

@@ -50,7 +50,7 @@ Shows all ancestors of a person (see README.md).
   Inline `NewPersonForm`s report typed input that was not added yet through the cascading `PendingInput`.
 - After Save, Cancel or Delete an edit form returns to the view it was opened from (`Services/LastView.cs`, noted by `MainLayout`), e.g. the family tree;
   only a new person is shown on their own page.
-- "+ New person…" in the Father/Mother dropdowns and both boxes opens `Components/NewPersonForm.razor` inline.
+- "+ New person…" in the Father/Mother dropdowns (`Components/ParentsInput.razor`) and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
 - Photos: one JPEG per person as a blob in the `Photos` table (`PersonPhoto`, key `PersonId`, deleted with the person),
   kept apart so that loading people never loads images. Uploaded in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save, max 5 MB,
@@ -61,7 +61,7 @@ Shows all ancestors of a person (see README.md).
   A chosen photo without such a date shows a warning in the person form and is only taken after "Use it anyway"; Save refuses until that is decided.
 - Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,
   e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`). The page `/groups` lists them,
-  `/groups/new` and `/groups/{id}/edit` edit name and members; the nicknames are entered in the person form, one field per group.
+  `/groups/new` and `/groups/{id}/edit` edit name and members; the nicknames are entered in the person form, one field per group (`Components/NicknamesInput.razor`).
   The family view uses the nicknames of the groups the selected person belongs to (`GroupService.GetNicknamesUsedByAsync`, joined by " / " if they differ),
   between main first name and last name on the cards: Sven „Opa“ Meyer (`Person.ShortNameWith`).
   The person form refuses different nicknames from two groups that share a member (`GroupService.FindNicknameConflictAsync`, the same one ignoring case is fine),

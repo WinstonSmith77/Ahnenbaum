@@ -1,0 +1,115 @@
+@* Father and mother in the person form: a dropdown each, with "+ New person…" opening a small form for a new parent.
+   A new parent is a draft with a negative id until the person form saves it. *@
+
+<fieldset>
+    <legend>@L["Parents"]</legend>
+    <div class="two-columns">
+        <div>
+            <label>@L["Father"]
+                <select @key="version" value="@Person.FatherId" @onchange="e => ChosenAsync(e, father: true)">
+                    <option value="">@L["– unknown –"]</option>
+                    <option value="new">@L["+ New person…"]</option>
+                    @foreach (var p in Options(father: true))
+                    {
+                        <option value="@p.Id">@PersonEditDisplay.Format(p, L)</option>
+                    }
+                </select>
+            </label>
+            @if (adding == "father")
+            {
+                <NewPersonForm Title="@L["New father"]" LastNames="LastNames" FixedSex="Sex.Male"
+                               DefaultLastNameId="Person.LastNameId"
+                               OnAdd="d => AddedAsync(d, father: true)" OnCancel="CancelNew" />
+            }
+        </div>
+        <div>
+            <label>@L["Mother"]
+                <select @key="version" value="@Person.MotherId" @onchange="e => ChosenAsync(e, father: false)">
+                    <option value="">@L["– unknown –"]</option>
+                    <option value="new">@L["+ New person…"]</option>
+                    @foreach (var p in Options(father: false))
+                    {
+                        <option value="@p.Id">@PersonEditDisplay.Format(p, L)</option>
+                    }
+                </select>
+            </label>
+            @if (adding == "mother")
+            {
+                <NewPersonForm Title="@L["New mother"]" LastNames="LastNames" FixedSex="Sex.Female"
+                               OnAdd="d => AddedAsync(d, father: false)" OnCancel="CancelNew" />
+            }
+        </div>
+    </div>
+    <p class="muted">@L["Choose “+ New person…” to add someone not recorded yet."]</p>
+</fieldset>
+
+@code {
+    /// <summary>The person whose <see cref="Person.FatherId"/> and <see cref="Person.MotherId"/> are set here.</summary>
+    [Parameter, EditorRequired] public Person Person { get; set; } = new();
+
+    /// <summary>The saved people who can be a parent; each dropdown offers those whose sex fits.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Person> Candidates { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<LastName> LastNames { get; set; } = [];
+
+    /// <summary>Turns the input of "+ New person…" into a draft with a temporary id.</summary>
+    [Parameter, EditorRequired] public Func<NewPersonDraft, Person> CreateDraft { get; set; } = _ => new();
+
+    /// <summary>The draft with the given temporary id, or null.</summary>
+    [Parameter, EditorRequired] public Func<int, Person?> FindDraft { get; set; } = _ => null;
+
+    /// <summary>Called after the father or mother changed.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    // "father" or "mother" while its small form for a new parent is open.
+    private string? adding;
+
+    // Bumped to rebuild the dropdowns, so that they show the chosen parent again after "+ New person…".
+    private int version;
+
+    private IEnumerable<Person> Options(bool father)
+    {
+        var chosen = father ? Person.FatherId : Person.MotherId;
+        var saved = Candidates.Where(p => father ? p.Sex != Sex.Female : p.Sex != Sex.Male);
+        return chosen is int id && FindDraft(id) is { } draft ? saved.Append(draft) : saved;
+    }
+
+    private Task ChosenAsync(ChangeEventArgs e, bool father)
+    {
+        var value = e.Value?.ToString();
+        if (value == "new")
+        {
+            adding = father ? "father" : "mother";
+            return Task.CompletedTask;
+        }
+
+        return SetAsync(father, int.TryParse(value, out var parsed) ? parsed : null);
+    }
+
+    private Task AddedAsync(NewPersonDraft d, bool father)
+    {
+        adding = null;
+        version++;
+        return SetAsync(father, CreateDraft(d).Id);
+    }
+
+    private void CancelNew()
+    {
+        adding = null;
+        version++;
+    }
+
+    private Task SetAsync(bool father, int? id)
+    {
+        if (father)
+        {
+            Person.FatherId = id;
+        }
+        else
+        {
+            Person.MotherId = id;
+        }
+
+        return Changed.InvokeAsync();
+    }
+}

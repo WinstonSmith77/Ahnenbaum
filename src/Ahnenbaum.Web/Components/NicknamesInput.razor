@@ -1,0 +1,37 @@
+@* The nicknames of a person in the person form: one field per group, for what its members call the person. *@
+
+<fieldset>
+    <legend>@L["Nicknames"]</legend>
+    @if (Groups.Count == 0)
+    {
+        <p class="muted">@L["Nicknames such as “Grandpa” belong to a group of people who use them."] <a href="groups/new">@L["Create a group"]</a></p>
+    }
+    else
+    {
+        <div class="two-columns">
+            @foreach (var g in Groups)
+            {
+                <label>@L["Called by {0}", g.Group.Name]
+                    <input type="text" maxlength="@Nickname.MaxLength" value="@Nicknames.GetValueOrDefault(g.Group.Id)"
+                           @onchange="e => ChangedAsync(g.Group.Id, e.Value?.ToString())" />
+                </label>
+            }
+        </div>
+        <p class="muted">@L["What the members of each group call this person; leave it empty if they have no nickname for them."]</p>
+    }
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<GroupInfo> Groups { get; set; } = [];
+
+    /// <summary>The nickname in each group, by group id; null or empty for none. Changed here.</summary>
+    [Parameter, EditorRequired] public Dictionary<int, string?> Nicknames { get; set; } = [];
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private Task ChangedAsync(int groupId, string? nickname)
+    {
+        Nicknames[groupId] = nickname;
+        return Changed.InvokeAsync();
+    }
+}
