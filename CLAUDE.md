@@ -5,6 +5,9 @@ Shows all ancestors of a person (see README.md).
 ## Status
 
 - Blazor Web App (.NET 11, Interactive Server) in `src/Ahnenbaum.Web`, tests (xUnit) in `tests/Ahnenbaum.Tests`.
+  `tests/Ahnenbaum.BrowserTests` (Playwright, a console program, not run by `dotnet test`) starts the app on a free port with a temporary database
+  and clicks through it in a headless Chrome, for what only a browser shows (JavaScript, focus); `window.confirm` is replaced there, so no dialog opens.
+  Add a check there when changing such behavior.
 - Code is in English. The UI is translated: English (default) and German.
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,
   German lives in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx`. `SharedResource.en.resx` only has the few keys that say more than the English text
@@ -111,6 +114,7 @@ Shows all ancestors of a person (see README.md).
 
 - Build: `dotnet build`
 - Test: `dotnet test`
+- Browser tests (after `dotnet build`; needs Chrome): `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build`
 - Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096
 - New migration after a model change: `dotnet ef migrations add <Name> --project src/Ahnenbaum.Web --output-dir Data/Migrations` (`dotnet tool restore` first)
 - With a separate DB: `... -- --Database:Path=/path/to/test.abdb`

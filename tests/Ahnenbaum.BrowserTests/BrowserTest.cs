@@ -1,0 +1,211 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+
+namespace Ahnenbaum.BrowserTests;
+
+/// <summary>
+/// Checks in a real browser what the unit tests cannot see: JavaScript, focus and what Blazor sends when.
+/// The people are made up. confirm() is replaced, so that no dialog ever opens: it answers <c>window.__answer</c>
+/// and counts its calls in <c>window.__asked</c>.
+/// </summary>
+public sealed partial class BrowserTest(IPage page, Uri baseUrl)
+{
+    private int failures;
+
+    public static async Task<int> RunAsync()
+    {
+        await using var app = await TestApp.StartAsync();
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Channel = "chrome", Headless = true });
+        await using var context = await browser.NewContextAsync(new() { Locale = "en-US" });
+        await context.AddInitScriptAsync(
+            "window.__asked = 0; window.__answer = false; window.confirm = () => { window.__asked++; return window.__answer; };");
+        var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(10000);
+
+        var test = new BrowserTest(page, app.Url);
+        Console.WriteLine($"App at {app.Url}");
+        var anna = await test.NewPersonAsync("Anna", "Female");
+        var ben = await test.NewPersonAsync("Ben", "Male");
+        test.Check(anna > 0 && ben > anna, $"creates the test people Anna ({anna}) and Ben ({ben})");
+
+        await test.OneSpouseAsync(anna, ben);
+        await test.EscapeAsync(ben);
+        await test.PhotoAsync(ben);
+
+        Console.WriteLine(test.failures == 0 ? "All checks passed." : $"{test.failures} checks failed.");
+        return test.failures;
+    }
+
+    private async Task OneSpouseAsync(int anna, int ben)
+    {
+        await GoAsync($"person/{ben}/edit");
+        var add = page.Locator("select[aria-label='+ Add spouse…']");
+        Check(await add.CountAsync() == 1, "shows the spouse dropdown while no spouse is chosen");
+        Check(await page.GetByText("No spouse recorded.").CountAsync() == 1, "says 'No spouse recorded.'");
+
+        await add.SelectOptionAsync(Id(anna));
+        await SettleAsync();
+        Check(await add.CountAsync() == 0, "hides the dropdown once a spouse is chosen");
+        Check(await page.Locator("legend", new() { HasTextString = "Spouse" }).First.InnerTextAsync() == "Spouse", "calls the box 'Spouse'");
+
+        await page.Locator("button.remove[aria-label^='Remove Anna']").ClickAsync();
+        await SettleAsync();
+        Check(await add.CountAsync() == 1, "shows the dropdown again after removing the spouse");
+
+        await add.SelectOptionAsync(Id(anna));
+        await SettleAsync();
+        await SaveAsync(ben);
+        await GoAsync($"person/{ben}/edit");
+        Check(await page.Locator("ul.picked li", new() { HasTextString = "Anna" }).CountAsync() == 1 && await add.CountAsync() == 0,
+            "keeps the saved spouse, still without a dropdown");
+    }
+
+    private async Task EscapeAsync(int ben)
+    {
+        await GoAsync($"person/{ben}/edit");
+        await page.Keyboard.PressAsync("Escape");
+        await page.WaitForURLAsync(PersonPage(ben));
+        Check(await AskedAsync() == 0, "Escape leaves an unchanged form without asking");
+
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Place of birth").FillAsync("Springfield");
+        await page.Keyboard.PressAsync("Escape");
+        await SettleAsync();
+        Check(await AskedAsync() == 1 && IsEditPage(), "Escape right after typing asks first, and No stays");
+        await page.EvaluateAsync("window.__answer = true");
+        await page.Keyboard.PressAsync("Escape");
+        await page.WaitForURLAsync(PersonPage(ben));
+        Check(true, "Yes leaves the form");
+        await page.EvaluateAsync("window.__answer = false; window.__asked = 0");
+
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Father").SelectOptionAsync("new");
+        await SettleAsync();
+        await page.Locator(".new-person input").First.FocusAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await SettleAsync();
+        Check(await page.Locator(".new-person").CountAsync() == 0 && IsEditPage(), "Escape in the inline 'New father' form closes only that form");
+
+        await page.Locator("details.menu summary").First.ClickAsync();
+        await SettleAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await SettleAsync();
+        Check(await page.Locator("details.menu[open]").CountAsync() == 0 && IsEditPage(), "Escape closes an open menu, but not the form");
+
+        await GoAsync($"person/{ben}");
+        await page.Locator("a[href^='marriage/']").First.ClickAsync();
+        await page.WaitForURLAsync(new Regex("/marriage/"));
+        await ReadyAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await page.WaitForURLAsync(PersonPage(ben));
+        Check(true, "Escape cancels the marriage form");
+
+        await GoAsync("groups/new");
+        await page.Keyboard.PressAsync("Escape");
+        await page.WaitForURLAsync(new Regex("/groups$"));
+        Check(true, "Escape cancels the group form");
+    }
+
+    private async Task PhotoAsync(int ben)
+    {
+        var undated = Photo("undated.jpg");
+        var file = page.Locator("input[type=file]");
+        var preview = page.Locator("img.portrait-preview");
+        var warning = page.Locator(".photo-warning");
+
+        await GoAsync($"person/{ben}/edit");
+        await file.SetInputFilesAsync(undated);
+        await warning.WaitForAsync();
+        Check((await preview.GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true,
+            "shows a photo without a date with a warning");
+
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.Locator("p.error").First.WaitForAsync();
+        Check((await page.Locator("p.error").First.InnerTextAsync()).Contains("Please decide first", StringComparison.Ordinal),
+            "refuses to save until it is decided");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Don't use it" }).ClickAsync();
+        await SettleAsync();
+        Check(await warning.CountAsync() == 0 && await preview.CountAsync() == 0, "'Don't use it' drops the photo");
+
+        await file.SetInputFilesAsync(undated);
+        await warning.WaitForAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Use it anyway" }).ClickAsync();
+        await SettleAsync();
+        Check(await warning.CountAsync() == 0 && await preview.CountAsync() == 1, "'Use it anyway' keeps it");
+        await SaveAsync(ben);
+        var saved = await page.APIRequest.GetAsync(new Uri(baseUrl, $"photos/{ben}").ToString());
+        Check(saved.Status == 200 && (await saved.BodyAsync()).Length == new FileInfo(undated).Length, "saves that photo");
+
+        await GoAsync($"person/{ben}/edit");
+        await file.SetInputFilesAsync(Photo("dated.jpg"));
+        await SettleAsync();
+        Check(await warning.CountAsync() == 0, "takes a dated photo without a warning");
+        await SaveAsync(ben);
+        await SettleAsync();
+        Check(await page.Locator("[data-hover*='1985']").CountAsync() > 0, "shows on the person page when the photo was taken");
+
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).ClickAsync();
+        await SettleAsync();
+        Check(await preview.CountAsync() == 0, "'Remove photo' hides the preview");
+        await SaveAsync(ben);
+        Check((await page.APIRequest.GetAsync(new Uri(baseUrl, $"photos/{ben}").ToString())).Status == 404, "removes the photo on Save");
+    }
+
+    private async Task<int> NewPersonAsync(string firstName, string sex)
+    {
+        await GoAsync("person/new");
+        await page.GetByLabel("First name 1").FillAsync(firstName);
+        await page.GetByLabel("Sex").SelectOptionAsync(sex);
+        await SettleAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.WaitForURLAsync(AnyPersonPage());
+        return int.Parse(AnyPersonPage().Match(page.Url).Groups[1].Value, CultureInfo.InvariantCulture);
+    }
+
+    private async Task SaveAsync(int id)
+    {
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.WaitForURLAsync(PersonPage(id));
+    }
+
+    private void Check(bool ok, string what)
+    {
+        Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {what}");
+        if (!ok)
+        {
+            failures++;
+        }
+    }
+
+    private async Task GoAsync(string path)
+    {
+        await page.GotoAsync(new Uri(baseUrl, path).ToString());
+        await ReadyAsync();
+    }
+
+    // Blazor is connected and the page is rendered; a little more for the interactive circuit to take over.
+    private async Task ReadyAsync()
+    {
+        await page.WaitForFunctionAsync("() => window.Blazor && document.querySelector('h1')");
+        await SettleAsync();
+    }
+
+    private Task SettleAsync() => page.WaitForTimeoutAsync(400);
+
+    private Task<int> AskedAsync() => page.EvaluateAsync<int>("window.__asked");
+
+    private bool IsEditPage() => page.Url.EndsWith("/edit", StringComparison.Ordinal);
+
+    private static string Id(int id) => id.ToString(CultureInfo.InvariantCulture);
+
+    private static Regex PersonPage(int id) => new($"/person/{id}$");
+
+    private static string Photo(string name) => Path.Combine(AppContext.BaseDirectory, "Photos", name);
+
+    [GeneratedRegex(@"/person/(\d+)$")]
+    private static partial Regex AnyPersonPage();
+}
