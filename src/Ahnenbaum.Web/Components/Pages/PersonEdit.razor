@@ -225,7 +225,7 @@ else
         // Loaded once: parents, spouses and children are all chosen from everyone.
         var everyone = await People.GetAllAsync();
         possibleParents = PersonService.PossibleParents(everyone, Id);
-        photo = new(Id is int photoOf ? await People.GetPhotosAsync(photoOf) : []);
+        photo = Id is int photoOf ? new(await People.GetPhotosAsync(photoOf), await People.GetPhotoDetailsAsync(photoOf)) : new();
         possibleSpouses = everyone;
         possibleChildren = PersonService.PossibleChildren(everyone, Id);
         spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];

@@ -201,6 +201,17 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
         await file.SetInputFilesAsync([dated, undated]);
         await warning.WaitForAsync();
         Check(await listed.CountAsync() == 2 && await warning.CountAsync() == 1, "takes several files at once, asking only about the undated one");
+        var newMeta = await listed.Nth(1).GetAttributeAsync("data-hover") ?? "";
+        var savedMeta = await listed.Nth(0).GetAttributeAsync("data-hover") ?? "";
+        Check(newMeta.Contains("Taken", StringComparison.Ordinal) && newMeta.Contains("1985", StringComparison.Ordinal) && newMeta.Contains(" px", StringComparison.Ordinal),
+            $"the hover text of a new photo says when it was taken and its size ({newMeta.ReplaceLineEndings(" | ")})");
+        Check(savedMeta.Contains("No camera data", StringComparison.Ordinal) && savedMeta.Contains("KB", StringComparison.Ordinal),
+            $"a saved photo has such a hover text too ({savedMeta.ReplaceLineEndings(" | ")})");
+        Check(await page.Locator(".photo-meta").CountAsync() == 0, "shows no metadata below the pictures");
+        await listed.Nth(1).HoverAsync();
+        await SettleAsync();
+        Check((await page.Locator(".hover-text").InnerTextAsync()).Contains("Taken", StringComparison.Ordinal), "shows the metadata when hovering over the picture");
+        await page.Mouse.MoveAsync(0, 0);
         await page.GetByRole(AriaRole.Button, new() { Name = "Don't use it" }).ClickAsync();
         await SettleAsync();
         await page.Locator(".photo-item").Nth(1).GetByRole(AriaRole.Button, new() { Name = "Main photo, shown in the family tree" }).ClickAsync();

@@ -73,7 +73,7 @@ public static class PersonHoverText
     public static string PhotoCreatedText(DateOnly created, IStringLocalizer L) => L["created {0}", Day(created)];
 
     /// <summary>The day in the same form as the dates of the people.</summary>
-    private static string Day(DateOnly date) =>
+    public static string Day(DateOnly date) =>
         GenealogyDate.Format(date.ToString("d MMM yyyy", CultureInfo.InvariantCulture).ToUpperInvariant())!;
 
     /// <summary>The highest wedding jubilee the couple reached until today, their divorce or the first death.</summary>

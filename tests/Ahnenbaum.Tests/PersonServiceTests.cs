@@ -352,6 +352,22 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Reads_what_the_photo_files_say_about_themselves()
+    {
+        var john = await Add("John");
+        var camera = JpegMetadataTests.Jpeg(true, (640, 480), new() { [0x0110] = "Made-up Cam" }, new() { [0x9003] = "1985:07:14 12:30:00" });
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, camera), new(null, Jpeg)]));
+        var photos = await service.GetPhotosAsync(john.Id);
+
+        var details = await service.GetPhotoDetailsAsync(john.Id);
+
+        Assert.Equal(camera.Length, details[photos[0].Id].Bytes);
+        Assert.Equal(("Made-up Cam", 640, 480), (details[photos[0].Id].Metadata.Camera, details[photos[0].Id].Metadata.Width, details[photos[0].Id].Metadata.Height));
+        Assert.False(details[photos[1].Id].Metadata.HasExif);
+        Assert.Empty(await service.GetPhotoDetailsAsync(999));
+    }
+
+    [Fact]
     public async Task Reads_the_date_again_when_the_photo_is_replaced()
     {
         var john = await Add("John");

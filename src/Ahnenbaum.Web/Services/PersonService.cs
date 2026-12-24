@@ -16,6 +16,12 @@ public record PhotoInfo(int Id, int PersonId, DateTime UpdatedAt, DateOnly? Crea
     public string Url => $"photos/{Id}?v={UpdatedAt.Ticks}";
 }
 
+/// <summary>The size of a photo file in bytes and what the file says about itself.</summary>
+public record PhotoDetails(long Bytes, JpegMetadata Metadata)
+{
+    public static PhotoDetails Of(byte[] jpeg) => new(jpeg.Length, JpegMetadata.Read(jpeg));
+}
+
 /// <summary>One of the photos given to <see cref="PersonService.SetPhotosAsync"/>: a saved one by its id, or a new one by its JPEG.</summary>
 public record PhotoSlot(int? Id, byte[]? Data);
 
@@ -163,6 +169,31 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         await using var db = await dbFactory.CreateDbContextAsync();
         var photos = await db.Photos.AsNoTracking().Where(p => p.PersonId == personId).OrderBy(p => p.Position).ThenBy(p => p.Id).ToListAsync();
         return await InfoAsync(db, photos);
+    }
+
+    /// <summary>
+    /// What the files of the person's photos say about themselves (size, camera, when and where taken), by photo id.
+    /// Reads the beginning of each file; a photo whose file is missing is left out.
+    /// </summary>
+    public async Task<Dictionary<int, PhotoDetails>> GetPhotoDetailsAsync(int personId)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var result = new Dictionary<int, PhotoDetails>();
+        if (PhotoFiles.FolderOf(db) is not { } folder)
+        {
+            return result;
+        }
+
+        foreach (var photo in await db.Photos.AsNoTracking().Where(p => p.PersonId == personId).ToListAsync())
+        {
+            var path = PhotoFiles.PathOf(folder, photo.PersonId, photo.UpdatedAt);
+            if (await PhotoFiles.ReadHeadAsync(folder, photo.PersonId, photo.UpdatedAt, JpegMetadata.HeadBytes) is { } head)
+            {
+                result[photo.Id] = new PhotoDetails(new FileInfo(path).Length, JpegMetadata.Read(head));
+            }
+        }
+
+        return result;
     }
 
     /// <summary>The main photo of everyone who has one, by person id. Reads only the beginning of images not read before.</summary>

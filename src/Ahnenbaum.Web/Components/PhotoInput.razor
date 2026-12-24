@@ -11,7 +11,9 @@
                 var item = Choice.Items[i];
                 var index = i;
                 <div class="photo-item @(index == 0 ? "main" : "")" @key="item.Key">
-                    <img class="portrait-preview" src="@item.Source" alt="@L["Photo {0}", index + 1]" />
+                    @* What the file says about itself (camera, when taken, size …) shows on hover. *@
+                    <img class="portrait-preview" src="@item.Source" alt="@L["Photo {0}", index + 1]"
+                         data-hover="@(item.Details is { } details ? PhotoMetadataText.Build(details, L) : null)" />
                     <div class="photo-actions">
                         @if (Choice.Items.Count > 1)
                         {

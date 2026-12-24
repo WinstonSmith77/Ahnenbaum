@@ -149,6 +149,7 @@
   <data name="New: {0}" xml:space="preserve"><value>Neu: {0}</value></data>
   <data name="Niece" xml:space="preserve"><value>Nichte</value></data>
   <data name="No" xml:space="preserve"><value>Nein</value></data>
+  <data name="No camera data" xml:space="preserve"><value>Keine Kameradaten</value></data>
   <data name="No OneDrive folder was found on this computer, so the backup is being downloaded instead." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden, daher wird die Sicherung stattdessen heruntergeladen.</value></data>
   <data name="No OneDrive folder was found on this computer." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden.</value></data>
   <data name="No ancestors recorded yet. Use Edit to add a father or mother." xml:space="preserve"><value>Noch keine Ahnen erfasst. Über „Bearbeiten“ kannst du Vater oder Mutter hinzufügen.</value></data>
@@ -219,6 +220,7 @@
   <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="Save the database as a zip file in your OneDrive folder, replacing the last copy" xml:space="preserve"><value>Die Datenbank als Zip-Datei im OneDrive-Ordner speichern; die letzte Kopie wird ersetzt</value></data>
+  <data name="Scanned {0}" xml:space="preserve"><value>Gescannt {0}</value></data>
   <data name="Search by name or place …" xml:space="preserve"><value>Suchen nach Name oder Ort …</value></data>
   <data name="Sections" xml:space="preserve"><value>Bereiche</value></data>
   <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Wähle als Geschlecht männlich oder weiblich, um Kinder hinzuzufügen.</value></data>
@@ -232,6 +234,7 @@
   <data name="Sibling-in-law" xml:space="preserve"><value>Schwager oder Schwägerin</value></data>
   <data name="Sister" xml:space="preserve"><value>Schwester</value></data>
   <data name="Sister-in-law" xml:space="preserve"><value>Schwägerin</value></data>
+  <data name="Software: {0}" xml:space="preserve"><value>Software: {0}</value></data>
   <data name="Son" xml:space="preserve"><value>Sohn</value></data>
   <data name="Son-in-law" xml:space="preserve"><value>Schwiegersohn</value></data>
   <data name="Spouse" xml:space="preserve"><value>Ehepartner</value></data>
@@ -246,6 +249,8 @@
   <data name="Stepmother" xml:space="preserve"><value>Stiefmutter</value></data>
   <data name="Stepson" xml:space="preserve"><value>Stiefsohn</value></data>
   <data name="Subject" xml:space="preserve"><value>Proband</value></data>
+  <data name="Taken at {0}" xml:space="preserve"><value>Aufgenommen bei {0}</value></data>
+  <data name="Taken {0}" xml:space="preserve"><value>Aufgenommen {0}</value></data>
   <data name="The backup could not be saved in OneDrive and is being downloaded instead: {0}" xml:space="preserve"><value>Die Sicherung konnte nicht in OneDrive gespeichert werden und wird stattdessen heruntergeladen: {0}</value></data>
   <data name="The backup in OneDrive could not be read." xml:space="preserve"><value>Die Sicherung in OneDrive konnte nicht gelesen werden.</value></data>
   <data name="The backup is damaged or not from Ahnenbaum." xml:space="preserve"><value>Die Sicherung ist beschädigt oder nicht von Ahnenbaum.</value></data>
@@ -321,11 +326,14 @@
   <data name="{0} generations" xml:space="preserve"><value>{0} Generationen</value></data>
   <data name="{0} in-law is hidden." xml:space="preserve"><value>{0} Person aus den Schwiegerfamilien ist ausgeblendet.</value></data>
   <data name="{0} in-laws are hidden." xml:space="preserve"><value>{0} Personen aus den Schwiegerfamilien sind ausgeblendet.</value></data>
+  <data name="{0} KB" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="{0} MB" xml:space="preserve"><value>{0} MB</value></data>
   <data name="{0} of {1} people" xml:space="preserve"><value>{0} von {1} Personen</value></data>
   <data name="{0} people" xml:space="preserve"><value>{0} Personen</value></data>
   <data name="{0} people are not connected." xml:space="preserve"><value>{0} Personen sind nicht verbunden.</value></data>
   <data name="{0} person" xml:space="preserve"><value>{0} Person</value></data>
   <data name="{0} person is not connected." xml:space="preserve"><value>{0} Person ist nicht verbunden.</value></data>
+  <data name="{0} × {1} px" xml:space="preserve"><value>{0} × {1} px</value></data>
   <data name="{0}, {1}× removed" xml:space="preserve"><value>{0}, {1} Gen. versetzt</value></data>
   <data name="{0}: please save or close the form first" xml:space="preserve"><value>{0}: Bitte zuerst das Formular speichern oder schließen</value></data>
   <data name="{0}× great-grand-aunt" xml:space="preserve"><value>{0}× Urgroßtante</value></data>

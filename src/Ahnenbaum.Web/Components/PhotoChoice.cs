@@ -6,13 +6,14 @@ namespace Ahnenbaum.Web.Components;
 /// The photos in the person form (<see cref="PhotoInput"/>): the saved ones and newly chosen ones, in their order, the main one first.
 /// Applied on Save by <see cref="SaveAsync"/>.
 /// </summary>
-public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved)
+public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionary<int, PhotoDetails>? details = null)
 {
     /// <summary>
     /// A photo in the list: a saved one (with its id) or a newly chosen one (with its image).
     /// <see cref="Key"/> tells them apart in the form: the id of a saved one, a negative number for a new one.
+    /// <see cref="Details"/> is what the file says about itself; null if a saved file could not be read.
     /// </summary>
-    public sealed record Item(int Key, int? SavedId, byte[]? Data, string Source);
+    public sealed record Item(int Key, int? SavedId, byte[]? Data, string Source, PhotoDetails? Details);
 
     /// <summary>A chosen photo without a date (EXIF), shown until the user decides whether to use it anyway.</summary>
     public sealed record Pending(byte[] Data, string Source);
@@ -20,11 +21,11 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved)
     private readonly List<int> savedIds = saved.Select(p => p.Id).ToList();
     private int lastKey;
 
-    public PhotoChoice() : this([])
+    public PhotoChoice() : this([], null)
     {
     }
 
-    public List<Item> Items { get; } = saved.Select(p => new Item(p.Id, p.Id, null, p.Url)).ToList();
+    public List<Item> Items { get; } = saved.Select(p => new Item(p.Id, p.Id, null, p.Url, details?.GetValueOrDefault(p.Id))).ToList();
 
     public List<Pending> Undated { get; } = [];
 
@@ -36,7 +37,7 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved)
 
     private bool Changed => !Items.Select(i => i.Key).SequenceEqual(savedIds);
 
-    public void Add(byte[] jpeg) => Items.Add(new Item(--lastKey, null, jpeg, DataUrl(jpeg)));
+    public void Add(byte[] jpeg) => Items.Add(new Item(--lastKey, null, jpeg, DataUrl(jpeg), PhotoDetails.Of(jpeg)));
 
     public void Hold(byte[] undated) => Undated.Add(new Pending(undated, DataUrl(undated)));
 
@@ -44,7 +45,7 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved)
     {
         if (Undated.Remove(pending))
         {
-            Items.Add(new Item(--lastKey, null, pending.Data, pending.Source));
+            Items.Add(new Item(--lastKey, null, pending.Data, pending.Source, PhotoDetails.Of(pending.Data)));
         }
     }
 

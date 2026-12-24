@@ -69,6 +69,9 @@ Shows all ancestors of a person (see README.md).
   When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo file (`Services/PhotoDateCache.cs`),
   part of `PhotoInfo.Created`, and shown when hovering over the picture,
   apart from the text of the person: in the family view as a caption right below the enlarged picture, on the person page at the mouse.
+  On the Media tab hovering over a photo shows what its file says about itself (`Components/PhotoMetadataText.cs`, in `data-hover`): when taken (with time) or scanned, camera,
+  software, GPS position, size in pixels (turned by the EXIF orientation) and bytes; read by `Services/JpegMetadata.cs`
+  (which `JpegDate` also uses) from new photos directly and from saved ones by `PersonService.GetPhotoDetailsAsync`.
   Each chosen photo without such a date shows a warning in the person form and is only added after "Use it anyway"; Save refuses until each is decided.
 - Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,
   e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`). The page `/groups` lists them,
