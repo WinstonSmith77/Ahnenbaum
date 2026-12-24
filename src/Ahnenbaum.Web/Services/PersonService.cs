@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Web.Services;
 
-/// <summary>A spouse of a person, together with the marriage that links them.</summary>
 /// <summary>A date that could not be read; <see cref="Field"/> is the UI text naming it.</summary>
 public record UnclearDate(string Who, string Field, string Value, string EditUrl);
 
+/// <summary>A spouse of a person, together with the marriage that links them.</summary>
 public record Spouse(Marriage Marriage, Person Person);
 
 public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
@@ -367,8 +367,10 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task<List<Person>> GetPossibleSpousesAsync(int personId, int marriageId = 0)
     {
         var all = await GetAllAsync();
-        var married = (await GetAllMarriagesAsync())
-            .Where(m => m.Id != marriageId && m.Involves(personId))
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var married = (await db.Marriages.AsNoTracking()
+                .Where(m => m.Id != marriageId && (m.Person1Id == personId || m.Person2Id == personId))
+                .ToListAsync())
             .Select(m => m.SpouseOf(personId))
             .ToHashSet();
         return all.Where(p => p.Id != personId && !married.Contains(p.Id)).ToList();
@@ -523,22 +525,26 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         return result;
     }
 
-    private static Person Copy(Person p) => new()
+    private static Person Copy(Person p)
     {
-        Id = p.Id,
-        FirstNames = Person.CleanFirstNames(p.FirstNames),
-        MainFirstName = Person.CleanMainFirstName(Person.CleanFirstNames(p.FirstNames), p.MainFirstName),
-        LastNameId = p.LastNameId,
-        BirthNameId = p.BirthNameId,
-        Sex = p.Sex,
-        BirthDate = NullIfBlank(p.BirthDate),
-        BirthPlace = NullIfBlank(p.BirthPlace),
-        DeathDate = NullIfBlank(p.DeathDate),
-        DeathPlace = NullIfBlank(p.DeathPlace),
-        Notes = NullIfBlank(p.Notes),
-        FatherId = p.FatherId,
-        MotherId = p.MotherId,
-    };
+        var firstNames = Person.CleanFirstNames(p.FirstNames);
+        return new()
+        {
+            Id = p.Id,
+            FirstNames = firstNames,
+            MainFirstName = Person.CleanMainFirstName(firstNames, p.MainFirstName),
+            LastNameId = p.LastNameId,
+            BirthNameId = p.BirthNameId,
+            Sex = p.Sex,
+            BirthDate = NullIfBlank(p.BirthDate),
+            BirthPlace = NullIfBlank(p.BirthPlace),
+            DeathDate = NullIfBlank(p.DeathDate),
+            DeathPlace = NullIfBlank(p.DeathPlace),
+            Notes = NullIfBlank(p.Notes),
+            FatherId = p.FatherId,
+            MotherId = p.MotherId,
+        };
+    }
 
     private static IQueryable<Person> WithNames(IQueryable<Person> people) =>
         people.AsNoTracking().Include(p => p.LastName).Include(p => p.BirthName);

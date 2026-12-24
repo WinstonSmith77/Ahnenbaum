@@ -393,25 +393,11 @@ else
             lastNames = await People.GetLastNamesAsync();
         }
 
-        error = await SaveDraftsAsync();
-        if (error is not null)
-        {
-            return null;
-        }
-
-        error = await People.SaveAsync(person!);
-        if (error is not null)
-        {
-            return null;
-        }
-
-        error = await SavePhotoAsync(person!.Id);
-        if (error is not null)
-        {
-            return null;
-        }
-
-        error = await Groups.SetNicknamesAsync(person.Id, nicknames);
+        // Each step runs only if the ones before it succeeded.
+        error = await SaveDraftsAsync()
+            ?? await People.SaveAsync(person!)
+            ?? await SavePhotoAsync(person!.Id)
+            ?? await Groups.SetNicknamesAsync(person!.Id, nicknames);
         if (error is not null)
         {
             return null;
@@ -520,7 +506,7 @@ else
             if (JpegDate.Read(data) is null)
             {
                 undatedPhoto = data;
-                undatedPhotoSource = $"data:image/jpeg;base64,{Convert.ToBase64String(data)}";
+                undatedPhotoSource = DataUrl(data);
                 return;
             }
 
@@ -536,9 +522,11 @@ else
     private void UsePhoto(byte[] data)
     {
         newPhoto = data;
-        newPhotoSource = $"data:image/jpeg;base64,{Convert.ToBase64String(data)}";
+        newPhotoSource = DataUrl(data);
         removePhoto = false;
     }
+
+    private static string DataUrl(byte[] jpeg) => $"data:image/jpeg;base64,{Convert.ToBase64String(jpeg)}";
 
     private void UseUndatedPhoto()
     {
@@ -565,20 +553,8 @@ else
         photoError = null;
     }
 
-    private async Task<string?> SavePhotoAsync(int personId)
-    {
-        if (newPhoto is not null)
-        {
-            return await People.SetPhotoAsync(personId, newPhoto);
-        }
-
-        if (removePhoto)
-        {
-            return await People.SetPhotoAsync(personId, null);
-        }
-
-        return null;
-    }
+    private async Task<string?> SavePhotoAsync(int personId) =>
+        newPhoto is not null || removePhoto ? await People.SetPhotoAsync(personId, newPhoto) : null;
 
     // Bumped to rebuild the parent dropdowns, so that they show the chosen parent again after "+ New person…".
     private int parentVersion;
@@ -622,7 +598,11 @@ else
             return;
         }
 
-        int? id = int.TryParse(value, out var parsed) ? parsed : null;
+        SetParent(father, int.TryParse(value, out var parsed) ? parsed : null);
+    }
+
+    private void SetParent(bool father, int? id)
+    {
         if (father)
         {
             person!.FatherId = id;
@@ -635,16 +615,7 @@ else
 
     private void ParentAdded(NewPersonDraft d, bool father)
     {
-        var draft = CreateDraft(d);
-        if (father)
-        {
-            person!.FatherId = draft.Id;
-        }
-        else
-        {
-            person!.MotherId = draft.Id;
-        }
-
+        SetParent(father, CreateDraft(d).Id);
         newParent = null;
         parentVersion++;
     }
@@ -690,6 +661,7 @@ else
             lastNames = await People.GetLastNamesAsync();
             possibleParents = await People.GetPossibleParentsAsync(Id);
         }
+
         return null;
     }
 }
