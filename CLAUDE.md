@@ -125,6 +125,7 @@ Shows all ancestors of a person (see README.md).
 ## Notes
 
 - Talk to the user in Englisch.
+- `README.md` has a German translation, `README.de.md`: change both together.
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
 - After each change to the app, once it is built and tested, restart the running app (http://localhost:5096) without asking, so that the user sees it right away.
 - Run git as plain commands, one per call, the way the user would type them (`git status`, `git add -A`, `git commit -m "..."`, `git push`):
