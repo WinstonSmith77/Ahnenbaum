@@ -51,7 +51,7 @@ Shows all ancestors of a person (see README.md).
   kept apart so that loading people never loads images. Uploaded in the person form (applied on Save, max 5 MB,
   checked by the JPEG signature), served by `GET /photos/{personId}?v=<ticks>` and shown on the person page
   and as a miniature on the family view cards, which grows on hover (`PersonService.GetPhotoDatesAsync`).
-  When a photo was taken (or else scanned) is read from its EXIF data on each view (`Services/JpegDate.cs`), not stored, and shown when hovering over the picture,
+  When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo and its `UpdatedAt` (`Services/PhotoDateCache.cs`), and shown when hovering over the picture,
   apart from the text of the person: in the family view as a caption right below the enlarged picture, on the person page at the mouse.
   A chosen photo without such a date shows a warning in the person form and is only taken after "Use it anyway"; Save refuses until that is decided.
 - Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,

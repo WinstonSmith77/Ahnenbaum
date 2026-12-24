@@ -9,8 +9,11 @@ public record UnclearDate(string Who, string Field, string Value, string EditUrl
 /// <summary>A spouse of a person, together with the marriage that links them.</summary>
 public record Spouse(Marriage Marriage, Person Person);
 
-public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
+public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, PhotoDateCache? photoDates = null)
 {
+    // Without a shared cache (e.g. in tests) the dates are read each time.
+    private readonly PhotoDateCache photoDates = photoDates ?? new();
+
     /// <summary>Whether anyone is recorded yet.</summary>
     public async Task<bool> AnyAsync()
     {
@@ -153,19 +156,36 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 
     /// <summary>
     /// When each photo was taken or scanned, by person id, for the photos that say so (see <see cref="JpegDate"/>);
-    /// only of <paramref name="personId"/> if given. Loads just the beginning of the images.
+    /// only of <paramref name="personId"/> if given. Loads just the beginning of the images, and only of photos not read before.
     /// </summary>
     public async Task<Dictionary<int, DateOnly>> GetPhotoCreationDatesAsync(int? personId = null)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        var heads = await db.Database.SqlQuery<PhotoHead>(
-            $"SELECT PersonId, substr(Data, 1, {JpegDate.HeadBytes}) AS Head FROM Photos WHERE {personId} IS NULL OR PersonId = {personId}").ToListAsync();
+        var photos = await db.Photos
+            .Where(p => personId == null || p.PersonId == personId)
+            .Select(p => new { p.PersonId, p.UpdatedAt })
+            .ToListAsync();
         var dates = new Dictionary<int, DateOnly>();
-        foreach (var photo in heads)
+        foreach (var photo in photos)
         {
-            if (JpegDate.Read(photo.Head) is { } date)
+            if (!photoDates.TryGet(photo.PersonId, photo.UpdatedAt, out var date))
             {
-                dates[photo.PersonId] = date;
+                var head = await db.Database.SqlQuery<PhotoHead>(
+                    $"SELECT PersonId, UpdatedAt, substr(Data, 1, {JpegDate.HeadBytes}) AS Head FROM Photos WHERE PersonId = {photo.PersonId}")
+                    .FirstOrDefaultAsync();
+                if (head is null)
+                {
+                    // Removed meanwhile.
+                    continue;
+                }
+
+                date = JpegDate.Read(head.Head);
+                photoDates.Set(head.PersonId, head.UpdatedAt, date);
+            }
+
+            if (date is DateOnly taken)
+            {
+                dates[photo.PersonId] = taken;
             }
         }
 
@@ -173,7 +193,7 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     }
 
 #pragma warning disable CA1812 // Created by EF Core for the rows of the query.
-    private sealed record PhotoHead(int PersonId, byte[] Head);
+    private sealed record PhotoHead(int PersonId, DateTime UpdatedAt, byte[] Head);
 #pragma warning restore CA1812
 
     /// <summary>Sets the person's photo, or removes it when <paramref name="jpeg"/> is null. Returns an error message, or null.</summary>
