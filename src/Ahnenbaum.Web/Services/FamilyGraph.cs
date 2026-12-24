@@ -13,9 +13,10 @@ public record GraphLine(string Path, bool IsSpouse, bool Dashed);
 public record GraphRing(Marriage Marriage, double X, double Y, bool SideBySide);
 
 public record FamilyGraphLayout(
-    IReadOnlyList<GraphCard> Cards, IReadOnlyList<GraphLine> Lines, IReadOnlyList<GraphRing> Rings, double Width, double Height)
+    IReadOnlyList<GraphCard> Cards, IReadOnlyList<GraphLine> Lines, IReadOnlyList<GraphRing> Rings, double Width, double Height,
+    double CardWidth)
 {
-    public static readonly FamilyGraphLayout Empty = new([], [], [], 0, 0);
+    public static readonly FamilyGraphLayout Empty = new([], [], [], 0, 0, FamilyGraph.CardWidth);
 }
 
 /// <summary>
@@ -24,7 +25,11 @@ public record FamilyGraphLayout(
 /// </summary>
 public static class FamilyGraph
 {
+    /// <summary>The usual width of the cards; wider when the names need it, see <see cref="CardWidthFor"/>.</summary>
     public const double CardWidth = 170;
+
+    /// <summary>The widest the cards get for long names; longer ones are cut off with "…".</summary>
+    public const double MaxCardWidth = 320;
     /// <summary>Room for four lines: the short name, all first names, the birth name and the dates.</summary>
     public const double CardHeight = 68;
     /// <summary>Wide enough for the rings and the jubilee badge between a couple.</summary>
@@ -32,6 +37,28 @@ public static class FamilyGraph
     public const double VerticalGap = 72;
     private const double Margin = 16;
     private const int Sweeps = 4;
+
+    /// <summary>
+    /// A card width for all cards in which the longest of the bold names fits, between <see cref="CardWidth"/> and <see cref="MaxCardWidth"/>.
+    /// The width of the text is estimated from its letters, as the server cannot measure it; WithPhoto tells which cards have a miniature.
+    /// </summary>
+    public static double CardWidthFor(IEnumerable<(string Name, bool WithPhoto)> names)
+    {
+        // The bold name is 0.9rem (14.4 px); its letters are about 0.6 of that wide, narrow ones less, wide ones more.
+        static double TextWidth(string text) => text.Sum(c => c switch
+        {
+            'i' or 'j' or 'l' or 'I' or '.' or ',' or '\'' or ' ' or 'f' or 't' or 'r' => 5.0,
+            'm' or 'w' or 'M' or 'W' => 13.5,
+            _ when char.IsUpper(c) => 10.5,
+            _ => 8.6,
+        });
+
+        // Padding and border of the card, and the miniature with its gap.
+        const double Frame = 26;
+        const double Photo = 32 + 7;
+        var needed = names.Select(n => TextWidth(n.Name) + Frame + (n.WithPhoto ? Photo : 0)).DefaultIfEmpty(0).Max();
+        return Math.Clamp(Math.Ceiling(needed), CardWidth, MaxCardWidth);
+    }
 
     /// <summary>Ids of everyone connected to <paramref name="rootId"/>, with their generation relative to it (parents -1, children +1).</summary>
     public static Dictionary<int, int> Connected(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId)
@@ -144,7 +171,8 @@ public static class FamilyGraph
         return found;
     }
 
-    public static FamilyGraphLayout Build(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId)
+    public static FamilyGraphLayout Build(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId,
+        double cardWidth = CardWidth)
     {
         var generations = Connected(people, marriages, rootId);
         if (generations.Count == 0)
@@ -192,7 +220,7 @@ public static class FamilyGraph
         var x = new Dictionary<int, double>();
         foreach (var row in rows)
         {
-            Place(row, x, _ => null);
+            Place(row, x, _ => null, cardWidth);
         }
 
         double? ParentsCenter(List<int> cluster) => Average(cluster.SelectMany(id =>
@@ -204,7 +232,7 @@ public static class FamilyGraph
         {
             for (var r = rows.Count - 2; r >= 0; r--)
             {
-                Place(rows[r], x, ChildrenCenter);
+                Place(rows[r], x, ChildrenCenter, cardWidth);
             }
 
             for (var r = 1; r < rows.Count; r++)
@@ -218,7 +246,7 @@ public static class FamilyGraph
                         cluster.Reverse();
                     }
                 }
-                Place(rows[r], x, ParentsCenter);
+                Place(rows[r], x, ParentsCenter, cardWidth);
             }
         }
 
@@ -263,7 +291,7 @@ public static class FamilyGraph
                 var key = string.Join(',', parents);
                 if (!families.TryGetValue(key, out var family))
                 {
-                    family = (parents.Average(p => x[p] + CardWidth / 2),
+                    family = (parents.Average(p => x[p] + cardWidth / 2),
                         parents.Count == 2 ? y[parents[0]] + CardHeight / 2 : y[parents[0]] + CardHeight,
                         rowOf[child.Id], []);
                     families[key] = family;
@@ -272,11 +300,11 @@ public static class FamilyGraph
             }
             else
             {
-                var childCenter = x[child.Id] + CardWidth / 2;
+                var childCenter = x[child.Id] + cardWidth / 2;
                 foreach (var p in parents)
                 {
                     lines.Add(new GraphLine(
-                        $"M {N(x[p] + CardWidth / 2)} {N(y[p] + CardHeight)} L {N(childCenter)} {N(y[child.Id])}", false, false));
+                        $"M {N(x[p] + cardWidth / 2)} {N(y[p] + CardHeight)} L {N(childCenter)} {N(y[child.Id])}", false, false));
                 }
             }
         }
@@ -287,7 +315,7 @@ public static class FamilyGraph
             var spans = row
                 .Select(f =>
                 {
-                    var centers = f.Children.Select(c => x[c] + CardWidth / 2).Append(f.StartX).ToList();
+                    var centers = f.Children.Select(c => x[c] + cardWidth / 2).Append(f.StartX).ToList();
                     return (Family: f, From: centers.Min(), To: centers.Max());
                 })
                 .OrderBy(s => s.From)
@@ -315,14 +343,14 @@ public static class FamilyGraph
                 foreach (var c in family.Children)
                 {
                     lines.Add(new GraphLine(
-                        $"M {N(family.StartX)} {N(family.StartY)} V {N(middleY)} H {N(x[c] + CardWidth / 2)} V {N(childTop)}", false, false));
+                        $"M {N(family.StartX)} {N(family.StartY)} V {N(middleY)} H {N(x[c] + cardWidth / 2)} V {N(childTop)}", false, false));
                 }
             }
         }
 
-        var width = cards.Max(c => c.X) + CardWidth + Margin;
+        var width = cards.Max(c => c.X) + cardWidth + Margin;
         var height = cards.Max(c => c.Y) + CardHeight + Margin;
-        return new FamilyGraphLayout(cards, lines, rings, width, height);
+        return new FamilyGraphLayout(cards, lines, rings, width, height, cardWidth);
 
         bool Adjacent(int a, int b) => rowOf[a] == rowOf[b] && Math.Abs(position[a] - position[b]) == 1;
 
@@ -337,10 +365,10 @@ public static class FamilyGraph
             var middle = y[a] + CardHeight / 2;
             if (Adjacent(a, b))
             {
-                return ($"M {N(x[a] + CardWidth)} {N(middle)} H {N(x[b])}", (x[a] + CardWidth + x[b]) / 2, middle);
+                return ($"M {N(x[a] + cardWidth)} {N(middle)} H {N(x[b])}", (x[a] + cardWidth + x[b]) / 2, middle);
             }
 
-            var (centerA, centerB) = (x[a] + CardWidth / 2, x[b] + CardWidth / 2);
+            var (centerA, centerB) = (x[a] + cardWidth / 2, x[b] + cardWidth / 2);
             if (rowOf[a] == rowOf[b])
             {
                 // Not next to each other: an arc above the cards in between, its highest point 3/4 of the way up.
@@ -357,9 +385,9 @@ public static class FamilyGraph
     /// Sorts the clusters of a row by their desired center (keeping the current order where there is none)
     /// and places them from left to right as close to that center as possible without overlapping.
     /// </summary>
-    private static void Place(List<List<int>> row, Dictionary<int, double> x, Func<List<int>, double?> desiredCenter)
+    private static void Place(List<List<int>> row, Dictionary<int, double> x, Func<List<int>, double?> desiredCenter, double cardWidth)
     {
-        var current = row.Select(c => c.All(x.ContainsKey) ? c.Average(id => x[id]) + CardWidth / 2 : (double?)null).ToList();
+        var current = row.Select(c => c.All(x.ContainsKey) ? c.Average(id => x[id]) + cardWidth / 2 : (double?)null).ToList();
         var wanted = row.Select((c, i) => desiredCenter(c) ?? current[i]).ToList();
 
         var sorted = row
@@ -373,7 +401,7 @@ public static class FamilyGraph
         double? cursor = null;
         foreach (var (cluster, center, _) in sorted)
         {
-            var width = cluster.Count * CardWidth + (cluster.Count - 1) * HorizontalGap;
+            var width = cluster.Count * cardWidth + (cluster.Count - 1) * HorizontalGap;
             var left = center is double c ? c - width / 2 : cursor ?? 0;
             if (cursor is double min && left < min)
             {
@@ -382,7 +410,7 @@ public static class FamilyGraph
 
             for (var i = 0; i < cluster.Count; i++)
             {
-                x[cluster[i]] = left + i * (CardWidth + HorizontalGap);
+                x[cluster[i]] = left + i * (cardWidth + HorizontalGap);
             }
 
             cursor = left + width + HorizontalGap;

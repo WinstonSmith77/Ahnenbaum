@@ -63,6 +63,7 @@ Shows all ancestors of a person (see README.md).
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered, linked in the title bar): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
+  All cards share one width, wide enough for the longest bold name with its nickname (170 to 320 px, estimated from the letters by `FamilyGraph.CardWidthFor`).
   The "In-laws" checkbox hides the families of people who married in, but not these spouses themselves (`FamilyGraph.WithoutInLaws`), and fits the tree again.
   "Ancestors only" shows just the person with their parents, grandparents and so on (`FamilyGraph.OnlyAncestors`); "In-laws" is disabled meanwhile.
   "Relationship" labels each card with the relationship to the selected person and its degree, e.g. "Uncle · 3" (`Services/Kinship.cs`; the names are resource keys).

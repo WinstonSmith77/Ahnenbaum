@@ -114,7 +114,7 @@ else
                 <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
                    data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
-                   style="left: @Px(card.X); top: @Px(card.Y); width: @Px(FamilyGraph.CardWidth); height: @Px(FamilyGraph.CardHeight)">
+                   style="left: @Px(card.X); top: @Px(card.Y); width: @Px(layout.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     @if (hasPhoto)
                     {
                         @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
@@ -129,7 +129,7 @@ else
                         <span class="relation">@relation.Text(L)@(relation.Degree is int degree ? $" · {degree}" : "")</span>
                     }
                     <span class="text">
-                        <span class="name">@card.Person.ShortNameWith(nicknames.GetValueOrDefault(card.Person.Id))</span>
+                        <span class="name">@CardName(card.Person)</span>
                         @if (card.Person.FirstNames.Count > 1)
                         {
                             <span class="small-name">@card.Person.FirstName</span>
@@ -182,10 +182,10 @@ else
         notConnected = people.Count - connected;
         inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, rootId).Count;
         relations = Kinship.Of(people, marriages, rootId);
-        BuildLayout();
         photoDates = await People.GetPhotoDatesAsync();
         photosCreated = await People.GetPhotoCreationDatesAsync();
         nicknames = root is null ? [] : await Groups.GetNicknamesUsedByAsync(root.Id);
+        BuildLayout();
         loaded = true;
     }
 
@@ -213,9 +213,21 @@ else
         }
     }
 
-    private void BuildLayout() => layout = root is null
-        ? FamilyGraphLayout.Empty
-        : FamilyGraph.Build(ShownPeople(root.Id), marriages, root.Id);
+    private void BuildLayout()
+    {
+        if (root is null)
+        {
+            layout = FamilyGraphLayout.Empty;
+            return;
+        }
+
+        // As wide as the longest name with its nickname needs, the same for all cards.
+        var shown = ShownPeople(root.Id);
+        var width = FamilyGraph.CardWidthFor(shown.Select(p => (CardName(p), photoDates.ContainsKey(p.Id))));
+        layout = FamilyGraph.Build(shown, marriages, root.Id, width);
+    }
+
+    private string CardName(Person p) => p.ShortNameWith(nicknames.GetValueOrDefault(p.Id));
 
     private List<Person> ShownPeople(int rootId) =>
         Options.OnlyAncestors ? FamilyGraph.OnlyAncestors(people, rootId)

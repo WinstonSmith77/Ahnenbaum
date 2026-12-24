@@ -143,4 +143,36 @@ public class FamilyGraphTests
         Assert.Equal((left.X + FamilyGraph.CardWidth + right.X) / 2, ring.X);
         Assert.Equal(left.Y + FamilyGraph.CardHeight / 2, ring.Y);
     }
+
+    [Fact]
+    public void Cards_get_wider_for_long_names_but_not_too_wide()
+    {
+        Assert.Equal(FamilyGraph.CardWidth, FamilyGraph.CardWidthFor([("Sven Meyer", false)]));
+        Assert.Equal(FamilyGraph.CardWidth, FamilyGraph.CardWidthFor([]));
+
+        var nickname = FamilyGraph.CardWidthFor([("Sven Meyer", false), ("Maximilian „Opa Maxi“ Müller-Lüdenscheidt", false)]);
+        Assert.InRange(nickname, FamilyGraph.CardWidth + 1, FamilyGraph.MaxCardWidth);
+        Assert.True(FamilyGraph.CardWidthFor([("Maximilian „Opa“ Müller", true)]) > FamilyGraph.CardWidthFor([("Maximilian „Opa“ Müller", false)]));
+        Assert.Equal(FamilyGraph.MaxCardWidth, FamilyGraph.CardWidthFor([(new string('W', 100), false)]));
+    }
+
+    [Fact]
+    public void Wider_cards_do_not_overlap()
+    {
+        var father = new Person { Id = 1, FirstName = "John" };
+        var mother = new Person { Id = 2, FirstName = "Jane" };
+        var children = Enumerable.Range(3, 3).Select(id => new Person { Id = id, FirstName = $"Child{id}", FatherId = 1, MotherId = 2 });
+        var marriages = new[] { new Marriage { Id = 1, Person1Id = 1, Person2Id = 2 } };
+
+        var layout = FamilyGraph.Build([father, mother, .. children], marriages, 1, cardWidth: 260);
+
+        Assert.Equal(260, layout.CardWidth);
+        foreach (var row in layout.Cards.GroupBy(c => c.Y))
+        {
+            var xs = row.Select(c => c.X).Order().ToList();
+            Assert.All(xs.Zip(xs.Skip(1)), pair => Assert.True(pair.Second - pair.First >= 260 + FamilyGraph.HorizontalGap - 0.01));
+        }
+
+        Assert.All(layout.Cards, c => Assert.True(c.X + 260 <= layout.Width));
+    }
 }
