@@ -22,6 +22,10 @@ else
 {
     <p class="muted">@DisabledText</p>
 }
+else if (Max is int max && Selected.Count >= max)
+{
+    @* Full: remove someone to choose another. *@
+}
 else if (showNew)
 {
     <NewPersonForm Title="@NewTitle" LastNames="LastNames" DefaultSex="NewDefaultSex" DefaultLastNameId="NewDefaultLastNameId"
@@ -51,6 +55,9 @@ else
 
     /// <summary>When set, adding is not possible and this text says why.</summary>
     [Parameter] public string? DisabledText { get; set; }
+
+    /// <summary>When set, the dropdown to add more is hidden once this many people are chosen.</summary>
+    [Parameter] public int? Max { get; set; }
 
     [Parameter] public EventCallback SelectedChanged { get; set; }
 

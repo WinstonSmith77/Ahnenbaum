@@ -149,7 +149,7 @@
   <data name="No children recorded." xml:space="preserve"><value>Keine Kinder erfasst.</value></data>
   <data name="No parents are recorded, so only this person is shown." xml:space="preserve"><value>Es sind keine Eltern erfasst, daher wird nur diese Person angezeigt.</value></data>
   <data name="No people yet." xml:space="preserve"><value>Noch keine Personen erfasst.</value></data>
-  <data name="No spouses recorded." xml:space="preserve"><value>Keine Ehepartner erfasst.</value></data>
+  <data name="No spouse recorded." xml:space="preserve"><value>Kein Ehepartner erfasst.</value></data>
   <data name="No." xml:space="preserve"><value>Nr.</value></data>
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Niemand davon gehört zu einer Schwiegerfamilie, daher werden alle angezeigt.</value></data>
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>

@@ -153,9 +153,9 @@ else
         {
             <div class="two-columns boxes">
                 <fieldset>
-                    <legend>@L["Spouses"]</legend>
-                    <PeoplePicker Selected="spouses" Candidates="possibleSpouses.Where(p => p.Id != person.Id)"
-                                  AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouses recorded."]"
+                    <legend>@(spouses.Count > 1 ? L["Spouses"] : L["Spouse"])</legend>
+                    <PeoplePicker Selected="spouses" Candidates="possibleSpouses.Where(p => p.Id != person.Id)" Max="1"
+                                  AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouse recorded."]"
                                   CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New spouse"]"
                                   NewDefaultSex="@(person.Sex == Sex.Male ? Sex.Female : person.Sex == Sex.Female ? Sex.Male : Sex.Unknown)" />
                     <p class="muted">@L["Date and place of a marriage can be added on the person's page after saving."]</p>

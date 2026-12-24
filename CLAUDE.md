@@ -35,7 +35,7 @@ Shows all ancestors of a person (see README.md).
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce); it is deleted together with either spouse.
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
 - The person form has Spouses and Children boxes (`Components/PeoplePicker.razor`), applied on save by
-  `PersonService.SetSpousesAsync` / `SetChildrenAsync`; a new child gets the person as father or mother by their sex.
+  `PersonService.SetSpousesAsync` / `SetChildrenAsync`; the Spouse box takes only one (`Max="1"`; people who already have several keep them), a new child gets the person as father or mother by their sex.
 - Undo and redo (`Components/UndoButtons.razor` in the title bar, `wwwroot/undo.js` for Ctrl/⌘ + Z) take back saved changes, one press of Save or Delete at a time.
   `Services/ChangeHistory.cs` (singleton, in memory: gone after a restart, at most 50) compares the tables before and after and writes the changed rows back.
   Every write from a page must run inside `History.RecordAsync`; a new table must be added to `ChangeHistory.Tables`. Import and restore clear it, as they keep a backup file.
