@@ -8,5 +8,8 @@ document.addEventListener('keydown', e => {
     if (!cancel)
         return;
     e.preventDefault();
+    // Text fields report their value when they lose the focus: without this, what was just typed
+    // would not count as a change, and the form would close without asking.
+    document.activeElement?.blur?.();
     cancel.click();
 });
