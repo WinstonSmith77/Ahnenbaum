@@ -3,73 +3,82 @@ using Ahnenbaum.Web.Services;
 namespace Ahnenbaum.Web.Components;
 
 /// <summary>
-/// The photo in the person form (<see cref="PhotoInput"/>): the saved one (by when it was saved), a newly chosen one, or removed.
+/// The photos in the person form (<see cref="PhotoInput"/>): the saved ones and newly chosen ones, in their order, the main one first.
 /// Applied on Save by <see cref="SaveAsync"/>.
 /// </summary>
-public sealed class PhotoChoice(int? personId, DateTime? savedAt)
+public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved)
 {
-    /// <summary>A newly chosen photo, to be saved.</summary>
-    public byte[]? New { get; private set; }
-
-    /// <summary>Whether the saved photo is to be removed.</summary>
-    public bool Removed { get; private set; }
+    /// <summary>
+    /// A photo in the list: a saved one (with its id) or a newly chosen one (with its image).
+    /// <see cref="Key"/> tells them apart in the form: the id of a saved one, a negative number for a new one.
+    /// </summary>
+    public sealed record Item(int Key, int? SavedId, byte[]? Data, string Source);
 
     /// <summary>A chosen photo without a date (EXIF), shown until the user decides whether to use it anyway.</summary>
-    public byte[]? Undated { get; private set; }
+    public sealed record Pending(byte[] Data, string Source);
+
+    private readonly List<int> savedIds = saved.Select(p => p.Id).ToList();
+    private int lastKey;
+
+    public PhotoChoice() : this([])
+    {
+    }
+
+    public List<Item> Items { get; } = saved.Select(p => new Item(p.Id, p.Id, null, p.Url)).ToList();
+
+    public List<Pending> Undated { get; } = [];
 
     /// <summary>Why the last chosen file was refused: a UI text, or null.</summary>
     public string? Error { get; set; }
 
-    private string? newSource;
-    private string? undatedSource;
-
-    /// <summary>What the preview shows, or null for no photo.</summary>
-    public string? Source =>
-        undatedSource ?? newSource ?? (!Removed && savedAt is DateTime date ? $"photos/{personId}?v={date.Ticks}" : null);
-
     /// <summary>For telling whether the form was changed.</summary>
-    public string State => $"{New is not null},{Removed},{Undated is not null}";
+    public string State => string.Join(",", Items.Select(i => i.Key)) + $";{Undated.Count}";
 
-    public void Use(byte[] jpeg)
-    {
-        DropUndated();
-        New = jpeg;
-        newSource = DataUrl(jpeg);
-        Removed = false;
-    }
+    private bool Changed => !Items.Select(i => i.Key).SequenceEqual(savedIds);
 
-    public void Hold(byte[] undated)
-    {
-        Undated = undated;
-        undatedSource = DataUrl(undated);
-    }
+    public void Add(byte[] jpeg) => Items.Add(new Item(--lastKey, null, jpeg, DataUrl(jpeg)));
 
-    public void UseUndated()
+    public void Hold(byte[] undated) => Undated.Add(new Pending(undated, DataUrl(undated)));
+
+    public void UseUndated(Pending pending)
     {
-        if (Undated is { } jpeg)
+        if (Undated.Remove(pending))
         {
-            Use(jpeg);
+            Items.Add(new Item(--lastKey, null, pending.Data, pending.Source));
         }
     }
 
-    public void DropUndated()
-    {
-        Undated = null;
-        undatedSource = null;
-    }
+    public void DropUndated(Pending pending) => Undated.Remove(pending);
 
-    public void Remove()
+    public void Remove(Item item)
     {
-        DropUndated();
-        New = null;
-        newSource = null;
-        Removed = true;
+        Items.Remove(item);
         Error = null;
     }
 
-    /// <summary>Stores the choice for the person. Returns an error message, or null.</summary>
+    /// <summary>Moves the photo to the front, where the main photo is.</summary>
+    public void MakeMain(Item item)
+    {
+        if (Items.Remove(item))
+        {
+            Items.Insert(0, item);
+        }
+    }
+
+    /// <summary>Moves the photo one place to the front (-1) or the back (+1).</summary>
+    public void Move(Item item, int by)
+    {
+        var from = Items.IndexOf(item);
+        var to = from + by;
+        if (from >= 0 && to >= 0 && to < Items.Count)
+        {
+            (Items[from], Items[to]) = (Items[to], Items[from]);
+        }
+    }
+
+    /// <summary>Stores the photos for the person, if they were changed. Returns an error message, or null.</summary>
     public async Task<string?> SaveAsync(PersonService people, int id) =>
-        New is not null || Removed ? await people.SetPhotoAsync(id, New) : null;
+        Changed ? await people.SetPhotosAsync(id, Items.Select(i => new PhotoSlot(i.SavedId, i.Data)).ToList()) : null;
 
     private static string DataUrl(byte[] jpeg) => $"data:image/jpeg;base64,{Convert.ToBase64String(jpeg)}";
 }

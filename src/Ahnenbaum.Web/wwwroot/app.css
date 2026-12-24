@@ -304,8 +304,19 @@ span.jubilee {
     max-width: 220px; max-height: 280px; margin-bottom: 1rem;
     border-radius: 6px; border: 1px solid var(--line); object-fit: cover;
 }
-.photo-edit { display: flex; gap: 1rem; align-items: flex-start; }
-.photo-edit .button { margin-top: .5rem; }
+.portraits { max-width: 220px; }
+.portraits .portrait { display: block; margin-bottom: .5rem; }
+.portrait-thumbs { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1rem; }
+.portrait-thumb { padding: 0; border: 2px solid transparent; border-radius: 4px; background: none; cursor: pointer; line-height: 0; }
+.portrait-thumb.shown { border-color: var(--gold); }
+.portrait-thumb img { width: 48px; height: 60px; object-fit: cover; border-radius: 3px; }
+.photo-list { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: .6rem; }
+.photo-item { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
+.photo-item.main .portrait-preview { border: 2px solid var(--gold); }
+.photo-item .photo-actions { display: flex; gap: .25rem; }
+.portrait-preview { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+.photo-warning .portrait-preview { width: 60px; height: 75px; float: left; margin-right: .6rem; }
+.photo-warning::after { content: ""; display: block; clear: both; }
 .portrait-preview { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 @media (max-width: 600px) { .person-head { flex-direction: column-reverse; } }
 

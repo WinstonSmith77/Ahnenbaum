@@ -158,15 +158,16 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
     private async Task PhotoAsync(int ben)
     {
         var undated = Photo("undated.jpg");
+        var dated = Photo("dated.jpg");
         var file = page.Locator("input[type=file]");
-        var preview = page.Locator("img.portrait-preview");
+        var listed = page.Locator(".photo-list img.portrait-preview");
         var warning = page.Locator(".photo-warning");
 
         await GoAsync($"person/{ben}/edit");
         await file.SetInputFilesAsync(undated);
         await warning.WaitForAsync();
-        Check((await preview.GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true,
-            "shows a photo without a date with a warning");
+        Check((await warning.Locator("img").GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true
+            && await listed.CountAsync() == 0, "shows a photo without a date with a warning, not yet in the list");
 
         await page.Locator("button[type=submit]").First.ClickAsync();
         await page.Locator("p.error").First.WaitForAsync();
@@ -175,31 +176,54 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Don't use it" }).ClickAsync();
         await SettleAsync();
-        Check(await warning.CountAsync() == 0 && await preview.CountAsync() == 0, "'Don't use it' drops the photo");
+        Check(await warning.CountAsync() == 0 && await listed.CountAsync() == 0, "'Don't use it' drops the photo");
 
         await file.SetInputFilesAsync(undated);
         await warning.WaitForAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Use it anyway" }).ClickAsync();
         await SettleAsync();
-        Check(await warning.CountAsync() == 0 && await preview.CountAsync() == 1, "'Use it anyway' keeps it");
+        Check(await warning.CountAsync() == 0 && await listed.CountAsync() == 1, "'Use it anyway' adds it to the list");
         await SaveAsync(ben);
-        var saved = await page.APIRequest.GetAsync(new Uri(baseUrl, $"photos/{ben}").ToString());
+        var first = await page.Locator("img.portrait").GetAttributeAsync("src");
+        var saved = await page.APIRequest.GetAsync(new Uri(baseUrl, first!).ToString());
         Check(saved.Status == 200 && (await saved.BodyAsync()).Length == new FileInfo(undated).Length, "saves that photo");
+        Check(await page.Locator(".portrait-thumb").CountAsync() == 0, "shows no miniatures for a single photo");
 
+        // Two files at once: the dated one is added, the undated one waits for a decision.
         await GoAsync($"person/{ben}/edit");
-        await file.SetInputFilesAsync(Photo("dated.jpg"));
+        await file.SetInputFilesAsync([dated, undated]);
+        await warning.WaitForAsync();
+        Check(await listed.CountAsync() == 2 && await warning.CountAsync() == 1, "takes several files at once, asking only about the undated one");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Don't use it" }).ClickAsync();
         await SettleAsync();
-        Check(await warning.CountAsync() == 0, "takes a dated photo without a warning");
+        await page.Locator(".photo-item").Nth(1).GetByRole(AriaRole.Button, new() { Name = "Main photo, shown in the family tree" }).ClickAsync();
+        await SettleAsync();
+        Check((await listed.First.GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true,
+            "the star makes the new photo the first one");
         await SaveAsync(ben);
         await SettleAsync();
-        Check(await page.Locator("[data-hover*='1985']").CountAsync() > 0, "shows on the person page when the photo was taken");
+
+        var main = await page.Locator("img.portrait").GetAttributeAsync("src");
+        Check(main != first && await page.Locator("img.portrait[data-hover*='1985']").CountAsync() == 1,
+            "shows the main photo large on the person page, with when it was taken");
+        Check(await page.Locator(".portrait-thumb").CountAsync() == 2, "shows miniatures of both photos");
+        await page.Locator(".portrait-thumb").Nth(1).ClickAsync();
+        await SettleAsync();
+        Check(await page.Locator("img.portrait").GetAttributeAsync("src") == first, "a click on a miniature shows that photo large");
+
+        await GoAsync($"family/{ben}");
+        Check(await page.Locator($".graph-card[href='family/{ben}'] img.thumb").GetAttributeAsync("src") == main,
+            "the family view shows the main photo");
 
         await GoAsync($"person/{ben}/edit");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).First.ClickAsync();
         await SettleAsync();
-        Check(await preview.CountAsync() == 0, "'Remove photo' hides the preview");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).First.ClickAsync();
+        await SettleAsync();
+        Check(await listed.CountAsync() == 0, "'Remove photo' takes each photo out of the list");
         await SaveAsync(ben);
-        Check((await page.APIRequest.GetAsync(new Uri(baseUrl, $"photos/{ben}").ToString())).Status == 404, "removes the photo on Save");
+        Check(await page.Locator("img.portrait").CountAsync() == 0
+            && (await page.APIRequest.GetAsync(new Uri(baseUrl, main!).ToString())).Status == 404, "removes the photos on Save");
     }
 
     private async Task<int> NewPersonAsync(string firstName, string sex)

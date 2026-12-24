@@ -11,7 +11,6 @@
   <data name="+ New last name…" xml:space="preserve"><value>+ Neuer Nachname …</value></data>
   <data name="+ New person" xml:space="preserve"><value>+ Neue Person</value></data>
   <data name="+ New person…" xml:space="preserve"><value>+ Neue Person …</value></data>
-  <data name="A JPEG image of at most 5 MB. It is stored when you save." xml:space="preserve"><value>Ein JPEG-Bild mit höchstens 5 MB. Es wird beim Speichern übernommen.</value></data>
   <data name="A person cannot be a child of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Kind von sich selbst oder ihren Nachkommen sein.</value></data>
   <data name="A person cannot be a parent of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Elternteil von sich selbst oder ihren Nachkommen sein.</value></data>
   <data name="A person cannot marry themselves." xml:space="preserve"><value>Eine Person kann nicht mit sich selbst verheiratet sein.</value></data>
@@ -21,6 +20,7 @@
   <data name="A selected parent no longer exists." xml:space="preserve"><value>Ein gewählter Elternteil existiert nicht mehr.</value></data>
   <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="Add a new person as spouse" xml:space="preserve"><value>Neue Person als Ehepartner anlegen</value></data>
+  <data name="Add photos" xml:space="preserve"><value>Fotos hinzufügen</value></data>
   <data name="Add the first person" xml:space="preserve"><value>Erste Person anlegen</value></data>
   <data name="Add the marriage of {0}" xml:space="preserve"><value>Ehe von {0} hinzufügen</value></data>
   <data name="Add {0}" xml:space="preserve"><value>{0} hinzufügen</value></data>
@@ -119,17 +119,21 @@
   <data name="Import JSON" xml:space="preserve"><value>JSON importieren</value></data>
   <data name="Imported {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} Personen, {1} Ehen und {2} Fotos importiert.</value></data>
   <data name="In-laws" xml:space="preserve"><value>Schwiegerfamilien</value></data>
+  <data name="JPEG images of at most 5 MB each. They are stored when you save." xml:space="preserve"><value>JPEG-Bilder von je höchstens 5 MB. Sie werden beim Speichern gespeichert.</value></data>
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Last name" xml:space="preserve"><value>Nachname</value></data>
   <data name="Life dates" xml:space="preserve"><value>Lebensdaten</value></data>
   <data name="List of ancestors" xml:space="preserve"><value>Ahnenliste</value></data>
   <data name="Loading …" xml:space="preserve"><value>Lade …</value></data>
   <data name="Main name, shown in the family tree" xml:space="preserve"><value>Rufname, wird im Familienbaum angezeigt</value></data>
+  <data name="Main photo, shown in the family tree" xml:space="preserve"><value>Hauptfoto, im Stammbaum gezeigt</value></data>
   <data name="Marriage" xml:space="preserve"><value>Ehe</value></data>
   <data name="Married" xml:space="preserve"><value>Verheiratet</value></data>
   <data name="Mother" xml:space="preserve"><value>Mutter</value></data>
   <data name="Mother-in-law" xml:space="preserve"><value>Schwiegermutter</value></data>
   <data name="Move down" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="Move left" xml:space="preserve"><value>Nach links</value></data>
+  <data name="Move right" xml:space="preserve"><value>Nach rechts</value></data>
   <data name="Move up" xml:space="preserve"><value>Nach oben</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="Nephew" xml:space="preserve"><value>Neffe</value></data>
@@ -165,9 +169,11 @@
   <data name="Partner: {0}" xml:space="preserve"><value>Partner(in): {0}</value></data>
   <data name="People" xml:space="preserve"><value>Personen</value></data>
   <data name="Person" xml:space="preserve"><value>Person</value></data>
-  <data name="Photo" xml:space="preserve"><value>Foto</value></data>
   <data name="Photo of {0}" xml:space="preserve"><value>Foto von {0}</value></data>
   <data name="Photo of {0}, created {1}" xml:space="preserve"><value>Foto von {0}, erstellt am {1}</value></data>
+  <data name="Photo without a date" xml:space="preserve"><value>Foto ohne Datum</value></data>
+  <data name="Photo {0}" xml:space="preserve"><value>Foto {0}</value></data>
+  <data name="Photos" xml:space="preserve"><value>Fotos</value></data>
   <data name="Place of birth" xml:space="preserve"><value>Geburtsort</value></data>
   <data name="Place of death" xml:space="preserve"><value>Sterbeort</value></data>
   <data name="Place of marriage" xml:space="preserve"><value>Hochzeitsort</value></data>
@@ -177,7 +183,9 @@
   <data name="Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Bitte das Hochzeitsdatum prüfen. Schreibe es etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
   <data name="Please choose a JPEG image." xml:space="preserve"><value>Bitte ein JPEG-Bild wählen.</value></data>
   <data name="Please choose a spouse." xml:space="preserve"><value>Bitte einen Ehepartner auswählen.</value></data>
+  <data name="Please choose at most 50 photos at once." xml:space="preserve"><value>Bitte höchstens 50 Fotos auf einmal auswählen.</value></data>
   <data name="Please choose both spouses." xml:space="preserve"><value>Bitte beide Ehepartner auswählen.</value></data>
+  <data name="Please decide first whether to use the photos without a date." xml:space="preserve"><value>Bitte entscheide zuerst, ob die Fotos ohne Datum verwendet werden sollen.</value></data>
   <data name="Please enter a first name." xml:space="preserve"><value>Bitte einen Vornamen angeben.</value></data>
   <data name="Please retry or reload the page." xml:space="preserve"><value>Bitte erneut versuchen oder die Seite neu laden.</value></data>
   <data name="Please set the sex to male or female before adding children." xml:space="preserve"><value>Bitte vor dem Hinzufügen von Kindern das Geschlecht auf männlich oder weiblich setzen.</value></data>
@@ -336,7 +344,6 @@
   <data name="This photo has no date of when it was taken or scanned." xml:space="preserve"><value>Dieses Foto enthält kein Datum, wann es aufgenommen oder eingescannt wurde.</value></data>
   <data name="Use it anyway" xml:space="preserve"><value>Trotzdem verwenden</value></data>
   <data name="Don't use it" xml:space="preserve"><value>Nicht verwenden</value></data>
-  <data name="Please decide first whether to use the photo without a date." xml:space="preserve"><value>Bitte erst entscheiden, ob das Foto ohne Datum verwendet werden soll.</value></data>
   <data name="Groups" xml:space="preserve"><value>Gruppen</value></data>
   <data name="+ New group" xml:space="preserve"><value>+ Neue Gruppe</value></data>
   <data name="A group, such as the grandchildren, can call people by nicknames like “Grandpa”. Enter the nicknames in the form of each person; the family tree of a member shows them." xml:space="preserve"><value>Eine Gruppe, etwa die Enkel, kann Personen mit Spitznamen wie „Opa“ nennen. Die Spitznamen werden im Formular der jeweiligen Person eingetragen; der Stammbaum eines Mitglieds zeigt sie.</value></data>

@@ -52,16 +52,22 @@ Shows all ancestors of a person (see README.md).
   only a new person is shown on their own page.
 - "+ New person…" in the Father/Mother dropdowns (`Components/ParentsInput.razor`) and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
-- Photos: one JPEG per person as a file in the folder `images` next to the database, named `<personId>-<UpdatedAt ticks>.jpg` (`Data/PhotoFiles.cs`);
-  the `Photos` table (`PersonPhoto`, key `PersonId`, deleted with the person) only holds `UpdatedAt`, which names the file. Files are never changed: a new photo gets a new file,
-  and the old one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
+- Photos: any number of JPEGs per person, each a file in the folder `images` next to the database, named `<personId>-<UpdatedAt ticks>.jpg` (`Data/PhotoFiles.cs`);
+  the `Photos` table (`PersonPhoto`: `Id`, `PersonId`, `UpdatedAt`, `Position`; deleted with the person) holds no image. Person and `UpdatedAt` name the file and are unique;
+  `PersonService.SetPhotosAsync` gives each new photo its own time. The photo with the lowest `Position` is the main one, shown in the family view.
+  Files are never changed: a new photo gets a new file,
+  and a removed one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
   that neither the database nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
-  Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files. Uploaded in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save, max 5 MB,
-  checked by the JPEG signature), served by `GET /photos/{personId}?v=<ticks>` and shown on the person page
-  and as a miniature on the family view cards, which grows on hover (`PersonService.GetPhotoDatesAsync`).
-  When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo and its `UpdatedAt` (`Services/PhotoDateCache.cs`), and shown when hovering over the picture,
+  Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files;
+  up to 0.0.87 a person had at most one photo (key `PersonId`, migration `AllowSeveralPhotos`).
+  Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (max 5 MB each, checked by the JPEG signature),
+  removed with ×, reordered with ← →, the star moves one to the front as main photo. Served by `GET /photos/{photoId}?v=<ticks>` (`PhotoInfo.Url`).
+  The person page shows the main photo large and, if there are several, miniatures of all below it; a click on one shows it large.
+  The family view cards show the main photo as a miniature, which grows on hover (`PersonService.GetMainPhotosAsync`).
+  When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo file (`Services/PhotoDateCache.cs`),
+  part of `PhotoInfo.Created`, and shown when hovering over the picture,
   apart from the text of the person: in the family view as a caption right below the enlarged picture, on the person page at the mouse.
-  A chosen photo without such a date shows a warning in the person form and is only taken after "Use it anyway"; Save refuses until that is decided.
+  Each chosen photo without such a date shows a warning in the person form and is only added after "Use it anyway"; Save refuses until each is decided.
 - Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,
   e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`). The page `/groups` lists them,
   `/groups/new` and `/groups/{id}/edit` edit name and members; the nicknames are entered in the person form, one field per group (`Components/NicknamesInput.razor`).
@@ -84,12 +90,12 @@ Shows all ancestors of a person (see README.md).
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce
   or today, as a colored badge ("50", or "50+" if the marriage lasted longer) at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
   (`GenealogyDate.Range`); with an unknown end (undated divorce, or a spouse who must be dead without a date) none is shown.
-- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 5):
+- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 6):
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.
-  Last names are text; marriages (in the first spouse), the photo (base64), the person's `groups` and `nicknames` (by group name) sit inside the person,
+  Last names are text; marriages (in the first spouse), the `photos` (base64, the main one first), the person's `groups` and `nicknames` (by group name) sit inside the person,
   `groups` at the top lists all group names. An import numbers everyone anew.
-  The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name) and 4 (no groups), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
+  The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name), 4 (no groups) and 5 (at most one `photo`), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes.
 - Exports, imports, backup and restore are in the "Import / Export" menu of the title bar (`Components/ImportExportMenu.razor`, a `<details class="menu">` closed by `wwwroot/menus.js`).

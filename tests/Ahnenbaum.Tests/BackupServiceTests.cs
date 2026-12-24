@@ -190,7 +190,7 @@ public sealed class BackupServiceTests : IDisposable
 
         Assert.Null(error);
         Assert.Equal(1, restored!.Photos);
-        Assert.Equal(Jpeg, (await people.GetPhotoAsync(1))?.Data);
+        Assert.Equal(Jpeg, (await people.GetMainPhotoAsync(1))?.Data);
         // The photo of before the restore stays for the copy kept of that database.
         Assert.Equal(2, Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName), "*.jpg").Length);
     }
@@ -223,7 +223,7 @@ public sealed class BackupServiceTests : IDisposable
         Assert.Null(error);
         Assert.Equal(1, restored!.Photos);
         Assert.Equal(["Old"], Names());
-        Assert.Equal(Jpeg, (await new PersonService(factory).GetPhotoAsync(1))?.Data);
+        Assert.Equal(Jpeg, (await new PersonService(factory).GetMainPhotoAsync(1))?.Data);
     }
 
     [Fact]

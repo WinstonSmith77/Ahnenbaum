@@ -40,11 +40,11 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         marriage.HasOne(m => m.Person1).WithMany().HasForeignKey(m => m.Person1Id).OnDelete(DeleteBehavior.Cascade);
         marriage.HasOne(m => m.Person2).WithMany().HasForeignKey(m => m.Person2Id).OnDelete(DeleteBehavior.Cascade);
 
-        // The photo goes together with its person.
+        // The photos go together with their person. Person and time name the file, so they are unique.
         var photo = modelBuilder.Entity<PersonPhoto>();
         photo.ToTable("Photos");
-        photo.HasKey(p => p.PersonId);
-        photo.HasOne(p => p.Person).WithOne().HasForeignKey<PersonPhoto>(p => p.PersonId).OnDelete(DeleteBehavior.Cascade);
+        photo.HasOne(p => p.Person).WithMany().HasForeignKey(p => p.PersonId).OnDelete(DeleteBehavior.Cascade);
+        photo.HasIndex(p => new { p.PersonId, p.UpdatedAt }).IsUnique();
 
         var group = modelBuilder.Entity<PersonGroup>();
         group.ToTable("Groups");

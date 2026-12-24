@@ -29,6 +29,7 @@ public record DumpPerson(
 public record DumpMarriage(
     int Id, int Person1Id, int Person2Id, string? Date, string? Place, bool Divorced, string? DivorceDate);
 
+/// <summary>A photo; the photos of a person are listed in their order, the main one first.</summary>
 public record DumpPhoto(int PersonId, DateTime UpdatedAt, byte[] Data);
 
 public record DumpGroup(int Id, string Name);
@@ -47,7 +48,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         await using var db = await dbFactory.CreateDbContextAsync();
         var folder = PhotoFiles.FolderOf(db);
         var photos = new List<DumpPhoto>();
-        foreach (var p in await db.Photos.OrderBy(p => p.PersonId).ToListAsync())
+        foreach (var p in await db.Photos.OrderBy(p => p.PersonId).ThenBy(p => p.Position).ThenBy(p => p.Id).ToListAsync())
         {
             // SQLite returns the times without a kind; they are stored as UTC. A missing file leaves the person without a photo.
             if (folder is not null && await PhotoFiles.ReadAsync(folder, p.PersonId, p.UpdatedAt) is { } data)
@@ -104,10 +105,12 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         var backup = DatabaseMigrator.BackUp(db, $"Import-{DateTime.Now:yyyy-MM-dd-HHmmss}");
 
         // The photo files first: should the import fail later, they are only unused files, deleted at the next start.
-        var photos = dump.Photos.Select(p => new PersonPhoto
+        // Each person's photos keep their order.
+        var photos = dump.Photos.Select((p, i) => new PersonPhoto
         {
             PersonId = p.PersonId,
-            UpdatedAt = p.UpdatedAt.Kind == DateTimeKind.Unspecified ? p.UpdatedAt : p.UpdatedAt.ToUniversalTime(),
+            UpdatedAt = Utc(p.UpdatedAt),
+            Position = dump.Photos.Take(i).Count(q => q.PersonId == p.PersonId),
         }).ToList();
         if (photos.Count > 0)
         {
@@ -226,9 +229,13 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 
         return dump.Photos.All(p => p is not null && people.ContainsKey(p.PersonId) && p.Data is not null
                 && p.Data.Length <= PersonService.MaxPhotoBytes && PersonService.IsJpeg(p.Data))
-            && dump.Photos.Select(p => p.PersonId).Distinct().Count() == dump.Photos.Count
+            // Person and time name the file of a photo.
+            && dump.Photos.Select(p => (p.PersonId, Utc(p.UpdatedAt))).Distinct().Count() == dump.Photos.Count
             && GroupsAreValid(dump, people);
     }
+
+    /// <summary>The time as stored: files carry UTC times, older ones possibly without a kind.</summary>
+    private static DateTime Utc(DateTime time) => time.Kind == DateTimeKind.Unspecified ? time : time.ToUniversalTime();
 
     private static bool GroupsAreValid(JsonDump dump, Dictionary<int, DumpPerson> people)
     {

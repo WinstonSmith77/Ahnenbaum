@@ -61,10 +61,10 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.MapStaticAssets();
-// The photo of a person. Pages add "?v=<time it was set>", so a changed photo gets a new address.
-app.MapGet("/photos/{personId:int}", async (int personId, PersonService people, HttpContext context) =>
+// A photo by its id. Pages add "?v=<time it was added>" (PhotoInfo.Url), so another picture under the same id gets a new address.
+app.MapGet("/photos/{photoId:int}", async (int photoId, PersonService people, HttpContext context) =>
 {
-    var photo = await people.GetPhotoAsync(personId);
+    var photo = await people.GetPhotoAsync(photoId);
     if (photo is null)
     {
         return Results.NotFound();

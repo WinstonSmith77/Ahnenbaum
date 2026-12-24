@@ -89,7 +89,7 @@ public sealed class JsonDumpTests : IDisposable
         Assert.Equal(Sex.Female, people.Single(p => p.FirstName == "Mary").Sex);
         Assert.Equal(["Doe", "Miller", "Smith"], (await target.People.GetLastNamesAsync()).Select(n => n.Name).Order());
         Assert.Equal(mary.Id, Assert.Single(await target.People.GetSpousesAsync(john.Id)).Person.Id);
-        Assert.Equal(Jpeg, (await target.People.GetPhotoAsync(jane.Id))?.Data);
+        Assert.Equal(Jpeg, (await target.People.GetMainPhotoAsync(jane.Id))?.Data);
         var photo = Assert.Single(dump!.Photos);
         Assert.Equal(DateTimeKind.Utc, photo.UpdatedAt.Kind);
         Assert.Equal(photo.UpdatedAt, Assert.Single((await target.Dumps.CreateAsync()).Photos).UpdatedAt);
@@ -97,6 +97,48 @@ public sealed class JsonDumpTests : IDisposable
         // New people get new ids after the imported ones.
         var added = await Add(target.People, "New");
         Assert.True(added.Id > people.Max(p => p.Id));
+    }
+
+    [Fact]
+    public async Task Several_photos_keep_their_order_through_export_and_import()
+    {
+        var jane = await Add(source.People, "Jane");
+        byte[] a = [.. Jpeg, 1], b = [.. Jpeg, 2], c = [.. Jpeg, 3];
+        Assert.Null(await source.People.SetPhotosAsync(jane.Id, [new(null, a), new(null, b), new(null, c)]));
+        var saved = await source.People.GetPhotosAsync(jane.Id);
+        // c becomes the main photo.
+        Assert.Null(await source.People.SetPhotosAsync(jane.Id, [new(saved[2].Id, null), new(saved[0].Id, null), new(saved[1].Id, null)]));
+
+        var exported = await source.Dumps.ExportAsync();
+        using (var json = JsonDocument.Parse(exported))
+        {
+            Assert.Equal(3, json.RootElement.GetProperty("people")[0].GetProperty("photos").GetArrayLength());
+        }
+
+        await target.Dumps.ImportAsync((await Read(exported))!);
+
+        var imported = Assert.Single(await target.People.GetAllAsync());
+        var photos = await target.People.GetPhotosAsync(imported.Id);
+        Assert.Equal([c, a, b], await Task.WhenAll(photos.Select(async p => (await target.People.GetPhotoAsync(p.Id))!.Data)));
+    }
+
+    [Fact]
+    public async Task Reads_the_single_photo_of_version_5()
+    {
+        var dump = await Read(Encoding.UTF8.GetBytes(
+            $$$"""{"format":"ahnenbaum","version":5,"people":[{"firstNames":["Jane"],"photo":{"updatedAt":"2026-12-20T10:30:00Z","data":"{{{Convert.ToBase64String(Jpeg)}}}"}}]}"""));
+
+        var photo = Assert.Single(dump!.Photos);
+        Assert.Equal(1, photo.PersonId);
+        Assert.Equal(Jpeg, photo.Data);
+    }
+
+    [Fact]
+    public async Task Refuses_two_photos_of_a_person_with_the_same_time()
+    {
+        var photo = $$"""{"updatedAt":"2026-12-20T10:30:00Z","data":"{{Convert.ToBase64String(Jpeg)}}"}""";
+        Assert.Equal("The file contains invalid data and was not imported.",
+            await ReadError($$"""{"format":"ahnenbaum","version":6,"people":[{"firstNames":["Jane"],"photos":[{{photo}},{{photo}}]}]}"""));
     }
 
     [Fact]
@@ -156,7 +198,7 @@ public sealed class JsonDumpTests : IDisposable
         using var json = JsonDocument.Parse(await source.Dumps.ExportAsync());
 
         var root = json.RootElement;
-        Assert.Equal(5, root.GetProperty("version").GetInt32());
+        Assert.Equal(6, root.GetProperty("version").GetInt32());
         Assert.DoesNotContain("\"id\"", root.GetRawText());
         var people = root.GetProperty("people").EnumerateArray().ToList();
         Assert.Equal(["Jane", "Jim"], people.Select(p => p.GetProperty("firstNames")[0].GetString()));

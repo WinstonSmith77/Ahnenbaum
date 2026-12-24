@@ -15,7 +15,7 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224210956_MovePhotosToFiles";
+    public override string LastMigrationId => "20261224212810_AllowSeveralPhotos";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -210,13 +210,23 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.PersonPhoto", b =>
             {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("PersonId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Position")
                     .HasColumnType("INTEGER");
 
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("TEXT");
 
-                b.HasKey("PersonId");
+                b.HasKey("Id");
+
+                b.HasIndex("PersonId", "UpdatedAt")
+                    .IsUnique();
 
                 b.ToTable("Photos");
             });
@@ -312,8 +322,8 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Ahnenbaum.Web.Data.PersonPhoto", b =>
             {
                 b.HasOne("Ahnenbaum.Web.Data.Person", "Person")
-                    .WithOne()
-                    .HasForeignKey("Ahnenbaum.Web.Data.PersonPhoto", "PersonId")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 

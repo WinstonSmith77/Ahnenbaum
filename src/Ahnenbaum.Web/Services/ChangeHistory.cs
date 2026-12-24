@@ -37,7 +37,7 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
     // A photo row only names its file, which stays until the next start (see PhotoFiles), so undo can point back to it.
     private static readonly (string Name, string Key)[] Tables =
         [("LastNames", "Id"), ("People", "Id"), ("Groups", "Id"), ("GroupMembers", "Id"), ("Nicknames", "Id"),
-         ("Marriages", "Id"), ("Photos", "PersonId")];
+         ("Marriages", "Id"), ("Photos", "Id")];
 
     /// <summary>A row before and after a change; null where it did not exist.</summary>
     private sealed record RowChange(string Table, long Key, Row? Before, Row? After);

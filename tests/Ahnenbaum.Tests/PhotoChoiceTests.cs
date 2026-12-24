@@ -1,4 +1,5 @@
 using Ahnenbaum.Web.Components;
+using Ahnenbaum.Web.Services;
 
 namespace Ahnenbaum.Tests;
 
@@ -7,57 +8,75 @@ public sealed class PhotoChoiceTests
     private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0];
     private static readonly DateTime SavedAt = new(2026, 12, 24, 10, 0, 0, DateTimeKind.Utc);
 
+    private static PhotoChoice WithSaved(params int[] ids) => new(ids.Select(id => new PhotoInfo(id, 1, SavedAt.AddTicks(id), null)));
+
     [Fact]
-    public void Shows_the_saved_photo_until_it_is_replaced_or_removed()
+    public void Lists_the_saved_photos_and_new_ones_after_them()
     {
-        var choice = new PhotoChoice(7, SavedAt);
-        Assert.Equal($"photos/7?v={SavedAt.Ticks}", choice.Source);
+        var choice = WithSaved(7, 8);
+        Assert.Equal([$"photos/7?v={SavedAt.Ticks + 7}", $"photos/8?v={SavedAt.Ticks + 8}"], choice.Items.Select(i => i.Source));
 
-        choice.Use(Jpeg);
-        Assert.StartsWith("data:image/jpeg;base64,", choice.Source, StringComparison.Ordinal);
-        Assert.Same(Jpeg, choice.New);
+        choice.Add(Jpeg);
 
-        choice.Remove();
-        Assert.Null(choice.Source);
-        Assert.Null(choice.New);
-        Assert.True(choice.Removed);
+        Assert.Equal([7, 8, null], choice.Items.Select(i => i.SavedId));
+        Assert.StartsWith("data:image/jpeg;base64,", choice.Items[2].Source, StringComparison.Ordinal);
+        Assert.Same(Jpeg, choice.Items[2].Data);
     }
 
     [Fact]
-    public void Without_a_photo_shows_none()
+    public void Removes_reorders_and_makes_a_photo_the_main_one()
     {
-        Assert.Null(new PhotoChoice(null, null).Source);
-        Assert.Null(new PhotoChoice(7, null).Source);
+        var choice = WithSaved(7, 8, 9);
+        var before = choice.State;
+
+        choice.MakeMain(choice.Items[2]);
+        Assert.Equal([9, 7, 8], choice.Items.Select(i => i.SavedId));
+        Assert.NotEqual(before, choice.State);
+
+        choice.Move(choice.Items[0], 1);
+        Assert.Equal([7, 9, 8], choice.Items.Select(i => i.SavedId));
+        choice.Move(choice.Items[0], -1);
+        Assert.Equal([7, 9, 8], choice.Items.Select(i => i.SavedId));
+
+        choice.Move(choice.Items[1], 1);
+        Assert.Equal(before, choice.State);
+
+        choice.Remove(choice.Items[1]);
+        Assert.Equal([7, 9], choice.Items.Select(i => i.SavedId));
     }
 
     [Fact]
     public void An_undated_photo_is_shown_but_only_used_when_decided()
     {
-        var choice = new PhotoChoice(7, SavedAt);
+        var choice = WithSaved(7);
         var before = choice.State;
 
         choice.Hold(Jpeg);
-        Assert.StartsWith("data:", choice.Source, StringComparison.Ordinal);
-        Assert.Null(choice.New);
+        var pending = Assert.Single(choice.Undated);
+        Assert.StartsWith("data:", pending.Source, StringComparison.Ordinal);
+        Assert.Single(choice.Items);
         Assert.NotEqual(before, choice.State);
 
-        choice.DropUndated();
-        Assert.Equal($"photos/7?v={SavedAt.Ticks}", choice.Source);
+        choice.DropUndated(pending);
+        Assert.Empty(choice.Undated);
         Assert.Equal(before, choice.State);
 
         choice.Hold(Jpeg);
-        choice.UseUndated();
-        Assert.Null(choice.Undated);
-        Assert.Same(Jpeg, choice.New);
+        choice.Hold(Jpeg);
+        choice.UseUndated(choice.Undated[0]);
+        Assert.Single(choice.Undated);
+        Assert.Same(Jpeg, choice.Items[1].Data);
     }
 
     [Fact]
-    public void Choosing_a_photo_again_after_removing_it_keeps_it()
+    public void New_photos_are_told_apart_in_the_state()
     {
-        var choice = new PhotoChoice(7, SavedAt);
-        choice.Remove();
-        choice.Use(Jpeg);
-        Assert.False(choice.Removed);
-        Assert.Same(Jpeg, choice.New);
+        var choice = WithSaved();
+        choice.Add(Jpeg);
+        var one = choice.State;
+        choice.Remove(choice.Items[0]);
+        choice.Add(Jpeg);
+
+        Assert.NotEqual(one, choice.State);
     }
 }

@@ -69,10 +69,26 @@ else
             }
             @if (!string.IsNullOrEmpty(person.Notes)) { <dt>@L["Notes"]</dt><dd class="notes">@person.Notes</dd> }
         </dl>
-        @if (photoDate is DateTime date)
+        @if (photos.Count > 0)
         {
-            <img class="portrait" src="photos/@person.Id?v=@date.Ticks" alt="@L["Photo of {0}", person.FullName]"
-                 data-hover="@PersonHoverText.PhotoText(person, photoCreated, L, AllNicknames)" />
+            var large = photos.Find(p => p.Id == shown) ?? photos[0];
+            <div class="portraits">
+                <img class="portrait" src="@large.Url" alt="@L["Photo of {0}", person.FullName]"
+                     data-hover="@PersonHoverText.PhotoText(person, large.Created, L, AllNicknames)" />
+                @if (photos.Count > 1)
+                {
+                    @* The other photos as miniatures: a click shows one large. *@
+                    <div class="portrait-thumbs">
+                        @foreach (var p in photos)
+                        {
+                            <button type="button" class="portrait-thumb @(p == large ? "shown" : "")" @onclick="() => shown = p.Id"
+                                    data-hover="@PersonHoverText.PhotoText(person, p.Created, L, AllNicknames)">
+                                <img src="@p.Url" alt="@L["Photo of {0}", person.FullName]" loading="lazy" />
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
         }
     </div>
 
@@ -122,14 +138,15 @@ else
     private List<GroupNickname> nicknames = [];
     private List<PersonGroup> memberOf = [];
 
-    private DateTime? photoDate;
-    private DateOnly? photoCreated;
+    // The person's photos, the main one first, and the one shown large (null for the main one).
+    private List<PhotoInfo> photos = [];
+    private int? shown;
 
     protected override async Task OnParametersSetAsync()
     {
         person = await People.FindAsync(Id);
-        photoDate = person is null ? null : await People.GetPhotoDateAsync(Id);
-        photoCreated = (await People.GetPhotoCreationDatesAsync(Id)).TryGetValue(Id, out var created) ? created : null;
+        photos = person is null ? [] : await People.GetPhotosAsync(Id);
+        shown = null;
         children = person is null ? [] : await People.GetChildrenAsync(Id);
         spouses = person is null ? [] : await People.GetSpousesAsync(Id);
         ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);

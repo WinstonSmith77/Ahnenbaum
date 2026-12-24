@@ -13,7 +13,7 @@ Dann http://localhost:5096 öffnen. Die Oberfläche ist auf Englisch oder Deutsc
 
 ## Funktionen
 
-- Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und einem Foto.
+- Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und Fotos.
 - Eltern, Ehepartner (mit Heirat und Scheidung) und Kinder.
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
 - Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren zeigen,
@@ -26,7 +26,7 @@ Dann http://localhost:5096 öffnen. Die Oberfläche ist auf Englisch oder Deutsc
 Alles wird lokal gespeichert, im Ordner `ahnenbaum` in deinem Benutzerordner:
 
 - `ahnenbaum.abdb`: die SQLite-Datenbank.
-- `images/`: die Fotos, ein JPEG pro Person.
+- `images/`: die Fotos als JPEG-Dateien.
 - `ahnenbaum.before-….abdb`: Sicherheitskopien vor Updates, Importen und Wiederherstellungen.
 
 Eine andere Datenbank nutzt man mit `-- --Database:Path=/pfad/zur/datei.abdb`; ihre Fotos kommen dann in einen Ordner `images` daneben.

@@ -1,38 +1,58 @@
-@* The photo of the person form: preview, file choice, removal, and the question about a photo without a date. *@
+@* The photos of the person form: previews in their order (the first is the main one, shown in the family view),
+   adding several files at once, removing and reordering, and the question about each photo without a date. *@
 
 <fieldset>
-    <legend>@L["Photo"]</legend>
-    <div class="photo-edit">
-        @if (Choice.Source is { } source)
-        {
-            <img class="portrait-preview" src="@source" alt="@L["Photo"]" />
-        }
-        <div>
-            @* Recreated after each choice, so that the same file can be chosen again. *@
-            <InputFile @key="inputVersion" OnChange="ChosenAsync" accept=".jpg,.jpeg,image/jpeg" />
-            @if (Choice.Source is not null)
+    <legend>@L["Photos"]</legend>
+    @if (Choice.Items.Count > 0)
+    {
+        <div class="photo-list">
+            @for (var i = 0; i < Choice.Items.Count; i++)
             {
-                <button type="button" class="button" @onclick="() => ChangedAsync(Choice.Remove)">@L["Remove photo"]</button>
-            }
-            @if (Choice.Error is not null)
-            {
-                <div class="validation-message">@L[Choice.Error]</div>
-            }
-            @if (Choice.Undated is not null)
-            {
-                <div class="photo-warning">
-                    <p>@L["This photo has no date of when it was taken or scanned."]</p>
-                    <button type="button" class="button" @onclick="() => ChangedAsync(Choice.UseUndated)">@L["Use it anyway"]</button>
-                    <button type="button" class="button" @onclick="() => ChangedAsync(Choice.DropUndated)">@L["Don't use it"]</button>
+                var item = Choice.Items[i];
+                var index = i;
+                <div class="photo-item @(index == 0 ? "main" : "")" @key="item.Key">
+                    <img class="portrait-preview" src="@item.Source" alt="@L["Photo {0}", index + 1]" />
+                    <div class="photo-actions">
+                        @if (Choice.Items.Count > 1)
+                        {
+                            <button type="button" class="button star @(index == 0 ? "main" : "")" aria-pressed="@(index == 0 ? "true" : "false")"
+                                    title="@L["Main photo, shown in the family tree"]" aria-label="@L["Main photo, shown in the family tree"]"
+                                    @onclick="() => ChangedAsync(() => Choice.MakeMain(item))">@(index == 0 ? "★" : "☆")</button>
+                            <button type="button" class="button" disabled="@(index == 0)" title="@L["Move left"]"
+                                    aria-label="@L["Move left"]" @onclick="() => ChangedAsync(() => Choice.Move(item, -1))">←</button>
+                            <button type="button" class="button" disabled="@(index == Choice.Items.Count - 1)" title="@L["Move right"]"
+                                    aria-label="@L["Move right"]" @onclick="() => ChangedAsync(() => Choice.Move(item, 1))">→</button>
+                        }
+                        <button type="button" class="button" title="@L["Remove photo"]"
+                                aria-label="@L["Remove photo"]" @onclick="() => ChangedAsync(() => Choice.Remove(item))">×</button>
+                    </div>
                 </div>
             }
-            <p class="muted">@L["A JPEG image of at most 5 MB. It is stored when you save."]</p>
         </div>
-    </div>
+    }
+    @foreach (var pending in Choice.Undated)
+    {
+        <div class="photo-warning">
+            <img class="portrait-preview" src="@pending.Source" alt="@L["Photo without a date"]" />
+            <p>@L["This photo has no date of when it was taken or scanned."]</p>
+            <button type="button" class="button" @onclick="() => ChangedAsync(() => Choice.UseUndated(pending))">@L["Use it anyway"]</button>
+            <button type="button" class="button" @onclick="() => ChangedAsync(() => Choice.DropUndated(pending))">@L["Don't use it"]</button>
+        </div>
+    }
+    @* Recreated after each choice, so that the same file can be chosen again. *@
+    <InputFile @key="inputVersion" OnChange="ChosenAsync" accept=".jpg,.jpeg,image/jpeg" multiple aria-label="@L["Add photos"]" />
+    @if (Choice.Error is not null)
+    {
+        <div class="validation-message">@L[Choice.Error]</div>
+    }
+    <p class="muted">@L["JPEG images of at most 5 MB each. They are stored when you save."]</p>
 </fieldset>
 
 @code {
-    [Parameter, EditorRequired] public PhotoChoice Choice { get; set; } = new(null, null);
+    /// <summary>How many files are taken from one choice.</summary>
+    private const int MaxFilesAtOnce = 50;
+
+    [Parameter, EditorRequired] public PhotoChoice Choice { get; set; } = new();
 
     /// <summary>Called after each change of <see cref="Choice"/>, so that the form can tell it has changes.</summary>
     [Parameter] public EventCallback Changed { get; set; }
@@ -42,33 +62,44 @@
     private async Task ChosenAsync(InputFileChangeEventArgs e)
     {
         Choice.Error = null;
-        Choice.DropUndated();
-        inputVersion++;
-        try
+        if (e.FileCount > MaxFilesAtOnce)
         {
-            using var stream = e.File.OpenReadStream(PersonService.MaxPhotoBytes);
-            using var buffer = new MemoryStream();
-            await stream.CopyToAsync(buffer);
-            var data = buffer.ToArray();
-            if (!PersonService.IsJpeg(data))
-            {
-                Choice.Error = "Please choose a JPEG image.";
-            }
-            else if (JpegDate.Read(data) is null)
-            {
-                Choice.Hold(data);
-            }
-            else
-            {
-                Choice.Use(data);
-            }
-        }
-        catch (IOException)
-        {
-            // OpenReadStream refuses files above the limit.
-            Choice.Error = "The photo is too large (at most 5 MB).";
+            Choice.Error = "Please choose at most 50 photos at once.";
+            inputVersion++;
+            await Changed.InvokeAsync();
+            return;
         }
 
+        // The input is recreated only after all files are read: the browser reads them through it.
+        foreach (var file in e.GetMultipleFiles(MaxFilesAtOnce))
+        {
+            try
+            {
+                using var stream = file.OpenReadStream(PersonService.MaxPhotoBytes);
+                using var buffer = new MemoryStream();
+                await stream.CopyToAsync(buffer);
+                var data = buffer.ToArray();
+                if (!PersonService.IsJpeg(data))
+                {
+                    Choice.Error = "Please choose a JPEG image.";
+                }
+                else if (JpegDate.Read(data) is null)
+                {
+                    Choice.Hold(data);
+                }
+                else
+                {
+                    Choice.Add(data);
+                }
+            }
+            catch (IOException)
+            {
+                // OpenReadStream refuses files above the limit.
+                Choice.Error = "The photo is too large (at most 5 MB).";
+            }
+        }
+
+        inputVersion++;
         await Changed.InvokeAsync();
     }
 

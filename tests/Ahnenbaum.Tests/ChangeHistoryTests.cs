@@ -92,8 +92,8 @@ public sealed class ChangeHistoryTests : IDisposable
 
         await CheckBothWays(() => people.DeleteAsync(john.Id));
 
-        Assert.Equal(Jpeg, (await people.GetPhotoAsync(john.Id))?.Data);
-        Assert.Equal(Jpeg, (await people.GetPhotoAsync(jane.Id))?.Data);
+        Assert.Equal(Jpeg, (await people.GetMainPhotoAsync(john.Id))?.Data);
+        Assert.Equal(Jpeg, (await people.GetMainPhotoAsync(jane.Id))?.Data);
     }
 
     [Fact]

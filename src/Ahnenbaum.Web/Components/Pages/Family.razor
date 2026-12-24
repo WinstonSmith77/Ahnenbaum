@@ -111,7 +111,7 @@ else
             </svg>
             @foreach (var card in layout.Cards)
             {
-                var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
+                var hasPhoto = photos.TryGetValue(card.Person.Id, out var photo);
                 @* Keyed by person, so that a card moves and changes its width with a transition instead of being replaced. *@
                 <a @key="card.Person.Id" class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
@@ -120,10 +120,9 @@ else
                     @if (hasPhoto)
                     {
                         @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
-                        var hasCreated = photosCreated.TryGetValue(card.Person.Id, out var created);
                         <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below
-                              data-hover="@(L["Photo of {0}", card.Person.FullNameWith(nicknames.GetValueOrDefault(card.Person.Id))] + (hasCreated ? "\n" + PersonHoverText.PhotoCreatedText(created, L) : ""))">
-                            <img class="thumb" src="photos/@card.Person.Id?v=@photoDate.Ticks" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                              data-hover="@(L["Photo of {0}", card.Person.FullNameWith(nicknames.GetValueOrDefault(card.Person.Id))] + (photo!.Created is { } created ? "\n" + PersonHoverText.PhotoCreatedText(created, L) : ""))">
+                            <img class="thumb" src="@photo.Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                         </span>
                     }
                     @if (Options.ShowRelations && relations.TryGetValue(card.Person.Id, out var relation))
@@ -163,9 +162,8 @@ else
     // How many only came in with the family of someone who married in.
     private int inLaws;
     private Dictionary<int, Relation> relations = [];
-    private Dictionary<int, DateTime> photoDates = [];
-    // When the photos were taken, as far as they say so.
-    private Dictionary<int, DateOnly> photosCreated = [];
+    // The main photo of each person who has one.
+    private Dictionary<int, PhotoInfo> photos = [];
     private List<Marriage> marriages = [];
     private Dictionary<int, Person> byId = [];
     private bool loaded;
@@ -184,8 +182,7 @@ else
         notConnected = people.Count - connected;
         inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, rootId).Count;
         relations = Kinship.Of(people, marriages, rootId);
-        photoDates = await People.GetPhotoDatesAsync();
-        photosCreated = await People.GetPhotoCreationDatesAsync();
+        photos = await People.GetMainPhotosAsync();
         nicknames = root is null ? [] : await Groups.GetNicknamesUsedByAsync(root.Id);
         BuildLayout();
         loaded = true;
@@ -231,7 +228,7 @@ else
 
         // As wide as the longest name with its nickname needs, the same for all cards.
         var shown = ShownPeople(root.Id);
-        var width = FamilyGraph.CardWidthFor(shown.Select(p => (CardName(p), photoDates.ContainsKey(p.Id))));
+        var width = FamilyGraph.CardWidthFor(shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))));
         layout = FamilyGraph.Build(shown, marriages, root.Id, width);
     }
 

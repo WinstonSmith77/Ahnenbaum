@@ -257,7 +257,7 @@ public sealed class DatabaseMigratorTests : IDisposable
         Migrate();
         Sql("""
             INSERT INTO People (Id, FirstNames, Sex) VALUES (1, '["John"]', 1), (2, '["Mary"]', 2);
-            INSERT INTO Photos (PersonId, UpdatedAt) VALUES (1, '2026-12-20 10:30:00');
+            INSERT INTO Photos (PersonId, UpdatedAt, Position) VALUES (1, '2026-12-20 10:30:00', 0);
             """);
         var folder = Path.Combine(Path.GetDirectoryName(path)!, PhotoFiles.FolderName);
         var used = new DateTime(2026, 12, 20, 10, 30, 0);
@@ -273,13 +273,13 @@ public sealed class DatabaseMigratorTests : IDisposable
             DatabaseMigrator.BackUp(db, "Import-test");
         }
 
-        Sql("DELETE FROM Photos; INSERT INTO Photos (PersonId, UpdatedAt) VALUES (1, '2026-12-20 10:30:00');");
+        Sql("DELETE FROM Photos; INSERT INTO Photos (PersonId, UpdatedAt, Position) VALUES (1, '2026-12-20 10:30:00', 0);");
         var copy = new SqliteConnectionStringBuilder { DataSource = Path.ChangeExtension(path, null) + ".before-Import-test.abdb", Pooling = false };
         using (var connection = new SqliteConnection(copy.ToString()))
         {
             connection.Open();
             using var command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO Photos (PersonId, UpdatedAt) VALUES (2, '2026-12-19 09:00:00')";
+            command.CommandText = "INSERT INTO Photos (PersonId, UpdatedAt, Position) VALUES (2, '2026-12-19 09:00:00', 0)";
             command.ExecuteNonQuery();
         }
 

@@ -13,7 +13,7 @@ Then open http://localhost:5096. The UI is in English or German (picker in the t
 
 ## Features
 
-- People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and a photo.
+- People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos.
 - Parents, spouses (with marriage and divorce) and children.
 - The person page lists all ancestors, numbered by the Ahnentafel system.
 - The family view draws everyone connected as a tree. It can hide in-laws, show only the ancestors, label relationships ("Uncle · 3"),
@@ -26,7 +26,7 @@ Then open http://localhost:5096. The UI is in English or German (picker in the t
 Everything is stored locally, in the folder `ahnenbaum` in your home folder:
 
 - `ahnenbaum.abdb`: the SQLite database.
-- `images/`: the photos, one JPEG per person.
+- `images/`: the photos, as JPEG files.
 - `ahnenbaum.before-….abdb`: safety copies made before updates, imports and restores.
 
 Use another database with `-- --Database:Path=/path/to/file.abdb`; its photos then go into an `images` folder next to it.

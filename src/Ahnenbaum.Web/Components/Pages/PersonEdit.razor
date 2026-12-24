@@ -207,7 +207,7 @@ else
         // Loaded once: parents, spouses and children are all chosen from everyone.
         var everyone = await People.GetAllAsync();
         possibleParents = PersonService.PossibleParents(everyone, Id);
-        photo = new(Id, Id is int photoOf ? await People.GetPhotoDateAsync(photoOf) : null);
+        photo = new(Id is int photoOf ? await People.GetPhotosAsync(photoOf) : []);
         possibleSpouses = everyone;
         possibleChildren = PersonService.PossibleChildren(everyone, Id);
         spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];
@@ -265,9 +265,9 @@ else
     /// <summary>Returns the page to go on with, or null after an error.</summary>
     private async Task<string?> SaveAllAsync()
     {
-        if (photo.Undated is not null)
+        if (photo.Undated.Count > 0)
         {
-            error = "Please decide first whether to use the photo without a date.";
+            error = "Please decide first whether to use the photos without a date.";
             return null;
         }
 
@@ -377,8 +377,8 @@ else
     private readonly Dictionary<int, (Person Person, string? NewLastName)> drafts = [];
     private int nextDraftId = -1;
 
-    // The photo: the saved one, a newly chosen one, or removed (see PhotoInput). Applied on Save.
-    private PhotoChoice photo = new(null, null);
+    // The photos: saved ones and newly chosen ones, in their order (see PhotoInput). Applied on Save.
+    private PhotoChoice photo = new();
 
     private Person? FindDraft(int id) => drafts.TryGetValue(id, out var draft) ? draft.Person : null;
 

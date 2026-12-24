@@ -242,20 +242,56 @@ public sealed class PersonServiceTests : IDisposable
     public async Task Stores_replaces_and_removes_a_photo()
     {
         var john = await Add("John");
-        Assert.Null(await service.GetPhotoDateAsync(john.Id));
+        Assert.Empty(await service.GetPhotosAsync(john.Id));
 
         Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
-        Assert.Equal(Jpeg, (await service.GetPhotoAsync(john.Id))!.Data);
-        var first = await service.GetPhotoDateAsync(john.Id);
-        Assert.NotNull(first);
+        Assert.Equal(Jpeg, (await service.GetMainPhotoAsync(john.Id))!.Data);
+        var first = Assert.Single(await service.GetPhotosAsync(john.Id));
 
         byte[] other = [.. Jpeg, 0x00];
         Assert.Null(await service.SetPhotoAsync(john.Id, other));
-        Assert.Equal(other, (await service.GetPhotoAsync(john.Id))!.Data);
-        Assert.True(await service.GetPhotoDateAsync(john.Id) >= first);
+        Assert.Equal(other, (await service.GetMainPhotoAsync(john.Id))!.Data);
+        Assert.True(Assert.Single(await service.GetPhotosAsync(john.Id)).UpdatedAt >= first.UpdatedAt);
 
         Assert.Null(await service.SetPhotoAsync(john.Id, null));
-        Assert.Null(await service.GetPhotoAsync(john.Id));
+        Assert.Null(await service.GetMainPhotoAsync(john.Id));
+    }
+
+    [Fact]
+    public async Task Keeps_several_photos_in_their_order()
+    {
+        var john = await Add("John");
+        byte[] a = [.. Jpeg, 1], b = [.. Jpeg, 2], c = [.. Jpeg, 3];
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, a), new(null, b), new(null, a)]));
+
+        var saved = await service.GetPhotosAsync(john.Id);
+        Assert.Equal(3, saved.Count);
+        Assert.Equal(3, saved.Select(p => p.UpdatedAt).Distinct().Count());
+        Assert.Equal([a, b, a], await Task.WhenAll(saved.Select(async p => (await service.GetPhotoAsync(p.Id))!.Data)));
+
+        // The last one becomes the main photo, the first one is removed, a new one is added in between.
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(saved[2].Id, null), new(null, c), new(saved[1].Id, null)]));
+
+        var now = await service.GetPhotosAsync(john.Id);
+        Assert.Equal(saved[2].Id, now[0].Id);
+        Assert.Equal(saved[1].Id, now[2].Id);
+        Assert.Equal(c, (await service.GetPhotoAsync(now[1].Id))!.Data);
+        Assert.Null(await service.GetPhotoAsync(saved[0].Id));
+        Assert.Equal(saved[2].Id, (await service.GetMainPhotosAsync())[john.Id].Id);
+    }
+
+    [Fact]
+    public async Task Ignores_photos_of_someone_else()
+    {
+        var john = await Add("John");
+        var jane = await Add("Jane");
+        Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
+        var janes = Assert.Single(await service.GetPhotosAsync(jane.Id));
+
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(janes.Id, null)]));
+
+        Assert.Empty(await service.GetPhotosAsync(john.Id));
+        Assert.Single(await service.GetPhotosAsync(jane.Id));
     }
 
     [Fact]
@@ -267,33 +303,36 @@ public sealed class PersonServiceTests : IDisposable
         var large = new byte[PersonService.MaxPhotoBytes + 1];
         Jpeg.CopyTo(large, 0);
         Assert.NotNull(await service.SetPhotoAsync(john.Id, large));
+        Assert.NotNull(await service.SetPhotosAsync(john.Id, [new(null, Jpeg), new(null, large)]));
         Assert.NotNull(await service.SetPhotoAsync(999, Jpeg));
-        Assert.Null(await service.GetPhotoAsync(john.Id));
+        Assert.Empty(await service.GetPhotosAsync(john.Id));
     }
 
     [Fact]
-    public async Task Lists_when_each_photo_was_set()
+    public async Task Lists_the_main_photo_of_everyone_with_photos()
     {
         var john = await Add("John");
         var jane = await Add("Jane");
-        Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
+        Assert.Null(await service.SetPhotosAsync(jane.Id, [new(null, Jpeg), new(null, [.. Jpeg, 1])]));
 
-        var dates = await service.GetPhotoDatesAsync();
+        var main = await service.GetMainPhotosAsync();
 
-        Assert.Equal([jane.Id], dates.Keys);
-        Assert.Equal(await service.GetPhotoDateAsync(jane.Id), dates[jane.Id]);
-        Assert.False(dates.ContainsKey(john.Id));
+        Assert.Equal([jane.Id], main.Keys);
+        Assert.Equal((await service.GetPhotosAsync(jane.Id))[0], main[jane.Id]);
+        Assert.False(main.ContainsKey(john.Id));
     }
 
     [Fact]
-    public async Task Deleting_a_person_deletes_their_photo()
+    public async Task Deleting_a_person_deletes_their_photos()
     {
         var john = await Add("John");
-        Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, Jpeg), new(null, Jpeg)]));
+        var ids = (await service.GetPhotosAsync(john.Id)).Select(p => p.Id).ToList();
 
         await service.DeleteAsync(john.Id);
 
-        Assert.Null(await service.GetPhotoAsync(john.Id));
+        Assert.Empty(await service.GetPhotosAsync(john.Id));
+        Assert.Null(await service.GetPhotoAsync(ids[0]));
     }
 
     [Fact]
@@ -301,34 +340,29 @@ public sealed class PersonServiceTests : IDisposable
     {
         var john = await Add("John");
         var jane = await Add("Jane");
-        var jim = await Add("Jim");
         // Larger than the part that is read.
         byte[] dated = [.. JpegDateTests.Jpeg(true, (0x9003, "1985:07:14 12:30:00")), .. new byte[JpegDate.HeadBytes]];
-        Assert.Null(await service.SetPhotoAsync(john.Id, dated));
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, dated), new(null, Jpeg)]));
         Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
-        Assert.Null(await service.SetPhotoAsync(jim.Id, dated));
 
         var date = new DateOnly(1985, 7, 14);
-        Assert.Equal(new() { [john.Id] = date, [jim.Id] = date }, await service.GetPhotoCreationDatesAsync());
-        Assert.Equal(new() { [john.Id] = date }, await service.GetPhotoCreationDatesAsync(john.Id));
-        Assert.Empty(await service.GetPhotoCreationDatesAsync(jane.Id));
+        Assert.Equal([date, null], (await service.GetPhotosAsync(john.Id)).Select(p => p.Created));
+        Assert.Equal(date, (await service.GetMainPhotosAsync())[john.Id].Created);
+        Assert.Null((await service.GetMainPhotosAsync())[jane.Id].Created);
     }
 
     [Fact]
-    public async Task Reads_the_date_again_when_the_photo_is_replaced_or_removed()
+    public async Task Reads_the_date_again_when_the_photo_is_replaced()
     {
         var john = await Add("John");
         Assert.Null(await service.SetPhotoAsync(john.Id, JpegDateTests.Jpeg(true, (0x9003, "1985:07:14 12:30:00"))));
-        Assert.Equal(new() { [john.Id] = new DateOnly(1985, 7, 14) }, await service.GetPhotoCreationDatesAsync());
+        Assert.Equal(new DateOnly(1985, 7, 14), (await service.GetMainPhotosAsync())[john.Id].Created);
 
         Assert.Null(await service.SetPhotoAsync(john.Id, JpegDateTests.Jpeg(true, (0x9003, "1990:01:02 08:00:00"))));
-        Assert.Equal(new() { [john.Id] = new DateOnly(1990, 1, 2) }, await service.GetPhotoCreationDatesAsync());
+        Assert.Equal(new DateOnly(1990, 1, 2), (await service.GetMainPhotosAsync())[john.Id].Created);
 
         Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
-        Assert.Empty(await service.GetPhotoCreationDatesAsync());
-
-        Assert.Null(await service.SetPhotoAsync(john.Id, null));
-        Assert.Empty(await service.GetPhotoCreationDatesAsync());
+        Assert.Null((await service.GetMainPhotosAsync())[john.Id].Created);
     }
 
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>

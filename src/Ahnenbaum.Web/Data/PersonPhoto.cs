@@ -1,15 +1,21 @@
 namespace Ahnenbaum.Web.Data;
 
 /// <summary>
-/// The photo of a person. The JPEG itself is a file in the folder "images" next to the database,
+/// A photo of a person; a person can have several. The JPEG itself is a file in the folder "images" next to the database,
 /// named after the person and <see cref="UpdatedAt"/> (see <see cref="PhotoFiles"/>).
 /// </summary>
 public class PersonPhoto
 {
-    /// <summary>Also the key: a person has at most one photo.</summary>
+    public int Id { get; set; }
+
     public int PersonId { get; set; }
     public Person? Person { get; set; }
 
-    /// <summary>When the photo was set: part of its file name, and tells browsers that an old copy is out of date.</summary>
+    /// <summary>
+    /// When the photo was added: part of its file name (unique per person), and tells browsers that an old copy is out of date.
+    /// </summary>
     public DateTime UpdatedAt { get; set; }
+
+    /// <summary>The order of the person's photos; the first one is the main photo, shown in the family view.</summary>
+    public int Position { get; set; }
 }
