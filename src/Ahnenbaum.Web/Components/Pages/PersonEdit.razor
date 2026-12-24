@@ -369,6 +369,13 @@ else
             return null;
         }
 
+        if (await Groups.FindNicknameConflictAsync(nicknames) is { } conflict)
+        {
+            error = L["“{0}” and “{1}” call this person by different nicknames, but {2} belongs to both groups. Give both groups the same nickname, or leave one empty.",
+                conflict.Group1, conflict.Group2, conflict.Member];
+            return null;
+        }
+
         // New names are added to the list first; an existing spelling is reused.
         if (newLastName is not null || newBirthName is not null)
         {

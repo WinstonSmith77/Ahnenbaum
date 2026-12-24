@@ -59,6 +59,8 @@ Shows all ancestors of a person (see README.md).
   `/groups/new` and `/groups/{id}/edit` edit name and members; the nicknames are entered in the person form, one field per group.
   The family view uses the nicknames of the groups the selected person belongs to (`GroupService.GetNicknamesUsedByAsync`, joined by " / " if they differ),
   between main first name and last name on the cards: Sven „Opa“ Meyer (`Person.ShortNameWith`).
+  The person form refuses different nicknames from two groups that share a member (`GroupService.FindNicknameConflictAsync`, the same one ignoring case is fine),
+  the group form refuses new members who would see two different nicknames that way (`FindMemberConflictAsync`; members already in the group are not checked).
 - The person page lists the ancestors as a table; the only tree is the family view.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered, linked in the title bar): everyone connected via parents, children and marriages,

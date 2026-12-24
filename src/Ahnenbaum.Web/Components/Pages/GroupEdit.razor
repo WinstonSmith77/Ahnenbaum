@@ -110,6 +110,13 @@ else
 
     private async Task SaveAsync()
     {
+        if (await Groups.FindMemberConflictAsync(Id ?? 0, members.Select(p => p.Id).ToList()) is { } conflict)
+        {
+            error = L["{0} would call {1} both “{2}” (this group) and “{3}” (group “{4}”). Give both groups the same nickname in the person form of {1}, or leave one empty.",
+                conflict.Member, conflict.Person, conflict.Nickname, conflict.OtherNickname, conflict.OtherGroup];
+            return;
+        }
+
         await History.RecordAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()), photoOf: null,
             async () => error = await Groups.SaveAsync(group!, members.Select(p => p.Id).ToList()));
         if (error is null)

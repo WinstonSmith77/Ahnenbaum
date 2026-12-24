@@ -367,4 +367,8 @@
   <data name="A selected member no longer exists." xml:space="preserve"><value>Ein ausgewähltes Mitglied gibt es nicht mehr.</value></data>
   <data name="A nickname is too long (at most 100 characters)." xml:space="preserve"><value>Ein Spitzname ist zu lang (höchstens 100 Zeichen).</value></data>
   <data name="A group no longer exists." xml:space="preserve"><value>Eine Gruppe gibt es nicht mehr.</value></data>
+  <data name="Two groups with a member in common would call this person by different nicknames." xml:space="preserve"><value>Zwei Gruppen mit einem gemeinsamen Mitglied würden diese Person mit verschiedenen Spitznamen nennen.</value></data>
+  <data name="“{0}” and “{1}” call this person by different nicknames, but {2} belongs to both groups. Give both groups the same nickname, or leave one empty." xml:space="preserve"><value>„{0}“ und „{1}“ nennen diese Person verschieden, aber {2} gehört zu beiden Gruppen. Bitte beiden Gruppen denselben Spitznamen geben oder einen leer lassen.</value></data>
+  <data name="A new member would see two different nicknames for the same person." xml:space="preserve"><value>Ein neues Mitglied würde für dieselbe Person zwei verschiedene Spitznamen sehen.</value></data>
+  <data name="{0} would call {1} both “{2}” (this group) and “{3}” (group “{4}”). Give both groups the same nickname in the person form of {1}, or leave one empty." xml:space="preserve"><value>{0} würde {1} sowohl „{2}“ (diese Gruppe) als auch „{3}“ (Gruppe „{4}“) nennen. Bitte im Formular von {1} beiden Gruppen denselben Spitznamen geben oder einen leer lassen.</value></data>
 </root>

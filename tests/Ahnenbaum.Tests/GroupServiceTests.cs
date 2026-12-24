@@ -70,11 +70,46 @@ public sealed class GroupServiceTests : IDisposable
     {
         var (grandpa, anna, _, kids) = await Family();
         var family = new PersonGroup { Name = "Family" };
-        Assert.Null(await db.Groups.SaveAsync(family, [anna.Id]));
+        Assert.Null(await db.Groups.SaveAsync(family, []));
         Assert.Null(await db.Groups.SetNicknamesAsync(grandpa.Id, new Dictionary<int, string?> { [kids.Id] = "Opa", [family.Id] = "Hansi" }));
+        Assert.Equal(new MemberNicknameConflict("Anna Doe", "Hans Doe", "Hansi", "Kids", "Opa"),
+            await db.Groups.FindMemberConflictAsync(family.Id, [anna.Id]));
+        Assert.Equal("A new member would see two different nicknames for the same person.", await db.Groups.SaveAsync(family, [anna.Id]));
+        Assert.Equal("Opa", (await db.Groups.GetNicknamesUsedByAsync(anna.Id))[grandpa.Id]);
+
+        // Older data may already hold such a conflict: it is still shown with both nicknames.
+        using (var context = new Factory(new DbContextOptionsBuilder<FamilyTreeDbContext>()
+            .UseSqlite($"Data Source={Path.Combine(directory, "groups.abdb")};Pooling=False").Options).CreateDbContext())
+        {
+            context.GroupMembers.Add(new GroupMember { GroupId = family.Id, PersonId = anna.Id });
+            await context.SaveChangesAsync();
+        }
+
+        Assert.Null(await db.Groups.SaveAsync(family, [anna.Id])); // members already in the group are not checked
 
         Assert.Equal("Hansi / Opa", (await db.Groups.GetNicknamesUsedByAsync(anna.Id))[grandpa.Id]);
         Assert.Empty(await db.Groups.GetNicknamesUsedByAsync(grandpa.Id));
+    }
+
+    [Fact]
+    public async Task Refuses_different_nicknames_from_groups_with_a_member_in_common()
+    {
+        var (grandpa, _, ben, kids) = await Family();
+        var family = new PersonGroup { Name = "Family" };
+        Assert.Null(await db.Groups.SaveAsync(family, [ben.Id]));
+        var friends = new PersonGroup { Name = "Friends" };
+        Assert.Null(await db.Groups.SaveAsync(friends, [grandpa.Id]));
+
+        var different = new Dictionary<int, string?> { [kids.Id] = "Opa", [family.Id] = "Hansi" };
+        Assert.Equal(new NicknameConflict("Family", "Kids", "Ben Doe"), await db.Groups.FindNicknameConflictAsync(different));
+        Assert.Equal("Two groups with a member in common would call this person by different nicknames.",
+            await db.Groups.SetNicknamesAsync(grandpa.Id, different));
+        Assert.Equal("Opa", (await db.Groups.GetNicknamesOfPersonAsync(grandpa.Id))[kids.Id]);
+
+        Assert.Null(await db.Groups.FindNicknameConflictAsync(new Dictionary<int, string?> { [kids.Id] = "Opa", [family.Id] = "OPA " }));
+        Assert.Null(await db.Groups.FindNicknameConflictAsync(new Dictionary<int, string?> { [kids.Id] = "Opa", [family.Id] = " " }));
+        Assert.Null(await db.Groups.FindNicknameConflictAsync(new Dictionary<int, string?> { [kids.Id] = "Opa", [friends.Id] = "Hansi" }));
+        Assert.Null(await db.Groups.FindMemberConflictAsync(kids.Id, [grandpa.Id, ben.Id])); // Family has no nickname for Hans
     }
 
     [Fact]
