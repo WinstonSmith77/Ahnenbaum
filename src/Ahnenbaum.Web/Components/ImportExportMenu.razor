@@ -1,8 +1,11 @@
-@* The "Import / Export" menu of the title bar, and below the bar what became of a backup. Closed by wwwroot/menus.js. *@
-@implements IDisposable
+@* The "Import / Export" menu of the title bar, and below the bar what became of an export. Closed by wwwroot/menus.js.
+   "Folder …" asks where to save the file (wwwroot/save-as.js), "OneDrive" writes it to the OneDrive folder of this computer. *@
+@implements IAsyncDisposable
 @inject PersonService People
+@inject JsonDumpService Dumps
 @inject BackupService Backup
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 @inject ILogger<ImportExportMenu> Logger
 
 <details class="menu" @ontoggle="RefreshAsync">
@@ -11,13 +14,20 @@
         @* Not without people: an empty backup would replace the last good one. *@
         @if (hasPeople)
         {
-            <a href="export/gedcom" download title="@L["Download all people as a GEDCOM 5.5.1 file for other genealogy programs"]">@L["Export GEDCOM"]</a>
-            <a href="export/json" download title="@L["Download all data with photos as a JSON file, to keep as a backup or to import again"]">@L["Export JSON"]</a>
-            <button type="button" disabled="@backingUp" @onclick="BackUpAsync" title="@L["Save the database as a zip file in your OneDrive folder, replacing the last copy"]">@L["Back up database"]</button>
+            @foreach (var export in exports)
+            {
+                <div class="export-row" role="group" aria-label="@L[export.Text]">
+                    <span title="@L[export.Hint]">@L[export.Text]</span>
+                    <a href="@export.Url" download="@($"ahnenbaum-{DateTime.Now:yyyy-MM-dd}{Path.GetExtension(export.OneDriveName)}")" data-save-as
+                       title="@L["Choose a folder and save the file there"]">@L["Folder …"]</a>
+                    <button type="button" disabled="@saving" @onclick="() => SaveInOneDriveAsync(export)"
+                            title="@L["Save the file in your OneDrive folder, replacing the last one"]">OneDrive</button>
+                </div>
+            }
             <hr />
         }
         <a href="import" title="@L["Replace all data with a JSON file exported before"]">@L["Import JSON"]</a>
-        <a href="restore" title="@L["Replace the database with the last copy in your OneDrive folder"]">@L["Restore from OneDrive"]</a>
+        <a href="restore" title="@L["Replace the database with a backup from a folder or OneDrive"]">@L["Restore database"]</a>
     </div>
 </details>
 
@@ -30,18 +40,67 @@
 }
 
 @code {
+    /// <summary>A kind of export: its texts, where it is downloaded and its fixed name in OneDrive.</summary>
+    private sealed record Export(string Text, string Hint, string Url, string OneDriveName, Func<Task<byte[]>> Create);
+
+    private Export[] exports = [];
+    private DotNetObjectReference<ImportExportMenu>? self;
     private bool hasPeople;
-    private bool backingUp;
+    private bool saving;
     private bool failed;
     private string? message;
 
     protected override async Task OnInitializedAsync()
     {
+        exports =
+        [
+            new(L["Export GEDCOM"].Name, L["All people as a GEDCOM 5.5.1 file for other genealogy programs"].Name,
+                "export/gedcom", BackupService.OneDriveGedcomName,
+                async () => GedcomExporter.ExportFile(await People.GetAllAsync(), await People.GetAllMarriagesAsync())),
+            new(L["Export JSON"].Name, L["All data with photos as a JSON file, to keep as a backup or to import again"].Name,
+                "export/json", BackupService.OneDriveJsonName, Dumps.ExportAsync),
+            new(L["Database backup"].Name, L["The database with its photos as a zip file"].Name,
+                "export/database", BackupService.OneDriveFileName, Backup.CreateZipAsync),
+        ];
         Navigation.LocationChanged += OnLocationChanged;
         await RefreshAsync();
     }
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        self = DotNetObjectReference.Create(this);
+        try
+        {
+            await JS.InvokeVoidAsync("saveAs.connect", self);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page was closed at once.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        if (self is not null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("saveAs.disconnect");
+            }
+            catch (JSDisconnectedException)
+            {
+                // The page is gone already.
+            }
+
+            self.Dispose();
+        }
+    }
 
     /// <summary>Called whenever the menu opens or closes: people may have been added or replaced since.</summary>
     private async Task RefreshAsync() => hasPeople = await People.AnyAsync();
@@ -52,33 +111,45 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
-    /// <summary>Saves the zipped database in OneDrive. Only when that is not possible, it is downloaded instead.</summary>
-    private async Task BackUpAsync()
+    /// <summary>Called by save-as.js. The browser tells only the name of the file, not its folder.</summary>
+    [JSInvokable]
+    public void FileSaved(string name) => Show(L["The file was saved as {0}.", name], isError: false);
+
+    [JSInvokable]
+    public void FileNotSaved(string reason) => Show(L["The file could not be saved: {0}", reason], isError: true);
+
+    private void Show(string text, bool isError)
     {
-        backingUp = true;
-        failed = false;
+        message = text;
+        failed = isError;
+        StateHasChanged();
+    }
+
+    /// <summary>Saves the file in OneDrive. Only when that is not possible, it is downloaded instead.</summary>
+    private async Task SaveInOneDriveAsync(Export export)
+    {
+        saving = true;
         string? path = null;
         try
         {
-            path = await Backup.CopyToOneDriveAsync();
-            message = path is null
-                ? L["No OneDrive folder was found on this computer, so the backup is being downloaded instead."]
-                : L["The database was backed up to {0}.", path];
+            path = await Backup.WriteToOneDriveAsync(export.OneDriveName, export.Create);
+            Show(path is null
+                ? L["No OneDrive folder was found on this computer, so the file is being downloaded instead."]
+                : L["The file was saved as {0}.", path], isError: false);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Logger.LogError(e, "The backup could not be copied to OneDrive.");
-            failed = true;
-            message = L["The backup could not be saved in OneDrive and is being downloaded instead: {0}", e.Message];
+            Logger.LogError(e, "The file could not be saved in OneDrive.");
+            Show(L["The file could not be saved in OneDrive and is being downloaded instead: {0}", e.Message], isError: true);
         }
         finally
         {
-            backingUp = false;
+            saving = false;
         }
 
         if (path is null)
         {
-            Navigation.NavigateTo("export/database", forceLoad: true);
+            Navigation.NavigateTo(export.Url, forceLoad: true);
         }
     }
 }

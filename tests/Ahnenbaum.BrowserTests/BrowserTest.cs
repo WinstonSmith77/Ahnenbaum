@@ -7,9 +7,9 @@ namespace Ahnenbaum.BrowserTests;
 /// <summary>
 /// Checks in a real browser what the unit tests cannot see: JavaScript, focus and what Blazor sends when.
 /// The people are made up. confirm() is replaced, so that no dialog ever opens: it answers <c>window.__answer</c>
-/// and counts its calls in <c>window.__asked</c>.
+/// and counts its calls in <c>window.__asked</c>. The dialog for saving a file is replaced too: what is "saved" lands in <c>window.__saved</c>.
 /// </summary>
-public sealed partial class BrowserTest(IPage page, Uri baseUrl)
+public sealed partial class BrowserTest(IPage page, Uri baseUrl, string directory)
 {
     private int failures;
 
@@ -21,10 +21,11 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
         await using var context = await browser.NewContextAsync(new() { Locale = "en-US" });
         await context.AddInitScriptAsync(
             "window.__asked = 0; window.__answer = false; window.confirm = () => { window.__asked++; return window.__answer; };");
+        await context.AddInitScriptAsync(SaveDialog);
         var page = await context.NewPageAsync();
         page.SetDefaultTimeout(10000);
 
-        var test = new BrowserTest(page, app.Url);
+        var test = new BrowserTest(page, app.Url, app.Directory);
         Console.WriteLine($"App at {app.Url}");
         var anna = await test.NewPersonAsync("Anna", "Female");
         var ben = await test.NewPersonAsync("Ben", "Male");
@@ -36,6 +37,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
         await test.NicknameAsync(anna, ben);
         await test.TabsAsync(ben);
         await test.PhotoAsync(ben);
+        await test.ExportAndImportAsync();
 
         Console.WriteLine(test.failures == 0 ? "All checks passed." : $"{test.failures} checks failed.");
         return test.failures;
@@ -243,6 +245,109 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
         await SaveAsync(ben);
         Check(await page.Locator("img.portrait").CountAsync() == 0
             && (await page.APIRequest.GetAsync(new Uri(baseUrl, main!).ToString())).Status == 404, "removes the photos on Save");
+    }
+
+    /// <summary>Replaces the dialog of the browser: cancelled while <c>window.__cancel</c> is set, else it keeps the file in memory.</summary>
+    private const string SaveDialog = """
+        window.__cancel = false;
+        window.__saved = null;
+        window.showSaveFilePicker = async options => {
+            if (window.__cancel)
+                throw new DOMException('Cancelled', 'AbortError');
+            const chunks = [];
+            return {
+                name: options.suggestedName,
+                createWritable: async () => new WritableStream({
+                    write(chunk) { chunks.push(chunk); },
+                    async close() {
+                        const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+                        window.__saved = { name: options.suggestedName, data: btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) };
+                    }
+                })
+            };
+        };
+        """;
+
+    private async Task ExportAndImportAsync()
+    {
+        var oneDrive = Path.Combine(directory, "onedrive");
+        var message = page.Locator(".header-message");
+        await GoAsync("");
+        var people = await page.Locator("table tbody tr").CountAsync();
+
+        await page.EvaluateAsync("window.__cancel = true");
+        await ExportAsync("Export JSON", "Folder …");
+        await SettleAsync();
+        Check(await message.CountAsync() == 0, "a cancelled save dialog leaves no message");
+        await page.EvaluateAsync("window.__cancel = false");
+
+        var files = new Dictionary<string, string>();
+        foreach (var (export, extension) in new[] { ("Export GEDCOM", ".ged"), ("Export JSON", ".json"), ("Database backup", ".zip") })
+        {
+            await GoAsync("");
+            await ExportAsync(export, "Folder …");
+            await message.WaitForAsync();
+            var name = await page.EvaluateAsync<string>("window.__saved.name");
+            var data = Convert.FromBase64String(await page.EvaluateAsync<string>("window.__saved.data"));
+            Check(name.EndsWith(extension, StringComparison.Ordinal) && data.Length > 0 && (await message.InnerTextAsync()).Contains(name, StringComparison.Ordinal),
+                $"'{export}' saves {name} in the chosen folder ({data.Length} bytes)");
+            files[extension] = Path.Combine(directory, name);
+            await File.WriteAllBytesAsync(files[extension], data);
+
+            await GoAsync("");
+            await ExportAsync(export, "OneDrive");
+            await message.WaitForAsync();
+            var path = Path.Combine(oneDrive, "ahnenbaum" + extension);
+            Check(File.Exists(path) && (await message.InnerTextAsync()).Contains(path, StringComparison.Ordinal), $"'{export}' saves {Path.GetFileName(path)} in OneDrive");
+        }
+
+        await GoAsync("");
+        await page.RouteAsync("**/export/json", route => route.FulfillAsync(new() { Status = 500 }));
+        await ExportAsync("Export JSON", "Folder …");
+        await message.WaitForAsync();
+        Check((await message.InnerTextAsync()).Contains("could not be saved", StringComparison.Ordinal), "says when a file could not be saved");
+        await page.UnrouteAsync("**/export/json");
+
+        await GoAsync("");
+        await page.EvaluateAsync("delete window.showSaveFilePicker");
+        var download = await page.RunAndWaitForDownloadAsync(() => ExportAsync("Export JSON", "Folder …"));
+        Check(download.SuggestedFilename.EndsWith(".json", StringComparison.Ordinal), "without such a dialog the file is downloaded");
+
+        // Each time a person more than in the file, who is gone again afterwards.
+        foreach (var (url, file, action) in new[] { ("import", files[".json"], "Replace all data"), ("restore", files[".zip"], "Restore") })
+        {
+            foreach (var fromFolder in new[] { true, false })
+            {
+                await NewPersonAsync("Extra", "Male");
+                await GoAsync(url);
+                if (fromFolder)
+                {
+                    await page.Locator("input[type=file]").SetInputFilesAsync(file);
+                }
+                else
+                {
+                    await page.GetByRole(AriaRole.Button, new() { Name = "From OneDrive" }).ClickAsync();
+                }
+
+                await page.Locator(".import-summary").WaitForAsync();
+                await page.GetByRole(AriaRole.Button, new() { Name = action, Exact = true }).ClickAsync();
+                await page.GetByRole(AriaRole.Link, new() { Name = "Show people" }).WaitForAsync();
+                await GoAsync("");
+                Check(await page.Locator("table tbody tr").CountAsync() == people, $"/{url} brings back the file from {(fromFolder ? "a folder" : "OneDrive")}");
+            }
+        }
+
+        await GoAsync("restore");
+        await page.Locator("input[type=file]").SetInputFilesAsync(files[".json"]);
+        await page.Locator("p.error").WaitForAsync();
+        Check(await page.Locator(".import-summary").CountAsync() == 0, "/restore refuses a file that is no backup");
+    }
+
+    private async Task ExportAsync(string export, string target)
+    {
+        await page.Locator("details.menu summary").First.ClickAsync();
+        await SettleAsync();
+        await page.GetByRole(AriaRole.Group, new() { Name = export }).GetByText(target).ClickAsync();
     }
 
     private async Task TabsAsync(int ben)

@@ -83,7 +83,7 @@ app.MapGet("/export/json", async (JsonDumpService dump) => Results.File(
     await dump.ExportAsync(),
     "application/json",
     $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.json"));
-// The database itself as a zip file, for a backup on computers without OneDrive.
+// The database itself with its photos as a zip file; restored again on the page /restore.
 app.MapGet("/export/database", async (BackupService backup) => Results.File(
     await backup.CreateZipAsync(),
     "application/zip",

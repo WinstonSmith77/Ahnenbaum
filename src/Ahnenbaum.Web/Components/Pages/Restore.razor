@@ -1,27 +1,36 @@
 @page "/restore"
+@implements IDisposable
 @inject PersonService People
 @inject BackupService Backup
 @inject ChangeHistory History
+@inject ILogger<Restore> Logger
 
-<PageTitle>@L["Restore from OneDrive"] – Ahnenbaum</PageTitle>
+<PageTitle>@L["Restore database"] – Ahnenbaum</PageTitle>
 
-<h1>@L["Restore from OneDrive"]</h1>
+<h1>@L["Restore database"]</h1>
 
 @if (restored is not null)
 {
     <p>@L["Restored {0} people, {1} marriages and {2} photos.", restored.People, restored.Marriages, restored.Photos]</p>
     @if (previous is not null)
     {
-        <p class="muted">@L["The previous database was kept as {0} in the same folder.", previous]</p>
+        <p class="muted">@L["The previous database was kept as {0} in the folder of the database.", previous]</p>
     }
     <a class="button primary" href="">@L["Show people"]</a>
 }
-else if (loading)
-{
-    <p>@L["Loading …"]</p>
-}
 else
 {
+    <p>@L["Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database."]</p>
+
+    <div class="import-source">
+        <label>@L["From a folder"] <InputFile @key="inputVersion" OnChange="FileChosenAsync" accept=".zip,application/zip" disabled="@Busy" /></label>
+        <button type="button" class="button" disabled="@Busy" @onclick="FromOneDriveAsync">@L["From OneDrive"]</button>
+    </div>
+
+    @if (loading)
+    {
+        <p>@L["Loading …"]</p>
+    }
     @if (error is not null)
     {
         <p class="error">@L[error]</p>
@@ -41,44 +50,157 @@ else
             </div>
         </div>
     }
-    else
-    {
-        <a class="button" href="">@L["Back to the list of people"]</a>
-    }
 }
 
 @code {
+    private readonly CancellationTokenSource closed = new();
+    /// <summary>Holds the backup sent by the browser, until another one is chosen or the page is left.</summary>
+    private DirectoryInfo? uploads;
+    /// <summary>The file described by <see cref="found"/>.</summary>
+    private string? path;
     private BackupInfo? found;
     private BackupInfo? restored;
     private string? previous;
     private string? error;
     private int currentCount;
-    private bool loading = true;
+    private int inputVersion;
+    private bool loading;
     private bool restoring;
 
-    protected override async Task OnInitializedAsync()
+    private bool Busy => loading || restoring;
+
+    protected override async Task OnInitializedAsync() => currentCount = await People.CountAsync();
+
+    public void Dispose()
     {
-        currentCount = await People.CountAsync();
-        (found, error) = await Backup.InspectOneDriveAsync();
-        loading = false;
+        closed.Cancel();
+        closed.Dispose();
+        // While a file is in use, that action cleans up itself when it ends.
+        if (!Busy)
+        {
+            DeleteUploads();
+        }
     }
 
-    private async Task RestoreAsync()
+    private void DeleteUploads()
     {
-        if (restoring)
+        try
+        {
+            uploads?.Delete(recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogWarning(e, "A temporary copy of a backup could not be deleted.");
+        }
+
+        uploads = null;
+    }
+
+    private async Task FileChosenAsync(InputFileChangeEventArgs e)
+    {
+        var stop = closed.Token;
+        Reset();
+        inputVersion++;
+        if (e.File.Size > BackupService.MaxFileBytes)
+        {
+            error = "The file is too large (at most 2 GB).";
+            return;
+        }
+
+        loading = true;
+        try
+        {
+            uploads = Directory.CreateTempSubdirectory("ahnenbaum-upload-");
+            var copy = Path.Combine(uploads.FullName, BackupService.OneDriveFileName);
+            await using (var target = File.Create(copy))
+            {
+                await using var source = e.File.OpenReadStream(BackupService.MaxFileBytes, stop);
+                await source.CopyToAsync(target, stop);
+            }
+
+            (found, error) = await Backup.InspectAsync(copy);
+            path = copy;
+            // The name and time on the user's side, not those of the copy.
+            found = found is null ? null : found with { Path = e.File.Name, SavedAt = e.File.LastModified.LocalDateTime };
+        }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(x, "The chosen backup could not be read.");
+            error = "The backup could not be read.";
+        }
+        catch (Exception) when (stop.IsCancellationRequested)
+        {
+            // The page was left while the file was being sent.
+        }
+        finally
+        {
+            Finish(stop);
+        }
+    }
+
+    /// <summary>Takes the backup that the menu wrote to OneDrive.</summary>
+    private async Task FromOneDriveAsync()
+    {
+        Reset();
+        (path, error) = Backup.FindOneDriveBackup();
+        if (path is null)
         {
             return;
         }
 
-        restoring = true;
+        loading = true;
         try
         {
-            (restored, previous, error) = await Backup.RestoreFromOneDriveAsync();
-            await History.ClearAsync();
+            (found, error) = await Backup.InspectAsync(path);
         }
         finally
         {
-            restoring = false;
+            loading = false;
+        }
+    }
+
+    private void Reset()
+    {
+        DeleteUploads();
+        path = null;
+        found = null;
+        error = null;
+    }
+
+    private void Finish(CancellationToken stop)
+    {
+        loading = false;
+        restoring = false;
+        if (stop.IsCancellationRequested)
+        {
+            DeleteUploads();
+        }
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (path is null || Busy)
+        {
+            return;
+        }
+
+        var stop = closed.Token;
+        restoring = true;
+        try
+        {
+            (restored, previous, error) = await Backup.RestoreAsync(path);
+            if (restored is null)
+            {
+                found = null;
+            }
+            else
+            {
+                await History.ClearAsync();
+            }
+        }
+        finally
+        {
+            Finish(stop);
         }
     }
 }

@@ -40,6 +40,18 @@ public sealed class BackupServiceTests : IDisposable
         .AddInMemoryCollection(new Dictionary<string, string?> { ["Backup:OneDrivePath"] = oneDrive }).Build(),
         NullLogger<BackupService>.Instance);
 
+    private async Task<(BackupInfo? Backup, string? Error)> InspectOneDriveAsync()
+    {
+        var (path, error) = Service().FindOneDriveBackup();
+        return path is null ? (null, error) : await Service().InspectAsync(path);
+    }
+
+    private async Task<(BackupInfo? Restored, string? Previous, string? Error)> RestoreFromOneDriveAsync()
+    {
+        var (path, error) = Service().FindOneDriveBackup();
+        return path is null ? (null, null, error) : await Service().RestoreAsync(path);
+    }
+
     private List<string> NamesIn(Stream zip)
     {
         using var archive = new ZipArchive(zip);
@@ -77,6 +89,55 @@ public sealed class BackupServiceTests : IDisposable
         Assert.False(Directory.Exists(oneDrive));
     }
 
+    [Fact]
+    public async Task Other_exports_go_to_OneDrive_too_replacing_the_last_one()
+    {
+        Assert.Equal((null, "No OneDrive folder was found on this computer."), Service().FindOneDriveJson());
+        Directory.CreateDirectory(oneDrive);
+        Assert.Equal((null, "There is no JSON export in the OneDrive folder yet."), Service().FindOneDriveJson());
+
+        var dumps = new JsonDumpService(factory);
+        await Service().WriteToOneDriveAsync(BackupService.OneDriveJsonName, dumps.ExportAsync);
+        Add("Ann");
+        var path = await Service().WriteToOneDriveAsync(BackupService.OneDriveJsonName, dumps.ExportAsync);
+
+        Assert.Equal((path, null), Service().FindOneDriveJson());
+        Assert.Equal([path!], Directory.GetFiles(oneDrive));
+        await using var file = File.OpenRead(path!);
+        var (dump, error) = await JsonDumpService.ReadAsync(file);
+        Assert.Null(error);
+        Assert.Equal(2, dump!.People.Count);
+    }
+
+    [Fact]
+    public async Task A_failed_export_keeps_the_last_file_in_OneDrive()
+    {
+        Directory.CreateDirectory(oneDrive);
+        var path = await Service().CopyToOneDriveAsync();
+        var before = await File.ReadAllBytesAsync(path!);
+
+        await Assert.ThrowsAsync<IOException>(() =>
+            Service().WriteToOneDriveAsync(BackupService.OneDriveFileName, () => throw new IOException("made up")));
+
+        Assert.Equal([path!], Directory.GetFiles(oneDrive));
+        Assert.Equal(before, await File.ReadAllBytesAsync(path!));
+    }
+
+    [Fact]
+    public async Task Restores_a_backup_from_any_folder()
+    {
+        var zip = Path.Combine(directory, "my backup.zip");
+        await File.WriteAllBytesAsync(zip, await Service().CreateZipAsync());
+        Add("Ann");
+
+        Assert.Equal(1, (await Service().InspectAsync(zip)).Backup?.People);
+        var (_, _, error) = await Service().RestoreAsync(zip);
+
+        Assert.Null(error);
+        Assert.Equal(["Max"], Names());
+        Assert.True(File.Exists(zip));
+    }
+
     private List<string> Names(string? file = null)
     {
         using var db = (file is null ? factory : Open(Path.Combine(directory, file))).CreateDbContext();
@@ -90,7 +151,7 @@ public sealed class BackupServiceTests : IDisposable
         await Service().CopyToOneDriveAsync();
         Add("Ann");
 
-        var (found, inspectError) = await Service().InspectOneDriveAsync();
+        var (found, inspectError) = await InspectOneDriveAsync();
         Assert.Null(inspectError);
         Assert.Equal(1, found!.People);
         Assert.Equal(["Max", "Ann"], Names());
@@ -100,7 +161,7 @@ public sealed class BackupServiceTests : IDisposable
         await open.Database.OpenConnectionAsync();
         Assert.Equal(2, open.People.Count());
 
-        var (restored, previous, error) = await Service().RestoreFromOneDriveAsync();
+        var (restored, previous, error) = await RestoreFromOneDriveAsync();
 
         Assert.Null(error);
         Assert.Equal(1, restored!.People);
@@ -127,7 +188,7 @@ public sealed class BackupServiceTests : IDisposable
         WriteZip("ahnenbaum.db", await File.ReadAllBytesAsync(copy));
         Add("Ann");
 
-        var (_, _, error) = await Service().RestoreFromOneDriveAsync();
+        var (_, _, error) = await RestoreFromOneDriveAsync();
 
         Assert.Null(error);
         Assert.Equal(["Max"], Names());
@@ -162,8 +223,8 @@ public sealed class BackupServiceTests : IDisposable
 
         async Task Refused(string expected)
         {
-            Assert.Equal((null, expected), await Service().InspectOneDriveAsync());
-            Assert.Equal((null, null, expected), await Service().RestoreFromOneDriveAsync());
+            Assert.Equal((null, expected), await InspectOneDriveAsync());
+            Assert.Equal((null, null, expected), await RestoreFromOneDriveAsync());
             Assert.Equal(["Max"], Names());
             Assert.Empty(Directory.GetFiles(directory, "*.before-*"));
         }
@@ -186,7 +247,7 @@ public sealed class BackupServiceTests : IDisposable
         }
 
         Assert.Null(await people.SetPhotoAsync(1, [.. Jpeg, 9]));
-        var (restored, _, error) = await Service().RestoreFromOneDriveAsync();
+        var (restored, _, error) = await RestoreFromOneDriveAsync();
 
         Assert.Null(error);
         Assert.Equal(1, restored!.Photos);
@@ -218,7 +279,7 @@ public sealed class BackupServiceTests : IDisposable
             Directory.Delete(Path.GetDirectoryName(old)!, recursive: true);
         }
 
-        var (restored, _, error) = await Service().RestoreFromOneDriveAsync();
+        var (restored, _, error) = await RestoreFromOneDriveAsync();
 
         Assert.Null(error);
         Assert.Equal(1, restored!.Photos);
@@ -239,7 +300,7 @@ public sealed class BackupServiceTests : IDisposable
 
         WriteZip("ahnenbaum.abdb", await File.ReadAllBytesAsync(copy));
 
-        Assert.Equal((null, "The backup is damaged or not from Ahnenbaum."), await Service().InspectOneDriveAsync());
+        Assert.Equal((null, "The backup is damaged or not from Ahnenbaum."), await InspectOneDriveAsync());
     }
 
     private void WriteZip(string name, byte[] data)

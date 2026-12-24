@@ -105,10 +105,13 @@ Shows all ancestors of a person (see README.md).
   Bump `JsonTree.CurrentVersion` when the format changes.
 - Exports, imports, backup and restore are in the "Import / Export" menu of the title bar (`Components/ImportExportMenu.razor`, a `<details class="menu">` closed by `wwwroot/menus.js`).
   It offers exports and the backup only when there are people, so that an empty backup never replaces a good one.
-- "Back up database" in that menu (`Services/BackupService.cs`) writes the database with its photo files (`images/…`, uncompressed) zipped as `ahnenbaum.zip` to the OneDrive folder, replacing the last one.
-  Only without such a folder, or when that fails, it is downloaded instead (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
+  Each export (GEDCOM, JSON, database backup) has two targets. "Folder …" is a link with `data-save-as`: `wwwroot/save-as.js` opens the browser's save dialog (`showSaveFilePicker`,
+  Chrome and Edge only; elsewhere the link is an ordinary download) and reports back to the menu. "OneDrive" writes `ahnenbaum.ged`/`.json`/`.zip` to the OneDrive folder, replacing the last one
+  (`BackupService.WriteToOneDriveAsync`). Only without such a folder, or when that fails, the file is downloaded instead.
+  The pages `/import` and `/restore` each take a file from a folder (sent by the browser) or the one in OneDrive.
+- "Database backup" in that menu (`Services/BackupService.cs`) is the database with its photo files (`images/…`, uncompressed) as a zip file (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
-- "Restore from OneDrive" (page `/restore`) checks that zip (integrity, known migrations, a file for every photo) and brings it up to the current schema in a temporary folder
+- "Restore database" (page `/restore`) checks such a zip (integrity, known migrations, a file for every photo) and brings it up to the current schema in a temporary folder
   (older zips with the photos inside the database get them written out there), copies the photo files that are new into `images`, then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.
 - The family view zooms (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the level is a CSS variable on `<html>`
   (`--zoom-family`), so re-rendering never resets it. The tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
@@ -143,6 +146,6 @@ Shows all ancestors of a person (see README.md).
   no `cd ... &&` in front, no chaining, pipes, redirects or heredocs, no scripts around them.
 - Browser tests must not open save or file dialogs on the user's screen. Before clicking an export or backup button, block the download in the page
   (`navigation.addEventListener('navigate', e => { if (new URL(e.destination.url).pathname.startsWith('/export/')) e.preventDefault(); })`,
-  again after each page load) and check the file itself with `curl`. Give file inputs their file directly instead of clicking them.
+  again after each page load) and check the file itself with `curl`. Replace `window.showSaveFilePicker` too, as `BrowserTest.SaveDialog` does. Give file inputs their file directly instead of clicking them.
 - Never commit real family data, especially of living people. Use made-up data for tests.
 

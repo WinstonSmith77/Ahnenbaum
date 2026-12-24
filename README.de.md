@@ -33,12 +33,16 @@ Eine andere Datenbank nutzt man mit `-- --Database:Path=/pfad/zur/datei.abdb`; i
 
 ## Sicherung
 
-**Datenbank sichern** im Menü „Import / Export“ schreibt die Datenbank mit ihren Fotos als `ahnenbaum.zip` in deinen OneDrive-Ordner
-(oder lädt sie herunter, wenn es keinen gibt). **Aus OneDrive wiederherstellen** holt diese Sicherung zurück, nachdem die aktuellen Daten als Sicherheitskopie behalten wurden.
+**Datenbank-Sicherung** im Menü „Import / Export“ speichert die Datenbank mit ihren Fotos als eine Zip-Datei: mit **Ordner …** in einem Ordner deiner Wahl,
+mit **OneDrive** als `ahnenbaum.zip` in deinem OneDrive-Ordner, wobei die letzte ersetzt wird (gibt es keinen solchen Ordner, wird sie heruntergeladen).
+**Datenbank wiederherstellen** holt eine Sicherung von beiden Orten zurück, nachdem die aktuellen Daten als Sicherheitskopie behalten wurden.
 
 ## Export und Import
 
-- **GEDCOM exportieren** lädt alle Personen als GEDCOM-5.5.1-Datei (`.ged`) herunter, die die meisten Genealogieprogramme importieren können.
-- **JSON exportieren** lädt alle Daten samt Fotos als eine Datei herunter; **JSON importieren** liest so eine Datei und ersetzt alle Daten.
+Wie die Sicherung landen beide Exporte in einem Ordner deiner Wahl oder in OneDrive (als `ahnenbaum.ged` und `ahnenbaum.json`).
+Den Ordner wählen kann man in Chrome und Edge; andere Browser laden die Datei wie gewohnt herunter.
+
+- **GEDCOM exportieren** speichert alle Personen als GEDCOM-5.5.1-Datei (`.ged`), die die meisten Genealogieprogramme importieren können.
+- **JSON exportieren** speichert alle Daten samt Fotos als eine Datei; **JSON importieren** liest so eine Datei aus einem Ordner oder aus OneDrive und ersetzt alle Daten.
 
 Die exportierten Dateien enthalten alle erfassten Daten, auch die von lebenden Personen. Gib sie also nur mit Bedacht weiter.

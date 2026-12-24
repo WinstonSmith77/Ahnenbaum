@@ -9,13 +9,18 @@ namespace Ahnenbaum.Web.Services;
 public record BackupInfo(string Path, DateTime SavedAt, int People, int Marriages, int Photos);
 
 /// <summary>
-/// Backs up the database as a zip file, for the download and for the OneDrive folder of this computer,
-/// and restores it from there.
+/// Backs up the database as a zip file, for a folder picked in the browser and for the OneDrive folder of this computer,
+/// and restores it from such a file. The other exports are written to and found in OneDrive here too.
 /// </summary>
 public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConfiguration configuration, ILogger<BackupService> logger)
 {
     /// <summary>Always the same name in OneDrive, so that a new backup replaces the last one (OneDrive keeps older versions itself).</summary>
     public const string OneDriveFileName = "ahnenbaum.zip";
+    public const string OneDriveJsonName = "ahnenbaum.json";
+    public const string OneDriveGedcomName = "ahnenbaum.ged";
+
+    /// <summary>The largest backup accepted from the browser, which is also about the largest that <see cref="CreateZipAsync"/> can make.</summary>
+    public const long MaxFileBytes = int.MaxValue;
 
     /// <summary>The environment variables in which OneDrive on Windows keeps its folder.</summary>
     private static readonly string[] OneDriveVariables = ["OneDriveConsumer", "OneDrive", "OneDriveCommercial"];
@@ -72,19 +77,25 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     /// Writes the zip file to the OneDrive folder, replacing an existing one.
     /// Returns its path, or null when this computer has no OneDrive folder.
     /// </summary>
-    public async Task<string?> CopyToOneDriveAsync()
+    public Task<string?> CopyToOneDriveAsync() => WriteToOneDriveAsync(OneDriveFileName, CreateZipAsync);
+
+    /// <summary>
+    /// Writes a file to the OneDrive folder, replacing an existing one of that name.
+    /// Returns its path, or null (without creating the contents) when this computer has no OneDrive folder.
+    /// </summary>
+    public async Task<string?> WriteToOneDriveAsync(string name, Func<Task<byte[]>> create)
     {
         if (FindOneDrive() is not { } folder)
         {
             return null;
         }
 
-        var path = Path.Combine(folder, OneDriveFileName);
-        // Written next to it first, so that a failure never destroys the last backup. OneDrive does not sync .tmp files.
+        var path = Path.Combine(folder, name);
+        // Written next to it first, so that a failure never destroys the last file. OneDrive does not sync .tmp files.
         var temporary = path + ".tmp";
         try
         {
-            await File.WriteAllBytesAsync(temporary, await CreateZipAsync());
+            await File.WriteAllBytesAsync(temporary, await create());
             File.Move(temporary, path, overwrite: true);
         }
         finally
@@ -94,19 +105,44 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         return path;
     }
 
-    /// <summary>Checks the backup in OneDrive without changing anything. Returns what it contains, or an error message (a UI text key).</summary>
-    public async Task<(BackupInfo? Backup, string? Error)> InspectOneDriveAsync() =>
-        await OpenOneDriveBackupAsync((_, _) => { });
+    /// <summary>The path of the JSON export in OneDrive, or an error message (a UI text key).</summary>
+    public (string? Path, string? Error) FindOneDriveJson()
+    {
+        var (path, error) = FindInOneDrive(OneDriveJsonName);
+        return path is null && error is null ? (null, "There is no JSON export in the OneDrive folder yet.") : (path, error);
+    }
+
+    /// <summary>The path of the backup in OneDrive, or an error message (a UI text key).</summary>
+    public (string? Path, string? Error) FindOneDriveBackup()
+    {
+        var (path, error) = FindInOneDrive(OneDriveFileName);
+        return path is null && error is null ? (null, "There is no backup in the OneDrive folder yet.") : (path, error);
+    }
+
+    /// <summary>The path of a file in OneDrive; neither path nor error if there is a folder, but no such file.</summary>
+    private (string? Path, string? Error) FindInOneDrive(string name)
+    {
+        if (FindOneDrive() is not { } folder)
+        {
+            return (null, "No OneDrive folder was found on this computer.");
+        }
+
+        var path = Path.Combine(folder, name);
+        return (File.Exists(path) ? path : null, null);
+    }
+
+    /// <summary>Checks the backup at <paramref name="path"/> without changing anything. Returns what it contains, or an error message (a UI text key).</summary>
+    public Task<(BackupInfo? Backup, string? Error)> InspectAsync(string path) => OpenBackupAsync(path, (_, _) => { });
 
     /// <summary>
-    /// Replaces the database with the backup in OneDrive. The database of now is kept next to it under a new name,
+    /// Replaces the database with the backup at <paramref name="path"/>. The database of now is kept next to it under a new name,
     /// e.g. "ahnenbaum.before-Restore-2026-12-23-153000.abdb", whose name is returned too.
     /// Its contents are swapped rather than the file itself, because the running app has the file open.
     /// </summary>
-    public async Task<(BackupInfo? Restored, string? Previous, string? Error)> RestoreFromOneDriveAsync()
+    public async Task<(BackupInfo? Restored, string? Previous, string? Error)> RestoreAsync(string path)
     {
         string? previous = null;
-        var (restored, error) = await OpenOneDriveBackupAsync((live, backup) =>
+        var (restored, error) = await OpenBackupAsync(path, (live, backup) =>
         {
             previous = DatabaseMigrator.BackUp(live, $"Restore-{DateTime.Now:yyyy-MM-dd-HHmmss}")
                 ?? throw new InvalidOperationException("The database is not stored in a file.");
@@ -118,19 +154,8 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     }
 
     /// <summary>Unpacks the backup to a temporary folder, checks it, brings it up to the current schema and hands it to <paramref name="use"/>.</summary>
-    private async Task<(BackupInfo? Backup, string? Error)> OpenOneDriveBackupAsync(Action<FamilyTreeDbContext, FamilyTreeDbContext> use)
+    private async Task<(BackupInfo? Backup, string? Error)> OpenBackupAsync(string path, Action<FamilyTreeDbContext, FamilyTreeDbContext> use)
     {
-        if (FindOneDrive() is not { } oneDrive)
-        {
-            return (null, "No OneDrive folder was found on this computer.");
-        }
-
-        var path = Path.Combine(oneDrive, OneDriveFileName);
-        if (!File.Exists(path))
-        {
-            return (null, "There is no backup in the OneDrive folder yet.");
-        }
-
         var folder = Directory.CreateTempSubdirectory("ahnenbaum-");
         try
         {
@@ -183,7 +208,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             }
             catch (Exception e) when (e is InvalidDataException or SqliteException)
             {
-                logger.LogError(e, "The backup in OneDrive cannot be used.");
+                logger.LogError(e, "The backup cannot be used.");
                 return (null, "The backup is damaged or not from Ahnenbaum.");
             }
 
@@ -193,8 +218,8 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            logger.LogError(e, "The backup in OneDrive could not be read.");
-            return (null, "The backup in OneDrive could not be read.");
+            logger.LogError(e, "The backup could not be read.");
+            return (null, "The backup could not be read.");
         }
         finally
         {

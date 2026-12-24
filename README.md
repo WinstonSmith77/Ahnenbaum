@@ -33,12 +33,16 @@ Use another database with `-- --Database:Path=/path/to/file.abdb`; its photos th
 
 ## Backup
 
-**Back up database** in the "Import / Export" menu writes the database and its photos as `ahnenbaum.zip` to your OneDrive folder
-(or downloads it if there is none). **Restore from OneDrive** brings that backup back, after keeping the current data as a safety copy.
+**Database backup** in the "Import / Export" menu saves the database and its photos as one zip file: with **Folder …** in a folder you choose,
+with **OneDrive** as `ahnenbaum.zip` in your OneDrive folder, replacing the last one (it is downloaded if there is no such folder).
+**Restore database** brings a backup back from either place, after keeping the current data as a safety copy.
 
 ## Export and import
 
-- **Export GEDCOM** downloads everyone as a GEDCOM 5.5.1 file (`.ged`), which most genealogy programs can import.
-- **Export JSON** downloads all data, photos included, as one file; **Import JSON** reads such a file and replaces all data.
+Like the backup, both exports go to a folder you choose or to OneDrive (as `ahnenbaum.ged` and `ahnenbaum.json`).
+Choosing the folder needs Chrome or Edge; other browsers download the file as usual.
+
+- **Export GEDCOM** saves everyone as a GEDCOM 5.5.1 file (`.ged`), which most genealogy programs can import.
+- **Export JSON** saves all data, photos included, as one file; **Import JSON** reads such a file from a folder or OneDrive and replaces all data.
 
 The exported files contain all recorded data, including that of living people, so be careful when sharing them.

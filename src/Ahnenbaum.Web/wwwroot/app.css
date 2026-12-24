@@ -91,6 +91,11 @@ section { margin-top: 2rem; }
 }
 .menu-items a:hover, .menu-items button:hover { background: var(--accent-light); }
 .menu-items button:disabled { color: var(--muted); cursor: default; }
+/* Exports: what on the left, where to on the right. */
+.menu-items .export-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .3rem; padding-left: .7rem; color: var(--text); white-space: nowrap; }
+.menu-items .export-row > span { margin-right: 1rem; }
+.menu-items .export-row a, .menu-items .export-row button { width: auto; color: var(--accent); }
+.menu-items .export-row button:disabled { color: var(--muted); }
 .menu-items hr { margin: .3rem 0; border: none; border-top: 1px solid var(--line); }
 
 input, select, textarea {
@@ -349,6 +354,7 @@ body:has(.family-page) { display: flex; flex-direction: column; height: 100vh; h
 .zoom-level { min-width: 4.4em; font-variant-numeric: tabular-nums; }
 .zoom-level::after { content: counter(zoom) "\2009%"; counter-reset: zoom var(--zoom-family-percent, 100); }
 
+.import-source { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
 .import-summary { margin-top: 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 
 /* Printing the family view: landscape, the whole graph scaled to the page width (see print.js), no navigation. */

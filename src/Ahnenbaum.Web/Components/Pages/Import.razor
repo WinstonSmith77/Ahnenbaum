@@ -1,7 +1,9 @@
 @page "/import"
 @inject PersonService People
 @inject JsonDumpService Dumps
+@inject BackupService Backup
 @inject ChangeHistory History
+@inject ILogger<Import> Logger
 
 <PageTitle>@L["Import JSON"] – Ahnenbaum</PageTitle>
 
@@ -20,7 +22,10 @@ else
 {
     <p>@L["Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos."]</p>
 
-    <InputFile @key="inputVersion" OnChange="FileChosenAsync" accept=".json,application/json" />
+    <div class="import-source">
+        <label>@L["From a folder"] <InputFile @key="inputVersion" OnChange="FileChosenAsync" accept=".json,application/json" disabled="@Busy" /></label>
+        <button type="button" class="button" disabled="@Busy" @onclick="FromOneDriveAsync">@L["From OneDrive"]</button>
+    </div>
 
     @if (reading)
     {
@@ -60,6 +65,8 @@ else
     private bool reading;
     private bool importing;
 
+    private bool Busy => reading || importing;
+
     protected override async Task OnInitializedAsync() => currentCount = await People.CountAsync();
 
     private async Task FileChosenAsync(InputFileChangeEventArgs e)
@@ -82,6 +89,33 @@ else
         catch (IOException)
         {
             error = "The file is too large (at most 200 MB).";
+        }
+        finally
+        {
+            reading = false;
+        }
+    }
+
+    /// <summary>Reads the file that "Export JSON" wrote to OneDrive.</summary>
+    private async Task FromOneDriveAsync()
+    {
+        dump = null;
+        (var path, error) = Backup.FindOneDriveJson();
+        if (path is null)
+        {
+            return;
+        }
+
+        reading = true;
+        try
+        {
+            await using var file = File.OpenRead(path);
+            (dump, error) = await JsonDumpService.ReadAsync(file);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "The JSON export in OneDrive could not be read.");
+            error = "The file could not be read.";
         }
         finally
         {
