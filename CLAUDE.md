@@ -50,6 +50,8 @@ Shows all ancestors of a person (see README.md).
   Inline `NewPersonForm`s report typed input that was not added yet through the cascading `PendingInput`.
 - After Save, Cancel or Delete an edit form returns to the view it was opened from (`Services/LastView.cs`, noted by `MainLayout`), e.g. the family tree;
   only a new person is shown on their own page.
+- The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
+  so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (undecided photo → Media, first name → Details).
 - "+ New person…" in the Father/Mother dropdowns (`Components/ParentsInput.razor`) and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
 - Photos: any number of JPEGs per person, each a file in the folder `images` next to the database, named `<personId>-<UpdatedAt ticks>.jpg` (`Data/PhotoFiles.cs`);

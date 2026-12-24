@@ -34,6 +34,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
         await test.EscapeAsync(ben);
         await test.NewParentAsync(ben);
         await test.NicknameAsync(anna, ben);
+        await test.TabsAsync(ben);
         await test.PhotoAsync(ben);
 
         Console.WriteLine(test.failures == 0 ? "All checks passed." : $"{test.failures} checks failed.");
@@ -164,15 +165,20 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
         var warning = page.Locator(".photo-warning");
 
         await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
         await file.SetInputFilesAsync(undated);
         await warning.WaitForAsync();
         Check((await warning.Locator("img").GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true
             && await listed.CountAsync() == 0, "shows a photo without a date with a warning, not yet in the list");
 
+        await page.GetByRole(AriaRole.Tab, new() { Name = "Details" }).ClickAsync();
+        await SettleAsync();
         await page.Locator("button[type=submit]").First.ClickAsync();
         await page.Locator("p.error").First.WaitForAsync();
         Check((await page.Locator("p.error").First.InnerTextAsync()).Contains("Please decide first", StringComparison.Ordinal),
             "refuses to save until it is decided");
+        Check(await page.GetByRole(AriaRole.Tab, new() { Name = "Media" }).GetAttributeAsync("aria-selected") == "true" && await warning.IsVisibleAsync(),
+            "switches to the Media tab, where the undecided photo is");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Don't use it" }).ClickAsync();
         await SettleAsync();
@@ -191,6 +197,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
 
         // Two files at once: the dated one is added, the undated one waits for a decision.
         await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
         await file.SetInputFilesAsync([dated, undated]);
         await warning.WaitForAsync();
         Check(await listed.CountAsync() == 2 && await warning.CountAsync() == 1, "takes several files at once, asking only about the undated one");
@@ -216,6 +223,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
             "the family view shows the main photo");
 
         await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).First.ClickAsync();
         await SettleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).First.ClickAsync();
@@ -226,6 +234,44 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl)
             && (await page.APIRequest.GetAsync(new Uri(baseUrl, main!).ToString())).Status == 404, "removes the photos on Save");
     }
 
+    private async Task TabsAsync(int ben)
+    {
+        var details = page.GetByRole(AriaRole.Tab, new() { Name = "Details" });
+        var notes = page.GetByRole(AriaRole.Group, new() { Name = "Notes" }).Locator("textarea");
+        var place = page.GetByLabel("Place of birth");
+
+        await GoAsync($"person/{ben}/edit");
+        Check(await details.GetAttributeAsync("aria-selected") == "true" && await place.IsVisibleAsync() && !await notes.IsVisibleAsync(),
+            "opens on the Details tab, without photos and notes");
+
+        await place.FillAsync("Ogdenville");
+        await MediaTabAsync();
+        Check(await notes.IsVisibleAsync() && await page.Locator("input[type=file]").IsVisibleAsync() && !await place.IsVisibleAsync(),
+            "the Media tab shows photos and notes instead");
+        await notes.FillAsync("Made-up note");
+        await details.ClickAsync();
+        await SettleAsync();
+        Check(await place.InputValueAsync() == "Ogdenville", "switching tabs keeps what was typed");
+
+        await page.GetByLabel("First name 1").FillAsync("");
+        await MediaTabAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await SettleAsync();
+        Check(await details.GetAttributeAsync("aria-selected") == "true" && IsEditPage(),
+            "a missing first name switches back to the Details tab");
+
+        await page.GetByLabel("First name 1").FillAsync("Ben");
+        await SaveAsync(ben);
+        await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
+        Check(await notes.InputValueAsync() == "Made-up note", "saves the notes typed on the Media tab");
+    }
+
+    private async Task MediaTabAsync()
+    {
+        await page.GetByRole(AriaRole.Tab, new() { Name = "Media" }).ClickAsync();
+        await SettleAsync();
+    }
     private async Task<int> NewPersonAsync(string firstName, string sex)
     {
         await GoAsync("person/new");

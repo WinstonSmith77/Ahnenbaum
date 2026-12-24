@@ -107,6 +107,15 @@ input, select, textarea {
 
 .form { max-width: 720px; }
 .form fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin: 0 0 1rem; padding: 1rem; }
+/* Tabs of the person form: Details and Media. */
+.tabs { display: flex; gap: .25rem; margin: 0 0 1rem; border-bottom: 1px solid var(--line); }
+.tab {
+    margin-bottom: -1px; padding: .45rem 1rem; border: 1px solid transparent; border-radius: 6px 6px 0 0;
+    background: none; color: var(--muted); font: inherit; cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab.active { border-color: var(--line); border-bottom-color: var(--background); background: var(--background); color: var(--text); font-weight: 600; }
+.tab-count { margin-left: .35rem; padding: 0 .4rem; border-radius: 999px; background: var(--gold); color: #fff; font-size: .8rem; font-weight: 600; }
 .form legend { font-weight: 600; padding: 0 .3rem; }
 .form label, .form .field { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .6rem; font-size: .9rem; color: var(--muted); }
 .form label > *, .form .field > * { color: var(--text); }

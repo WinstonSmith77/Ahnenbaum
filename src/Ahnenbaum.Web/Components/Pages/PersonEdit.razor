@@ -27,7 +27,8 @@ else
     <UnsavedChangesGuard HasChanges="HasChanges" />
 
     <CascadingValue Value="pendingInput" IsFixed="true">
-    <EditForm Model="person" OnValidSubmit="SaveAsync" FormName="person" class="form" Context="form">
+    @* The messages of the checked fields (the first names) are on the Details tab. *@
+    <EditForm Model="person" OnValidSubmit="SaveAsync" OnInvalidSubmit="() => tab = Tab.Details" FormName="person" class="form" Context="form">
         <DataAnnotationsValidator />
 
         @Buttons("top")
@@ -36,79 +37,96 @@ else
             <p class="error">@L[error]</p>
         }
 
-        <fieldset>
-            <legend>@L["Name"]</legend>
-            <div class="field">@L["First names"]
-                <FirstNamesInput @bind-Value="person.FirstNames" @bind-Main="person.MainFirstName" Autofocus="true" />
-            </div>
-            @foreach (var message in form.GetValidationMessages(() => person.FirstName))
+        @* Both tabs stay in the page and are only hidden, so that switching never loses input (also of an open inline form). *@
+        <div class="tabs" role="tablist" aria-label="@L["Sections"]">
+            <button type="button" role="tab" id="tab-details" aria-controls="panel-details" class="tab @(tab == Tab.Details ? "active" : "")"
+                    aria-selected="@(tab == Tab.Details ? "true" : "false")" @onclick="() => tab = Tab.Details">@L["Details"]</button>
+            <button type="button" role="tab" id="tab-media" aria-controls="panel-media" class="tab @(tab == Tab.Media ? "active" : "")"
+                    aria-selected="@(tab == Tab.Media ? "true" : "false")" @onclick="() => tab = Tab.Media">
+                @L["Media"]@if (photo.Items.Count > 0)
+                {
+                    <span class="tab-count">@photo.Items.Count</span>
+                }
+            </button>
+        </div>
+
+        <div role="tabpanel" id="panel-details" aria-labelledby="tab-details" hidden="@(tab != Tab.Details)">
+            <fieldset>
+                <legend>@L["Name"]</legend>
+                <div class="field">@L["First names"]
+                    <FirstNamesInput @bind-Value="person.FirstNames" @bind-Main="person.MainFirstName" Autofocus="true" />
+                </div>
+                @foreach (var message in form.GetValidationMessages(() => person.FirstName))
+                {
+                    <div class="validation-message">@L[message]</div>
+                }
+                <div class="two-columns">
+                    <label>@L["Last name"]
+                        <LastNameSelect Names="lastNames" @bind-Value="person.LastNameId" @bind-NewName="newLastName" />
+                    </label>
+                    <label>@L["Birth name"]
+                        <LastNameSelect Names="lastNames" @bind-Value="person.BirthNameId" @bind-NewName="newBirthName"
+                                        EmptyText="@L["– same as last name –"]" Label="@L["Birth name"]" />
+                    </label>
+                </div>
+                <label>@L["Sex"]
+                    <InputSelect @bind-Value="person.Sex">
+                        <option value="@Sex.Unknown">@L["unknown"]</option>
+                        <option value="@Sex.Male">@L["male"]</option>
+                        <option value="@Sex.Female">@L["female"]</option>
+                    </InputSelect>
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>@L["Life dates"]</legend>
+                <div class="two-columns">
+                    <label>@L["Date of birth"] <InputText @bind-Value="person.BirthDate" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
+                    <label>@L["Place of birth"] <InputText @bind-Value="person.BirthPlace" /></label>
+                    <label>@L["Date of death"] <InputText @bind-Value="person.DeathDate" /></label>
+                    <label>@L["Place of death"] <InputText @bind-Value="person.DeathPlace" /></label>
+                </div>
+            </fieldset>
+
+            @if (child is null)
             {
-                <div class="validation-message">@L[message]</div>
+                <ParentsInput Person="person" Candidates="possibleParents" LastNames="lastNames"
+                              CreateDraft="CreateDraft" FindDraft="FindDraft" Changed="StateHasChanged" />
             }
-            <div class="two-columns">
-                <label>@L["Last name"]
-                    <LastNameSelect Names="lastNames" @bind-Value="person.LastNameId" @bind-NewName="newLastName" />
-                </label>
-                <label>@L["Birth name"]
-                    <LastNameSelect Names="lastNames" @bind-Value="person.BirthNameId" @bind-NewName="newBirthName"
-                                    EmptyText="@L["– same as last name –"]" Label="@L["Birth name"]" />
-                </label>
-            </div>
-            <label>@L["Sex"]
-                <InputSelect @bind-Value="person.Sex">
-                    <option value="@Sex.Unknown">@L["unknown"]</option>
-                    <option value="@Sex.Male">@L["male"]</option>
-                    <option value="@Sex.Female">@L["female"]</option>
-                </InputSelect>
-            </label>
-        </fieldset>
 
-        <PhotoInput Choice="photo" Changed="StateHasChanged" />
+            @if (child is null && spouseOf is null)
+            {
+                <div class="two-columns boxes">
+                    <fieldset>
+                        <legend>@(spouses.Count > 1 ? L["Spouses"] : L["Spouse"])</legend>
+                        <PeoplePicker Selected="spouses" Candidates="possibleSpouses.Where(p => p.Id != person.Id)" Max="1"
+                                      AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouse recorded."]"
+                                      CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New spouse"]"
+                                      NewDefaultSex="@(person.Sex == Sex.Male ? Sex.Female : person.Sex == Sex.Female ? Sex.Male : Sex.Unknown)" />
+                        <p class="muted">@L["Date and place of a marriage can be added on the person's page after saving."]</p>
+                    </fieldset>
+                    <fieldset>
+                        <legend>@L["Children"]</legend>
+                        <PeoplePicker Selected="children" Candidates="PossibleChildren"
+                                      AddText="@L["+ Add child…"]" EmptyText="@L["No children recorded."]"
+                                      CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New child"]"
+                                      NewDefaultLastNameId="@(person.Sex == Sex.Male ? person.LastNameId : null)"
+                                      DisabledText="@(person.Sex == Sex.Unknown ? L["Set the sex to male or female to add children."].Value : null)" />
+                    </fieldset>
+                </div>
+            }
 
-        <fieldset>
-            <legend>@L["Life dates"]</legend>
-            <div class="two-columns">
-                <label>@L["Date of birth"] <InputText @bind-Value="person.BirthDate" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
-                <label>@L["Place of birth"] <InputText @bind-Value="person.BirthPlace" /></label>
-                <label>@L["Date of death"] <InputText @bind-Value="person.DeathDate" /></label>
-                <label>@L["Place of death"] <InputText @bind-Value="person.DeathPlace" /></label>
-            </div>
-        </fieldset>
+            <NicknamesInput Groups="groups" Nicknames="nicknames" Changed="StateHasChanged" />
+        </div>
 
-        @if (child is null)
-        {
-            <ParentsInput Person="person" Candidates="possibleParents" LastNames="lastNames"
-                          CreateDraft="CreateDraft" FindDraft="FindDraft" Changed="StateHasChanged" />
-        }
+        <div role="tabpanel" id="panel-media" aria-labelledby="tab-media" hidden="@(tab != Tab.Media)">
+            <PhotoInput Choice="photo" Changed="StateHasChanged" />
 
-        @if (child is null && spouseOf is null)
-        {
-            <div class="two-columns boxes">
-                <fieldset>
-                    <legend>@(spouses.Count > 1 ? L["Spouses"] : L["Spouse"])</legend>
-                    <PeoplePicker Selected="spouses" Candidates="possibleSpouses.Where(p => p.Id != person.Id)" Max="1"
-                                  AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouse recorded."]"
-                                  CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New spouse"]"
-                                  NewDefaultSex="@(person.Sex == Sex.Male ? Sex.Female : person.Sex == Sex.Female ? Sex.Male : Sex.Unknown)" />
-                    <p class="muted">@L["Date and place of a marriage can be added on the person's page after saving."]</p>
-                </fieldset>
-                <fieldset>
-                    <legend>@L["Children"]</legend>
-                    <PeoplePicker Selected="children" Candidates="PossibleChildren"
-                                  AddText="@L["+ Add child…"]" EmptyText="@L["No children recorded."]"
-                                  CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New child"]"
-                                  NewDefaultLastNameId="@(person.Sex == Sex.Male ? person.LastNameId : null)"
-                                  DisabledText="@(person.Sex == Sex.Unknown ? L["Set the sex to male or female to add children."].Value : null)" />
-                </fieldset>
-            </div>
-        }
-
-        <NicknamesInput Groups="groups" Nicknames="nicknames" Changed="StateHasChanged" />
-
-        <fieldset>
-            <legend>@L["Notes"]</legend>
-            <InputTextArea @bind-Value="person.Notes" rows="4" />
-        </fieldset>
+            <fieldset>
+                <legend>@L["Notes"]</legend>
+                <InputTextArea @bind-Value="person.Notes" rows="8" />
+            </fieldset>
+        </div>
 
         @if (error is not null)
         {
@@ -219,6 +237,7 @@ else
         newLastName = null;
         newBirthName = null;
         leaving = false;
+        tab = Tab.Details;
         savedState = person is null ? null : State();
     }
 
@@ -268,6 +287,7 @@ else
         if (photo.Undated.Count > 0)
         {
             error = "Please decide first whether to use the photos without a date.";
+            tab = Tab.Media;
             return null;
         }
 
@@ -379,6 +399,11 @@ else
 
     // The photos: saved ones and newly chosen ones, in their order (see PhotoInput). Applied on Save.
     private PhotoChoice photo = new();
+
+    private enum Tab { Details, Media }
+
+    // The tab shown: Details when the form opens, Media holds the photos and the notes.
+    private Tab tab;
 
     private Person? FindDraft(int id) => drafts.TryGetValue(id, out var draft) ? draft.Person : null;
 
