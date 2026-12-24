@@ -83,8 +83,14 @@ public class Person
     public string ShortName => LastName is null ? CallName : $"{CallName} {LastName.Name}";
 
     /// <summary>The <see cref="ShortName"/> with a nickname between the names, e.g. Sven „Opa“ Meyer.</summary>
-    public string ShortNameWith(string? nickname) =>
-        string.IsNullOrWhiteSpace(nickname) ? ShortName : string.Join(' ', new[] { CallName, $"„{nickname.Trim()}“", LastName?.Name }.OfType<string>());
+    public string ShortNameWith(string? nickname) => WithNickname(CallName, nickname);
+
+    /// <summary>The <see cref="FullName"/> with a nickname between the names, e.g. Sven Karl „Opa“ Meyer.</summary>
+    public string FullNameWith(string? nickname) => WithNickname(FirstName, nickname);
+
+    private string WithNickname(string firstNames, string? nickname) => string.IsNullOrWhiteSpace(nickname)
+        ? LastName is null ? firstNames : $"{firstNames} {LastName.Name}"
+        : string.Join(' ', new[] { firstNames, $"„{nickname.Trim()}“", LastName?.Name }.OfType<string>());
 
     public string LifeDates
     {

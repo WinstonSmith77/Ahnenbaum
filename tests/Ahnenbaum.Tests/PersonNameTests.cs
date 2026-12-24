@@ -14,6 +14,7 @@ public class PersonNameTests
 
         Assert.Equal(expected, person.ShortName);
         Assert.Equal("Johann Georg Doe", person.FullName);
+        Assert.Equal("Johann Georg „Opa“ Doe", person.FullNameWith("Opa"));
     }
 
     [Theory]
@@ -26,5 +27,6 @@ public class PersonNameTests
         var person = new Person { FirstNames = ["Sven"], LastName = lastName is null ? null : new LastName { Name = lastName } };
 
         Assert.Equal(expected, person.ShortNameWith(nickname));
+        Assert.Equal(expected, new Person { FirstNames = ["Sven"], LastName = person.LastName }.FullNameWith(nickname));
     }
 }

@@ -120,7 +120,7 @@ else
                         @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
                         var hasCreated = photosCreated.TryGetValue(card.Person.Id, out var created);
                         <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below
-                              data-hover="@(L["Photo of {0}", card.Person.FullName] + (hasCreated ? "\n" + PersonHoverText.PhotoCreatedText(created, L) : ""))">
+                              data-hover="@(L["Photo of {0}", card.Person.FullNameWith(nicknames.GetValueOrDefault(card.Person.Id))] + (hasCreated ? "\n" + PersonHoverText.PhotoCreatedText(created, L) : ""))">
                             <img class="thumb" src="photos/@card.Person.Id?v=@photoDate.Ticks" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                         </span>
                     }

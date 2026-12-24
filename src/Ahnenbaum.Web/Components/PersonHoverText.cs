@@ -65,9 +65,9 @@ public static class PersonHoverText
     /// What is shown when hovering over the picture itself, e.g. "Photo of Max Doe, created 14 July 1985",
     /// or without the date if the file has none.
     /// </summary>
-    public static string PhotoText(Person p, DateOnly? created, IStringLocalizer L) => created is { } date
-        ? L["Photo of {0}, created {1}", p.FullName, Day(date)]
-        : L["Photo of {0}", p.FullName];
+    public static string PhotoText(Person p, DateOnly? created, IStringLocalizer L, string? nickname = null) => created is { } date
+        ? L["Photo of {0}, created {1}", p.FullNameWith(nickname), Day(date)]
+        : L["Photo of {0}", p.FullNameWith(nickname)];
 
     /// <summary>E.g. "created 14 July 1985", the second line below the enlarged picture in the family view.</summary>
     public static string PhotoCreatedText(DateOnly created, IStringLocalizer L) => L["created {0}", Day(created)];

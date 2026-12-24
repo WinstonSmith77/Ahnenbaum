@@ -72,7 +72,7 @@ else
         @if (photoDate is DateTime date)
         {
             <img class="portrait" src="photos/@person.Id?v=@date.Ticks" alt="@L["Photo of {0}", person.FullName]"
-                 data-hover="@PersonHoverText.PhotoText(person, photoCreated, L)" />
+                 data-hover="@PersonHoverText.PhotoText(person, photoCreated, L, AllNicknames)" />
         }
     </div>
 
@@ -115,6 +115,10 @@ else
     private List<Spouse> spouses = [];
     private IReadOnlyList<Ancestor> ancestors = [];
     private bool loaded;
+
+    /// <summary>The nicknames of all groups, e.g. "Opa / Hansi"; null without any.</summary>
+    private string? AllNicknames => nicknames.Count == 0 ? null
+        : string.Join(" / ", nicknames.Select(n => n.Name).Distinct(StringComparer.CurrentCultureIgnoreCase));
     private List<GroupNickname> nicknames = [];
     private List<PersonGroup> memberOf = [];
 
