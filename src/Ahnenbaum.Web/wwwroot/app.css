@@ -143,6 +143,8 @@ input, select, textarea {
 .valid.modified:not([type=checkbox]) { outline: 1px solid #26b050; }
 .invalid { outline: 1px solid #e50000; }
 .validation-message { color: var(--danger); font-size: .85rem; margin: -.4rem 0 .6rem; }
+.photo-warning { margin: .4rem 0 .6rem; padding: .4rem .6rem; border-left: 4px solid var(--gold); background: #fff8dc; font-size: .9rem; }
+.photo-warning p { margin: 0 0 .4rem; }
 
 @media (max-width: 640px) {
     .two-columns { grid-template-columns: 1fr; }

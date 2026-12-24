@@ -333,4 +333,8 @@
   <data name="– please choose –" xml:space="preserve"><value>– bitte wählen –</value></data>
   <data name="– same as last name –" xml:space="preserve"><value>– wie Nachname –</value></data>
   <data name="– unknown –" xml:space="preserve"><value>– unbekannt –</value></data>
+  <data name="This photo has no date of when it was taken or scanned." xml:space="preserve"><value>Dieses Foto enthält kein Datum, wann es aufgenommen oder eingescannt wurde.</value></data>
+  <data name="Use it anyway" xml:space="preserve"><value>Trotzdem verwenden</value></data>
+  <data name="Don't use it" xml:space="preserve"><value>Nicht verwenden</value></data>
+  <data name="Please decide first whether to use the photo without a date." xml:space="preserve"><value>Bitte erst entscheiden, ob das Foto ohne Datum verwendet werden soll.</value></data>
 </root>

@@ -80,6 +80,14 @@ else
                     {
                         <div class="validation-message">@L[photoError]</div>
                     }
+                    @if (undatedPhoto is not null)
+                    {
+                        <div class="photo-warning">
+                            <p>@L["This photo has no date of when it was taken or scanned."]</p>
+                            <button type="button" class="button" @onclick="UseUndatedPhoto">@L["Use it anyway"]</button>
+                            <button type="button" class="button" @onclick="DropUndatedPhoto">@L["Don't use it"]</button>
+                        </div>
+                    }
                     <p class="muted">@L["A JPEG image of at most 5 MB. It is stored when you save."]</p>
                 </div>
             </div>
@@ -263,6 +271,7 @@ else
         newPhotoSource = null;
         removePhoto = false;
         photoError = null;
+        DropUndatedPhoto();
         possibleSpouses = await People.GetAllAsync();
         possibleChildren = await People.GetPossibleChildrenAsync(Id);
         spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];
@@ -291,7 +300,7 @@ else
         person.BirthDate, person.BirthPlace, person.DeathDate, person.DeathPlace, person.Notes,
         person.FatherId, person.MotherId, newLastName, newBirthName,
         string.Join(',', spouses.Select(p => p.Id)), string.Join(',', children.Select(p => p.Id)),
-        newPhoto is not null, removePhoto,
+        newPhoto is not null, removePhoto, undatedPhoto is not null,
     });
 
     /// <summary>Leaves the form after saving or deleting, without asking.</summary>
@@ -317,6 +326,12 @@ else
     /// <summary>Returns the page to go on with, or null after an error.</summary>
     private async Task<string?> SaveAllAsync()
     {
+        if (undatedPhoto is not null)
+        {
+            error = "Please decide first whether to use the photo without a date.";
+            return null;
+        }
+
         if (string.IsNullOrWhiteSpace(newLastName) && newLastName is not null ||
             string.IsNullOrWhiteSpace(newBirthName) && newBirthName is not null)
         {
@@ -435,12 +450,17 @@ else
     private string? photoError;
     private int photoInputVersion;
 
+    // A chosen photo without a date (EXIF) waits for the user to use it anyway; meanwhile it is shown.
+    private byte[]? undatedPhoto;
+    private string? undatedPhotoSource;
+
     private string? PhotoSource =>
-        newPhotoSource ?? (!removePhoto && photoDate is DateTime date ? $"photos/{Id}?v={date.Ticks}" : null);
+        undatedPhotoSource ?? newPhotoSource ?? (!removePhoto && photoDate is DateTime date ? $"photos/{Id}?v={date.Ticks}" : null);
 
     private async Task PhotoChosenAsync(InputFileChangeEventArgs e)
     {
         photoError = null;
+        DropUndatedPhoto();
         photoInputVersion++;
         try
         {
@@ -454,9 +474,14 @@ else
                 return;
             }
 
-            newPhoto = data;
-            newPhotoSource = $"data:image/jpeg;base64,{Convert.ToBase64String(data)}";
-            removePhoto = false;
+            if (JpegDate.Read(data) is null)
+            {
+                undatedPhoto = data;
+                undatedPhotoSource = $"data:image/jpeg;base64,{Convert.ToBase64String(data)}";
+                return;
+            }
+
+            UsePhoto(data);
         }
         catch (IOException)
         {
@@ -465,8 +490,32 @@ else
         }
     }
 
+    private void UsePhoto(byte[] data)
+    {
+        newPhoto = data;
+        newPhotoSource = $"data:image/jpeg;base64,{Convert.ToBase64String(data)}";
+        removePhoto = false;
+    }
+
+    private void UseUndatedPhoto()
+    {
+        if (undatedPhoto is { } data)
+        {
+            UsePhoto(data);
+        }
+
+        DropUndatedPhoto();
+    }
+
+    private void DropUndatedPhoto()
+    {
+        undatedPhoto = null;
+        undatedPhotoSource = null;
+    }
+
     private void RemovePhoto()
     {
+        DropUndatedPhoto();
         newPhoto = null;
         newPhotoSource = null;
         removePhoto = true;
