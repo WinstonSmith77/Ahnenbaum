@@ -203,7 +203,14 @@ span.jubilee {
 .graph .jubilee rect { fill: var(--badge); stroke: rgba(0,0,0,.35); stroke-width: .75; }
 .graph .jubilee text { fill: var(--badge-text); font-size: 9.5px; font-weight: 600; text-anchor: middle; }
 .graph { min-height: 190px; }
-.graph-card { position: absolute; justify-content: center; }
+.graph-card { position: absolute; justify-content: center; transition: left .4s ease-in-out, top .4s ease-in-out, width .4s ease-in-out; }
+/* After a change of the layout the lines and rings are new; they appear once the cards have moved into place. */
+.graph > svg.fade-in { animation: graph-fade-in .25s ease-out .35s both; }
+@keyframes graph-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .graph-card { transition: none; }
+    .graph > svg.fade-in { animation: none; }
+}
 .graph-card .text { display: flex; flex-direction: column; min-width: 0; }
 .graph-card .text { line-height: 1.25; }
 /* All first names, and the last name at birth. */

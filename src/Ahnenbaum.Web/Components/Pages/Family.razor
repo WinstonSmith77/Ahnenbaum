@@ -66,14 +66,15 @@ else
 
     <div class="graph-scroll">
         <div class="graph" style="width: @Px(layout.Width); height: @Px(layout.Height)">
-            <svg width="@Px(layout.Width)" height="@Px(layout.Height)" aria-hidden="true">
+            @* Lines and rings are drawn anew after each change of the layout and fade in once the cards have moved (app.css). *@
+            <svg @key="@($"lines-{layoutVersion}")" class="@FadeIn" width="@Px(layout.Width)" height="@Px(layout.Height)" aria-hidden="true">
                 @foreach (var line in layout.Lines)
                 {
                     <path d="@line.Path" class="@(line.IsSpouse ? "spouse-line" : "child-line") @(line.Dashed ? "dashed" : "")" />
                 }
             </svg>
             @* Above the lines (the children's line starts where the rings are), but below the cards. *@
-            <svg class="rings" width="@Px(layout.Width)" height="@Px(layout.Height)">
+            <svg @key="@($"rings-{layoutVersion}")" class="rings @FadeIn" width="@Px(layout.Width)" height="@Px(layout.Height)">
                 <defs>
                     @* The shine of the rings: light falls on each one from the top left. *@
                     <linearGradient id="ring-gold" x1="0" y1="0" x2="1" y2="1">
@@ -111,7 +112,8 @@ else
             @foreach (var card in layout.Cards)
             {
                 var hasPhoto = photoDates.TryGetValue(card.Person.Id, out var photoDate);
-                <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
+                @* Keyed by person, so that a card moves and changes its width with a transition instead of being replaced. *@
+                <a @key="card.Person.Id" class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
                    data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(layout.CardWidth); height: @Px(FamilyGraph.CardHeight)">
@@ -213,8 +215,14 @@ else
         }
     }
 
+    // Counts the layouts built; the first one is shown at once, later ones are animated.
+    private int layoutVersion;
+
+    private string FadeIn => layoutVersion > 1 ? "fade-in" : "";
+
     private void BuildLayout()
     {
+        layoutVersion++;
         if (root is null)
         {
             layout = FamilyGraphLayout.Empty;
