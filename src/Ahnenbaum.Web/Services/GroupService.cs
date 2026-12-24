@@ -122,11 +122,13 @@ public class GroupService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             .ToList();
     }
 
-    /// <summary>What the members of the group call each person, by person id.</summary>
-    public async Task<Dictionary<int, string>> GetNicknamesOfGroupAsync(int groupId)
+    /// <summary>What the members of each group call each person: by group id, then by person id. Groups without nicknames are left out.</summary>
+    public async Task<Dictionary<int, Dictionary<int, string>>> GetAllNicknamesAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.Nicknames.Where(n => n.GroupId == groupId).ToDictionaryAsync(n => n.PersonId, n => n.Name);
+        return (await db.Nicknames.AsNoTracking().ToListAsync())
+            .GroupBy(n => n.GroupId)
+            .ToDictionary(g => g.Key, g => g.ToDictionary(n => n.PersonId, n => n.Name));
     }
 
     /// <summary>

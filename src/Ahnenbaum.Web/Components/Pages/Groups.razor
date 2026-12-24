@@ -41,7 +41,7 @@ else
                 </dd>
                 <dt>@L["Nicknames"]</dt>
                 <dd>
-                    @{ var called = nicknames[group.Id]; }
+                    @{ var called = nicknames.GetValueOrDefault(group.Id) ?? []; }
                     @if (called.Count == 0)
                     {
                         <span class="muted">@L["None yet. Enter them in the form of a person."]</span>
@@ -64,12 +64,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         byId = (await People.GetAllAsync()).ToDictionary(p => p.Id);
-        var all = await GroupData.GetAllAsync();
-        foreach (var g in all)
-        {
-            nicknames[g.Group.Id] = await GroupData.GetNicknamesOfGroupAsync(g.Group.Id);
-        }
-
-        groups = all;
+        nicknames = await GroupData.GetAllNicknamesAsync();
+        groups = await GroupData.GetAllAsync();
     }
 }

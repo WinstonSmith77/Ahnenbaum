@@ -60,7 +60,9 @@ public sealed class GroupServiceTests : IDisposable
         var group = Assert.Single(await db.Groups.GetAllAsync());
         Assert.Equal("Kids", group.Group.Name);
         Assert.Equal([anna.Id, ben.Id], group.MemberIds.Order());
-        Assert.Equal("Opa", (await db.Groups.GetNicknamesOfGroupAsync(kids.Id))[grandpa.Id]);
+        var nicknames = Assert.Single(await db.Groups.GetAllNicknamesAsync());
+        Assert.Equal(kids.Id, nicknames.Key);
+        Assert.Equal("Opa", nicknames.Value[grandpa.Id]);
         Assert.Equal("Opa", Assert.Single(await db.Groups.GetNicknamesWithGroupsAsync(grandpa.Id)).Name);
         Assert.Equal("Kids", Assert.Single(await db.Groups.GetGroupsOfPersonAsync(anna.Id)).Name);
     }
@@ -163,7 +165,7 @@ public sealed class GroupServiceTests : IDisposable
         var groups = (await target.Groups.GetAllAsync()).ToDictionary(g => g.Group.Name);
         Assert.Equal(["Empty", "Kids"], groups.Keys.Order());
         Assert.Equal([people["Anna"], people["Ben"]], groups["Kids"].MemberIds.Order());
-        Assert.Equal("Opa", (await target.Groups.GetNicknamesOfGroupAsync(groups["Kids"].Group.Id))[people["Hans"]]);
+        Assert.Equal("Opa", (await target.Groups.GetAllNicknamesAsync())[groups["Kids"].Group.Id][people["Hans"]]);
     }
 
     [Fact]

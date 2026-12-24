@@ -520,11 +520,14 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         return value == stored;
     }
 
-    /// <summary>Dates that are not clearly readable, mostly entered before the date format was enforced.</summary>
-    public async Task<List<UnclearDate>> GetUnclearDatesAsync()
+    /// <summary>
+    /// Dates that are not clearly readable, mostly entered before the date format was enforced.
+    /// <paramref name="people"/>: everyone, if already loaded (with their names).
+    /// </summary>
+    public async Task<List<UnclearDate>> GetUnclearDatesAsync(IReadOnlyCollection<Person>? people = null)
     {
         var result = new List<UnclearDate>();
-        var people = await GetAllAsync();
+        people ??= await GetAllAsync();
         foreach (var p in people)
         {
             if (!GenealogyDate.IsValid(p.BirthDate))

@@ -68,7 +68,7 @@ else
     {
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
-        unclear = await People.GetUnclearDatesAsync();
+        unclear = await People.GetUnclearDatesAsync(all);
     }
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)
