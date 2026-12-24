@@ -50,7 +50,7 @@ Shows all ancestors of a person (see README.md).
 - "+ New person…" in the Father/Mother dropdowns and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
 - Photos: one JPEG per person as a blob in the `Photos` table (`PersonPhoto`, key `PersonId`, deleted with the person),
-  kept apart so that loading people never loads images. Uploaded in the person form (applied on Save, max 5 MB,
+  kept apart so that loading people never loads images. Uploaded in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save, max 5 MB,
   checked by the JPEG signature), served by `GET /photos/{personId}?v=<ticks>` and shown on the person page
   and as a miniature on the family view cards, which grows on hover (`PersonService.GetPhotoDatesAsync`).
   When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo and its `UpdatedAt` (`Services/PhotoDateCache.cs`), and shown when hovering over the picture,

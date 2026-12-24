@@ -1,0 +1,80 @@
+@* The photo of the person form: preview, file choice, removal, and the question about a photo without a date. *@
+
+<fieldset>
+    <legend>@L["Photo"]</legend>
+    <div class="photo-edit">
+        @if (Choice.Source is { } source)
+        {
+            <img class="portrait-preview" src="@source" alt="@L["Photo"]" />
+        }
+        <div>
+            @* Recreated after each choice, so that the same file can be chosen again. *@
+            <InputFile @key="inputVersion" OnChange="ChosenAsync" accept=".jpg,.jpeg,image/jpeg" />
+            @if (Choice.Source is not null)
+            {
+                <button type="button" class="button" @onclick="() => ChangedAsync(Choice.Remove)">@L["Remove photo"]</button>
+            }
+            @if (Choice.Error is not null)
+            {
+                <div class="validation-message">@L[Choice.Error]</div>
+            }
+            @if (Choice.Undated is not null)
+            {
+                <div class="photo-warning">
+                    <p>@L["This photo has no date of when it was taken or scanned."]</p>
+                    <button type="button" class="button" @onclick="() => ChangedAsync(Choice.UseUndated)">@L["Use it anyway"]</button>
+                    <button type="button" class="button" @onclick="() => ChangedAsync(Choice.DropUndated)">@L["Don't use it"]</button>
+                </div>
+            }
+            <p class="muted">@L["A JPEG image of at most 5 MB. It is stored when you save."]</p>
+        </div>
+    </div>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public PhotoChoice Choice { get; set; } = new(null, null);
+
+    /// <summary>Called after each change of <see cref="Choice"/>, so that the form can tell it has changes.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private int inputVersion;
+
+    private async Task ChosenAsync(InputFileChangeEventArgs e)
+    {
+        Choice.Error = null;
+        Choice.DropUndated();
+        inputVersion++;
+        try
+        {
+            using var stream = e.File.OpenReadStream(PersonService.MaxPhotoBytes);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            var data = buffer.ToArray();
+            if (!PersonService.IsJpeg(data))
+            {
+                Choice.Error = "Please choose a JPEG image.";
+            }
+            else if (JpegDate.Read(data) is null)
+            {
+                Choice.Hold(data);
+            }
+            else
+            {
+                Choice.Use(data);
+            }
+        }
+        catch (IOException)
+        {
+            // OpenReadStream refuses files above the limit.
+            Choice.Error = "The photo is too large (at most 5 MB).";
+        }
+
+        await Changed.InvokeAsync();
+    }
+
+    private Task ChangedAsync(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

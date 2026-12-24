@@ -63,36 +63,7 @@ else
             </label>
         </fieldset>
 
-        <fieldset>
-            <legend>@L["Photo"]</legend>
-            <div class="photo-edit">
-                @if (PhotoSource is { } source)
-                {
-                    <img class="portrait-preview" src="@source" alt="@L["Photo"]" />
-                }
-                <div>
-                    @* Recreated after each choice, so that the same file can be chosen again. *@
-                    <InputFile @key="photoInputVersion" OnChange="PhotoChosenAsync" accept=".jpg,.jpeg,image/jpeg" />
-                    @if (PhotoSource is not null)
-                    {
-                        <button type="button" class="button" @onclick="RemovePhoto">@L["Remove photo"]</button>
-                    }
-                    @if (photoError is not null)
-                    {
-                        <div class="validation-message">@L[photoError]</div>
-                    }
-                    @if (undatedPhoto is not null)
-                    {
-                        <div class="photo-warning">
-                            <p>@L["This photo has no date of when it was taken or scanned."]</p>
-                            <button type="button" class="button" @onclick="UseUndatedPhoto">@L["Use it anyway"]</button>
-                            <button type="button" class="button" @onclick="DropUndatedPhoto">@L["Don't use it"]</button>
-                        </div>
-                    }
-                    <p class="muted">@L["A JPEG image of at most 5 MB. It is stored when you save."]</p>
-                </div>
-            </div>
-        </fieldset>
+        <PhotoInput Choice="photo" Changed="StateHasChanged" />
 
         <fieldset>
             <legend>@L["Life dates"]</legend>
@@ -294,12 +265,7 @@ else
         // Loaded once: parents, spouses and children are all chosen from everyone.
         var everyone = await People.GetAllAsync();
         possibleParents = PersonService.PossibleParents(everyone, Id);
-        photoDate = Id is int photoOf ? await People.GetPhotoDateAsync(photoOf) : null;
-        newPhoto = null;
-        newPhotoSource = null;
-        removePhoto = false;
-        photoError = null;
-        DropUndatedPhoto();
+        photo = new(Id, Id is int photoOf ? await People.GetPhotoDateAsync(photoOf) : null);
         possibleSpouses = everyone;
         possibleChildren = PersonService.PossibleChildren(everyone, Id);
         spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];
@@ -331,7 +297,7 @@ else
         person.BirthDate, person.BirthPlace, person.DeathDate, person.DeathPlace, person.Notes,
         person.FatherId, person.MotherId, newLastName, newBirthName,
         string.Join(',', spouses.Select(p => p.Id)), string.Join(',', children.Select(p => p.Id)),
-        newPhoto is not null, removePhoto, undatedPhoto is not null,
+        photo.State,
         string.Join('\u001e', nicknames.OrderBy(n => n.Key).Select(n => $"{n.Key}={n.Value?.Trim()}")),
     });
 
@@ -358,7 +324,7 @@ else
     /// <summary>Returns the page to go on with, or null after an error.</summary>
     private async Task<string?> SaveAllAsync()
     {
-        if (undatedPhoto is not null)
+        if (photo.Undated is not null)
         {
             error = "Please decide first whether to use the photo without a date.";
             return null;
@@ -398,7 +364,7 @@ else
         // Each step runs only if the ones before it succeeded.
         error = await SaveDraftsAsync()
             ?? await People.SaveAsync(person!)
-            ?? await SavePhotoAsync(person!.Id)
+            ?? await photo.SaveAsync(People, person!.Id)
             ?? await Groups.SetNicknamesAsync(person!.Id, nicknames);
         if (error is not null)
         {
@@ -473,90 +439,8 @@ else
     private int nextDraftId = -1;
     private string? newParent;
 
-    // The photo: the saved one (by its date), or a newly chosen one, or removed. Applied on Save.
-    private DateTime? photoDate;
-    private byte[]? newPhoto;
-    private string? newPhotoSource;
-    private bool removePhoto;
-    private string? photoError;
-    private int photoInputVersion;
-
-    // A chosen photo without a date (EXIF) waits for the user to use it anyway; meanwhile it is shown.
-    private byte[]? undatedPhoto;
-    private string? undatedPhotoSource;
-
-    private string? PhotoSource =>
-        undatedPhotoSource ?? newPhotoSource ?? (!removePhoto && photoDate is DateTime date ? $"photos/{Id}?v={date.Ticks}" : null);
-
-    private async Task PhotoChosenAsync(InputFileChangeEventArgs e)
-    {
-        photoError = null;
-        DropUndatedPhoto();
-        photoInputVersion++;
-        try
-        {
-            using var stream = e.File.OpenReadStream(PersonService.MaxPhotoBytes);
-            using var buffer = new MemoryStream();
-            await stream.CopyToAsync(buffer);
-            var data = buffer.ToArray();
-            if (!PersonService.IsJpeg(data))
-            {
-                photoError = "Please choose a JPEG image.";
-                return;
-            }
-
-            if (JpegDate.Read(data) is null)
-            {
-                undatedPhoto = data;
-                undatedPhotoSource = DataUrl(data);
-                return;
-            }
-
-            UsePhoto(data);
-        }
-        catch (IOException)
-        {
-            // OpenReadStream refuses files above the limit.
-            photoError = "The photo is too large (at most 5 MB).";
-        }
-    }
-
-    private void UsePhoto(byte[] data)
-    {
-        newPhoto = data;
-        newPhotoSource = DataUrl(data);
-        removePhoto = false;
-    }
-
-    private static string DataUrl(byte[] jpeg) => $"data:image/jpeg;base64,{Convert.ToBase64String(jpeg)}";
-
-    private void UseUndatedPhoto()
-    {
-        if (undatedPhoto is { } data)
-        {
-            UsePhoto(data);
-        }
-
-        DropUndatedPhoto();
-    }
-
-    private void DropUndatedPhoto()
-    {
-        undatedPhoto = null;
-        undatedPhotoSource = null;
-    }
-
-    private void RemovePhoto()
-    {
-        DropUndatedPhoto();
-        newPhoto = null;
-        newPhotoSource = null;
-        removePhoto = true;
-        photoError = null;
-    }
-
-    private async Task<string?> SavePhotoAsync(int personId) =>
-        newPhoto is not null || removePhoto ? await People.SetPhotoAsync(personId, newPhoto) : null;
+    // The photo: the saved one, a newly chosen one, or removed (see PhotoInput). Applied on Save.
+    private PhotoChoice photo = new(null, null);
 
     // Bumped to rebuild the parent dropdowns, so that they show the chosen parent again after "+ New person…".
     private int parentVersion;
