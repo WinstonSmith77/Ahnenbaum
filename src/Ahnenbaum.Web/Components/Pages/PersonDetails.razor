@@ -1,6 +1,7 @@
 @using System.Globalization
 @page "/person/{Id:int}"
 @inject PersonService People
+@inject GroupService Groups
 
 <PageTitle>@(person?.FullName ?? L["Person"]) – Ahnenbaum</PageTitle>
 
@@ -43,6 +44,26 @@ else
                     @foreach (var c in children)
                     {
                         <a class="chip" href="person/@c.Id">@c.FullName</a>
+                    }
+                </dd>
+            }
+            @if (nicknames.Count > 0)
+            {
+                <dt>@L["Nicknames"]</dt>
+                <dd>
+                    @foreach (var n in nicknames)
+                    {
+                        <div>@person.ShortNameWith(n.Name) <span class="muted">– @L["called so by {0}", n.Group.Name]</span></div>
+                    }
+                </dd>
+            }
+            @if (memberOf.Count > 0)
+            {
+                <dt>@L["Groups"]</dt>
+                <dd>
+                    @foreach (var g in memberOf)
+                    {
+                        <a class="chip" href="groups">@g.Name</a>
                     }
                 </dd>
             }
@@ -94,6 +115,8 @@ else
     private List<Spouse> spouses = [];
     private IReadOnlyList<Ancestor> ancestors = [];
     private bool loaded;
+    private List<GroupNickname> nicknames = [];
+    private List<PersonGroup> memberOf = [];
 
     private DateTime? photoDate;
     private DateOnly? photoCreated;
@@ -106,6 +129,8 @@ else
         children = person is null ? [] : await People.GetChildrenAsync(Id);
         spouses = person is null ? [] : await People.GetSpousesAsync(Id);
         ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);
+        nicknames = person is null ? [] : await Groups.GetNicknamesWithGroupsAsync(Id);
+        memberOf = person is null ? [] : await Groups.GetGroupsOfPersonAsync(Id);
         loaded = true;
     }
 

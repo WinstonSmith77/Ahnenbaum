@@ -15,12 +15,34 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223181053_AddMainFirstName";
+    public override string LastMigrationId => "20261224065353_AddGroups";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
+
+        modelBuilder.Entity("Ahnenbaum.Web.Data.GroupMember", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("GroupId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("PersonId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PersonId");
+
+                b.HasIndex("GroupId", "PersonId")
+                    .IsUnique();
+
+                b.ToTable("GroupMembers");
+            });
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.LastName", b =>
             {
@@ -76,6 +98,33 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Person2Id");
 
                 b.ToTable("Marriages");
+            });
+
+        modelBuilder.Entity("Ahnenbaum.Web.Data.Nickname", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("GroupId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("PersonId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PersonId");
+
+                b.HasIndex("GroupId", "PersonId")
+                    .IsUnique();
+
+                b.ToTable("Nicknames");
             });
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.Person", b =>
@@ -139,6 +188,26 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("People");
             });
 
+        modelBuilder.Entity("Ahnenbaum.Web.Data.PersonGroup", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT")
+                    .UseCollation("NOCASE");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique();
+
+                b.ToTable("Groups");
+            });
+
         modelBuilder.Entity("Ahnenbaum.Web.Data.PersonPhoto", b =>
             {
                 b.Property<int>("PersonId")
@@ -154,6 +223,25 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("PersonId");
 
                 b.ToTable("Photos");
+            });
+
+        modelBuilder.Entity("Ahnenbaum.Web.Data.GroupMember", b =>
+            {
+                b.HasOne("Ahnenbaum.Web.Data.PersonGroup", "Group")
+                    .WithMany()
+                    .HasForeignKey("GroupId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Ahnenbaum.Web.Data.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Group");
+
+                b.Navigation("Person");
             });
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.Marriage", b =>
@@ -173,6 +261,25 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person1");
 
                 b.Navigation("Person2");
+            });
+
+        modelBuilder.Entity("Ahnenbaum.Web.Data.Nickname", b =>
+            {
+                b.HasOne("Ahnenbaum.Web.Data.PersonGroup", "Group")
+                    .WithMany()
+                    .HasForeignKey("GroupId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Ahnenbaum.Web.Data.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Group");
+
+                b.Navigation("Person");
             });
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.Person", b =>

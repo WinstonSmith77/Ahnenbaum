@@ -337,4 +337,34 @@
   <data name="Use it anyway" xml:space="preserve"><value>Trotzdem verwenden</value></data>
   <data name="Don't use it" xml:space="preserve"><value>Nicht verwenden</value></data>
   <data name="Please decide first whether to use the photo without a date." xml:space="preserve"><value>Bitte erst entscheiden, ob das Foto ohne Datum verwendet werden soll.</value></data>
+  <data name="Groups" xml:space="preserve"><value>Gruppen</value></data>
+  <data name="+ New group" xml:space="preserve"><value>+ Neue Gruppe</value></data>
+  <data name="A group, such as the grandchildren, can call people by nicknames like “Grandpa”. Enter the nicknames in the form of each person; the family tree of a member shows them." xml:space="preserve"><value>Eine Gruppe, etwa die Enkel, kann Personen mit Spitznamen wie „Opa“ nennen. Die Spitznamen werden im Formular der jeweiligen Person eingetragen; der Stammbaum eines Mitglieds zeigt sie.</value></data>
+  <data name="No groups yet." xml:space="preserve"><value>Noch keine Gruppen.</value></data>
+  <data name="Members" xml:space="preserve"><value>Mitglieder</value></data>
+  <data name="No members yet." xml:space="preserve"><value>Noch keine Mitglieder.</value></data>
+  <data name="Nicknames" xml:space="preserve"><value>Spitznamen</value></data>
+  <data name="None yet. Enter them in the form of a person." xml:space="preserve"><value>Noch keine. Sie werden im Formular einer Person eingetragen.</value></data>
+  <data name="This group does not exist." xml:space="preserve"><value>Diese Gruppe gibt es nicht.</value></data>
+  <data name="Group" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="e.g. Grandchildren" xml:space="preserve"><value>z. B. Enkel</value></data>
+  <data name="+ Add member…" xml:space="preserve"><value>+ Mitglied hinzufügen…</value></data>
+  <data name="The nicknames this group uses are entered in the form of each person." xml:space="preserve"><value>Die Spitznamen, die diese Gruppe verwendet, werden im Formular der jeweiligen Person eingetragen.</value></data>
+  <data name="Really delete this group? Its nicknames are deleted too; the people are kept." xml:space="preserve"><value>Diese Gruppe wirklich löschen? Ihre Spitznamen werden mitgelöscht, die Personen bleiben erhalten.</value></data>
+  <data name="Delete group" xml:space="preserve"><value>Gruppe löschen</value></data>
+  <data name="New group" xml:space="preserve"><value>Neue Gruppe</value></data>
+  <data name="Add the group {0}" xml:space="preserve"><value>Gruppe {0} hinzufügen</value></data>
+  <data name="Edit the group {0}" xml:space="preserve"><value>Gruppe {0} bearbeiten</value></data>
+  <data name="Delete the group {0}" xml:space="preserve"><value>Gruppe {0} löschen</value></data>
+  <data name="Nicknames such as “Grandpa” belong to a group of people who use them." xml:space="preserve"><value>Spitznamen wie „Opa“ gehören zu einer Gruppe von Personen, die sie verwenden.</value></data>
+  <data name="Create a group" xml:space="preserve"><value>Gruppe anlegen</value></data>
+  <data name="Called by {0}" xml:space="preserve"><value>Genannt von {0}</value></data>
+  <data name="What the members of each group call this person; leave it empty if they have no nickname for them." xml:space="preserve"><value>Wie die Mitglieder jeder Gruppe diese Person nennen; leer lassen, wenn sie keinen Spitznamen für sie haben.</value></data>
+  <data name="called so by {0}" xml:space="preserve"><value>so genannt von {0}</value></data>
+  <data name="Please enter a name for the group." xml:space="preserve"><value>Bitte einen Namen für die Gruppe eingeben.</value></data>
+  <data name="The name of the group is too long (at most 100 characters)." xml:space="preserve"><value>Der Name der Gruppe ist zu lang (höchstens 100 Zeichen).</value></data>
+  <data name="A group with this name already exists." xml:space="preserve"><value>Eine Gruppe mit diesem Namen gibt es schon.</value></data>
+  <data name="A selected member no longer exists." xml:space="preserve"><value>Ein ausgewähltes Mitglied gibt es nicht mehr.</value></data>
+  <data name="A nickname is too long (at most 100 characters)." xml:space="preserve"><value>Ein Spitzname ist zu lang (höchstens 100 Zeichen).</value></data>
+  <data name="A group no longer exists." xml:space="preserve"><value>Eine Gruppe gibt es nicht mehr.</value></data>
 </root>

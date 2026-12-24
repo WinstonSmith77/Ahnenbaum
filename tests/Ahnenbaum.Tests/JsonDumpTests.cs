@@ -156,7 +156,7 @@ public sealed class JsonDumpTests : IDisposable
         using var json = JsonDocument.Parse(await source.Dumps.ExportAsync());
 
         var root = json.RootElement;
-        Assert.Equal(4, root.GetProperty("version").GetInt32());
+        Assert.Equal(5, root.GetProperty("version").GetInt32());
         Assert.DoesNotContain("\"id\"", root.GetRawText());
         var people = root.GetProperty("people").EnumerateArray().ToList();
         Assert.Equal(["Jane", "Jim"], people.Select(p => p.GetProperty("firstNames")[0].GetString()));

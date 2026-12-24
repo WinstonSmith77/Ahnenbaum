@@ -11,13 +11,17 @@ namespace Ahnenbaum.Web.Services;
 /// the file points to them by a "key" that exists only in the file: <c>{"ref": 1}</c>, or <c>"spouse": 1</c>
 /// in a marriage. Only people pointed to get a key; database ids are not written, so an import numbers everyone anew.
 /// Last names are text, marriages and the photo (base64) sit inside the person, a marriage inside the first spouse.
+/// "groups" lists the names of all groups; a person names the groups they belong to and their nicknames by group.
 /// </summary>
 public static class JsonTree
 {
     public const string FormatName = "ahnenbaum";
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
-    /// <summary>Files since version 2 can be imported: that one had all first names in one text ("firstName"), version 3 no "mainFirstName".</summary>
+    /// <summary>
+    /// Files since version 2 can be imported: that one had all first names in one text ("firstName"),
+    /// version 3 no "mainFirstName", version 4 no groups.
+    /// </summary>
     private const int OldestVersion = 2;
 
     public record TreeFile
@@ -25,6 +29,7 @@ public static class JsonTree
         public string? Format { get; init; }
         public int Version { get; init; }
         public DateTime ExportedAt { get; init; }
+        public List<string>? Groups { get; init; }
         public List<Node>? People { get; init; }
     }
 
@@ -50,6 +55,12 @@ public static class JsonTree
         public string? Notes { get; init; }
         public List<MarriageNode>? Marriages { get; init; }
         public Photo? Photo { get; init; }
+
+        /// <summary>The names of the groups the person belongs to.</summary>
+        public List<string>? Groups { get; init; }
+
+        /// <summary>What the members of a group call the person, by the name of the group.</summary>
+        public Dictionary<string, string>? Nicknames { get; init; }
         public Node? Father { get; init; }
         public Node? Mother { get; init; }
     }
@@ -76,6 +87,9 @@ public static class JsonTree
         var people = dump.People.ToDictionary(p => p.Id);
         var marriages = dump.Marriages.ToLookup(m => m.Person1Id);
         var photos = dump.Photos.ToDictionary(p => p.PersonId);
+        var groupNames = dump.Groups.ToDictionary(g => g.Id, g => g.Name);
+        var memberships = dump.GroupMembers.ToLookup(m => m.PersonId, m => groupNames[m.GroupId]);
+        var nicknames = dump.Nicknames.ToLookup(n => n.PersonId);
         var childCount = dump.People.SelectMany(p => new[] { p.FatherId, p.MotherId }).OfType<int>()
             .GroupBy(id => id).ToDictionary(g => g.Key, g => g.Count());
         // Without cycles, everyone is the ancestor of someone without children, or has none themselves.
@@ -138,6 +152,8 @@ public static class JsonTree
                     ? marriages[id].Select(m => new MarriageNode(keys[m.Person2Id], m.Date, m.Place, m.Divorced, m.DivorceDate)).ToList()
                     : null,
                 Photo = photos.TryGetValue(id, out var photo) ? new Photo(photo.UpdatedAt, photo.Data) : null,
+                Groups = memberships[id].Any() ? memberships[id].ToList() : null,
+                Nicknames = nicknames[id].Any() ? nicknames[id].ToDictionary(n => groupNames[n.GroupId], n => n.Name) : null,
                 Father = p.FatherId is int f ? Build(f) : null,
                 Mother = p.MotherId is int m ? Build(m) : null,
             };
@@ -148,6 +164,7 @@ public static class JsonTree
             Format = FormatName,
             Version = CurrentVersion,
             ExportedAt = dump.ExportedAt,
+            Groups = dump.Groups.Count > 0 ? dump.Groups.Select(g => g.Name).ToList() : null,
             People = top.Select(Build).ToList(),
         };
     }
@@ -205,6 +222,10 @@ public static class JsonTree
         var people = new List<(DumpPerson Person, Link? Father, Link? Mother)>();
         var marriages = new List<(int Person1Id, int SpouseKey, MarriageNode Marriage)>();
         var photos = new List<DumpPhoto>();
+        var groupIds = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var groups = new List<DumpGroup>();
+        var members = new List<DumpGroupMember>();
+        var nicknames = new List<DumpNickname>();
         var idByKey = new Dictionary<int, int>();
 
         int? NameId(string? name)
@@ -221,6 +242,27 @@ public static class JsonTree
                 lastNames.Add(new DumpLastName(id, trimmed));
             }
             return id;
+        }
+
+        int? GroupId(string? name)
+        {
+            if (name is null)
+            {
+                return null;
+            }
+
+            var trimmed = name.Trim();
+            if (!groupIds.TryGetValue(trimmed, out var id))
+            {
+                groupIds[trimmed] = id = groups.Count + 1;
+                groups.Add(new DumpGroup(id, trimmed));
+            }
+            return id;
+        }
+
+        if (file.Groups?.Any(g => GroupId(g) is null) == true)
+        {
+            return null;
         }
 
         // Returns the link to the person, or null if the node is broken.
@@ -265,6 +307,26 @@ public static class JsonTree
             if (node.Photo is not null)
             {
                 photos.Add(new DumpPhoto(id, node.Photo.UpdatedAt, node.Photo.Data));
+            }
+
+            foreach (var group in node.Groups ?? [])
+            {
+                if (GroupId(group) is not int groupId)
+                {
+                    return null;
+                }
+
+                members.Add(new DumpGroupMember(groupId, id));
+            }
+
+            foreach (var (group, nickname) in node.Nicknames ?? [])
+            {
+                if (nickname is null)
+                {
+                    return null;
+                }
+
+                nicknames.Add(new DumpNickname(GroupId(group)!.Value, id, nickname));
             }
 
             return new Link(id, null);
@@ -314,6 +376,9 @@ public static class JsonTree
             People = flatPeople,
             Marriages = flatMarriages,
             Photos = photos,
+            Groups = groups,
+            GroupMembers = members,
+            Nicknames = nicknames,
         };
     }
 }

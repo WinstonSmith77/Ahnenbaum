@@ -21,11 +21,14 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
     public const string AddMarriage = "Add the marriage of {0}";
     public const string EditMarriage = "Edit the marriage of {0}";
     public const string RemoveMarriage = "Remove the marriage of {0}";
+    public const string AddGroup = "Add the group {0}";
+    public const string EditGroup = "Edit the group {0}";
+    public const string DeleteGroup = "Delete the group {0}";
     public const string Outdated = "This is no longer possible, as the data was changed in another way.";
 
     /// <summary>All texts used here, for the check of the translations.</summary>
     public static IReadOnlyList<string> TextKeys { get; } =
-        [AddPerson, EditPerson, DeletePerson, AddMarriage, EditMarriage, RemoveMarriage, Outdated];
+        [AddPerson, EditPerson, DeletePerson, AddMarriage, EditMarriage, RemoveMarriage, AddGroup, EditGroup, DeleteGroup, Outdated];
 
     /// <summary>How many changes are kept. Photos make up nearly all of their size.</summary>
     public const int MaxChanges = 50;
@@ -34,7 +37,8 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
 
     // In the order in which rows can be written: names before people, people before what belongs to them.
     private static readonly (string Name, string Key)[] Tables =
-        [("LastNames", "Id"), ("People", "Id"), ("Marriages", "Id"), (PhotosTable, "PersonId")];
+        [("LastNames", "Id"), ("People", "Id"), ("Groups", "Id"), ("GroupMembers", "Id"), ("Nicknames", "Id"),
+         ("Marriages", "Id"), (PhotosTable, "PersonId")];
 
     /// <summary>A row before and after a change; null where it did not exist.</summary>
     private sealed record RowChange(string Table, long Key, Row? Before, Row? After);

@@ -15,4 +15,16 @@ public class PersonNameTests
         Assert.Equal(expected, person.ShortName);
         Assert.Equal("Johann Georg Doe", person.FullName);
     }
+
+    [Theory]
+    [InlineData(" Opa ", "Doe", "Sven „Opa“ Doe")]
+    [InlineData("Opa", null, "Sven „Opa“")]
+    [InlineData(" ", "Doe", "Sven Doe")]
+    [InlineData(null, "Doe", "Sven Doe")]
+    public void A_nickname_goes_between_first_and_last_name(string? nickname, string? lastName, string expected)
+    {
+        var person = new Person { FirstNames = ["Sven"], LastName = lastName is null ? null : new LastName { Name = lastName } };
+
+        Assert.Equal(expected, person.ShortNameWith(nickname));
+    }
 }

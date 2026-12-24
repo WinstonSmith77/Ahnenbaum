@@ -20,6 +20,7 @@ DatabaseFile.AdoptOldExtension(dbPath);
 builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddSingleton<ChangeHistory>();
 builder.Services.AddScoped<PersonService>();
+builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<JsonDumpService>();
 builder.Services.AddScoped<BackupService>();
 builder.Services.AddScoped<FamilyViewOptions>();

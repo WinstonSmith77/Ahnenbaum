@@ -1,6 +1,7 @@
 @page "/person/new"
 @page "/person/{Id:int}/edit"
 @inject PersonService People
+@inject GroupService Groups
 @inject ChangeHistory History
 @inject NavigationManager Navigation
 @inject LastView LastView
@@ -171,6 +172,27 @@ else
         }
 
         <fieldset>
+            <legend>@L["Nicknames"]</legend>
+            @if (groups.Count == 0)
+            {
+                <p class="muted">@L["Nicknames such as “Grandpa” belong to a group of people who use them."] <a href="groups/new">@L["Create a group"]</a></p>
+            }
+            else
+            {
+                <div class="two-columns">
+                    @foreach (var g in groups)
+                    {
+                        <label>@L["Called by {0}", g.Group.Name]
+                            <input type="text" maxlength="@Nickname.MaxLength" value="@nicknames.GetValueOrDefault(g.Group.Id)"
+                                   @onchange="e => nicknames[g.Group.Id] = e.Value?.ToString()" />
+                        </label>
+                    }
+                </div>
+                <p class="muted">@L["What the members of each group call this person; leave it empty if they have no nickname for them."]</p>
+            }
+        </fieldset>
+
+        <fieldset>
             <legend>@L["Notes"]</legend>
             <InputTextArea @bind-Value="person.Notes" rows="4" />
         </fieldset>
@@ -206,6 +228,10 @@ else
     private List<Person> spouses = [];
     private List<Person> children = [];
     private List<LastName> lastNames = [];
+    private List<GroupInfo> groups = [];
+
+    // The nickname of the person in each group, by group id; null or empty for none.
+    private Dictionary<int, string?> nicknames = [];
     private string? newLastName;
     private string? newBirthName;
     private bool notFound;
@@ -277,6 +303,9 @@ else
         spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];
         children = Id is int cid ? await People.GetChildrenAsync(cid) : [];
         lastNames = await People.GetLastNamesAsync();
+        groups = await Groups.GetAllAsync();
+        var stored = Id is int nid ? await Groups.GetNicknamesOfPersonAsync(nid) : [];
+        nicknames = groups.ToDictionary(g => g.Group.Id, g => stored.GetValueOrDefault(g.Group.Id));
         newLastName = null;
         newBirthName = null;
         leaving = false;
@@ -301,6 +330,7 @@ else
         person.FatherId, person.MotherId, newLastName, newBirthName,
         string.Join(',', spouses.Select(p => p.Id)), string.Join(',', children.Select(p => p.Id)),
         newPhoto is not null, removePhoto, undatedPhoto is not null,
+        string.Join('\u001e', nicknames.OrderBy(n => n.Key).Select(n => $"{n.Key}={n.Value?.Trim()}")),
     });
 
     /// <summary>Leaves the form after saving or deleting, without asking.</summary>
@@ -369,6 +399,12 @@ else
         }
 
         error = await SavePhotoAsync(person!.Id);
+        if (error is not null)
+        {
+            return null;
+        }
+
+        error = await Groups.SetNicknamesAsync(person.Id, nicknames);
         if (error is not null)
         {
             return null;

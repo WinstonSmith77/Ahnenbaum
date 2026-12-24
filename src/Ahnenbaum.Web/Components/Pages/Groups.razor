@@ -1,0 +1,75 @@
+@page "/groups"
+@inject GroupService GroupData
+@inject PersonService People
+
+<PageTitle>@L["Groups"] – Ahnenbaum</PageTitle>
+
+<div class="title-row">
+    <h1>@L["Groups"]</h1>
+    <a class="button primary" href="groups/new">@L["+ New group"]</a>
+</div>
+<p class="muted">@L["A group, such as the grandchildren, can call people by nicknames like “Grandpa”. Enter the nicknames in the form of each person; the family tree of a member shows them."]</p>
+
+@if (groups is null)
+{
+    <p>@L["Loading …"]</p>
+}
+else if (groups.Count == 0)
+{
+    <p class="muted">@L["No groups yet."]</p>
+}
+else
+{
+    @foreach (var (group, members) in groups)
+    {
+        <section class="group">
+            <div class="title-row">
+                <h2>@group.Name</h2>
+                <a class="button" href="groups/@group.Id/edit">@L["Edit"]</a>
+            </div>
+            <dl class="facts">
+                <dt>@L["Members"]</dt>
+                <dd>
+                    @if (members.Count == 0)
+                    {
+                        <span class="muted">@L["No members yet."]</span>
+                    }
+                    @foreach (var p in members.Select(id => byId.GetValueOrDefault(id)).OfType<Person>().OrderBy(p => p.FullName, StringComparer.CurrentCultureIgnoreCase))
+                    {
+                        <a class="chip" href="person/@p.Id">@p.FullName</a>
+                    }
+                </dd>
+                <dt>@L["Nicknames"]</dt>
+                <dd>
+                    @{ var called = nicknames[group.Id]; }
+                    @if (called.Count == 0)
+                    {
+                        <span class="muted">@L["None yet. Enter them in the form of a person."]</span>
+                    }
+                    @foreach (var (personId, nickname) in called.Where(c => byId.ContainsKey(c.Key)).OrderBy(c => c.Value, StringComparer.CurrentCultureIgnoreCase))
+                    {
+                        <div><strong>„@nickname“</strong> – <a href="person/@personId/edit">@byId[personId].FullName</a></div>
+                    }
+                </dd>
+            </dl>
+        </section>
+    }
+}
+
+@code {
+    private List<GroupInfo>? groups;
+    private Dictionary<int, Person> byId = [];
+    private Dictionary<int, Dictionary<int, string>> nicknames = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        byId = (await People.GetAllAsync()).ToDictionary(p => p.Id);
+        var all = await GroupData.GetAllAsync();
+        foreach (var g in all)
+        {
+            nicknames[g.Group.Id] = await GroupData.GetNicknamesOfGroupAsync(g.Group.Id);
+        }
+
+        groups = all;
+    }
+}

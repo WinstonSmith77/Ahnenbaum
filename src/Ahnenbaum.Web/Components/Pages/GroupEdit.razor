@@ -1,0 +1,127 @@
+@page "/groups/new"
+@page "/groups/{Id:int}/edit"
+@inject GroupService Groups
+@inject PersonService People
+@inject ChangeHistory History
+@inject NavigationManager Navigation
+
+<PageTitle>@Heading – Ahnenbaum</PageTitle>
+
+@if (group is null)
+{
+    <p>@(notFound ? L["This group does not exist."] : L["Loading …"])</p>
+}
+else
+{
+    <h1>@Heading</h1>
+
+    <UnsavedChangesGuard HasChanges="HasChanges" />
+
+    <EditForm Model="group" OnValidSubmit="SaveAsync" FormName="group" class="form">
+        <fieldset>
+            <legend>@L["Group"]</legend>
+            <label>@L["Name"]
+                <InputText @bind-Value="group.Name" placeholder="@L["e.g. Grandchildren"]" autofocus />
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>@L["Members"]</legend>
+            <PeoplePicker Selected="members" Candidates="everyone" AddText="@L["+ Add member…"]" EmptyText="@L["No members yet."]" />
+            <p class="muted">@L["The nicknames this group uses are entered in the form of each person."]</p>
+        </fieldset>
+
+        @if (error is not null)
+        {
+            <p class="error">@L[error]</p>
+        }
+
+        <div class="actions">
+            <button type="submit" class="button primary">@L["Save"]</button>
+            <a class="button" href="groups">@L["Cancel"]</a>
+            @if (Id is not null)
+            {
+                <span class="right">
+                    @if (confirmDelete)
+                    {
+                        <span>@L["Really delete this group? Its nicknames are deleted too; the people are kept."]</span>
+                        <button type="button" class="button danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
+                        <button type="button" class="button" @onclick="() => confirmDelete = false">@L["No"]</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="button danger" @onclick="() => confirmDelete = true">@L["Delete group"]</button>
+                    }
+                </span>
+            }
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private PersonGroup? group;
+    private List<Person> members = [];
+    private List<Person> everyone = [];
+    private bool notFound;
+    private bool confirmDelete;
+    private string? error;
+
+    private string Heading => Id is null ? L["New group"] : L["Edit the group {0}", storedName];
+    private string storedName = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        error = null;
+        confirmDelete = false;
+        everyone = await People.GetAllAsync();
+        if (Id is int id)
+        {
+            var found = await Groups.FindAsync(id);
+            notFound = found is null;
+            group = found?.Group;
+            storedName = group?.Name ?? "";
+            members = found is null ? [] : everyone.Where(p => found.MemberIds.Contains(p.Id)).ToList();
+        }
+        else
+        {
+            group = new PersonGroup();
+            members = [];
+        }
+
+        leaving = false;
+        savedState = group is null ? null : State();
+    }
+
+    // What the form showed when it was opened, to tell whether anything was changed since.
+    private string? savedState;
+    private bool leaving;
+
+    private bool HasChanges() => !leaving && savedState is not null && State() != savedState;
+
+    private string State() => group!.Name + '\u001f' + string.Join(',', members.Select(p => p.Id));
+
+    private void Leave()
+    {
+        leaving = true;
+        Navigation.NavigateTo("groups");
+    }
+
+    private async Task SaveAsync()
+    {
+        await History.RecordAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()), photoOf: null,
+            async () => error = await Groups.SaveAsync(group!, members.Select(p => p.Id).ToList()));
+        if (error is null)
+        {
+            Leave();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        await History.RecordAsync(ChangeHistory.DeleteGroup, () => Task.FromResult(storedName), photoOf: null,
+            () => Groups.DeleteAsync(Id!.Value));
+        Leave();
+    }
+}

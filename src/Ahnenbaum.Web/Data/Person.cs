@@ -82,6 +82,10 @@ public class Person
     /// <summary>The main first name and the last name, as shown in the family view.</summary>
     public string ShortName => LastName is null ? CallName : $"{CallName} {LastName.Name}";
 
+    /// <summary>The <see cref="ShortName"/> with a nickname between the names, e.g. Sven „Opa“ Meyer.</summary>
+    public string ShortNameWith(string? nickname) =>
+        string.IsNullOrWhiteSpace(nickname) ? ShortName : string.Join(' ', new[] { CallName, $"„{nickname.Trim()}“", LastName?.Name }.OfType<string>());
+
     public string LifeDates
     {
         get

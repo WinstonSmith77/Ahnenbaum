@@ -14,6 +14,9 @@ public record JsonDump
     public List<DumpPerson> People { get; init; } = [];
     public List<DumpMarriage> Marriages { get; init; } = [];
     public List<DumpPhoto> Photos { get; init; } = [];
+    public List<DumpGroup> Groups { get; init; } = [];
+    public List<DumpGroupMember> GroupMembers { get; init; } = [];
+    public List<DumpNickname> Nicknames { get; init; } = [];
 }
 
 public record DumpLastName(int Id, string Name);
@@ -27,6 +30,12 @@ public record DumpMarriage(
     int Id, int Person1Id, int Person2Id, string? Date, string? Place, bool Divorced, string? DivorceDate);
 
 public record DumpPhoto(int PersonId, DateTime UpdatedAt, byte[] Data);
+
+public record DumpGroup(int Id, string Name);
+
+public record DumpGroupMember(int GroupId, int PersonId);
+
+public record DumpNickname(int GroupId, int PersonId, string Name);
 
 public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 {
@@ -49,6 +58,9 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             // SQLite returns the times without a kind; they are stored as UTC.
             Photos = (await db.Photos.OrderBy(p => p.PersonId).ToListAsync())
                 .Select(p => new DumpPhoto(p.PersonId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), p.Data)).ToList(),
+            Groups = await db.Groups.OrderBy(g => g.Id).Select(g => new DumpGroup(g.Id, g.Name)).ToListAsync(),
+            GroupMembers = await db.GroupMembers.OrderBy(m => m.Id).Select(m => new DumpGroupMember(m.GroupId, m.PersonId)).ToListAsync(),
+            Nicknames = await db.Nicknames.OrderBy(n => n.Id).Select(n => new DumpNickname(n.GroupId, n.PersonId, n.Name)).ToListAsync(),
         };
     }
 
@@ -83,6 +95,9 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         var backup = DatabaseMigrator.BackUp(db, $"Import-{DateTime.Now:yyyy-MM-dd-HHmmss}");
         await using var transaction = await db.Database.BeginTransactionAsync();
 
+        await db.Nicknames.ExecuteDeleteAsync();
+        await db.GroupMembers.ExecuteDeleteAsync();
+        await db.Groups.ExecuteDeleteAsync();
         await db.Photos.ExecuteDeleteAsync();
         await db.Marriages.ExecuteDeleteAsync();
         await db.People.ExecuteUpdateAsync(s => s.SetProperty(p => p.FatherId, (int?)null).SetProperty(p => p.MotherId, (int?)null));
@@ -118,6 +133,9 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             PersonId = p.PersonId, Data = p.Data,
             UpdatedAt = p.UpdatedAt.Kind == DateTimeKind.Unspecified ? p.UpdatedAt : p.UpdatedAt.ToUniversalTime(),
         }));
+        db.Groups.AddRange(dump.Groups.Select(g => new PersonGroup { Id = g.Id, Name = g.Name.Trim() }));
+        db.GroupMembers.AddRange(dump.GroupMembers.Select(m => new GroupMember { GroupId = m.GroupId, PersonId = m.PersonId }));
+        db.Nicknames.AddRange(dump.Nicknames.Select(n => new Nickname { GroupId = n.GroupId, PersonId = n.PersonId, Name = n.Name.Trim() }));
         await db.SaveChangesAsync();
 
         await transaction.CommitAsync();
@@ -127,7 +145,8 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     /// <summary>Whether every id is unique and positive, every reference points into the dump, and the rules of the app hold.</summary>
     public static bool IsValid(JsonDump dump)
     {
-        if (dump.LastNames is null || dump.People is null || dump.Marriages is null || dump.Photos is null)
+        if (dump.LastNames is null || dump.People is null || dump.Marriages is null || dump.Photos is null
+            || dump.Groups is null || dump.GroupMembers is null || dump.Nicknames is null)
         {
             return false;
         }
@@ -184,9 +203,27 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             return false;
         }
 
-        return dump.Photos.All(p => people.ContainsKey(p.PersonId) && p.Data is not null
+        return dump.Photos.All(p => p is not null && people.ContainsKey(p.PersonId) && p.Data is not null
                 && p.Data.Length <= PersonService.MaxPhotoBytes && PersonService.IsJpeg(p.Data))
-            && dump.Photos.Select(p => p.PersonId).Distinct().Count() == dump.Photos.Count;
+            && dump.Photos.Select(p => p.PersonId).Distinct().Count() == dump.Photos.Count
+            && GroupsAreValid(dump, people);
+    }
+
+    private static bool GroupsAreValid(JsonDump dump, Dictionary<int, DumpPerson> people)
+    {
+        if (dump.Groups.Any(g => g is null || g.Id <= 0 || string.IsNullOrWhiteSpace(g.Name) || g.Name.Trim().Length > PersonGroup.MaxNameLength)
+            || dump.Groups.Select(g => g.Id).Distinct().Count() != dump.Groups.Count
+            || dump.Groups.Select(g => g.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dump.Groups.Count)
+        {
+            return false;
+        }
+
+        var groups = dump.Groups.Select(g => g.Id).ToHashSet();
+        return dump.GroupMembers.All(m => m is not null && groups.Contains(m.GroupId) && people.ContainsKey(m.PersonId))
+            && dump.GroupMembers.Select(m => (m.GroupId, m.PersonId)).Distinct().Count() == dump.GroupMembers.Count
+            && dump.Nicknames.All(n => n is not null && groups.Contains(n.GroupId) && people.ContainsKey(n.PersonId)
+                && !string.IsNullOrWhiteSpace(n.Name) && n.Name.Trim().Length <= Nickname.MaxLength)
+            && dump.Nicknames.Select(n => (n.GroupId, n.PersonId)).Distinct().Count() == dump.Nicknames.Count;
     }
 
     private static bool TooLong(string? text, int max) => text is not null && text.Length > max;

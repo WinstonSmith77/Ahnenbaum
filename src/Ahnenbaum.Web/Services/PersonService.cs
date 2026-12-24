@@ -110,6 +110,8 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         await db.People.Where(p => p.MotherId == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.MotherId, (int?)null));
         await db.Marriages.Where(m => m.Person1Id == id || m.Person2Id == id).ExecuteDeleteAsync();
         await db.Photos.Where(p => p.PersonId == id).ExecuteDeleteAsync();
+        await db.GroupMembers.Where(m => m.PersonId == id).ExecuteDeleteAsync();
+        await db.Nicknames.Where(n => n.PersonId == id).ExecuteDeleteAsync();
         await db.People.Where(p => p.Id == id).ExecuteDeleteAsync();
     }
 

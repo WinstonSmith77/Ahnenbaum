@@ -8,6 +8,9 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
     public DbSet<Marriage> Marriages => Set<Marriage>();
     public DbSet<LastName> LastNames => Set<LastName>();
     public DbSet<PersonPhoto> Photos => Set<PersonPhoto>();
+    public DbSet<PersonGroup> Groups => Set<PersonGroup>();
+    public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
+    public DbSet<Nickname> Nicknames => Set<Nickname>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,5 +45,23 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         photo.ToTable("Photos");
         photo.HasKey(p => p.PersonId);
         photo.HasOne(p => p.Person).WithOne().HasForeignKey<PersonPhoto>(p => p.PersonId).OnDelete(DeleteBehavior.Cascade);
+
+        var group = modelBuilder.Entity<PersonGroup>();
+        group.ToTable("Groups");
+        group.Property(g => g.Name).UseCollation("NOCASE");
+        group.HasIndex(g => g.Name).IsUnique();
+
+        // Memberships and nicknames go together with their group or person.
+        var member = modelBuilder.Entity<GroupMember>();
+        member.ToTable("GroupMembers");
+        member.HasOne(m => m.Group).WithMany().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
+        member.HasOne(m => m.Person).WithMany().HasForeignKey(m => m.PersonId).OnDelete(DeleteBehavior.Cascade);
+        member.HasIndex(m => new { m.GroupId, m.PersonId }).IsUnique();
+
+        var nickname = modelBuilder.Entity<Nickname>();
+        nickname.ToTable("Nicknames");
+        nickname.HasOne(n => n.Group).WithMany().HasForeignKey(n => n.GroupId).OnDelete(DeleteBehavior.Cascade);
+        nickname.HasOne(n => n.Person).WithMany().HasForeignKey(n => n.PersonId).OnDelete(DeleteBehavior.Cascade);
+        nickname.HasIndex(n => new { n.GroupId, n.PersonId }).IsUnique();
     }
 }

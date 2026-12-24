@@ -48,7 +48,8 @@ public partial class LocalizationTests
     public void Messages_from_the_services_have_a_German_translation()
     {
         var german = GermanKeys();
-        var messages = Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", "PersonService.cs")), "return \"([^\"]+)\";")
+        var messages = new[] { "PersonService.cs", "GroupService.cs" }
+            .SelectMany(f => Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", f)), "return \"([^\"]+)\";"))
             .Select(m => m.Groups[1].Value)
             .Concat(new[] { "JsonDump.cs", "JsonTree.cs", "BackupService.cs" }
                 .SelectMany(f => Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", f)), "\\(null, \"([^\"]+)\"\\)"))

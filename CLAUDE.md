@@ -54,6 +54,11 @@ Shows all ancestors of a person (see README.md).
   When a photo was taken (or else scanned) is read from its EXIF data on each view (`Services/JpegDate.cs`), not stored, and shown when hovering over the picture,
   apart from the text of the person: in the family view as a caption right below the enlarged picture, on the person page at the mouse.
   A chosen photo without such a date shows a warning in the person form and is only taken after "Use it anyway"; Save refuses until that is decided.
+- Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,
+  e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`). The page `/groups` lists them,
+  `/groups/new` and `/groups/{id}/edit` edit name and members; the nicknames are entered in the person form, one field per group.
+  The family view uses the nicknames of the groups the selected person belongs to (`GroupService.GetNicknamesUsedByAsync`, joined by " / " if they differ),
+  between main first name and last name on the cards: Sven „Opa“ Meyer (`Person.ShortNameWith`).
 - The person page lists the ancestors as a table; the only tree is the family view.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).
 - Family view `/family/{id}` (`/family` = first person entered, linked in the title bar): everyone connected via parents, children and marriages,
@@ -67,11 +72,12 @@ Shows all ancestors of a person (see README.md).
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce
   or today, as a colored badge ("50", or "50+" if the marriage lasted longer) at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
   (`GenealogyDate.Range`); with an unknown end (undated divorce, or a spouse who must be dead without a date) none is shown.
-- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 4):
+- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 5):
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.
-  Last names are text; marriages (in the first spouse) and the photo (base64) sit inside the person. An import numbers everyone anew.
-  The page `/import` reads this format and versions 2 (all first names in one text) and 3 (no main first name), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
+  Last names are text; marriages (in the first spouse), the photo (base64), the person's `groups` and `nicknames` (by group name) sit inside the person,
+  `groups` at the top lists all group names. An import numbers everyone anew.
+  The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name) and 4 (no groups), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes.
 - Exports, imports, backup and restore are in the "Import / Export" menu of the title bar (`Components/ImportExportMenu.razor`, a `<details class="menu">` closed by `wwwroot/menus.js`).
