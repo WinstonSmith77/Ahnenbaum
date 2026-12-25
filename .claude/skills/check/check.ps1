@@ -5,8 +5,9 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 Set-Location $root
 
 # On Windows a running app locks its files, so that the build fails. Only the app of this repository is stopped.
+# Elsewhere nothing is locked (and Get-NetTCPConnection does not exist), so a running app is left alone.
 $appStopped = $false
-$listener = Get-NetTCPConnection -LocalPort 5096 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+$listener = $IsWindows ? (Get-NetTCPConnection -LocalPort 5096 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1) : $null
 if ($listener) {
     $app = Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue
     if ($app.Path -and $app.Path.StartsWith((Join-Path $root 'src'), [StringComparison]::OrdinalIgnoreCase)) {

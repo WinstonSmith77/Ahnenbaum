@@ -5,7 +5,7 @@ description: Build Ahnenbaum, run the unit tests and the browser tests, and repo
 
 Check the current state of the project. Only report; do not change any code.
 
-1. Run this from the repository root with the PowerShell tool and a timeout of 600000 ms:
+1. Run this from the repository root with the PowerShell or the Bash tool (it needs PowerShell 7, also on macOS) and a timeout of 600000 ms:
 
    `pwsh -NoProfile -File .claude/skills/check/check.ps1`
 
