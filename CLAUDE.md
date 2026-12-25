@@ -7,6 +7,7 @@ Shows all ancestors of a person (see README.md).
 - Blazor Web App (.NET 11, Interactive Server) in `src/Ahnenbaum.Web`, tests (xUnit) in `tests/Ahnenbaum.Tests`.
   `tests/Ahnenbaum.BrowserTests` (Playwright, a console program, not run by `dotnet test`) starts the app on a free port with a temporary database
   and clicks through it in a headless Chrome, for what only a browser shows (JavaScript, focus); `window.confirm` is replaced there, so no dialog opens.
+  Its groups of checks run at the same time, each with its own app and database (`BrowserTest.RunAsync`): a check may only rely on earlier ones of its group.
   Add a check there when changing such behavior.
 - Code is in English. The UI is translated: English (default) and German.
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,

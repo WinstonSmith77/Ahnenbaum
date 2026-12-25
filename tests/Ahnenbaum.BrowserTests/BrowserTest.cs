@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
@@ -11,13 +13,46 @@ namespace Ahnenbaum.BrowserTests;
 /// </summary>
 public sealed partial class BrowserTest(IPage page, Uri baseUrl, string directory)
 {
+    private readonly StringBuilder output = new();
+    private int checks;
     private int failures;
 
+    /// <summary>
+    /// Runs the groups at the same time, each with an app and a database of its own. Within a group the order matters:
+    /// Escape needs the marriage of the spouse check, and the export has the father and the nickname in it.
+    /// </summary>
     public static async Task<int> RunAsync()
     {
-        await using var app = await TestApp.StartAsync();
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Channel = "chrome", Headless = true });
+        var results = await Task.WhenAll(
+            RunGroupAsync(browser, "Spouse and Escape", async (test, anna, ben) =>
+            {
+                await test.OneSpouseAsync(anna, ben);
+                await test.EscapeAsync(ben);
+            }),
+            RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
+            {
+                await test.TabsAsync(ben);
+                await test.PhotoAsync(ben);
+            }),
+            RunGroupAsync(browser, "Parents, nicknames, export and import", async (test, anna, ben) =>
+            {
+                await test.NewParentAsync(ben);
+                await test.NicknameAsync(anna, ben);
+                await test.ExportAndImportAsync();
+            }));
+
+        var failed = results.Sum(r => r.Failures);
+        var total = results.Sum(r => r.Checks);
+        Console.WriteLine(failed == 0 ? $"All {total} checks passed." : $"{failed} of {total} checks failed.");
+        return failed;
+    }
+
+    private static async Task<(int Checks, int Failures)> RunGroupAsync(IBrowser browser, string name, Func<BrowserTest, int, int, Task> run)
+    {
+        var watch = Stopwatch.StartNew();
+        await using var app = await TestApp.StartAsync();
         await using var context = await browser.NewContextAsync(new() { Locale = "en-US" });
         await context.AddInitScriptAsync(
             "window.__asked = 0; window.__answer = false; window.confirm = () => { window.__asked++; return window.__answer; };");
@@ -26,44 +61,48 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         page.SetDefaultTimeout(10000);
 
         var test = new BrowserTest(page, app.Url, app.Directory);
-        Console.WriteLine($"App at {app.Url}");
-        var anna = await test.NewPersonAsync("Anna", "Female");
-        var ben = await test.NewPersonAsync("Ben", "Male");
-        test.Check(anna > 0 && ben > anna, $"creates the test people Anna ({anna}) and Ben ({ben})");
+        try
+        {
+            var anna = await test.NewPersonAsync("Anna", "Female");
+            var ben = await test.NewPersonAsync("Ben", "Male");
+            test.Check(anna > 0 && ben > anna, $"creates the test people Anna ({anna}) and Ben ({ben})");
+            await run(test, anna, ben);
+        }
+        catch (Exception e) when (e is PlaywrightException or TimeoutException)
+        {
+            // The rest of this group cannot run, but the other groups go on.
+            test.Check(false, $"'{name}' stopped: {e}");
+        }
+        finally
+        {
+            // In one piece, so that the groups do not mix.
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"--- {name} ({app.Url}, {watch.Elapsed.TotalSeconds:0.0} s)\n{test.output}"));
+        }
 
-        await test.OneSpouseAsync(anna, ben);
-        await test.EscapeAsync(ben);
-        await test.NewParentAsync(ben);
-        await test.NicknameAsync(anna, ben);
-        await test.TabsAsync(ben);
-        await test.PhotoAsync(ben);
-        await test.ExportAndImportAsync();
-
-        Console.WriteLine(test.failures == 0 ? "All checks passed." : $"{test.failures} checks failed.");
-        return test.failures;
+        return (test.checks, test.failures);
     }
 
     private async Task OneSpouseAsync(int anna, int ben)
     {
         await GoAsync($"person/{ben}/edit");
         var add = page.Locator("select[aria-label='+ Add spouse…']");
-        Check(await add.CountAsync() == 1, "shows the spouse dropdown while no spouse is chosen");
-        Check(await page.GetByText("No spouse recorded.").CountAsync() == 1, "says 'No spouse recorded.'");
+        await CheckAsync(async () => await add.CountAsync() == 1, "shows the spouse dropdown while no spouse is chosen");
+        await CheckAsync(async () => await page.GetByText("No spouse recorded.").CountAsync() == 1, "says 'No spouse recorded.'");
 
         await add.SelectOptionAsync(Id(anna));
         await SettleAsync();
-        Check(await add.CountAsync() == 0, "hides the dropdown once a spouse is chosen");
-        Check(await page.Locator("legend", new() { HasTextString = "Spouse" }).First.InnerTextAsync() == "Spouse", "calls the box 'Spouse'");
+        await CheckAsync(async () => await add.CountAsync() == 0, "hides the dropdown once a spouse is chosen");
+        await CheckAsync(async () => await page.Locator("legend", new() { HasTextString = "Spouse" }).First.InnerTextAsync() == "Spouse", "calls the box 'Spouse'");
 
         await page.Locator("button.remove[aria-label^='Remove Anna']").ClickAsync();
         await SettleAsync();
-        Check(await add.CountAsync() == 1, "shows the dropdown again after removing the spouse");
+        await CheckAsync(async () => await add.CountAsync() == 1, "shows the dropdown again after removing the spouse");
 
         await add.SelectOptionAsync(Id(anna));
         await SettleAsync();
         await SaveAsync(ben);
         await GoAsync($"person/{ben}/edit");
-        Check(await page.Locator("ul.picked li", new() { HasTextString = "Anna" }).CountAsync() == 1 && await add.CountAsync() == 0,
+        await CheckAsync(async () => await page.Locator("ul.picked li", new() { HasTextString = "Anna" }).CountAsync() == 1 && await add.CountAsync() == 0,
             "keeps the saved spouse, still without a dropdown");
     }
 
@@ -72,13 +111,13 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await GoAsync($"person/{ben}/edit");
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForURLAsync(PersonPage(ben));
-        Check(await AskedAsync() == 0, "Escape leaves an unchanged form without asking");
+        await CheckAsync(async () => await AskedAsync() == 0, "Escape leaves an unchanged form without asking");
 
         await GoAsync($"person/{ben}/edit");
         await page.GetByLabel("Place of birth").FillAsync("Springfield");
         await page.Keyboard.PressAsync("Escape");
         await SettleAsync();
-        Check(await AskedAsync() == 1 && IsEditPage(), "Escape right after typing asks first, and No stays");
+        await CheckAsync(async () => await AskedAsync() == 1 && IsEditPage(), "Escape right after typing asks first, and No stays");
         await page.EvaluateAsync("window.__answer = true");
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForURLAsync(PersonPage(ben));
@@ -91,13 +130,13 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await page.Locator(".new-person input").First.FocusAsync();
         await page.Keyboard.PressAsync("Escape");
         await SettleAsync();
-        Check(await page.Locator(".new-person").CountAsync() == 0 && IsEditPage(), "Escape in the inline 'New father' form closes only that form");
+        await CheckAsync(async () => await page.Locator(".new-person").CountAsync() == 0 && IsEditPage(), "Escape in the inline 'New father' form closes only that form");
 
         await page.Locator("details.menu summary").First.ClickAsync();
         await SettleAsync();
         await page.Keyboard.PressAsync("Escape");
         await SettleAsync();
-        Check(await page.Locator("details.menu[open]").CountAsync() == 0 && IsEditPage(), "Escape closes an open menu, but not the form");
+        await CheckAsync(async () => await page.Locator("details.menu[open]").CountAsync() == 0 && IsEditPage(), "Escape closes an open menu, but not the form");
 
         await GoAsync($"person/{ben}");
         await page.Locator("a[href^='marriage/']").First.ClickAsync();
@@ -122,14 +161,14 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await page.Locator(".new-person").GetByLabel("First name 1").FillAsync("Carl");
         await page.Locator(".new-person").GetByRole(AriaRole.Button, new() { Name = "Add", Exact = true }).ClickAsync();
         await SettleAsync();
-        Check(await page.Locator(".new-person").CountAsync() == 0
+        await CheckAsync(async () => await page.Locator(".new-person").CountAsync() == 0
             && (await father.Locator("option:checked").InnerTextAsync()).Contains("Carl", StringComparison.Ordinal),
             "'+ New person…' as father adds Carl and chooses him");
 
         await SaveAsync(ben);
         await GoAsync($"person/{ben}/edit");
         var chosen = await father.InputValueAsync();
-        Check(int.TryParse(chosen, CultureInfo.InvariantCulture, out var id) && id > 0
+        await CheckAsync(async () => int.TryParse(chosen, CultureInfo.InvariantCulture, out var id) && id > 0
             && (await father.Locator("option:checked").InnerTextAsync()).Contains("Carl", StringComparison.Ordinal),
             "saves the new father with the person");
     }
@@ -149,13 +188,13 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await field.FillAsync("Opa");
         await page.Keyboard.PressAsync("Escape");
         await SettleAsync();
-        Check(await AskedAsync() == 1 && IsEditPage(), "counts a typed nickname as an unsaved change");
+        await CheckAsync(async () => await AskedAsync() == 1 && IsEditPage(), "counts a typed nickname as an unsaved change");
 
         await SaveAsync(ben);
         await GoAsync($"person/{ben}/edit");
-        Check(await field.InputValueAsync() == "Opa", "saves the nickname and shows it again");
+        await CheckAsync(async () => await field.InputValueAsync() == "Opa", "saves the nickname and shows it again");
         await GoAsync("groups");
-        Check(await page.GetByText("„Opa“").CountAsync() == 1, "lists the nickname on the Groups page");
+        await CheckAsync(async () => await page.GetByText("„Opa“").CountAsync() == 1, "lists the nickname on the Groups page");
     }
 
     private async Task PhotoAsync(int ben)
@@ -170,69 +209,69 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await MediaTabAsync();
         await file.SetInputFilesAsync(undated);
         await warning.WaitForAsync();
-        Check((await warning.Locator("img").GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true
+        await CheckAsync(async () => (await warning.Locator("img").GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true
             && await listed.CountAsync() == 0, "shows a photo without a date with a warning, not yet in the list");
 
         await page.GetByRole(AriaRole.Tab, new() { Name = "Details" }).ClickAsync();
         await SettleAsync();
         await page.Locator("button[type=submit]").First.ClickAsync();
         await page.Locator("p.error").First.WaitForAsync();
-        Check((await page.Locator("p.error").First.InnerTextAsync()).Contains("Please decide first", StringComparison.Ordinal),
+        await CheckAsync(async () => (await page.Locator("p.error").First.InnerTextAsync()).Contains("Please decide first", StringComparison.Ordinal),
             "refuses to save until it is decided");
-        Check(await page.GetByRole(AriaRole.Tab, new() { Name = "Media" }).GetAttributeAsync("aria-selected") == "true" && await warning.IsVisibleAsync(),
+        await CheckAsync(async () => await page.GetByRole(AriaRole.Tab, new() { Name = "Media" }).GetAttributeAsync("aria-selected") == "true" && await warning.IsVisibleAsync(),
             "switches to the Media tab, where the undecided photo is");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Don't use it" }).ClickAsync();
         await SettleAsync();
-        Check(await warning.CountAsync() == 0 && await listed.CountAsync() == 0, "'Don't use it' drops the photo");
+        await CheckAsync(async () => await warning.CountAsync() == 0 && await listed.CountAsync() == 0, "'Don't use it' drops the photo");
 
         await file.SetInputFilesAsync(undated);
         await warning.WaitForAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Use it anyway" }).ClickAsync();
         await SettleAsync();
-        Check(await warning.CountAsync() == 0 && await listed.CountAsync() == 1, "'Use it anyway' adds it to the list");
+        await CheckAsync(async () => await warning.CountAsync() == 0 && await listed.CountAsync() == 1, "'Use it anyway' adds it to the list");
         await SaveAsync(ben);
         var first = await page.Locator("img.portrait").GetAttributeAsync("src");
         var saved = await page.APIRequest.GetAsync(new Uri(baseUrl, first!).ToString());
-        Check(saved.Status == 200 && (await saved.BodyAsync()).Length == new FileInfo(undated).Length, "saves that photo");
-        Check(await page.Locator(".portrait-thumb").CountAsync() == 0, "shows no miniatures for a single photo");
+        await CheckAsync(async () => saved.Status == 200 && (await saved.BodyAsync()).Length == new FileInfo(undated).Length, "saves that photo");
+        await CheckAsync(async () => await page.Locator(".portrait-thumb").CountAsync() == 0, "shows no miniatures for a single photo");
 
         // Two files at once: the dated one is added, the undated one waits for a decision.
         await GoAsync($"person/{ben}/edit");
         await MediaTabAsync();
         await file.SetInputFilesAsync([dated, undated]);
         await warning.WaitForAsync();
-        Check(await listed.CountAsync() == 2 && await warning.CountAsync() == 1, "takes several files at once, asking only about the undated one");
+        await CheckAsync(async () => await listed.CountAsync() == 2 && await warning.CountAsync() == 1, "takes several files at once, asking only about the undated one");
         var newMeta = await listed.Nth(1).GetAttributeAsync("data-hover") ?? "";
         var savedMeta = await listed.Nth(0).GetAttributeAsync("data-hover") ?? "";
         Check(newMeta.Contains("Taken", StringComparison.Ordinal) && newMeta.Contains("1985", StringComparison.Ordinal) && newMeta.Contains(" px", StringComparison.Ordinal),
             $"the hover text of a new photo says when it was taken and its size ({newMeta.ReplaceLineEndings(" | ")})");
         Check(savedMeta.Contains("No camera data", StringComparison.Ordinal) && savedMeta.Contains("KB", StringComparison.Ordinal),
             $"a saved photo has such a hover text too ({savedMeta.ReplaceLineEndings(" | ")})");
-        Check(await page.Locator(".photo-meta").CountAsync() == 0, "shows no metadata below the pictures");
+        await CheckAsync(async () => await page.Locator(".photo-meta").CountAsync() == 0, "shows no metadata below the pictures");
         await listed.Nth(1).HoverAsync();
         await SettleAsync();
-        Check((await page.Locator(".hover-text").InnerTextAsync()).Contains("Taken", StringComparison.Ordinal), "shows the metadata when hovering over the picture");
+        await CheckAsync(async () => (await page.Locator(".hover-text").InnerTextAsync()).Contains("Taken", StringComparison.Ordinal), "shows the metadata when hovering over the picture");
         await page.Mouse.MoveAsync(0, 0);
         await page.GetByRole(AriaRole.Button, new() { Name = "Don't use it" }).ClickAsync();
         await SettleAsync();
         await page.Locator(".photo-item").Nth(1).GetByRole(AriaRole.Button, new() { Name = "Main photo, shown in the family tree" }).ClickAsync();
         await SettleAsync();
-        Check((await listed.First.GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true,
+        await CheckAsync(async () => (await listed.First.GetAttributeAsync("src"))?.StartsWith("data:", StringComparison.Ordinal) == true,
             "the star makes the new photo the first one");
         await SaveAsync(ben);
         await SettleAsync();
 
         var main = await page.Locator("img.portrait").GetAttributeAsync("src");
-        Check(main != first && await page.Locator("img.portrait[data-hover*='1985']").CountAsync() == 1,
+        await CheckAsync(async () => main != first && await page.Locator("img.portrait[data-hover*='1985']").CountAsync() == 1,
             "shows the main photo large on the person page, with when it was taken");
-        Check(await page.Locator(".portrait-thumb").CountAsync() == 2, "shows miniatures of both photos");
+        await CheckAsync(async () => await page.Locator(".portrait-thumb").CountAsync() == 2, "shows miniatures of both photos");
         await page.Locator(".portrait-thumb").Nth(1).ClickAsync();
         await SettleAsync();
-        Check(await page.Locator("img.portrait").GetAttributeAsync("src") == first, "a click on a miniature shows that photo large");
+        await CheckAsync(async () => await page.Locator("img.portrait").GetAttributeAsync("src") == first, "a click on a miniature shows that photo large");
 
         await GoAsync($"family/{ben}");
-        Check(await page.Locator($".graph-card[href='family/{ben}'] img.thumb").GetAttributeAsync("src") == main,
+        await CheckAsync(async () => await page.Locator($".graph-card[href='family/{ben}'] img.thumb").GetAttributeAsync("src") == main,
             "the family view shows the main photo");
 
         await GoAsync($"person/{ben}/edit");
@@ -241,9 +280,9 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await SettleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).First.ClickAsync();
         await SettleAsync();
-        Check(await listed.CountAsync() == 0, "'Remove photo' takes each photo out of the list");
+        await CheckAsync(async () => await listed.CountAsync() == 0, "'Remove photo' takes each photo out of the list");
         await SaveAsync(ben);
-        Check(await page.Locator("img.portrait").CountAsync() == 0
+        await CheckAsync(async () => await page.Locator("img.portrait").CountAsync() == 0
             && (await page.APIRequest.GetAsync(new Uri(baseUrl, main!).ToString())).Status == 404, "removes the photos on Save");
     }
 
@@ -278,7 +317,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await page.EvaluateAsync("window.__cancel = true");
         await ExportAsync("Export JSON", "Folder …");
         await SettleAsync();
-        Check(await message.CountAsync() == 0, "a cancelled save dialog leaves no message");
+        await CheckAsync(async () => await message.CountAsync() == 0, "a cancelled save dialog leaves no message");
         await page.EvaluateAsync("window.__cancel = false");
 
         var files = new Dictionary<string, string>();
@@ -289,7 +328,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             await message.WaitForAsync();
             var name = await page.EvaluateAsync<string>("window.__saved.name");
             var data = Convert.FromBase64String(await page.EvaluateAsync<string>("window.__saved.data"));
-            Check(name.EndsWith(extension, StringComparison.Ordinal) && data.Length > 0 && (await message.InnerTextAsync()).Contains(name, StringComparison.Ordinal),
+            await CheckAsync(async () => name.EndsWith(extension, StringComparison.Ordinal) && data.Length > 0 && (await message.InnerTextAsync()).Contains(name, StringComparison.Ordinal),
                 $"'{export}' saves {name} in the chosen folder ({data.Length} bytes)");
             files[extension] = Path.Combine(directory, name);
             await File.WriteAllBytesAsync(files[extension], data);
@@ -298,14 +337,14 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             await ExportAsync(export, "OneDrive");
             await message.WaitForAsync();
             var path = Path.Combine(oneDrive, "ahnenbaum" + extension);
-            Check(File.Exists(path) && (await message.InnerTextAsync()).Contains(path, StringComparison.Ordinal), $"'{export}' saves {Path.GetFileName(path)} in OneDrive");
+            await CheckAsync(async () => File.Exists(path) && (await message.InnerTextAsync()).Contains(path, StringComparison.Ordinal), $"'{export}' saves {Path.GetFileName(path)} in OneDrive");
         }
 
         await GoAsync("");
         await page.RouteAsync("**/export/json", route => route.FulfillAsync(new() { Status = 500 }));
         await ExportAsync("Export JSON", "Folder …");
         await message.WaitForAsync();
-        Check((await message.InnerTextAsync()).Contains("could not be saved", StringComparison.Ordinal), "says when a file could not be saved");
+        await CheckAsync(async () => (await message.InnerTextAsync()).Contains("could not be saved", StringComparison.Ordinal), "says when a file could not be saved");
         await page.UnrouteAsync("**/export/json");
 
         await GoAsync("");
@@ -333,14 +372,14 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await page.GetByRole(AriaRole.Button, new() { Name = action, Exact = true }).ClickAsync();
                 await page.GetByRole(AriaRole.Link, new() { Name = "Show people" }).WaitForAsync();
                 await GoAsync("");
-                Check(await page.Locator("table tbody tr").CountAsync() == people, $"/{url} brings back the file from {(fromFolder ? "a folder" : "OneDrive")}");
+                await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == people, $"/{url} brings back the file from {(fromFolder ? "a folder" : "OneDrive")}");
             }
         }
 
         await GoAsync("restore");
         await page.Locator("input[type=file]").SetInputFilesAsync(files[".json"]);
         await page.Locator("p.error").WaitForAsync();
-        Check(await page.Locator(".import-summary").CountAsync() == 0, "/restore refuses a file that is no backup");
+        await CheckAsync(async () => await page.Locator(".import-summary").CountAsync() == 0, "/restore refuses a file that is no backup");
     }
 
     private async Task ExportAsync(string export, string target)
@@ -357,30 +396,30 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         var place = page.GetByLabel("Place of birth");
 
         await GoAsync($"person/{ben}/edit");
-        Check(await details.GetAttributeAsync("aria-selected") == "true" && await place.IsVisibleAsync() && !await notes.IsVisibleAsync(),
+        await CheckAsync(async () => await details.GetAttributeAsync("aria-selected") == "true" && await place.IsVisibleAsync() && !await notes.IsVisibleAsync(),
             "opens on the Details tab, without photos and notes");
 
         await place.FillAsync("Ogdenville");
         await MediaTabAsync();
-        Check(await notes.IsVisibleAsync() && await page.Locator("input[type=file]").IsVisibleAsync() && !await place.IsVisibleAsync(),
+        await CheckAsync(async () => await notes.IsVisibleAsync() && await page.Locator("input[type=file]").IsVisibleAsync() && !await place.IsVisibleAsync(),
             "the Media tab shows photos and notes instead");
         await notes.FillAsync("Made-up note");
         await details.ClickAsync();
         await SettleAsync();
-        Check(await place.InputValueAsync() == "Ogdenville", "switching tabs keeps what was typed");
+        await CheckAsync(async () => await place.InputValueAsync() == "Ogdenville", "switching tabs keeps what was typed");
 
         await page.GetByLabel("First name 1").FillAsync("");
         await MediaTabAsync();
         await page.Locator("button[type=submit]").First.ClickAsync();
         await SettleAsync();
-        Check(await details.GetAttributeAsync("aria-selected") == "true" && IsEditPage(),
+        await CheckAsync(async () => await details.GetAttributeAsync("aria-selected") == "true" && IsEditPage(),
             "a missing first name switches back to the Details tab");
 
         await page.GetByLabel("First name 1").FillAsync("Ben");
         await SaveAsync(ben);
         await GoAsync($"person/{ben}/edit");
         await MediaTabAsync();
-        Check(await notes.InputValueAsync() == "Made-up note", "saves the notes typed on the Media tab");
+        await CheckAsync(async () => await notes.InputValueAsync() == "Made-up note", "saves the notes typed on the Media tab");
     }
 
     private async Task MediaTabAsync()
@@ -405,9 +444,24 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await page.WaitForURLAsync(PersonPage(id));
     }
 
+    /// <summary>Looks again until the page is as expected, for at most 5 seconds: on a busy computer it reacts later.</summary>
+    private async Task CheckAsync(Func<Task<bool>> condition, string what)
+    {
+        var watch = Stopwatch.StartNew();
+        var ok = await condition();
+        while (!ok && watch.Elapsed < TimeSpan.FromSeconds(5))
+        {
+            await page.WaitForTimeoutAsync(100);
+            ok = await condition();
+        }
+
+        Check(ok, what);
+    }
+
     private void Check(bool ok, string what)
     {
-        Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {what}");
+        checks++;
+        output.Append(ok ? "PASS  " : "FAIL  ").AppendLine(what);
         if (!ok)
         {
             failures++;
@@ -420,10 +474,15 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await ReadyAsync();
     }
 
-    // Blazor is connected and the page is rendered; a little more for the interactive circuit to take over.
+    // The page is first sent as plain HTML, where a click is lost. Once the interactive circuit has taken over, Blazor keeps its handlers
+    // in a property "_blazorEvents_<n>" of the elements; the language buttons have one on every page. Then the page may still load its data.
     private async Task ReadyAsync()
     {
-        await page.WaitForFunctionAsync("() => window.Blazor && document.querySelector('h1')");
+        await page.WaitForFunctionAsync("""
+            () => Object.keys(document.querySelector('.language button') ?? {}).some(k => k.startsWith('_blazorEvents_'))
+                && document.querySelector('h1')
+                && !Array.from(document.querySelectorAll('main p')).some(p => p.textContent === 'Loading …')
+            """);
         await SettleAsync();
     }
 

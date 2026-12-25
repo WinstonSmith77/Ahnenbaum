@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -10,6 +11,9 @@ namespace Ahnenbaum.BrowserTests;
 /// </summary>
 public sealed class TestApp : IAsyncDisposable
 {
+    // Several apps start at the same time: none may get the port of another that is not listening yet.
+    private static readonly ConcurrentDictionary<int, bool> UsedPorts = new();
+
     private readonly Process process;
 
     private TestApp(Process process, string directory, Uri url)
@@ -109,9 +113,16 @@ public sealed class TestApp : IAsyncDisposable
 
     private static int FreePort()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        return ((IPEndPoint)listener.LocalEndpoint).Port;
+        while (true)
+        {
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            if (UsedPorts.TryAdd(port, true))
+            {
+                return port;
+            }
+        }
     }
 
     private static string RepositoryRoot()
