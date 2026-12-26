@@ -1,0 +1,87 @@
+# Builds the desktop version (folder electron) for Windows and macOS, each on such a computer, tries it out there
+# and puts both packages into a draft release. Only started by hand: on GitHub under Actions > Release > Run workflow.
+# The repository is public, so a release is too, but only once somebody publishes the draft.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  package:
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            system: windows-latest
+          - rid: osx-arm64
+            system: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The version is the number of commits.
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: dotnet test
+      - run: npm --prefix electron ci
+      - run: npm --prefix electron run package -- ${{ matrix.rid }}
+      - run: npm --prefix electron run try
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.rid }}
+          path: artifacts/electron/ahnenbaum-electron-*
+          if-no-files-found: error
+          compression-level: 0 # They are compressed already.
+          retention-days: 7
+
+  draft:
+    name: Draft release
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Create the draft, or renew that of the same version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          file=$(basename packages/*-win-x64.zip)
+          version=${file#ahnenbaum-electron-}
+          version=${version%-win-x64.zip}
+          draft=$(gh release view "v$version" --json isDraft --jq .isDraft 2>/dev/null || true)
+          if [ "$draft" = false ]; then
+            echo "::error::Version $version is published already."
+            exit 1
+          fi
+          if [ "$draft" = true ]; then
+            gh release upload "v$version" packages/* --clobber
+            exit 0
+          fi
+          cat > notes.md <<'EOF'
+          Neither .NET nor a certain browser is needed. The packages are not signed, so both systems warn at the first start.
+
+          - **Windows (x64):** unpack the whole `.zip` and double-click `Ahnenbaum.exe` in it. If SmartScreen warns: "More info" → "Run anyway".
+          - **macOS (Apple Silicon):** unpack the `.tar.gz`, move `Ahnenbaum.app` to Applications, run
+            `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` once in the Terminal, then double-click it.
+          EOF
+          gh release create "v$version" packages/* --draft --target "$GITHUB_SHA" --title "Ahnenbaum $version" --notes-file notes.md
