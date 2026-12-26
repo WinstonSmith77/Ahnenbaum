@@ -4,11 +4,13 @@ namespace Ahnenbaum.Web.Services;
 
 /// <summary>
 /// What the desktop version keeps for itself, apart from the family data: the browser profile and the address of the running app.
-/// Whoever holds <c>running.txt</c> open is the running app; a second start finds it locked and only opens another window.
+/// Whoever holds <c>running.lock</c> open is the running app; a second start finds it locked and only opens another window of the address in <c>running.txt</c>.
+/// These are two files because macOS only knows locks that keep out everyone, also those who just want to read the address.
 /// </summary>
 public sealed class DesktopFolder : IDisposable
 {
     private readonly string path;
+    private readonly FileStream? runningLock;
     private readonly FileStream? running;
 
     public DesktopFolder(string path)
@@ -16,20 +18,21 @@ public sealed class DesktopFolder : IDisposable
         this.path = Directory.CreateDirectory(path).FullName;
         try
         {
-            running = new FileStream(RunningFile, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
-            running.SetLength(0);
+            runningLock = new FileStream(Path.Combine(path, "running.lock"), FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
         }
         catch (IOException)
         {
-            running = null;
+            return;
         }
+
+        running = new FileStream(RunningFile, FileMode.Create, FileAccess.Write, FileShare.Read);
     }
 
     /// <summary>In the folder for local data of apps: %LocalAppData% or ~/Library/Application Support.</summary>
     public static string DefaultPath { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ahnenbaum");
 
-    public bool IsFirst => running is not null;
+    public bool IsFirst => runningLock is not null;
 
     public string BrowserProfile => Path.Combine(path, "browser");
 
@@ -69,5 +72,9 @@ public sealed class DesktopFolder : IDisposable
         using var _ = Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
     }
 
-    public void Dispose() => running?.Dispose();
+    public void Dispose()
+    {
+        running?.Dispose();
+        runningLock?.Dispose();
+    }
 }

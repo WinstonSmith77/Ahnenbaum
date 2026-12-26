@@ -132,7 +132,7 @@ Shows all ancestors of a person (see README.md).
   The build property `DesktopApp` sets the switch `Ahnenbaum.Desktop` (`DesktopApp.IsEnabled`); without it nothing of this runs.
   `Services/DesktopApp.cs` listens on a free port of 127.0.0.1, opens Edge or Chrome as an app window (`--app`, with a browser profile of its own) and ends the app when the last window is closed:
   on Windows when that browser process ends, on macOS (where the browser runs on) and in the default browser after 20 s without a connection (`Services/OpenWindows.cs`).
-  `Services/DesktopFolder.cs`: profile, `error.txt` and `running.txt` (locked by the running app; a second start only opens another window of it) in the folder for local app data.
+  `Services/DesktopFolder.cs`: profile, `error.txt`, `running.lock` (locked by the running app; a second start only opens another window of it) and `running.txt` (its address) in the folder for local app data.
   Settings for tests: `Desktop:Folder`, `Desktop:BrowserArguments` (e.g. `--headless=new`). The icon is drawn in `icon.svg`; `icon.ico`, `icon.icns` and `wwwroot/icon.png` are made from it.
 
 ## Commands
