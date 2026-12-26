@@ -13,7 +13,7 @@ Dann http://localhost:5096 öffnen. Die Oberfläche ist auf Englisch oder Deutsc
 
 ### Desktop-Version
 
-Im Ordner `electron` erzeugen `npm ci` und dann `npm run package -- win-x64` oder `npm run package -- osx-arm64` (bzw. `/deploy-electron-win-x64` oder `/deploy-electron-osx-arm64` in Claude Code)
+Im Ordner `electron` erzeugen `npm ci` und dann `npm run package -- win-x64` oder `npm run package -- osx-arm64` (bzw. `/deploy-electron-win-x64` oder `/deploy-electron-osx-arm64`, oder `/deploy` für alle, die dieser Computer erzeugen kann, in Claude Code)
 in `artifacts/electron` ein Paket, das ohne installiertes .NET läuft. Dafür ist Node.js nötig; das macOS-Paket lässt sich nur unter macOS erzeugen.
 
 - Windows (x64): die Zip-Datei entpacken und darin `Ahnenbaum.exe` doppelklicken.

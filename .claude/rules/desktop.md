@@ -2,7 +2,7 @@
 paths:
   - "electron/**"
   - ".github/workflows/**"
-  - ".claude/skills/deploy-electron-*/**"
+  - ".claude/skills/deploy*/**"
   - "src/Ahnenbaum.Web/Services/Desktop*.cs"
   - "src/Ahnenbaum.Web/Program.cs"
   - "src/Ahnenbaum.Web/icon.*"
@@ -13,6 +13,7 @@ paths:
 
 - Desktop version: `electron/` (see its README) shows the app in an Electron window, for Windows x64 and macOS on Apple Silicon, without .NET installed.
   `/deploy-electron-osx-arm64` and `/deploy-electron-win-x64` pack it into `artifacts/electron` (`package.mjs`, systems in `targets.mjs`) and try it out (`try.mjs`), if it fits this computer.
+  `/deploy` does all of these that work on this computer (the macOS package needs a Mac); a new `deploy-*` skill belongs to it by itself.
   On GitHub the workflow `.github/workflows/release.yml` (started by hand under Actions) does the same on Windows and macOS and puts both packages into a draft release, or a published one with its checkbox.
   The build property `DesktopApp` sets the switch `Ahnenbaum.Desktop` (`DesktopApp.IsEnabled`); without it nothing of this runs in the .NET program.
   `electron/main.js` starts that program. `Services/DesktopApp.cs` listens on a free port of 127.0.0.1, prints the address (`TellAddress`) and ends when its standard input does, that is with Electron.

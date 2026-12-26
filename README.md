@@ -13,7 +13,7 @@ Then open http://localhost:5096. The UI is in English or German (picker in the t
 
 ### Desktop version
 
-In the folder `electron`, `npm ci` and then `npm run package -- win-x64` or `npm run package -- osx-arm64` (or `/deploy-electron-win-x64` or `/deploy-electron-osx-arm64` in Claude Code)
+In the folder `electron`, `npm ci` and then `npm run package -- win-x64` or `npm run package -- osx-arm64` (or `/deploy-electron-win-x64` or `/deploy-electron-osx-arm64`, or `/deploy` for all that this computer can make, in Claude Code)
 create a package in `artifacts/electron` that runs without .NET installed. This needs Node.js; the macOS package can only be made on macOS.
 
 - Windows (x64): unpack the zip and double-click `Ahnenbaum.exe` in it.
