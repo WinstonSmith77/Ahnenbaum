@@ -27,7 +27,8 @@ function Invoke-Steps($steps) {
     }
 }
 
-$build = @{ Name = 'Build'; Arguments = @('build') }
+# A full rebuild, so that warnings of unchanged projects are shown too.
+$build = @{ Name = 'Build'; Arguments = @('build', '--no-incremental') }
 # Not at the same time: next to the unit tests the browser tests ran into their timeouts.
 $tests = @(
     @{ Name = 'Unit tests'; Arguments = @('test', '--no-build') }
