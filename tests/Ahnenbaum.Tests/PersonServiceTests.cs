@@ -277,7 +277,7 @@ public sealed class PersonServiceTests : IDisposable
         Assert.Equal(saved[1].Id, now[2].Id);
         Assert.Equal(c, (await service.GetPhotoAsync(now[1].Id))!.Data);
         Assert.Null(await service.GetPhotoAsync(saved[0].Id));
-        Assert.Equal(saved[2].Id, (await service.GetMainPhotosAsync())[john.Id].Id);
+        Assert.Equal(saved[2].Id, (await service.GetPhotosOfAllAsync())[john.Id][0].Id);
     }
 
     [Fact]
@@ -309,17 +309,18 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Lists_the_main_photo_of_everyone_with_photos()
+    public async Task Lists_the_photos_of_everyone_with_photos()
     {
         var john = await Add("John");
         var jane = await Add("Jane");
         Assert.Null(await service.SetPhotosAsync(jane.Id, [new(null, Jpeg), new(null, [.. Jpeg, 1])]));
 
-        var main = await service.GetMainPhotosAsync();
+        var all = await service.GetPhotosOfAllAsync();
 
-        Assert.Equal([jane.Id], main.Keys);
-        Assert.Equal((await service.GetPhotosAsync(jane.Id))[0], main[jane.Id]);
-        Assert.False(main.ContainsKey(john.Id));
+        Assert.Equal([jane.Id], all.Keys);
+        Assert.Equal(2, all[jane.Id].Count);
+        Assert.Equal(await service.GetPhotosAsync(jane.Id), all[jane.Id]);
+        Assert.False(all.ContainsKey(john.Id));
     }
 
     [Fact]
@@ -347,8 +348,8 @@ public sealed class PersonServiceTests : IDisposable
 
         var date = new DateOnly(1985, 7, 14);
         Assert.Equal([date, null], (await service.GetPhotosAsync(john.Id)).Select(p => p.Created));
-        Assert.Equal(date, (await service.GetMainPhotosAsync())[john.Id].Created);
-        Assert.Null((await service.GetMainPhotosAsync())[jane.Id].Created);
+        Assert.Equal(date, (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
+        Assert.Null((await service.GetPhotosOfAllAsync())[jane.Id][0].Created);
     }
 
     [Fact]
@@ -372,13 +373,13 @@ public sealed class PersonServiceTests : IDisposable
     {
         var john = await Add("John");
         Assert.Null(await service.SetPhotoAsync(john.Id, JpegDateTests.Jpeg(true, (0x9003, "1985:07:14 12:30:00"))));
-        Assert.Equal(new DateOnly(1985, 7, 14), (await service.GetMainPhotosAsync())[john.Id].Created);
+        Assert.Equal(new DateOnly(1985, 7, 14), (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
 
         Assert.Null(await service.SetPhotoAsync(john.Id, JpegDateTests.Jpeg(true, (0x9003, "1990:01:02 08:00:00"))));
-        Assert.Equal(new DateOnly(1990, 1, 2), (await service.GetMainPhotosAsync())[john.Id].Created);
+        Assert.Equal(new DateOnly(1990, 1, 2), (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
 
         Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
-        Assert.Null((await service.GetMainPhotosAsync())[john.Id].Created);
+        Assert.Null((await service.GetPhotosOfAllAsync())[john.Id][0].Created);
     }
 
     private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>

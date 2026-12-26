@@ -23,7 +23,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 
 ## Features
 
-- People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos.
+- People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos (chosen, or dragged from a folder into the form).
 - Parents, spouses (with marriage and divorce) and children.
 - The person page lists all ancestors, numbered by the Ahnentafel system.
 - The family view draws everyone connected as a tree. It can hide in-laws, show only the ancestors, label relationships ("Uncle · 3"),

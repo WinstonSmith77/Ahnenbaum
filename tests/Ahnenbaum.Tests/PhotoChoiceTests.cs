@@ -69,6 +69,16 @@ public sealed class PhotoChoiceTests
     }
 
     [Fact]
+    public void Only_a_new_photo_above_the_limit_is_marked_as_large()
+    {
+        var choice = WithSaved(7);
+        choice.Add([.. Jpeg, .. new byte[PersonService.LargePhotoBytes - Jpeg.Length]]);
+        choice.Add([.. Jpeg, .. new byte[PersonService.LargePhotoBytes]]);
+
+        Assert.Equal([false, false, true], choice.Items.Select(i => i.IsLarge));
+    }
+
+    [Fact]
     public void New_photos_are_told_apart_in_the_state()
     {
         var choice = WithSaved();

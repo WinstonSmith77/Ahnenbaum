@@ -146,8 +146,11 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         await db.People.Where(p => p.Id == id).ExecuteDeleteAsync();
     }
 
-    /// <summary>The largest photo accepted, in bytes.</summary>
-    public const int MaxPhotoBytes = 5 * 1024 * 1024;
+    /// <summary>Above this size the person form warns that a photo is large.</summary>
+    public const int LargePhotoBytes = 5 * 1024 * 1024;
+
+    /// <summary>The largest photo that is taken at all, as it is kept in memory while the form is open.</summary>
+    public const int MaxPhotoBytes = 20 * 1024 * 1024;
 
     /// <summary>JPEG files start with the bytes FF D8 FF, whatever their file name says.</summary>
     public static bool IsJpeg(ReadOnlySpan<byte> data) =>
@@ -196,13 +199,12 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         return result;
     }
 
-    /// <summary>The main photo of everyone who has one, by person id. Reads only the beginning of images not read before.</summary>
-    public async Task<Dictionary<int, PhotoInfo>> GetMainPhotosAsync()
+    /// <summary>The photos of everyone who has some, by person id, the main one first. Reads only the beginning of images not read before.</summary>
+    public async Task<Dictionary<int, List<PhotoInfo>>> GetPhotosOfAllAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        var photos = (await db.Photos.AsNoTracking().OrderBy(p => p.Position).ThenBy(p => p.Id).ToListAsync())
-            .DistinctBy(p => p.PersonId).ToList();
-        return (await InfoAsync(db, photos)).ToDictionary(p => p.PersonId);
+        var photos = await db.Photos.AsNoTracking().OrderBy(p => p.Position).ThenBy(p => p.Id).ToListAsync();
+        return (await InfoAsync(db, photos)).GroupBy(p => p.PersonId).ToDictionary(g => g.Key, g => g.ToList());
     }
 
     /// <summary>The photos with when they were taken or scanned, as far as they say so (see <see cref="JpegDate"/>).</summary>
@@ -239,7 +241,7 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
 
         if (added.Any(jpeg => jpeg.Length > MaxPhotoBytes))
         {
-            return "The photo is too large (at most 5 MB).";
+            return "The photo is too large (at most 20 MB).";
         }
 
         await using var db = await dbFactory.CreateDbContextAsync();

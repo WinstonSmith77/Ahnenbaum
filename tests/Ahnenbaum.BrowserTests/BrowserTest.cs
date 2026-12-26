@@ -35,6 +35,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             {
                 await test.TabsAsync(ben);
                 await test.PhotoAsync(ben);
+                await test.PhotoDropAsync(ben);
+                await test.LargePhotoAsync(ben);
             }),
             RunGroupAsync(browser, "Parents, nicknames, export and import", async (test, anna, ben) =>
             {
@@ -273,6 +275,16 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await GoAsync($"family/{ben}");
         await CheckAsync(async () => await page.Locator($".graph-card[href='family/{ben}'] img.thumb").GetAttributeAsync("src") == main,
             "the family view shows the main photo");
+        await page.Locator($".graph-card[href='family/{ben}'] .thumb-box").HoverAsync();
+        await SettleAsync();
+        var all = page.Locator(".hover-photos img");
+        await CheckAsync(async () => await all.CountAsync() == 2 && await all.Nth(0).GetAttributeAsync("src") == main && await all.Nth(1).GetAttributeAsync("src") == first
+            && (await all.Nth(0).BoundingBoxAsync())!.X < (await all.Nth(1).BoundingBoxAsync())!.X, "hovering over it shows all photos of the person, the main one at the left");
+        await CheckAsync(async () => await all.EvaluateAllAsync<bool>("l => l.every(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 60"
+            + " && i.getBoundingClientRect().bottom <= innerHeight && i.getBoundingClientRect().right <= innerWidth)"), "all of them fit into the window");
+        await page.Mouse.MoveAsync(0, 0);
+        await SettleAsync();
+        await CheckAsync(async () => await page.Locator(".hover-text").CountAsync() == 0 && await all.CountAsync() == 0, "and hides it again");
 
         await GoAsync($"person/{ben}/edit");
         await MediaTabAsync();
@@ -388,6 +400,82 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await SettleAsync();
         await page.GetByRole(AriaRole.Group, new() { Name = export }).GetByText(target).ClickAsync();
     }
+
+    private async Task PhotoDropAsync(int ben)
+    {
+        var box = page.Locator(".photo-drop");
+        var listed = page.Locator(".photo-list img.portrait-preview");
+        var media = page.GetByRole(AriaRole.Tab, new() { Name = "Media" });
+
+        await GoAsync($"person/{ben}/edit");
+        await DragAsync("#tab-media", "dragover", "dated.jpg");
+        await SettleAsync();
+        await CheckAsync(async () => await media.GetAttributeAsync("aria-selected") == "true" && await box.IsVisibleAsync(), "photos held over the Media tab open it");
+
+        await DragAsync(".photo-drop legend", "dragover", "dated.jpg");
+        await CheckAsync(async () => await box.EvaluateAsync<bool>("b => b.classList.contains('drop-over')"), "the photo box is highlighted while photos are over it");
+        Check(await DragAsync("h1", "drop", "dated.jpg"), "a drop next to the photo box does not leave the form");
+        await SettleAsync();
+        await CheckAsync(async () => await listed.CountAsync() == 0 && IsEditPage(), "and adds nothing");
+
+        await DragAsync(".photo-drop legend", "drop", "dated.jpg", "undated.jpg");
+        await page.Locator(".photo-warning").WaitForAsync();
+        await CheckAsync(async () => await listed.CountAsync() == 1 && await page.Locator(".photo-warning").CountAsync() == 1
+            && !await box.EvaluateAsync<bool>("b => b.classList.contains('drop-over')"), "dropped photos are taken like chosen ones");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Don't use it" }).ClickAsync();
+        await SettleAsync();
+
+        await DragAsync(".photo-drop input[type=file]", "drop", "dated.jpg");
+        await SettleAsync();
+        await CheckAsync(async () => await listed.CountAsync() == 2, "a second drop, on the file input itself, adds another one");
+
+        await page.EvaluateAsync("document.querySelector('.photo-list img').dispatchEvent(new DragEvent('dragstart', { bubbles: true }))");
+        await DragAsync(".photo-drop legend", "drop", "dated.jpg");
+        await page.EvaluateAsync("document.dispatchEvent(new DragEvent('dragend'))");
+        await SettleAsync();
+        await CheckAsync(async () => await listed.CountAsync() == 2, "a picture of the page itself is not added again");
+        await SaveAsync(ben);
+        await CheckAsync(async () => await page.Locator(".portrait-thumb").CountAsync() == 2, "saves the dropped photos");
+    }
+
+    private async Task LargePhotoAsync(int ben)
+    {
+        // A picture stays the same with bytes added at its end.
+        var content = await File.ReadAllBytesAsync(Photo("dated.jpg"));
+        var large = Path.Combine(directory, "large.jpg");
+        var tooLarge = Path.Combine(directory, "too-large.jpg");
+        await File.WriteAllBytesAsync(large, [.. content, .. new byte[10 * 1024 * 1024]]);
+        await File.WriteAllBytesAsync(tooLarge, [.. content, .. new byte[20 * 1024 * 1024]]);
+        var mark = page.Locator(".photo-large");
+
+        await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
+        await page.Locator("input[type=file]").SetInputFilesAsync(large);
+        await mark.WaitForAsync();
+        await CheckAsync(async () => await mark.InnerTextAsync() == "⚠ 10.0 MB" && await page.Locator(".photo-large-note").IsVisibleAsync(), "takes a large photo with a warning");
+        await page.Locator("input[type=file]").SetInputFilesAsync(tooLarge);
+        await page.Locator(".photo-drop .validation-message").WaitForAsync();
+        await CheckAsync(async () => await mark.CountAsync() == 1, "refuses a photo above 20 MB");
+        await page.Locator(".photo-item").Last.GetByRole(AriaRole.Button, new() { Name = "Main photo, shown in the family tree" }).ClickAsync();
+        await SettleAsync();
+        await SaveAsync(ben);
+        var saved = await page.APIRequest.GetAsync(new Uri(baseUrl, (await page.Locator("img.portrait").GetAttributeAsync("src"))!).ToString());
+        await CheckAsync(async () => (await saved.BodyAsync()).Length == new FileInfo(large).Length, "saves the large photo");
+        await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
+        await CheckAsync(async () => await page.Locator(".photo-item").CountAsync() == 3 && await mark.CountAsync() == 0, "does not warn again about a saved one");
+    }
+
+    /// <summary>Sends a drag event with these photos, as if they came from a folder. Returns whether the page kept the browser from handling it.</summary>
+    private Task<bool> DragAsync(string target, string type, params string[] photos) =>
+        page.EvaluateAsync<bool>("""
+            ({ target, type, files }) => {
+                const data = new DataTransfer();
+                for (const file of files)
+                    data.items.add(new File([Uint8Array.from(atob(file.content), c => c.charCodeAt(0))], file.name, { type: 'image/jpeg' }));
+                return !document.querySelector(target).dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+            }
+            """, new { target, type, files = photos.Select(p => new { name = p, content = Convert.ToBase64String(File.ReadAllBytes(Photo(p))) }).ToArray() });
 
     private async Task TabsAsync(int ben)
     {

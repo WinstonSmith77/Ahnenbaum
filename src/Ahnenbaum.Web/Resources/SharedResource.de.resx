@@ -125,7 +125,8 @@
   <data name="Import JSON" xml:space="preserve"><value>JSON importieren</value></data>
   <data name="Imported {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} Personen, {1} Ehen und {2} Fotos importiert.</value></data>
   <data name="In-laws" xml:space="preserve"><value>Schwiegerfamilien</value></data>
-  <data name="JPEG images of at most 5 MB each. They are stored when you save." xml:space="preserve"><value>JPEG-Bilder von je höchstens 5 MB. Sie werden beim Speichern gespeichert.</value></data>
+  <data name="Drag photos here or choose them:" xml:space="preserve"><value>Fotos hierher ziehen oder auswählen:</value></data>
+  <data name="JPEG images, ideally at most 5 MB each. They are stored when you save." xml:space="preserve"><value>JPEG-Bilder, am besten von je höchstens 5 MB. Sie werden beim Speichern gespeichert.</value></data>
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Last name" xml:space="preserve"><value>Nachname</value></data>
   <data name="Life dates" xml:space="preserve"><value>Lebensdaten</value></data>
@@ -178,6 +179,7 @@
   <data name="People" xml:space="preserve"><value>Personen</value></data>
   <data name="Person" xml:space="preserve"><value>Person</value></data>
   <data name="Photo of {0}" xml:space="preserve"><value>Foto von {0}</value></data>
+  <data name="Photos of {0}" xml:space="preserve"><value>Fotos von {0}</value></data>
   <data name="Photo of {0}, created {1}" xml:space="preserve"><value>Foto von {0}, erstellt am {1}</value></data>
   <data name="Photo without a date" xml:space="preserve"><value>Foto ohne Datum</value></data>
   <data name="Photo {0}" xml:space="preserve"><value>Foto {0}</value></data>
@@ -271,7 +273,8 @@
   <data name="The file was saved as {0}." xml:space="preserve"><value>Die Datei wurde als {0} gespeichert.</value></data>
   <data name="The first names are too long (at most 200 characters)." xml:space="preserve"><value>Die Vornamen sind zu lang (höchstens 200 Zeichen).</value></data>
   <data name="The number is the degree of relationship: the steps through parents and children." xml:space="preserve"><value>Die Zahl ist der Verwandtschaftsgrad: die Schritte über Eltern und Kinder.</value></data>
-  <data name="The photo is too large (at most 5 MB)." xml:space="preserve"><value>Das Foto ist zu groß (höchstens 5 MB).</value></data>
+  <data name="The photo is too large (at most 20 MB)." xml:space="preserve"><value>Das Foto ist zu groß (höchstens 20 MB).</value></data>
+  <data name="Photos marked with ⚠ are larger than 5 MB. They are stored anyway, but load more slowly and make backups larger." xml:space="preserve"><value>Mit ⚠ markierte Fotos sind größer als 5 MB. Sie werden trotzdem gespeichert, laden aber langsamer und vergrößern Sicherungen.</value></data>
   <data name="The previous data was saved as {0} next to the database." xml:space="preserve"><value>Die bisherigen Daten wurden als {0} neben der Datenbank gesichert.</value></data>
   <data name="The previous database was kept as {0} in the folder of the database." xml:space="preserve"><value>Die bisherige Datenbank wurde als {0} im Ordner der Datenbank aufgehoben.</value></data>
   <data name="The session has been paused by the server." xml:space="preserve"><value>Die Sitzung wurde vom Server pausiert.</value></data>

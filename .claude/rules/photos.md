@@ -8,6 +8,7 @@ paths:
   - "src/Ahnenbaum.Web/Components/Pages/PersonEdit.razor"
   - "src/Ahnenbaum.Web/Components/Pages/Family.razor"
   - "src/Ahnenbaum.Web/wwwroot/hover-text.js"
+  - "src/Ahnenbaum.Web/wwwroot/photo-drop.js"
   - "tests/Ahnenbaum.Tests/*Photo*"
   - "tests/Ahnenbaum.Tests/Jpeg*"
 ---
@@ -22,10 +23,12 @@ paths:
   that neither the database nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
   Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files;
   up to 0.0.87 a person had at most one photo (key `PersonId`, migration `AllowSeveralPhotos`).
-  Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (max 5 MB each, checked by the JPEG signature),
+  Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (checked by the JPEG signature; above 5 MB with a warning, `PersonService.LargePhotoBytes`; above 20 MB refused, `MaxPhotoBytes`),
+  chosen or dropped on the photo box (`wwwroot/photo-drop.js` hands them to the file input; holding them over the Media tab opens it),
   removed with ×, reordered with ← →, the star moves one to the front as main photo. Served by `GET /photos/{photoId}?v=<ticks>` (`PhotoInfo.Url`).
   The person page shows the main photo large and, if there are several, miniatures of all below it; a click on one shows it large.
-  The family view cards show the main photo as a miniature, which grows on hover (`PersonService.GetMainPhotosAsync`).
+  The family view cards show the main photo as a miniature, which grows on hover (`PersonService.GetPhotosOfAllAsync`);
+  if there are several, a box shows all of them instead, in their order from the left with their dates, smaller if there are many (`data-hover-photos`, `wwwroot/hover-text.js`).
   When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo file (`Services/PhotoDateCache.cs`),
   part of `PhotoInfo.Created`, and shown when hovering over the picture,
   apart from the text of the person: in the family view as a caption right below the enlarged picture, on the person page at the mouse.

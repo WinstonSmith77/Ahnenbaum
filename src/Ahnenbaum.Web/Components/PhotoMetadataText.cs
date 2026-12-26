@@ -47,13 +47,16 @@ public static class PhotoMetadataText
         return string.Join('\n', lines);
     }
 
+    /// <summary>E.g. "2.1 MB" or "340 KB", in the format of the language.</summary>
+    public static string Bytes(long bytes, IStringLocalizer L) => bytes >= 1024 * 1024
+        ? L["{0} MB", (bytes / 1024.0 / 1024).ToString("0.0", CultureInfo.CurrentCulture)]
+        : L["{0} KB", Math.Max(1, bytes / 1024).ToString("N0", CultureInfo.CurrentCulture)];
+
     /// <summary>E.g. "3000 × 2000 px · 2.1 MB"; the numbers in the format of the language.</summary>
     private static string Size(PhotoDetails details, IStringLocalizer L)
     {
         var m = details.Metadata;
-        var bytes = details.Bytes >= 1024 * 1024
-            ? L["{0} MB", (details.Bytes / 1024.0 / 1024).ToString("0.0", CultureInfo.CurrentCulture)]
-            : L["{0} KB", Math.Max(1, details.Bytes / 1024).ToString("N0", CultureInfo.CurrentCulture)];
+        var bytes = Bytes(details.Bytes, L);
         return m.Width is { } width && m.Height is { } height
             ? $"{L["{0} × {1} px", width.ToString("N0", CultureInfo.CurrentCulture), height.ToString("N0", CultureInfo.CurrentCulture)]} · {bytes}"
             : bytes;

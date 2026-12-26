@@ -1,5 +1,6 @@
 @page "/family"
 @page "/family/{Id:int}"
+@using System.Text.Json
 @inject PersonService People
 @inject GroupService Groups
 @inject FamilyViewOptions Options
@@ -111,7 +112,7 @@ else
             </svg>
             @foreach (var card in layout.Cards)
             {
-                var hasPhoto = photos.TryGetValue(card.Person.Id, out var photo);
+                var hasPhoto = photos.TryGetValue(card.Person.Id, out var ofPerson);
                 @* Keyed by person, so that a card moves and changes its width with a transition instead of being replaced. *@
                 <a @key="card.Person.Id" class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
@@ -120,9 +121,9 @@ else
                     @if (hasPhoto)
                     {
                         @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
-                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below
-                              data-hover="@(L["Photo of {0}", card.Person.FullNameWith(nicknames.GetValueOrDefault(card.Person.Id))] + (photo!.Created is { } created ? "\n" + PersonHoverText.PhotoCreatedText(created, L) : ""))">
-                            <img class="thumb" src="@photo.Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below data-hover-photos="@SeveralPhotos(ofPerson!)"
+                              data-hover="@PhotoText(ofPerson!, card.Person.FullNameWith(nicknames.GetValueOrDefault(card.Person.Id)))">
+                            <img class="thumb" src="@ofPerson![0].Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                         </span>
                     }
                     @if (Options.ShowRelations && relations.TryGetValue(card.Person.Id, out var relation))
@@ -162,8 +163,8 @@ else
     // How many only came in with the family of someone who married in.
     private int inLaws;
     private Dictionary<int, Relation> relations = [];
-    // The main photo of each person who has one.
-    private Dictionary<int, PhotoInfo> photos = [];
+    // The photos of each person who has some, the main one first.
+    private Dictionary<int, List<PhotoInfo>> photos = [];
     private List<Marriage> marriages = [];
     private Dictionary<int, Person> byId = [];
     private bool loaded;
@@ -182,7 +183,7 @@ else
         notConnected = people.Count - connected;
         inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, rootId).Count;
         relations = Kinship.Of(people, marriages, rootId);
-        photos = await People.GetMainPhotosAsync();
+        photos = await People.GetPhotosOfAllAsync();
         nicknames = root is null ? [] : await Groups.GetNicknamesUsedByAsync(root.Id);
         BuildLayout();
         loaded = true;
@@ -264,4 +265,13 @@ else
         Sex.Female => "female",
         _ => "",
     };
+
+    /// <summary>The caption of the only photo, or the title above several.</summary>
+    private string PhotoText(List<PhotoInfo> ofPerson, string name) => ofPerson.Count > 1
+        ? L["Photos of {0}", name]
+        : L["Photo of {0}", name] + (ofPerson[0].Created is { } created ? "\n" + PersonHoverText.PhotoCreatedText(created, L) : "");
+
+    /// <summary>All photos in their order with their dates, for hover-text.js; null if there is only one.</summary>
+    private string? SeveralPhotos(List<PhotoInfo> ofPerson) => ofPerson.Count == 1 ? null : JsonSerializer.Serialize(
+        ofPerson.Select(p => new { url = p.Url, text = p.Created is { } created ? PersonHoverText.Day(created) : "" }));
 }

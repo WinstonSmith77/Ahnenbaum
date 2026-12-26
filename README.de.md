@@ -23,7 +23,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 
 ## Funktionen
 
-- Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und Fotos.
+- Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und Fotos (ausgewählt oder aus einem Ordner in das Formular gezogen).
 - Eltern, Ehepartner (mit Heirat und Scheidung) und Kinder.
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
 - Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren zeigen,

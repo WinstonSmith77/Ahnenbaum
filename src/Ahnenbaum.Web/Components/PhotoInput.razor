@@ -1,7 +1,7 @@
 @* The photos of the person form: previews in their order (the first is the main one, shown in the family view),
-   adding several files at once, removing and reordering, and the question about each photo without a date. *@
+   adding several files at once (chosen, or dropped on the box: photo-drop.js), removing and reordering, and the question about each photo without a date. *@
 
-<fieldset>
+<fieldset class="photo-drop">
     <legend>@L["Photos"]</legend>
     @if (Choice.Items.Count > 0)
     {
@@ -14,6 +14,10 @@
                     @* What the file says about itself (camera, when taken, size …) shows on hover. *@
                     <img class="portrait-preview" src="@item.Source" alt="@L["Photo {0}", index + 1]"
                          data-hover="@(item.Details is { } details ? PhotoMetadataText.Build(details, L) : null)" />
+                    @if (item.IsLarge)
+                    {
+                        <span class="photo-large">⚠ @PhotoMetadataText.Bytes(item.Data!.Length, L)</span>
+                    }
                     <div class="photo-actions">
                         @if (Choice.Items.Count > 1)
                         {
@@ -31,6 +35,10 @@
                 </div>
             }
         </div>
+        @if (Choice.Items.Any(i => i.IsLarge))
+        {
+            <p class="photo-large-note">@L["Photos marked with ⚠ are larger than 5 MB. They are stored anyway, but load more slowly and make backups larger."]</p>
+        }
     }
     @foreach (var pending in Choice.Undated)
     {
@@ -41,13 +49,14 @@
             <button type="button" class="button" @onclick="() => ChangedAsync(() => Choice.DropUndated(pending))">@L["Don't use it"]</button>
         </div>
     }
+    <p class="drop-hint">@L["Drag photos here or choose them:"]</p>
     @* Recreated after each choice, so that the same file can be chosen again. *@
     <InputFile @key="inputVersion" OnChange="ChosenAsync" accept=".jpg,.jpeg,image/jpeg" multiple aria-label="@L["Add photos"]" />
     @if (Choice.Error is not null)
     {
         <div class="validation-message">@L[Choice.Error]</div>
     }
-    <p class="muted">@L["JPEG images of at most 5 MB each. They are stored when you save."]</p>
+    <p class="muted">@L["JPEG images, ideally at most 5 MB each. They are stored when you save."]</p>
 </fieldset>
 
 @code {
@@ -97,7 +106,7 @@
             catch (IOException)
             {
                 // OpenReadStream refuses files above the limit.
-                Choice.Error = "The photo is too large (at most 5 MB).";
+                Choice.Error = "The photo is too large (at most 20 MB).";
             }
         }
 

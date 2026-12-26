@@ -13,7 +13,11 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionar
     /// <see cref="Key"/> tells them apart in the form: the id of a saved one, a negative number for a new one.
     /// <see cref="Details"/> is what the file says about itself; null if a saved file could not be read.
     /// </summary>
-    public sealed record Item(int Key, int? SavedId, byte[]? Data, string Source, PhotoDetails? Details);
+    public sealed record Item(int Key, int? SavedId, byte[]? Data, string Source, PhotoDetails? Details)
+    {
+        /// <summary>Whether to warn about the size: only for new photos, as a saved one was accepted already.</summary>
+        public bool IsLarge => Data?.Length > PersonService.LargePhotoBytes;
+    }
 
     /// <summary>A chosen photo without a date (EXIF), shown until the user decides whether to use it anyway.</summary>
     public sealed record Pending(byte[] Data, string Source);
