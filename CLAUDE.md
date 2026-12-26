@@ -136,6 +136,7 @@ Shows all ancestors of a person (see README.md).
   Settings for tests: `Desktop:Folder`, `Desktop:BrowserArguments` (e.g. `--headless=new`). The icon is drawn in `icon.svg`; `icon.ico`, `icon.icns` and `wwwroot/icon.png` are made from it.
 - Electron prototype (macOS only) in `electron/`, see its README: `main.js` starts the desktop version with `Desktop:Shell=true`; then `DesktopApp` opens no browser
   but prints its address (`TellShell`) and ends when its standard input does, that is with Electron.
+  `/deploy-electron-osx-arm64` packs it into `artifacts/electron` (`package.mjs`) and tries it out (`try.mjs`).
 
 ## Commands
 

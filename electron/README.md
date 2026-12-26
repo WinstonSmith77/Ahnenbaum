@@ -7,7 +7,9 @@ with `--Desktop:Shell=true`, reads its address from the output and ends it with 
 cd electron
 npm ci
 npm run package
+npm run try
 ```
 
-makes `artifacts/electron/ahnenbaum-electron-<version>-osx-arm64.tar.gz` (needs Node.js 22.12 or newer and the .NET SDK).
+(or `/deploy-electron-osx-arm64` in Claude Code) makes `artifacts/electron/ahnenbaum-electron-<version>-osx-arm64.tar.gz` (needs Node.js 22.12 or newer and the .NET SDK)
+and tries it out with a temporary database and an invisible window.
 Like the package of `/deploy` it is not notarized and uses the database `~/ahnenbaum/ahnenbaum.abdb`.

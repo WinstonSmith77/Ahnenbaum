@@ -6,7 +6,8 @@
   "description": "Prototype: Ahnenbaum in an Electron window",
   "main": "main.js",
   "scripts": {
-    "package": "node package.mjs"
+    "package": "node package.mjs",
+    "try": "node try.mjs"
   },
   "devDependencies": {
     "@electron/packager": "20.3.1",

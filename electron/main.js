@@ -11,6 +11,15 @@ app.setPath('userData', path.join(folder, 'electron'));
 let window = null;
 let server = null;
 
+function fail(message) {
+    if (process.env.AHNENBAUM_HIDDEN) {
+        console.error(message);
+    } else {
+        dialog.showErrorBox('Ahnenbaum', message);
+    }
+    app.exit(1);
+}
+
 /** Starts the .NET program and returns its address. */
 function startServer() {
     return new Promise((resolve, reject) => {
@@ -37,8 +46,7 @@ function startServer() {
             if (!started) {
                 reject(new Error(`The program ended with code ${code}.\n${output.slice(-2000)}`));
             } else if (code !== 0 && !quitting) {
-                dialog.showErrorBox('Ahnenbaum', `The program ended unexpectedly with code ${code}.`);
-                app.exit(1);
+                fail(`The program ended unexpectedly with code ${code}.`);
             }
             // Code 0 after the address: another Ahnenbaum was running already, and the window shows that one.
         });
@@ -101,7 +109,6 @@ if (!app.requestSingleInstanceLock()) {
         session.defaultSession.setPermissionRequestHandler((_, permission, answer) => answer(permission === 'fileSystem'));
         await openWindow(await startServer());
     }).catch(error => {
-        dialog.showErrorBox('Ahnenbaum', String(error.message ?? error));
-        app.exit(1);
+        fail(String(error.message ?? error));
     });
 }

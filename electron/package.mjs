@@ -11,6 +11,10 @@ const output = path.join(root, 'artifacts', 'electron');
 const temp = mkdtempSync(path.join(tmpdir(), 'ahnenbaum-electron-'));
 const run = (program, ...args) => execFileSync(program, args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
+if (run('git', 'status', '--porcelain')) {
+    console.log('Warning: there are uncommitted changes; they are in the package, but the version number does not show it.');
+}
+
 try {
     // The same version as in Ahnenbaum.Web.csproj.
     const majorMinor = run('dotnet', 'msbuild', 'src/Ahnenbaum.Web', '-getProperty:VersionMajorMinor').trim();
@@ -30,7 +34,7 @@ try {
         appVersion: version,
         icon: path.join(root, 'src', 'Ahnenbaum.Web', 'icon.icns'),
         extraResource: [server],
-        ignore: [/^\/package\.mjs$/, /^\/package-lock\.json$/, /^\/README\.md$/],
+        ignore: [/^\/(package|try)\.mjs$/, /^\/package-lock\.json$/, /^\/README\.md$/],
         asar: true,
     });
     // Packing changed the bundle, so it needs a new signature (without a certificate) to start on Apple Silicon.
