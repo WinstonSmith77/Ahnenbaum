@@ -1,0 +1,24 @@
+---
+name: push_commit
+description: Commit all changes of Ahnenbaum on main and push them to origin. Runs only when the user types /push_commit.
+argument-hint: "[commit message]"
+disable-model-invocation: true
+---
+
+Commit all changes and push them to `origin main`. Typing this command is the go-ahead for both: do not ask again, except where a step says so.
+Run git as plain commands, one per call (see `CLAUDE.md`).
+
+1. Look at what would be committed: `git status`, `git diff HEAD`, and read new files, which the diff does not show.
+   - Nothing changed: push commits that are not on `origin` yet (`git status -sb` shows "ahead"), or say that there is nothing to do. Then stop.
+   - Not on `main`: say so and ask.
+   - Real family data, databases (`.abdb`, `.db`), exports, backups or secrets among the changes: do not commit, name the files and ask.
+   - Changes that were not made in this session: commit them too, but name them in the report.
+2. If anything under `src`, `tests` or `electron`, or a build file (`*.props`, `*.csproj`, `*.slnx`, `.editorconfig`) changed since the last full check of this session,
+   run the check as in `.claude/skills/check/SKILL.md`. Do not commit if a step fails or the build has warnings: report it and offer to fix it.
+   Changes of texts only (`*.md`) need no check.
+3. `git add -A`, then `git commit`. The message is the argument if one was given: "$ARGUMENTS". Otherwise write one in English like those in `git log --oneline -5`:
+   one line that says what changes for the user, with a second paragraph (`-m` again) only if needed. Add the usual attribution line at the end.
+4. `git push`. If it is refused because `origin` has newer commits: `git pull --rebase`, then push again. On a conflict stop, name the files and ask. Never force a push.
+5. Check with `git status -sb` that `main` matches `origin/main`.
+6. If the app on port 5096 was started in this session and the app itself changed, restart it, so that it shows the new version number.
+7. Report briefly: the commit (short hash and message), what it contains, the result of the check or why there was none, and whether the app was restarted.
