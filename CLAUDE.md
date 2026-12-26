@@ -128,6 +128,7 @@ Shows all ancestors of a person (see README.md).
   Bodies of `if`, `else`, loops and `using (…)` always get curly braces; the build checks this only in `.cs` files (IDE0011), so mind it in `.razor` files.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
 - Desktop version, made by `/deploy` (`.claude/skills/deploy/deploy.ps1`, into `artifacts/deploy`): `Ahnenbaum.exe` (one file plus `wwwroot`) and `Ahnenbaum.app`, without .NET installed.
+  `/deploy-win-x64` and `/deploy-osx-arm64` make only one of them (`deploy.ps1 -Rid …`); a new platform needs an entry in `$targets` and `-Rid` there and such a skill.
   The build property `DesktopApp` sets the switch `Ahnenbaum.Desktop` (`DesktopApp.IsEnabled`); without it nothing of this runs.
   `Services/DesktopApp.cs` listens on a free port of 127.0.0.1, opens Edge or Chrome as an app window (`--app`, with a browser profile of its own) and ends the app when the last window is closed:
   on Windows when that browser process ends, on macOS (where the browser runs on) and in the default browser after 20 s without a connection (`Services/OpenWindows.cs`).

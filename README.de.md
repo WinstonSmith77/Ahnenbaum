@@ -13,7 +13,8 @@ Dann http://localhost:5096 öffnen. Die Oberfläche ist auf Englisch oder Deutsc
 
 ### Desktop-Version
 
-`pwsh .claude/skills/deploy/deploy.ps1` (oder `/deploy` in Claude Code) erzeugt in `artifacts/deploy` Pakete, die ohne installiertes .NET laufen:
+`pwsh .claude/skills/deploy/deploy.ps1` (oder `/deploy` in Claude Code) erzeugt in `artifacts/deploy` Pakete, die ohne installiertes .NET laufen
+(nur eines davon mit `-Rid win-x64` oder `-Rid osx-arm64` bzw. `/deploy-win-x64` oder `/deploy-osx-arm64`):
 
 - Windows (x64): die Zip-Datei entpacken und `Ahnenbaum.exe` doppelklicken.
 - macOS (Apple Silicon): die `.tar.gz`-Datei entpacken, `Ahnenbaum.app` in die Programme verschieben, einmal `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` ausführen, dann doppelklicken.

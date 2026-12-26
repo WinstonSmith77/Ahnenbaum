@@ -41,6 +41,8 @@
   <PropertyGroup Condition="'$(DesktopApp)' == 'true'">
     <OutputType>WinExe</OutputType>
     <SelfContained>true</SelfContained>
+    <!-- No debug symbols (.pdb) in the packages. -->
+    <DebugType>none</DebugType>
   </PropertyGroup>
   <PropertyGroup Condition="'$(DesktopApp)' == 'true' and '$(RuntimeIdentifier)' == 'win-x64'">
     <PublishSingleFile>true</PublishSingleFile>

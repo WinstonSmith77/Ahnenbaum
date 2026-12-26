@@ -13,7 +13,8 @@ Then open http://localhost:5096. The UI is in English or German (picker in the t
 
 ### Desktop version
 
-`pwsh .claude/skills/deploy/deploy.ps1` (or `/deploy` in Claude Code) creates packages in `artifacts/deploy` that run without .NET installed:
+`pwsh .claude/skills/deploy/deploy.ps1` (or `/deploy` in Claude Code) creates packages in `artifacts/deploy` that run without .NET installed
+(only one of them with `-Rid win-x64` or `-Rid osx-arm64`, or `/deploy-win-x64` or `/deploy-osx-arm64`):
 
 - Windows (x64): unpack the zip and double-click `Ahnenbaum.exe`.
 - macOS (Apple Silicon): unpack the `.tar.gz`, move `Ahnenbaum.app` to Applications, run `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` once, then double-click it.

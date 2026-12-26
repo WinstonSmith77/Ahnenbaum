@@ -1,5 +1,11 @@
 # Creates the standalone versions for Windows x64 and macOS arm64 in artifacts/deploy and tries out the one that fits this computer.
+# With -Rid only the one for that system, e.g. -Rid osx-arm64; the last package for the other system is kept then.
 # Exit code: number of failed steps.
+
+param(
+    [ValidateSet('win-x64', 'osx-arm64')]
+    [string[]] $Rid = @('win-x64', 'osx-arm64')
+)
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
@@ -84,10 +90,10 @@ function Test-Package($archive, $exe) {
 }
 
 # Folder: what is packed; App: where the program lies in it; Exe: what is started, as a path in the archive.
-$targets = @(
+$targets = @(@(
     @{ Rid = 'win-x64'; Folder = 'Ahnenbaum'; App = 'Ahnenbaum'; Program = 'Ahnenbaum.Web.exe'; Exe = 'Ahnenbaum/Ahnenbaum.exe'; Extension = '.zip' }
     @{ Rid = 'osx-arm64'; Folder = 'Ahnenbaum.app'; App = 'Ahnenbaum.app/Contents/MacOS'; Program = 'Ahnenbaum.Web'; Exe = 'Ahnenbaum.app/Contents/MacOS/Ahnenbaum'; Extension = '.tar.gz' }
-)
+) | Where-Object Rid -in $Rid)
 $architecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture
 $ownRid = $IsWindows -and $architecture -eq 'X64' ? 'win-x64' : $IsMacOS -and $architecture -eq 'Arm64' ? 'osx-arm64' : ''
 
@@ -95,13 +101,14 @@ if (git status --porcelain) {
     Write-Output 'Warning: there are uncommitted changes; they are in the packages, but the version number does not show it.'
 }
 
-# Only the last packages are kept.
-if (Test-Path $output) { Remove-Item $output -Recurse -Force }
-New-Item -ItemType Directory $output, $temp | Out-Null
+# Only the last package for each system is kept.
+if ($targets.Count -gt 1) { Remove-Item $output -Recurse -Force -ErrorAction Ignore }
+else { Remove-Item (Join-Path $output "ahnenbaum-*-$($targets[0].Rid)$($targets[0].Extension)") -Force -ErrorAction Ignore }
+New-Item -ItemType Directory $output, $temp -Force | Out-Null
 $failed = 0
 $watch = [Diagnostics.Stopwatch]::StartNew()
 try {
-    # One restore for both systems, as they share its result; after it they build in separate folders, so both can be published at the same time.
+    # One restore for all systems, as they share its result; after it they build in separate folders, so they can be published at the same time.
     $restore = @(& dotnet restore src/Ahnenbaum.Web "-p:RuntimeIdentifiers=`"$($targets.Rid -join ';')`"" -p:DesktopApp=true 2>&1 | ForEach-Object { "$_" })
     if ($LASTEXITCODE -ne 0) { throw "Restore failed.`n$($restore -join "`n")" }
     $published = @($targets | ForEach-Object -Parallel {
@@ -111,8 +118,6 @@ try {
     })
     Write-Output ("Restored and published in {0:0} s" -f $watch.Elapsed.TotalSeconds)
 
-    # For Windows everything is in one file, so the version is read from the macOS one.
-    $version = "$((Get-Item (Join-Path $temp "osx-arm64/$($targets[1].App)/Ahnenbaum.Web.dll") -ErrorAction SilentlyContinue).VersionInfo.ProductVersion)".Split('+')[0]
     foreach ($target in $targets) {
         Write-Output "=== $($target.Rid)"
         try {
@@ -121,6 +126,10 @@ try {
             $publish = $published | Where-Object Rid -eq $target.Rid
             if ($publish.Code -ne 0) { throw ($publish.Log -join "`n") }
             $publish.Log | Where-Object { $_ -match 'warning' } | Select-Object -Unique
+            # Read from the build folder, as the Windows package has everything in one file.
+            $library = Get-Item "src/Ahnenbaum.Web/obj/Release/*/$($target.Rid)/Ahnenbaum.Web.dll" | Sort-Object LastWriteTime | Select-Object -Last 1
+            $version = "$($library.VersionInfo.ProductVersion)".Split('+')[0]
+            if (-not $version) { throw 'The version of the build was not found.' }
             # The program finds its parts under their own names, so it can be renamed.
             Move-Item (Join-Path $app $target.Program) (Join-Path $temp "$($target.Rid)/$($target.Exe)")
             if ($target.Rid -eq 'osx-arm64') {
