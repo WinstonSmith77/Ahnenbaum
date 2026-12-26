@@ -37,7 +37,7 @@
     <ApplicationIcon>icon.ico</ApplicationIcon>
   </PropertyGroup>
 
-  <!-- The standalone version made by /deploy: with a window of its own (Services/DesktopApp.cs) instead of a console. -->
+  <!-- The standalone version packed with Electron (folder electron), which shows its window (Services/DesktopApp.cs). -->
   <PropertyGroup Condition="'$(DesktopApp)' == 'true'">
     <OutputType>WinExe</OutputType>
     <SelfContained>true</SelfContained>

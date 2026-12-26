@@ -66,5 +66,5 @@ App_Data/
 *.abdb-wal
 *.ged
 
-# Electron prototype
+# Electron
 node_modules/

@@ -5,7 +5,9 @@ const { app, BrowserWindow, dialog, Menu, session } = require('electron');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
-const folder = process.env.Desktop__Folder ?? path.join(app.getPath('appData'), 'Ahnenbaum');
+const windows = process.platform === 'win32';
+// The same folder as DesktopFolder.DefaultPath of the .NET program; Electron's own on Windows is another one (Roaming).
+const folder = process.env.Desktop__Folder ?? path.join(windows ? process.env.LOCALAPPDATA : app.getPath('appData'), 'Ahnenbaum');
 app.setPath('userData', path.join(folder, 'electron'));
 
 let window = null;
@@ -23,8 +25,8 @@ function fail(message) {
 /** Starts the .NET program and returns its address. */
 function startServer() {
     return new Promise((resolve, reject) => {
-        server = spawn(path.join(process.resourcesPath, 'server', 'Ahnenbaum.Web'),
-            ['--Desktop:Shell=true', `--Desktop:Folder=${folder}`], { stdio: ['pipe', 'pipe', 'pipe'] });
+        server = spawn(path.join(process.resourcesPath, 'server', windows ? 'Ahnenbaum.Web.exe' : 'Ahnenbaum.Web'),
+            [`--Desktop:Folder=${folder}`], { stdio: ['pipe', 'pipe', 'pipe'] });
         let output = '';
         let started = false;
         const read = data => {
@@ -54,7 +56,7 @@ function startServer() {
 }
 
 function openWindow(url) {
-    window = new BrowserWindow({ width: 1400, height: 900, show: !process.env.AHNENBAUM_HIDDEN, title: 'Ahnenbaum' });
+    window = new BrowserWindow({ width: 1400, height: 900, show: !process.env.AHNENBAUM_HIDDEN, title: 'Ahnenbaum', autoHideMenuBar: true }); // On Windows the Alt key shows the menu.
     const page = window.webContents;
 
     // Only the app itself is shown here, nothing from elsewhere.
@@ -104,7 +106,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     app.whenReady().then(async () => {
         Menu.setApplicationMenu(Menu.buildFromTemplate(
-            [{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]));
+            [{ role: windows ? 'fileMenu' : 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]));
         // Saving exports to a chosen file is all the app needs.
         session.defaultSession.setPermissionRequestHandler((_, permission, answer) => answer(permission === 'fileSystem'));
         await openWindow(await startServer());

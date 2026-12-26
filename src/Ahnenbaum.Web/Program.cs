@@ -2,7 +2,6 @@ using Ahnenbaum.Web;
 using Ahnenbaum.Web.Components;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
-using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,20 +14,14 @@ if (desktop is not null)
     {
         if (await desktop.ReadUrlAsync(TimeSpan.FromSeconds(30)) is { } url)
         {
-            if (DesktopApp.HasShell(desktopSettings))
-            {
-                DesktopApp.TellShell(url);
-                return;
-            }
-
-            using var window = DesktopApp.OpenWindow(url, desktop, desktopSettings["Desktop:BrowserArguments"]);
+            DesktopApp.TellAddress(url);
         }
 
         return;
     }
 }
 
-// A double click may start the desktop version in any folder, but its styles and scripts are next to it.
+// Electron may start the desktop version in any folder, but its styles and scripts are next to it.
 var builder = WebApplication.CreateBuilder(desktop is null
     ? new WebApplicationOptions { Args = args }
     : new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory, EnvironmentName = Environments.Production });
@@ -37,8 +30,6 @@ if (desktop is not null)
     // Any free port, reachable only from this computer.
     builder.WebHost.UseUrls("http://127.0.0.1:0");
     builder.Services.AddSingleton(desktop);
-    builder.Services.AddSingleton<OpenWindows>();
-    builder.Services.AddSingleton<CircuitHandler>(s => s.GetRequiredService<OpenWindows>());
     builder.Services.AddHostedService<DesktopApp>();
 }
 

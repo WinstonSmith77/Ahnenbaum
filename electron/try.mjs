@@ -1,14 +1,16 @@
-// Unpacks the package made by package.mjs and tries it out with a temporary database and an invisible window:
+// Unpacks the package for this computer made by package.mjs and tries it out with a temporary database and an invisible window:
 // the page is shown and answers, a second start leaves it alone, and closing the window ends everything.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { archiveOf, ownRid, tar, targets } from './targets.mjs';
 
 const output = path.join(path.dirname(import.meta.dirname), 'artifacts', 'electron');
-const archive = existsSync(output) && readdirSync(output).find(f => f.endsWith('.tar.gz'));
+const target = targets[ownRid];
+const archive = target && existsSync(output) && archiveOf(ownRid, readdirSync(output));
 if (!archive) {
-    console.error('FAILED: there is no package to try out.');
+    console.error('FAILED: there is no package for this computer to try out.');
     process.exit(1);
 }
 const temp = mkdtempSync(path.join(tmpdir(), 'ahnenbaum-try-'));
@@ -45,8 +47,8 @@ let app = null;
 let log = '';
 try {
     mkdirSync(path.join(temp, 'app'));
-    execFileSync('tar', ['-xzf', path.join(output, archive), '-C', path.join(temp, 'app')]);
-    const program = path.join(temp, 'app', 'Ahnenbaum.app', 'Contents', 'MacOS', 'Ahnenbaum');
+    execFileSync(tar, ['-xf', path.join(output, archive), '-C', path.join(temp, 'app')]);
+    const program = path.join(temp, 'app', target.app, target.program);
 
     app = spawn(program, ['--remote-debugging-port=0'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
     app.stdout.on('data', data => { log += data; });

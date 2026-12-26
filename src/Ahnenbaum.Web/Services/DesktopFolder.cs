@@ -3,8 +3,8 @@ using System.Diagnostics;
 namespace Ahnenbaum.Web.Services;
 
 /// <summary>
-/// What the desktop version keeps for itself, apart from the family data: the browser profile and the address of the running app.
-/// Whoever holds <c>running.lock</c> open is the running app; a second start finds it locked and only opens another window of the address in <c>running.txt</c>.
+/// What the desktop version keeps for itself, apart from the family data: the address of the running app.
+/// Whoever holds <c>running.lock</c> open is the running app; a second start finds it locked and only passes on the address in <c>running.txt</c>.
 /// These are two files because macOS only knows locks that keep out everyone, also those who just want to read the address.
 /// </summary>
 public sealed class DesktopFolder : IDisposable
@@ -33,8 +33,6 @@ public sealed class DesktopFolder : IDisposable
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ahnenbaum");
 
     public bool IsFirst => runningLock is not null;
-
-    public string BrowserProfile => Path.Combine(path, "browser");
 
     private string RunningFile => Path.Combine(path, "running.txt");
 

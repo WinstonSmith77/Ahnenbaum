@@ -13,13 +13,13 @@ Then open http://localhost:5096. The UI is in English or German (picker in the t
 
 ### Desktop version
 
-`pwsh .claude/skills/deploy/deploy.ps1` (or `/deploy` in Claude Code) creates packages in `artifacts/deploy` that run without .NET installed
-(only one of them with `-Rid win-x64` or `-Rid osx-arm64`, or `/deploy-win-x64` or `/deploy-osx-arm64`):
+In the folder `electron`, `npm ci` and then `npm run package -- win-x64` or `npm run package -- osx-arm64` (or `/deploy-electron-win-x64` or `/deploy-electron-osx-arm64` in Claude Code)
+create a package in `artifacts/electron` that runs without .NET installed. This needs Node.js; the macOS package can only be made on macOS.
 
-- Windows (x64): unpack the zip and double-click `Ahnenbaum.exe`.
+- Windows (x64): unpack the zip and double-click `Ahnenbaum.exe` in it.
 - macOS (Apple Silicon): unpack the `.tar.gz`, move `Ahnenbaum.app` to Applications, run `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` once, then double-click it.
 
-It opens in a window of its own, for which it uses Edge or Chrome; closing the window ends it.
+It opens in a window of its own (Electron); closing the window ends it.
 
 ## Features
 
