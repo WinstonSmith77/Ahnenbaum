@@ -129,7 +129,7 @@ Shows all ancestors of a person (see README.md).
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
 - Desktop version: `electron/` (see its README) shows the app in an Electron window, for Windows x64 and macOS on Apple Silicon, without .NET installed.
   `/deploy-electron-osx-arm64` and `/deploy-electron-win-x64` pack it into `artifacts/electron` (`package.mjs`, systems in `targets.mjs`) and try it out (`try.mjs`), if it fits this computer.
-  On GitHub the workflow `.github/workflows/release.yml` (started by hand under Actions) does the same on Windows and macOS and puts both packages into a draft release.
+  On GitHub the workflow `.github/workflows/release.yml` (started by hand under Actions) does the same on Windows and macOS and puts both packages into a draft release, or a published one with its checkbox.
   The build property `DesktopApp` sets the switch `Ahnenbaum.Desktop` (`DesktopApp.IsEnabled`); without it nothing of this runs in the .NET program.
   `electron/main.js` starts that program. `Services/DesktopApp.cs` listens on a free port of 127.0.0.1, prints the address (`TellAddress`) and ends when its standard input does, that is with Electron.
   `Services/DesktopFolder.cs`: `error.txt`, `running.lock` (locked by the running app; a second start only passes on its address) and `running.txt` (its address) in the folder for local app data;

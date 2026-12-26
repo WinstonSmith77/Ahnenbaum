@@ -1,10 +1,15 @@
 # Builds the desktop version (folder electron) for Windows and macOS, each on such a computer, tries it out there
-# and puts both packages into a draft release. Only started by hand: on GitHub under Actions > Release > Run workflow.
-# The repository is public, so a release is too, but only once somebody publishes the draft.
+# and puts both packages into a release: a draft, or with the checkbox a published one. The tag is set here too. Only started by hand: on GitHub under Actions > Release > Run workflow.
+# The repository is public, so a published release is visible to everyone; a draft is not.
 name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish right away (visible to everyone)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,8 +52,8 @@ jobs:
           compression-level: 0 # They are compressed already.
           retention-days: 7
 
-  draft:
-    name: Draft release
+  release:
+    name: Release
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -59,11 +64,12 @@ jobs:
         with:
           path: packages
           merge-multiple: true
-      - name: Create the draft, or renew that of the same version
+      - name: Create the release, or renew the draft of the same version
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
           file=$(basename packages/*-win-x64.zip)
           version=${file#ahnenbaum-electron-}
@@ -75,6 +81,9 @@ jobs:
           fi
           if [ "$draft" = true ]; then
             gh release upload "v$version" packages/* --clobber
+            if [ "$PUBLISH" = true ]; then
+              gh release edit "v$version" --draft=false --latest --target "$GITHUB_SHA"
+            fi
             exit 0
           fi
           cat > notes.md <<'EOF'
@@ -84,4 +93,5 @@ jobs:
           - **macOS (Apple Silicon):** unpack the `.tar.gz`, move `Ahnenbaum.app` to Applications, run
             `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` once in the Terminal, then double-click it.
           EOF
-          gh release create "v$version" packages/* --draft --target "$GITHUB_SHA" --title "Ahnenbaum $version" --notes-file notes.md
+          if [ "$PUBLISH" = true ]; then kind=--latest; else kind=--draft; fi
+          gh release create "v$version" packages/* "$kind" --target "$GITHUB_SHA" --title "Ahnenbaum $version" --notes-file notes.md
