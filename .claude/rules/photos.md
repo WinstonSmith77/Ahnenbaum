@@ -1,0 +1,35 @@
+---
+paths:
+  - "src/Ahnenbaum.Web/**/*Photo*"
+  - "src/Ahnenbaum.Web/**/Jpeg*.cs"
+  - "src/Ahnenbaum.Web/Data/DatabaseMigrator.cs"
+  - "src/Ahnenbaum.Web/Services/BackupService.cs"
+  - "src/Ahnenbaum.Web/Components/Pages/PersonDetails.razor"
+  - "src/Ahnenbaum.Web/Components/Pages/PersonEdit.razor"
+  - "src/Ahnenbaum.Web/Components/Pages/Family.razor"
+  - "src/Ahnenbaum.Web/wwwroot/hover-text.js"
+  - "tests/Ahnenbaum.Tests/*Photo*"
+  - "tests/Ahnenbaum.Tests/Jpeg*"
+---
+
+# Photos
+
+- Photos: any number of JPEGs per person, each a file in the folder `images` next to the database, named `<personId>-<UpdatedAt ticks>.jpg` (`Data/PhotoFiles.cs`);
+  the `Photos` table (`PersonPhoto`: `Id`, `PersonId`, `UpdatedAt`, `Position`; deleted with the person) holds no image. Person and `UpdatedAt` name the file and are unique;
+  `PersonService.SetPhotosAsync` gives each new photo its own time. The photo with the lowest `Position` is the main one, shown in the family view.
+  Files are never changed: a new photo gets a new file,
+  and a removed one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
+  that neither the database nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
+  Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files;
+  up to 0.0.87 a person had at most one photo (key `PersonId`, migration `AllowSeveralPhotos`).
+  Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (max 5 MB each, checked by the JPEG signature),
+  removed with ×, reordered with ← →, the star moves one to the front as main photo. Served by `GET /photos/{photoId}?v=<ticks>` (`PhotoInfo.Url`).
+  The person page shows the main photo large and, if there are several, miniatures of all below it; a click on one shows it large.
+  The family view cards show the main photo as a miniature, which grows on hover (`PersonService.GetMainPhotosAsync`).
+  When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo file (`Services/PhotoDateCache.cs`),
+  part of `PhotoInfo.Created`, and shown when hovering over the picture,
+  apart from the text of the person: in the family view as a caption right below the enlarged picture, on the person page at the mouse.
+  On the Media tab hovering over a photo shows what its file says about itself (`Components/PhotoMetadataText.cs`, in `data-hover`): when taken (with time) or scanned, camera,
+  software, GPS position, size in pixels (turned by the EXIF orientation) and bytes; read by `Services/JpegMetadata.cs`
+  (which `JpegDate` also uses) from new photos directly and from saved ones by `PersonService.GetPhotoDetailsAsync`.
+  Each chosen photo without such a date shows a warning in the person form and is only added after "Use it anyway"; Save refuses until each is decided.

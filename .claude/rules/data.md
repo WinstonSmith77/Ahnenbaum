@@ -1,0 +1,42 @@
+---
+paths:
+  - "src/Ahnenbaum.Web/Data/**"
+  - "src/Ahnenbaum.Web/Services/PersonService.cs"
+  - "src/Ahnenbaum.Web/Services/GroupService.cs"
+  - "src/Ahnenbaum.Web/Services/ChangeHistory.cs"
+  - "src/Ahnenbaum.Web/Services/GedcomDate.cs"
+  - "src/Ahnenbaum.Web/Components/**/*.razor"
+  - "tests/Ahnenbaum.Tests/**"
+---
+
+# Data: people, names, dates, groups, undo
+
+- The schema is managed with EF Core migrations (`src/Ahnenbaum.Web/Data/Migrations`), applied at startup by `Data/DatabaseMigrator.cs`.
+  It also adopts databases created by the old `EnsureCreated` (no history table) by marking the migrations their tables already match.
+  Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.abdb`.
+- Data model: `Person` with `FatherId`/`MotherId`.
+- Dates are stored as GEDCOM date values ("12 MAR 1850", "ABT 1850", "BET 1850 AND 1860"), see `Data/GenealogyDate.cs`:
+  `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged);
+  the UI shows them translated (`GenealogyDate.Format`, words like "about {0}" are resource keys).
+  At startup `DatabaseMigrator.NormalizeDates` converts older dates (backup `ahnenbaum.before-NormalizeDates.abdb` first);
+  unclear ones are kept and listed on the start page.
+- First names are a list per person (`Person.FirstNames`, a JSON array in the column), edited one field each in `Components/FirstNamesInput.razor`.
+  `Person.FirstName` is all of them in one text (not stored; not usable in database queries).
+  One of them is the main one, chosen with the star (`Person.MainFirstName`, null for the first one). The family view shows that one and the last name in bold
+  (`Person.ShortName`), below it in small text all first names if there are several and on a line of its own the birth name ("née Doe"), and the complete name in the hover text.
+- Last names live in the `LastNames` table (unique, case-insensitive); `Person.LastNameId` and `Person.BirthNameId` point to it.
+  The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
+  Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.
+- Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce); it is deleted together with either spouse.
+  In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
+- Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,
+  e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`). The page `/groups` lists them,
+  `/groups/new` and `/groups/{id}/edit` edit name and members; the nicknames are entered in the person form, one field per group (`Components/NicknamesInput.razor`).
+  The family view uses the nicknames of the groups the selected person belongs to (`GroupService.GetNicknamesUsedByAsync`, joined by " / " if they differ),
+  between main first name and last name on the cards: Sven „Opa“ Meyer (`Person.ShortNameWith`).
+  The person form refuses different nicknames from two groups that share a member (`GroupService.FindNicknameConflictAsync`, the same one ignoring case is fine),
+  the group form refuses new members who would see two different nicknames that way (`FindMemberConflictAsync`; members already in the group are not checked).
+- Undo and redo (`Components/UndoButtons.razor` in the title bar, `wwwroot/undo.js` for Ctrl/⌘ + Z) take back saved changes, one press of Save or Delete at a time.
+  `Services/ChangeHistory.cs` (singleton, in memory: gone after a restart, at most 50) compares the tables before and after and writes the changed rows back.
+  Every write from a page must run inside `History.RecordAsync`; a new table must be added to `ChangeHistory.Tables`. Import and restore clear it, as they keep a backup file.
+  The buttons are off while a form is open. Afterwards `MainLayout` builds the page anew by its `@key`.

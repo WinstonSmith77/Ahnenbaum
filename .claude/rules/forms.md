@@ -1,0 +1,29 @@
+---
+paths:
+  - "src/Ahnenbaum.Web/Components/*Input*"
+  - "src/Ahnenbaum.Web/Components/*Person*"
+  - "src/Ahnenbaum.Web/Components/PeoplePicker.razor"
+  - "src/Ahnenbaum.Web/Components/LastNameSelect.razor"
+  - "src/Ahnenbaum.Web/Components/UnsavedChangesGuard.razor"
+  - "src/Ahnenbaum.Web/Components/Pages/*Edit.razor"
+  - "src/Ahnenbaum.Web/Components/Layout/MainLayout.razor"
+  - "src/Ahnenbaum.Web/Services/LastView.cs"
+  - "src/Ahnenbaum.Web/wwwroot/cancel.js"
+  - "src/Ahnenbaum.Web/wwwroot/menus.js"
+---
+
+# Forms for people, marriages and groups
+
+- The person form has Spouses and Children boxes (`Components/PeoplePicker.razor`), applied on save by
+  `PersonService.SetSpousesAsync` / `SetChildrenAsync`; the Spouse box takes only one (`Max="1"`; people who already have several keep them), a new child gets the person as father or mother by their sex.
+- The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
+  so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (undecided photo → Media, first name → Details).
+- "+ New person…" in the Father/Mother dropdowns (`Components/ParentsInput.razor`) and both boxes opens `Components/NewPersonForm.razor` inline.
+  The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
+- The person and marriage forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`):
+  each form compares `State()` with the state it was opened with, and leaves through `Leave(url)` after saving or deleting.
+  Escape clicks the Cancel button marked `data-cancel` (`wwwroot/cancel.js`): that of an inline `NewPersonForm` the focus is in, else the page's;
+  an open menu takes Escape first (`menus.js` calls `preventDefault`).
+  Inline `NewPersonForm`s report typed input that was not added yet through the cascading `PendingInput`.
+- After Save, Cancel or Delete an edit form returns to the view it was opened from (`Services/LastView.cs`, noted by `MainLayout`), e.g. the family tree;
+  only a new person is shown on their own page.
