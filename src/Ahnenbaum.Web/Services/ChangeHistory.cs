@@ -88,9 +88,9 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
         finally
         {
             gate.Release();
+            // Also after an exception, as what was written until then can be undone.
+            Changed?.Invoke();
         }
-
-        Changed?.Invoke();
     }
 
     /// <summary>Takes the last change back. Returns an error message, or null on success.</summary>

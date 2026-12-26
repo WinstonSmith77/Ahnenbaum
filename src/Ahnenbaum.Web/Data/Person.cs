@@ -74,6 +74,9 @@ public class Person
     public int? MotherId { get; set; }
     public Person? Mother { get; set; }
 
+    /// <summary>The ids of the recorded parents, the father first. Not usable in database queries.</summary>
+    public IEnumerable<int> ParentIds => new[] { FatherId, MotherId }.OfType<int>();
+
     public string FullName => LastName is null ? FirstName : $"{FirstName} {LastName.Name}";
 
     /// <summary>The first name the person goes by.</summary>

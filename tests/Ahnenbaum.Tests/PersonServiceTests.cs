@@ -177,7 +177,7 @@ public sealed class PersonServiceTests : IDisposable
         Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [grandpa.Id]));
         Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [child.Id]));
         Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [999]));
-        Assert.DoesNotContain(await service.GetPossibleChildrenAsync(father.Id), p => p.Id == grandpa.Id || p.Id == father.Id);
+        Assert.DoesNotContain(PersonService.PossibleChildren(await service.GetAllAsync(), father.Id), p => p.Id == grandpa.Id || p.Id == father.Id);
         Assert.Equal(other.Id, (await service.FindAsync(child.Id))!.FatherId);
     }
 

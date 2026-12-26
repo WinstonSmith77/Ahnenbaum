@@ -85,6 +85,8 @@ public class GroupService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         }
 
         stored.Name = name;
+        // Saved in two steps, as a new group gets its id in the first one.
+        await using var transaction = await db.Database.BeginTransactionAsync();
         await db.SaveChangesAsync();
 
         var members = await db.GroupMembers.Where(m => m.GroupId == stored.Id).ToListAsync();
@@ -92,6 +94,7 @@ public class GroupService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         db.GroupMembers.AddRange(ids.Where(id => members.All(m => m.PersonId != id))
             .Select(id => new GroupMember { GroupId = stored.Id, PersonId = id }));
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         group.Id = stored.Id;
         return null;
     }
@@ -100,9 +103,11 @@ public class GroupService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     public async Task DeleteAsync(int id)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
+        await using var transaction = await db.Database.BeginTransactionAsync();
         await db.Nicknames.Where(n => n.GroupId == id).ExecuteDeleteAsync();
         await db.GroupMembers.Where(m => m.GroupId == id).ExecuteDeleteAsync();
         await db.Groups.Where(g => g.Id == id).ExecuteDeleteAsync();
+        await transaction.CommitAsync();
     }
 
     /// <summary>The nicknames of a person, by group id.</summary>

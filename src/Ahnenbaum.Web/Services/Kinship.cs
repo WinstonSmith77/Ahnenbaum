@@ -98,7 +98,7 @@ public static class Kinship
 
         return result;
 
-        IEnumerable<int> Parents(Person p) => new[] { p.FatherId, p.MotherId }.OfType<int>().Where(byId.ContainsKey);
+        IEnumerable<int> Parents(Person p) => p.ParentIds.Where(byId.ContainsKey);
 
         // Breadth-first, so that the shortest way counts when someone is related in several ways.
         Dictionary<int, Path> BloodRelatives(int start)

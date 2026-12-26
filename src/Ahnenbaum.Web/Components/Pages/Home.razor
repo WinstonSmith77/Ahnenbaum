@@ -78,9 +78,7 @@ else
 
     private string ParentsText(Person p)
     {
-        var names = new[] { p.FatherId, p.MotherId }
-            .Where(id => id is not null && byId.ContainsKey(id.Value))
-            .Select(id => byId[id!.Value].FullName);
+        var names = p.ParentIds.Where(byId.ContainsKey).Select(id => byId[id].FullName);
         return string.Join(" & ", names);
     }
 

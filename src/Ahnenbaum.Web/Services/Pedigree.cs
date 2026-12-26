@@ -54,9 +54,8 @@ public static class Pedigree
     public static HashSet<int> Descendants(IEnumerable<Person> people, int personId)
     {
         var childrenOf = people
-            .SelectMany(p => new[] { (Parent: p.FatherId, Child: p.Id), (Parent: p.MotherId, Child: p.Id) })
-            .Where(x => x.Parent is not null)
-            .ToLookup(x => x.Parent!.Value, x => x.Child);
+            .SelectMany(p => p.ParentIds, (p, parent) => (Parent: parent, Child: p.Id))
+            .ToLookup(x => x.Parent, x => x.Child);
 
         var found = new HashSet<int>();
         var open = new Stack<int>();

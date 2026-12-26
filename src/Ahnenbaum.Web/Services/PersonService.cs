@@ -135,6 +135,8 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
     public async Task DeleteAsync(int id)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
+        // All or nothing: each statement would otherwise be saved on its own.
+        await using var transaction = await db.Database.BeginTransactionAsync();
         // SQLite clears the children's references via ON DELETE SET NULL,
         // but EF only does so for loaded children: so detach them first.
         await db.People.Where(p => p.FatherId == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.FatherId, (int?)null));
@@ -144,6 +146,7 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         await db.GroupMembers.Where(m => m.PersonId == id).ExecuteDeleteAsync();
         await db.Nicknames.Where(n => n.PersonId == id).ExecuteDeleteAsync();
         await db.People.Where(p => p.Id == id).ExecuteDeleteAsync();
+        await transaction.CommitAsync();
     }
 
     /// <summary>Above this size the person form warns that a photo is large.</summary>
@@ -284,10 +287,7 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         return null;
     }
 
-    /// <summary>People who can be chosen as a child of <paramref name="personId"/>: not the person or one of their ancestors.</summary>
-    public async Task<List<Person>> GetPossibleChildrenAsync(int? personId) => PossibleChildren(await GetAllAsync(), personId);
-
-    /// <summary>Those of <paramref name="all"/> who can be chosen as a child of <paramref name="personId"/>.</summary>
+    /// <summary>Those of <paramref name="all"/> who can be chosen as a child of <paramref name="personId"/>: not the person or one of their ancestors.</summary>
     public static List<Person> PossibleChildren(List<Person> all, int? personId)
     {
         if (personId is not int id)

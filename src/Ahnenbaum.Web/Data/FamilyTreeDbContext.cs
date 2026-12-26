@@ -20,6 +20,7 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         person.Ignore(p => p.CallName);
         person.Ignore(p => p.ShortName);
         person.Ignore(p => p.LifeDates);
+        person.Ignore(p => p.ParentIds);
 
         // When a person is deleted, their children only lose the reference to them.
         person.HasOne(p => p.Father).WithMany().HasForeignKey(p => p.FatherId).OnDelete(DeleteBehavior.SetNull);

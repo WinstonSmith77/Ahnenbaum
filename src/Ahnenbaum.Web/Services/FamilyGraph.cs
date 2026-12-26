@@ -83,12 +83,9 @@ public static class FamilyGraph
             var person = byId[id];
             var generation = generations[id];
 
-            foreach (var parent in new[] { person.FatherId, person.MotherId })
+            foreach (var parent in person.ParentIds.Where(byId.ContainsKey))
             {
-                if (parent is int p && byId.ContainsKey(p))
-                {
-                    Visit(p, generation - 1);
-                }
+                Visit(parent, generation - 1);
             }
 
             foreach (var child in children[id])
@@ -144,13 +141,13 @@ public static class FamilyGraph
         var spouses = SpousesOf(marriages, byId);
         var shown = relatives.Concat(relatives.SelectMany(id => spouses[id])).ToHashSet();
         // Parents of a common child belong together even without a marriage.
-        shown.UnionWith(relatives.SelectMany(id => children[id]).SelectMany(id => new[] { byId[id].FatherId, byId[id].MotherId }.OfType<int>()));
+        shown.UnionWith(relatives.SelectMany(id => children[id]).SelectMany(id => byId[id].ParentIds));
         return people.Where(p => shown.Contains(p.Id)).ToList();
     }
 
     /// <summary>The ids of the person and all their ancestors.</summary>
     private static HashSet<int> AncestorsOf(int rootId, Dictionary<int, Person> byId) =>
-        Reach([rootId], id => new[] { byId[id].FatherId, byId[id].MotherId }.OfType<int>().Where(byId.ContainsKey));
+        Reach([rootId], id => byId[id].ParentIds.Where(byId.ContainsKey));
 
     /// <summary>Everyone found by following <paramref name="next"/> again and again, including the start.</summary>
     private static HashSet<int> Reach(IEnumerable<int> start, Func<int, IEnumerable<int>> next)
@@ -224,7 +221,7 @@ public static class FamilyGraph
         }
 
         double? ParentsCenter(List<int> cluster) => Average(cluster.SelectMany(id =>
-            new[] { byId[id].FatherId, byId[id].MotherId }.OfType<int>().Where(x.ContainsKey).Select(p => x[p])));
+            byId[id].ParentIds.Where(x.ContainsKey).Select(p => x[p])));
         double? ChildrenCenter(List<int> cluster) => Average(cluster.SelectMany(id => children[id]).Distinct().Select(c => x[c]));
 
         // Barycenter heuristic: move each family below its parents and above its children, a few times in both directions.
@@ -279,7 +276,7 @@ public static class FamilyGraph
         var families = new Dictionary<string, (double StartX, double StartY, int Row, List<int> Children)>();
         foreach (var child in byId.Values)
         {
-            var parents = new[] { child.FatherId, child.MotherId }.OfType<int>().Where(byId.ContainsKey).Distinct().Order().ToList();
+            var parents = child.ParentIds.Where(byId.ContainsKey).Distinct().Order().ToList();
             if (parents.Count == 0)
             {
                 continue;
@@ -479,10 +476,8 @@ public static class FamilyGraph
     }
 
     private static ILookup<int, int> ChildrenOf(IEnumerable<Person> people, Dictionary<int, Person> byId) => people
-        .SelectMany(p => new[] { (Parent: p.FatherId, Child: p.Id), (Parent: p.MotherId, Child: p.Id) })
-        .Where(x => x.Parent is int parent && byId.ContainsKey(parent))
-        .Distinct()
-        .ToLookup(x => x.Parent!.Value, x => x.Child);
+        .SelectMany(p => p.ParentIds.Where(byId.ContainsKey).Distinct(), (p, parent) => (Parent: parent, Child: p.Id))
+        .ToLookup(x => x.Parent, x => x.Child);
 
     private static ILookup<int, int> SpousesOf(IEnumerable<Marriage> marriages, Dictionary<int, Person> byId) => marriages
         .Where(m => byId.ContainsKey(m.Person1Id) && byId.ContainsKey(m.Person2Id))

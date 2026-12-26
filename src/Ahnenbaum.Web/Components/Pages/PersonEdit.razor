@@ -427,7 +427,7 @@ else
     /// <summary>Saves the new people this person refers to and puts their real ids in place of the temporary ones.</summary>
     private async Task<string?> SaveDraftsAsync()
     {
-        var used = new[] { person!.FatherId, person.MotherId }.OfType<int>()
+        var used = person!.ParentIds
             .Concat(spouses.Select(s => s.Id)).Concat(children.Select(c => c.Id))
             .Where(drafts.ContainsKey).Distinct().ToList();
 

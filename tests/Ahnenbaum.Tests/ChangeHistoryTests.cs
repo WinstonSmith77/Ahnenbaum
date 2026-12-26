@@ -156,11 +156,14 @@ public sealed class ChangeHistoryTests : IDisposable
     [Fact]
     public async Task What_was_written_before_an_exception_can_be_undone()
     {
+        var raised = 0;
+        history.Changed += () => raised++;
         await Assert.ThrowsAsync<IOException>(() => Record(async () =>
         {
             await Add("John");
             throw new IOException();
         }));
+        Assert.Equal(1, raised);
         await history.UndoAsync();
         Assert.Empty(await people.GetAllAsync());
     }

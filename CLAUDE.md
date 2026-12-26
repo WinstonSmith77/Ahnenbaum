@@ -29,6 +29,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
   and clicks through it in a headless Chrome, for what only a browser shows (JavaScript, focus); `window.confirm` is replaced there, so no dialog opens.
   Its groups of checks run at the same time, each with its own app and database (`BrowserTest.RunAsync`): a check may only rely on earlier ones of its group.
   Add a check there when changing such behavior.
+- For C# code, prefer the language server (LSP tool) over text search to find definitions and usages; it also finds usages in `.razor` files.
 - Code is in English. The UI is translated: English (default) and German.
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,
   German lives in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx`. `SharedResource.en.resx` only has the few keys that say more than the English text
