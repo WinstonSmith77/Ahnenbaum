@@ -1,0 +1,73 @@
+using System.Diagnostics;
+
+namespace Ahnenbaum.Web.Services;
+
+/// <summary>
+/// What the desktop version keeps for itself, apart from the family data: the browser profile and the address of the running app.
+/// Whoever holds <c>running.txt</c> open is the running app; a second start finds it locked and only opens another window.
+/// </summary>
+public sealed class DesktopFolder : IDisposable
+{
+    private readonly string path;
+    private readonly FileStream? running;
+
+    public DesktopFolder(string path)
+    {
+        this.path = Directory.CreateDirectory(path).FullName;
+        try
+        {
+            running = new FileStream(RunningFile, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
+            running.SetLength(0);
+        }
+        catch (IOException)
+        {
+            running = null;
+        }
+    }
+
+    /// <summary>In the folder for local data of apps: %LocalAppData% or ~/Library/Application Support.</summary>
+    public static string DefaultPath { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ahnenbaum");
+
+    public bool IsFirst => running is not null;
+
+    public string BrowserProfile => Path.Combine(path, "browser");
+
+    private string RunningFile => Path.Combine(path, "running.txt");
+
+    public void WriteUrl(string url)
+    {
+        running!.Write(System.Text.Encoding.UTF8.GetBytes(url));
+        running.Flush();
+    }
+
+    /// <summary>The address of the app that is already running; null if it does not start up in time.</summary>
+    public async Task<string?> ReadUrlAsync(TimeSpan timeout)
+    {
+        var watch = Stopwatch.StartNew();
+        do
+        {
+            await using var file = new FileStream(RunningFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(file);
+            var url = await reader.ReadToEndAsync();
+            if (url.Length > 0)
+            {
+                return url;
+            }
+
+            await Task.Delay(200);
+        }
+        while (watch.Elapsed < timeout);
+        return null;
+    }
+
+    /// <summary>There is no console to show why the app could not start, so the reason goes to a file, which is opened.</summary>
+    public void ReportFailure(object error)
+    {
+        var file = Path.Combine(path, "error.txt");
+        File.WriteAllText(file, $"Ahnenbaum {AppVersion.Current}, {DateTime.Now:yyyy-MM-dd HH:mm}{Environment.NewLine}{error}");
+        using var _ = Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+    }
+
+    public void Dispose() => running?.Dispose();
+}

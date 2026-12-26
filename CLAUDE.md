@@ -127,6 +127,12 @@ Shows all ancestors of a person (see README.md).
   The build has no warnings: fix new ones, or switch a rule off there only with a reason.
   Bodies of `if`, `else`, loops and `using (…)` always get curly braces; the build checks this only in `.cs` files (IDE0011), so mind it in `.razor` files.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
+- Desktop version, made by `/deploy` (`.claude/skills/deploy/deploy.ps1`, into `artifacts/deploy`): `Ahnenbaum.exe` (one file plus `wwwroot`) and `Ahnenbaum.app`, without .NET installed.
+  The build property `DesktopApp` sets the switch `Ahnenbaum.Desktop` (`DesktopApp.IsEnabled`); without it nothing of this runs.
+  `Services/DesktopApp.cs` listens on a free port of 127.0.0.1, opens Edge or Chrome as an app window (`--app`, with a browser profile of its own) and ends the app when the last window is closed:
+  on Windows when that browser process ends, on macOS (where the browser runs on) and in the default browser after 20 s without a connection (`Services/OpenWindows.cs`).
+  `Services/DesktopFolder.cs`: profile, `error.txt` and `running.txt` (locked by the running app; a second start only opens another window of it) in the folder for local app data.
+  Settings for tests: `Desktop:Folder`, `Desktop:BrowserArguments` (e.g. `--headless=new`). The icon is drawn in `icon.svg`; `icon.ico`, `icon.icns` and `wwwroot/icon.png` are made from it.
 
 ## Commands
 

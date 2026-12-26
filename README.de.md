@@ -11,6 +11,15 @@ dotnet run --project src/Ahnenbaum.Web --launch-profile http
 
 Dann http://localhost:5096 öffnen. Die Oberfläche ist auf Englisch oder Deutsch (Auswahl in der Titelleiste).
 
+### Desktop-Version
+
+`pwsh .claude/skills/deploy/deploy.ps1` (oder `/deploy` in Claude Code) erzeugt in `artifacts/deploy` Pakete, die ohne installiertes .NET laufen:
+
+- Windows (x64): die Zip-Datei entpacken und `Ahnenbaum.exe` doppelklicken.
+- macOS (Apple Silicon): die `.tar.gz`-Datei entpacken, `Ahnenbaum.app` in die Programme verschieben, einmal `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` ausführen, dann doppelklicken.
+
+Sie öffnet sich in einem eigenen Fenster, wofür sie Edge oder Chrome verwendet; das Schließen des Fensters beendet sie.
+
 ## Funktionen
 
 - Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und Fotos.

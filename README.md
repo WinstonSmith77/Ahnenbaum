@@ -11,6 +11,15 @@ dotnet run --project src/Ahnenbaum.Web --launch-profile http
 
 Then open http://localhost:5096. The UI is in English or German (picker in the title bar).
 
+### Desktop version
+
+`pwsh .claude/skills/deploy/deploy.ps1` (or `/deploy` in Claude Code) creates packages in `artifacts/deploy` that run without .NET installed:
+
+- Windows (x64): unpack the zip and double-click `Ahnenbaum.exe`.
+- macOS (Apple Silicon): unpack the `.tar.gz`, move `Ahnenbaum.app` to Applications, run `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` once, then double-click it.
+
+It opens in a window of its own, for which it uses Edge or Chrome; closing the window ends it.
+
 ## Features
 
 - People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos.

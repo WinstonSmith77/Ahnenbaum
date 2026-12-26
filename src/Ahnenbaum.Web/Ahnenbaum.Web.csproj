@@ -31,4 +31,23 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
   </ItemGroup>
 
+
+  <PropertyGroup>
+    <!-- Made from icon.svg, like icon.icns (for macOS) and wwwroot/icon.png. -->
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- The standalone version made by /deploy: with a window of its own (Services/DesktopApp.cs) instead of a console. -->
+  <PropertyGroup Condition="'$(DesktopApp)' == 'true'">
+    <OutputType>WinExe</OutputType>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(DesktopApp)' == 'true' and '$(RuntimeIdentifier)' == 'win-x64'">
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DesktopApp)' == 'true'">
+    <RuntimeHostConfigurationOption Include="Ahnenbaum.Desktop" Value="true" />
+  </ItemGroup>
+
 </Project>

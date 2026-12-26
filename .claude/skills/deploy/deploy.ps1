@@ -37,42 +37,43 @@ function New-TarGz($folder, $archive, $executables) {
     }
 }
 
-# Unpacks the archive and starts the app in it with a temporary database.
+# Unpacks the archive and starts the app in it with a temporary database and an invisible browser window; closing that must end the app.
 function Test-Package($archive, $exe) {
     $folder = Join-Path $temp 'try'
     New-Item -ItemType Directory $folder | Out-Null
     if ($archive.EndsWith('.zip')) { Expand-Archive $archive $folder } else { tar -xzf $archive -C $folder }
-    $app = Join-Path (Get-ChildItem $folder -Directory | Select-Object -First 1).FullName 'app'
-
-    $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
-    $listener.Start()
-    $url = "http://localhost:$($listener.LocalEndpoint.Port)"
-    $listener.Stop()
 
     $log = Join-Path $temp 'app.log'
-    # Without -NoNewWindow Windows opens a console window, and closing that ends the app.
-    $process = Start-Process (Join-Path $app $exe) -NoNewWindow -WorkingDirectory $app -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err" -ArgumentList @(
-        '--urls', $url, '--environment', 'Production',
-        "`"--Database:Path=$(Join-Path $temp 'data/test.abdb')`"", "`"--Backup:OneDrivePath=$(Join-Path $temp 'onedrive')`"")
+    $settings = Join-Path $temp 'desktop'
+    # Started in another folder than its own, as macOS does.
+    $process = Start-Process (Join-Path $folder $exe) -NoNewWindow -WorkingDirectory $temp -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err" -ArgumentList @(
+        "`"--Database:Path=$(Join-Path $temp 'data/test.abdb')`"", "`"--Backup:OneDrivePath=$(Join-Path $temp 'onedrive')`"",
+        "`"--Desktop:Folder=$settings`"", '--Desktop:BrowserArguments=--headless=new')
     try {
-        $page = $null
+        $connected = $false
         foreach ($i in 1..60) {
-            try { $page = Invoke-WebRequest $url; break }
-            catch {
-                if ($process.HasExited) { break }
-                Start-Sleep 1
-            }
+            $connected = [bool](Select-String 'Window connected' $log -ErrorAction SilentlyContinue)
+            if ($connected -or $process.HasExited) { break }
+            Start-Sleep 1
         }
 
-        if (-not $page) {
-            throw "The app did not answer$($process.HasExited ? " and ended with exit code $($process.ExitCode)" : '').`n$(Get-Content $log, "$log.err" -Raw)"
+        if (-not $connected) {
+            throw "No window connected to the app$($process.HasExited ? ", which ended with exit code $($process.ExitCode)" : '').`n$(Get-Content $log, "$log.err", "$settings/error.txt" -Raw -ErrorAction SilentlyContinue)"
         }
 
-        # The styles and scripts the start page asks for; a missing one throws.
-        $files = @([regex]::Matches($page.Content, '(?:href|src)="([^"]+\.(?:css|js))"') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+        # The styles, scripts and pictures the start page asks for; a missing one throws.
+        $file = [IO.File]::Open("$settings/running.txt", 'Open', 'Read', 'ReadWrite')
+        try { $url = [IO.StreamReader]::new($file).ReadToEnd() } finally { $file.Dispose() }
+        $page = Invoke-WebRequest $url
+        $files = @([regex]::Matches($page.Content, '(?:href|src)="([^"]+\.(?:css|js|png))"') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
         if ($files.Count -eq 0) { throw 'The start page has no styles or scripts.' }
         foreach ($name in $files) { Invoke-WebRequest ([Uri]::new([Uri]"$url/", $name)) | Out-Null }
-        Write-Output "Tried out: start page and $($files.Count) styles and scripts are served."
+
+        $browser = @(Get-Process msedge, chrome, 'Google Chrome', 'Microsoft Edge' -ErrorAction SilentlyContinue | Where-Object { $_.Parent.Id -eq $process.Id })
+        if ($browser.Count -eq 0) { throw 'The browser of the app was not found.' }
+        $browser | ForEach-Object { $_.Kill($true) }
+        if (-not $process.WaitForExit(30000)) { throw 'The app still runs although its window is closed.' }
+        Write-Output "Tried out: the window connects, $($files.Count) styles, scripts and pictures are served, and closing the window ends the app."
     }
     finally {
         if (-not $process.HasExited) {
@@ -82,9 +83,10 @@ function Test-Package($archive, $exe) {
     }
 }
 
+# Folder: what is packed; App: where the program lies in it; Exe: what is started, as a path in the archive.
 $targets = @(
-    @{ Rid = 'win-x64'; Exe = 'Ahnenbaum.Web.exe'; Start = 'start.cmd'; Extension = '.zip' }
-    @{ Rid = 'osx-arm64'; Exe = 'Ahnenbaum.Web'; Start = 'start.command'; Extension = '.tar.gz' }
+    @{ Rid = 'win-x64'; Folder = 'Ahnenbaum'; App = 'Ahnenbaum'; Program = 'Ahnenbaum.Web.exe'; Exe = 'Ahnenbaum/Ahnenbaum.exe'; Extension = '.zip' }
+    @{ Rid = 'osx-arm64'; Folder = 'Ahnenbaum.app'; App = 'Ahnenbaum.app/Contents/MacOS'; Program = 'Ahnenbaum.Web'; Exe = 'Ahnenbaum.app/Contents/MacOS/Ahnenbaum'; Extension = '.tar.gz' }
 )
 $architecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture
 $ownRid = $IsWindows -and $architecture -eq 'X64' ? 'win-x64' : $IsMacOS -and $architecture -eq 'Arm64' ? 'osx-arm64' : ''
@@ -100,29 +102,36 @@ $failed = 0
 $watch = [Diagnostics.Stopwatch]::StartNew()
 try {
     # One restore for both systems, as they share its result; after it they build in separate folders, so both can be published at the same time.
-    $restore = @(& dotnet restore src/Ahnenbaum.Web "-p:RuntimeIdentifiers=`"$($targets.Rid -join ';')`"" -p:SelfContained=true 2>&1 | ForEach-Object { "$_" })
+    $restore = @(& dotnet restore src/Ahnenbaum.Web "-p:RuntimeIdentifiers=`"$($targets.Rid -join ';')`"" -p:DesktopApp=true 2>&1 | ForEach-Object { "$_" })
     if ($LASTEXITCODE -ne 0) { throw "Restore failed.`n$($restore -join "`n")" }
     $published = @($targets | ForEach-Object -Parallel {
-        $app = Join-Path $using:temp "$($_.Rid)/Ahnenbaum/app"
-        $log = @(& dotnet publish src/Ahnenbaum.Web -c Release -r $_.Rid --self-contained --no-restore -o $app 2>&1 | ForEach-Object { "$_" })
+        $app = Join-Path $using:temp "$($_.Rid)/$($_.App)"
+        $log = @(& dotnet publish src/Ahnenbaum.Web -c Release -r $_.Rid -p:DesktopApp=true --no-restore -o $app 2>&1 | ForEach-Object { "$_" })
         [pscustomobject]@{ Rid = $_.Rid; Code = $LASTEXITCODE; Log = $log }
     })
     Write-Output ("Restored and published in {0:0} s" -f $watch.Elapsed.TotalSeconds)
 
+    # For Windows everything is in one file, so the version is read from the macOS one.
+    $version = "$((Get-Item (Join-Path $temp "osx-arm64/$($targets[1].App)/Ahnenbaum.Web.dll") -ErrorAction SilentlyContinue).VersionInfo.ProductVersion)".Split('+')[0]
     foreach ($target in $targets) {
         Write-Output "=== $($target.Rid)"
         try {
-            $folder = Join-Path $temp "$($target.Rid)/Ahnenbaum"
-            $app = Join-Path $folder 'app'
+            $folder = Join-Path $temp "$($target.Rid)/$($target.Folder)"
+            $app = Join-Path $temp "$($target.Rid)/$($target.App)"
             $publish = $published | Where-Object Rid -eq $target.Rid
             if ($publish.Code -ne 0) { throw ($publish.Log -join "`n") }
             $publish.Log | Where-Object { $_ -match 'warning' } | Select-Object -Unique
-            Copy-Item (Join-Path $PSScriptRoot $target.Start) $folder
-
-            $version = (Get-Item (Join-Path $app 'Ahnenbaum.Web.dll')).VersionInfo.ProductVersion.Split('+')[0]
+            # The program finds its parts under their own names, so it can be renamed.
+            Move-Item (Join-Path $app $target.Program) (Join-Path $temp "$($target.Rid)/$($target.Exe)")
+            if ($target.Rid -eq 'osx-arm64') {
+                $contents = Split-Path $app
+                [IO.File]::WriteAllText((Join-Path $contents 'Info.plist'), [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Info.plist')).Replace('$version', $version))
+                New-Item -ItemType Directory (Join-Path $contents 'Resources') | Out-Null
+                Copy-Item src/Ahnenbaum.Web/icon.icns (Join-Path $contents 'Resources')
+            }
             $archive = Join-Path $output "ahnenbaum-$version-$($target.Rid)$($target.Extension)"
             if ($target.Extension -eq '.zip') { Compress-Archive $folder $archive }
-            else { New-TarGz $folder $archive @($target.Exe, $target.Start) }
+            else { New-TarGz $folder $archive @('Ahnenbaum') }
             Write-Output ('{0} ({1:0} MB)' -f $archive, ((Get-Item $archive).Length / 1MB))
 
             if ($target.Rid -eq $ownRid) { Test-Package $archive $target.Exe }

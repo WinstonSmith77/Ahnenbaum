@@ -2,10 +2,39 @@ using Ahnenbaum.Web;
 using Ahnenbaum.Web.Components;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
+using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
+var desktopSettings = new ConfigurationBuilder().AddCommandLine(args).Build();
+using var desktop = DesktopApp.IsEnabled ? new DesktopFolder(desktopSettings["Desktop:Folder"] ?? DesktopFolder.DefaultPath) : null;
+if (desktop is not null)
+{
+    AppDomain.CurrentDomain.UnhandledException += (_, e) => desktop.ReportFailure(e.ExceptionObject);
+    if (!desktop.IsFirst)
+    {
+        if (await desktop.ReadUrlAsync(TimeSpan.FromSeconds(30)) is { } url)
+        {
+            using var window = DesktopApp.OpenWindow(url, desktop, desktopSettings["Desktop:BrowserArguments"]);
+        }
+
+        return;
+    }
+}
+
+// A double click may start the desktop version in any folder, but its styles and scripts are next to it.
+var builder = WebApplication.CreateBuilder(desktop is null
+    ? new WebApplicationOptions { Args = args }
+    : new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory, EnvironmentName = Environments.Production });
+if (desktop is not null)
+{
+    // Any free port, reachable only from this computer.
+    builder.WebHost.UseUrls("http://127.0.0.1:0");
+    builder.Services.AddSingleton(desktop);
+    builder.Services.AddSingleton<OpenWindows>();
+    builder.Services.AddSingleton<CircuitHandler>(s => s.GetRequiredService<OpenWindows>());
+    builder.Services.AddHostedService<DesktopApp>();
+}
 
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 builder.Services.AddRazorComponents()
@@ -103,4 +132,4 @@ app.MapGet("/culture/set", (string culture, string? redirectUri, HttpContext con
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-app.Run();
+await app.RunAsync();
