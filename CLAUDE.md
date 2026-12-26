@@ -134,6 +134,8 @@ Shows all ancestors of a person (see README.md).
   on Windows when that browser process ends, on macOS (where the browser runs on) and in the default browser after 20 s without a connection (`Services/OpenWindows.cs`).
   `Services/DesktopFolder.cs`: profile, `error.txt`, `running.lock` (locked by the running app; a second start only opens another window of it) and `running.txt` (its address) in the folder for local app data.
   Settings for tests: `Desktop:Folder`, `Desktop:BrowserArguments` (e.g. `--headless=new`). The icon is drawn in `icon.svg`; `icon.ico`, `icon.icns` and `wwwroot/icon.png` are made from it.
+- Electron prototype (macOS only) in `electron/`, see its README: `main.js` starts the desktop version with `Desktop:Shell=true`; then `DesktopApp` opens no browser
+  but prints its address (`TellShell`) and ends when its standard input does, that is with Electron.
 
 ## Commands
 

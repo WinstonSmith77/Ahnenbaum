@@ -14,6 +14,12 @@ public sealed class DesktopApp(
     /// <summary>Set by the build with <c>-p:DesktopApp=true</c>.</summary>
     public static bool IsEnabled => AppContext.TryGetSwitch("Ahnenbaum.Desktop", out var enabled) && enabled;
 
+    /// <summary>Whether another program (the Electron one in the folder <c>electron</c>) started this one and shows the window.</summary>
+    public static bool HasShell(IConfiguration configuration) => configuration.GetValue<bool>("Desktop:Shell");
+
+    /// <summary>Tells that program the address; it looks for this line in the output.</summary>
+    public static void TellShell(string url) => Console.WriteLine($"Ahnenbaum address: {url}");
+
     /// <summary>
     /// Whether the last window is closed. A short time without a connection is normal: a reload, e.g. for another language, connects anew.
     /// On macOS the browser keeps running without windows, so there only the missing connection tells.
@@ -63,6 +69,15 @@ public sealed class DesktopApp(
 
         var url = server.Features.Get<IServerAddressesFeature>()!.Addresses.First();
         folder.WriteUrl(url);
+        if (HasShell(configuration))
+        {
+            TellShell(url);
+            // The input ends with the program that started this one, even if that crashed.
+            await Task.Run(() => Console.OpenStandardInput().CopyTo(Stream.Null), stoppingToken).WaitAsync(stoppingToken);
+            lifetime.StopApplication();
+            return;
+        }
+
         using var browser = OpenWindow(url, folder, configuration["Desktop:BrowserArguments"]);
         var endsWithWindow = browser is not null && !OperatingSystem.IsMacOS();
         try

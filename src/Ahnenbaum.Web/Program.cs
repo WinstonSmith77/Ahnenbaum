@@ -15,6 +15,12 @@ if (desktop is not null)
     {
         if (await desktop.ReadUrlAsync(TimeSpan.FromSeconds(30)) is { } url)
         {
+            if (DesktopApp.HasShell(desktopSettings))
+            {
+                DesktopApp.TellShell(url);
+                return;
+            }
+
             using var window = DesktopApp.OpenWindow(url, desktop, desktopSettings["Desktop:BrowserArguments"]);
         }
 

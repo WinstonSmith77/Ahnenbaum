@@ -1,0 +1,13 @@
+# Electron prototype (macOS on Apple Silicon)
+
+Shows the standalone Ahnenbaum in an Electron window instead of one of Edge or Chrome. `main.js` starts the .NET program
+with `--Desktop:Shell=true`, reads its address from the output and ends it with the window.
+
+```
+cd electron
+npm ci
+npm run package
+```
+
+makes `artifacts/electron/ahnenbaum-electron-<version>-osx-arm64.tar.gz` (needs Node.js 22.12 or newer and the .NET SDK).
+Like the package of `/deploy` it is not notarized and uses the database `~/ahnenbaum/ahnenbaum.abdb`.
