@@ -139,7 +139,7 @@ Shows all ancestors of a person (see README.md).
 - Build: `dotnet build`
 - Test: `dotnet test`
 - Browser tests (after `dotnet build`; needs Chrome): `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build`
-- Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096
+- Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096 (`/start` also opens the browser)
 - New migration after a model change: `dotnet ef migrations add <Name> --project src/Ahnenbaum.Web --output-dir Data/Migrations` (`dotnet tool restore` first)
 - With a separate DB: `... -- --Database:Path=/path/to/test.abdb`
 
