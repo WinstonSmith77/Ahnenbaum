@@ -9,7 +9,7 @@ Zeigt alle Vorfahren einer Person.
 dotnet run --project src/Ahnenbaum.Web --launch-profile http
 ```
 
-Dann http://localhost:5096 öffnen. Die Oberfläche ist auf Englisch oder Deutsch (Auswahl in der Titelleiste).
+Dann http://localhost:5096 öffnen. Die Oberfläche ist auf Englisch, Deutsch oder Dänisch (Auswahl in der Titelleiste).
 
 ### Desktop-Version
 

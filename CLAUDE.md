@@ -30,12 +30,14 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
   Its groups of checks run at the same time, each with its own app and database (`BrowserTest.RunAsync`): a check may only rely on earlier ones of its group.
   Add a check there when changing such behavior.
 - For C# code, prefer the language server (LSP tool) over text search to find definitions and usages; it also finds usages in `.razor` files.
-- Code is in English. The UI is translated: English (default) and German.
+- Code is in English. The UI is translated: English (default), German and Danish.
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,
-  German lives in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx`. `SharedResource.en.resx` only has the few keys that say more than the English text
-  (e.g. "Cousin (female)", which is "Cousine" in German). Every new UI text needs a German entry there
+  German and Danish live in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx` and `SharedResource.da.resx`. `SharedResource.en.resx` only has the few keys that say more than the English text
+  (e.g. "Cousin (female)", which is "Cousine" in German). Every new UI text needs an entry in both
   (`LocalizationTests` fails otherwise). Error messages from `PersonService` are keys too.
   The language picker in the title bar sets the culture cookie via `GET /culture/set`; without it the browser language is used.
+  A new language needs its resource file, an entry and flag in `Localization.cs`, its month names and date words in `Services/GedcomDate.cs`
+  (the forms show dates in the UI language and read them back) and the question about unsaved changes in `electron/main.js`.
   Flags are pictures in `wwwroot/flags`: Windows has no flag emojis.
 - All .NET analyzers and the code style rules run in every build (`Directory.Build.props`); `.editorconfig` lists the rules that are off, with the reason.
   The build has no warnings: fix new ones, or switch a rule off there only with a reason.

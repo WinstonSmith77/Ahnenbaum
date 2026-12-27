@@ -55,6 +55,13 @@ function startServer() {
     });
 }
 
+// The question before leaving a form with unsaved changes, in the languages of the UI.
+const discardTexts = {
+    en: { message: 'Discard changes?', detail: 'The changes have not been saved yet.', buttons: ['Discard', 'Cancel'] },
+    de: { message: 'Änderungen verwerfen?', detail: 'Die Änderungen wurden noch nicht gespeichert.', buttons: ['Verwerfen', 'Abbrechen'] },
+    da: { message: 'Kassér ændringer?', detail: 'Ændringerne er ikke gemt endnu.', buttons: ['Kassér', 'Annuller'] },
+};
+
 function openWindow(url) {
     window = new BrowserWindow({ width: 1400, height: 900, show: !process.env.AHNENBAUM_HIDDEN, title: 'Ahnenbaum', autoHideMenuBar: true }); // On Windows the Alt key shows the menu.
     const page = window.webContents;
@@ -68,16 +75,15 @@ function openWindow(url) {
     });
 
     // A form with unsaved changes. Browsers ask here by themselves, Electron would just not close the window.
-    let german = app.getLocale().startsWith('de');
+    let language = app.getLocale();
     page.on('did-finish-load', async () => {
-        german = (await page.executeJavaScript('document.documentElement.lang')).startsWith('de');
+        language = await page.executeJavaScript('document.documentElement.lang');
     });
     page.on('will-prevent-unload', event => {
+        const texts = discardTexts[language.slice(0, 2)] ?? discardTexts.en;
         const leave = dialog.showMessageBoxSync(window, {
             type: 'question',
-            message: german ? 'Änderungen verwerfen?' : 'Discard changes?',
-            detail: german ? 'Die Änderungen wurden noch nicht gespeichert.' : 'The changes have not been saved yet.',
-            buttons: german ? ['Verwerfen', 'Abbrechen'] : ['Discard', 'Cancel'],
+            ...texts,
             defaultId: 1,
             cancelId: 1,
         }) === 0;

@@ -10,6 +10,7 @@ public static class Localization
     [
         ("en", "English", "flags/us.svg"),
         ("de", "Deutsch", "flags/de.svg"),
+        ("da", "Dansk", "flags/dk.svg"),
     ];
 
     public static string[] Cultures => Languages.Select(l => l.Culture).ToArray();

@@ -168,7 +168,7 @@ public static partial class GenealogyDate
         }
 
         var day = match.Groups["day"].Value;
-        return culture.TwoLetterISOLanguageName == "de" ? $"{day}. {month} {year}" : $"{day} {month} {year}";
+        return culture.TwoLetterISOLanguageName is "de" or "da" ? $"{day}. {month} {year}" : $"{day} {month} {year}";
     }
 
     [GeneratedRegex(@"\s+")]

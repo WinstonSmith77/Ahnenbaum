@@ -9,7 +9,7 @@ Shows all ancestors of a person.
 dotnet run --project src/Ahnenbaum.Web --launch-profile http
 ```
 
-Then open http://localhost:5096. The UI is in English or German (picker in the title bar).
+Then open http://localhost:5096. The UI is in English, German or Danish (picker in the title bar).
 
 ### Desktop version
 

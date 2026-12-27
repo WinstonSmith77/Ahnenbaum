@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="+ Add child…" xml:space="preserve"><value>+ Tilføj barn …</value></data>
+  <data name="+ Add first name" xml:space="preserve"><value>+ Tilføj fornavn</value></data>
+  <data name="+ Add spouse" xml:space="preserve"><value>+ Tilføj ægtefælle</value></data>
+  <data name="+ Add spouse…" xml:space="preserve"><value>+ Tilføj ægtefælle …</value></data>
+  <data name="+ New last name…" xml:space="preserve"><value>+ Nyt efternavn …</value></data>
+  <data name="+ New person" xml:space="preserve"><value>+ Ny person</value></data>
+  <data name="+ New person…" xml:space="preserve"><value>+ Ny person …</value></data>
+  <data name="A person cannot be a child of themselves or of their descendants." xml:space="preserve"><value>En person kan ikke være barn af sig selv eller af sine efterkommere.</value></data>
+  <data name="A person cannot be a parent of themselves or of their descendants." xml:space="preserve"><value>En person kan ikke være forælder til sig selv eller til sine forfædre.</value></data>
+  <data name="A person cannot marry themselves." xml:space="preserve"><value>En person kan ikke være gift med sig selv.</value></data>
+  <data name="A selected child already has a father." xml:space="preserve"><value>Et valgt barn har allerede en far.</value></data>
+  <data name="A selected child already has a mother." xml:space="preserve"><value>Et valgt barn har allerede en mor.</value></data>
+  <data name="A selected child no longer exists." xml:space="preserve"><value>Et valgt barn findes ikke længere.</value></data>
+  <data name="A selected parent no longer exists." xml:space="preserve"><value>En valgt forælder findes ikke længere.</value></data>
+  <data name="Add" xml:space="preserve"><value>Tilføj</value></data>
+  <data name="Add a new person as spouse" xml:space="preserve"><value>Opret en ny person som ægtefælle</value></data>
+  <data name="Add photos" xml:space="preserve"><value>Tilføj fotos</value></data>
+  <data name="Add the first person" xml:space="preserve"><value>Opret den første person</value></data>
+  <data name="Add the marriage of {0}" xml:space="preserve"><value>Tilføj ægteskabet mellem {0}</value></data>
+  <data name="Add {0}" xml:space="preserve"><value>Tilføj {0}</value></data>
+  <data name="All data with photos as a JSON file, to keep as a backup or to import again" xml:space="preserve"><value>Alle data med fotos som JSON-fil, til sikkerhedskopi eller til senere import</value></data>
+  <data name="All people as a GEDCOM 5.5.1 file for other genealogy programs" xml:space="preserve"><value>Alle personer som GEDCOM 5.5.1-fil til andre slægtsforskningsprogrammer</value></data>
+  <data name="Also show the families of the people who married in" xml:space="preserve"><value>Vis også familierne til dem, der er gift ind i familien</value></data>
+  <data name="An error occurred while processing your request." xml:space="preserve"><value>Der opstod en fejl under behandlingen af din anmodning.</value></data>
+  <data name="An unhandled error has occurred." xml:space="preserve"><value>Der opstod en uventet fejl.</value></data>
+  <data name="Ancestors only" xml:space="preserve"><value>Kun forfædre</value></data>
+  <data name="Aunt" xml:space="preserve"><value>Tante</value></data>
+  <data name="Back to the list of people" xml:space="preserve"><value>Tilbage til personlisten</value></data>
+  <data name="Back to {0}" xml:space="preserve"><value>Tilbage til {0}</value></data>
+  <data name="Birth name" xml:space="preserve"><value>Fødenavn</value></data>
+  <data name="Born" xml:space="preserve"><value>Født</value></data>
+  <data name="Brother" xml:space="preserve"><value>Bror</value></data>
+  <data name="Brother-in-law" xml:space="preserve"><value>Svoger</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuller</value></data>
+  <data name="Child" xml:space="preserve"><value>Barn</value></data>
+  <data name="Child-in-law" xml:space="preserve"><value>Svigerbarn</value></data>
+  <data name="Children" xml:space="preserve"><value>Børn</value></data>
+  <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Vælg en JSON-fil, der er eksporteret fra Ahnenbaum. Importen erstatter alle personer, efternavne, ægteskaber og fotos.</value></data>
+  <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Vælg en sikkerhedskopi (zip-fil) fra Ahnenbaum. Gendannelsen erstatter hele databasen.</value></data>
+  <data name="Choose a folder and save the file there" xml:space="preserve"><value>Vælg en mappe, og gem filen der</value></data>
+  <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Vælg “+ Ny person …” for at tilføje en, der ikke er registreret endnu.</value></data>
+  <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klik på en person for at sætte vedkommendes familie i midten. Stiplede linjer markerer skilsmisser.</value></data>
+  <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klik: vis familien, dobbeltklik: rediger.</value></data>
+  <data name="Close" xml:space="preserve"><value>Luk</value></data>
+  <data name="Cousin" xml:space="preserve"><value>Fætter eller kusine</value></data>
+  <data name="Cousin (female)" xml:space="preserve"><value>Kusine</value></data>
+  <data name="Cousin (male)" xml:space="preserve"><value>Fætter</value></data>
+  <data name="Cousin of degree {0}" xml:space="preserve"><value>Fætter eller kusine i {0}. led</value></data>
+  <data name="Cousin of degree {0} (female)" xml:space="preserve"><value>Kusine i {0}. led</value></data>
+  <data name="Cousin of degree {0} (male)" xml:space="preserve"><value>Fætter i {0}. led</value></data>
+  <data name="Database backup" xml:space="preserve"><value>Sikkerhedskopi af databasen</value></data>
+  <data name="Date and place of a marriage can be added on the person's page after saving." xml:space="preserve"><value>Dato og sted for et ægteskab kan tilføjes på personens side, når du har gemt.</value></data>
+  <data name="Date of birth" xml:space="preserve"><value>Fødselsdato</value></data>
+  <data name="Date of death" xml:space="preserve"><value>Dødsdato</value></data>
+  <data name="Date of divorce" xml:space="preserve"><value>Skilsmissedato</value></data>
+  <data name="Date of marriage" xml:space="preserve"><value>Bryllupsdato</value></data>
+  <data name="Daughter" xml:space="preserve"><value>Datter</value></data>
+  <data name="Daughter-in-law" xml:space="preserve"><value>Svigerdatter</value></data>
+  <data name="Delete" xml:space="preserve"><value>Slet</value></data>
+  <data name="Delete {0}" xml:space="preserve"><value>Slet {0}</value></data>
+  <data name="Details" xml:space="preserve"><value>Oplysninger</value></data>
+  <data name="Died" xml:space="preserve"><value>Død</value></data>
+  <data name="Distant in-law" xml:space="preserve"><value>Fjernt besvogret</value></data>
+  <data name="Divorced" xml:space="preserve"><value>Skilt</value></data>
+  <data name="Edit" xml:space="preserve"><value>Rediger</value></data>
+  <data name="Edit marriage" xml:space="preserve"><value>Rediger ægteskab</value></data>
+  <data name="Edit the marriage of {0}" xml:space="preserve"><value>Rediger ægteskabet mellem {0}</value></data>
+  <data name="Edit {0}" xml:space="preserve"><value>Rediger {0}</value></data>
+  <data name="Error" xml:space="preserve"><value>Fejl</value></data>
+  <data name="Everyone connected to {0} through parents, children and marriages: {1}." xml:space="preserve"><value>Alle, der er forbundet med {0} gennem forældre, børn og ægteskaber: {1}.</value></data>
+  <data name="Ex-husband" xml:space="preserve"><value>Eksmand</value></data>
+  <data name="Ex-spouse" xml:space="preserve"><value>Tidligere ægtefælle</value></data>
+  <data name="Ex-wife" xml:space="preserve"><value>Ekskone</value></data>
+  <data name="Export GEDCOM" xml:space="preserve"><value>Eksportér GEDCOM</value></data>
+  <data name="Export JSON" xml:space="preserve"><value>Eksportér JSON</value></data>
+  <data name="Failed to rejoin." xml:space="preserve"><value>Forbindelsen kunne ikke genoprettes.</value></data>
+  <data name="Failed to resume the session." xml:space="preserve"><value>Sessionen kunne ikke genoptages.</value></data>
+  <data name="Family" xml:space="preserve"><value>Familie</value></data>
+  <data name="Family of" xml:space="preserve"><value>Familien til</value></data>
+  <data name="Family of {0}" xml:space="preserve"><value>Familien til {0}</value></data>
+  <data name="Father" xml:space="preserve"><value>Far</value></data>
+  <data name="Father and mother cannot be the same person." xml:space="preserve"><value>Far og mor kan ikke være den samme person.</value></data>
+  <data name="Father-in-law" xml:space="preserve"><value>Svigerfar</value></data>
+  <data name="First name {0}" xml:space="preserve"><value>Fornavn {0}</value></data>
+  <data name="First names" xml:space="preserve"><value>Fornavne</value></data>
+  <data name="Fit" xml:space="preserve"><value>Tilpas</value></data>
+  <data name="Fit the whole family into the window" xml:space="preserve"><value>Tilpas hele familien til vinduet</value></data>
+  <data name="Folder …" xml:space="preserve"><value>Mappe …</value></data>
+  <data name="From OneDrive" xml:space="preserve"><value>Fra OneDrive</value></data>
+  <data name="From a folder" xml:space="preserve"><value>Fra en mappe</value></data>
+  <data name="Generation {0}" xml:space="preserve"><value>Generation {0}</value></data>
+  <data name="Grandchild" xml:space="preserve"><value>Barnebarn</value></data>
+  <data name="Granddaughter" xml:space="preserve"><value>Barnebarn</value></data>
+  <data name="Grandfather" xml:space="preserve"><value>Bedstefar</value></data>
+  <data name="Grandmother" xml:space="preserve"><value>Bedstemor</value></data>
+  <data name="Grandnephew" xml:space="preserve"><value>Grandnevø</value></data>
+  <data name="Grandnephew or grandniece" xml:space="preserve"><value>Grandnevø eller grandniece</value></data>
+  <data name="Grandniece" xml:space="preserve"><value>Grandniece</value></data>
+  <data name="Grandparent" xml:space="preserve"><value>Bedsteforælder</value></data>
+  <data name="Grandson" xml:space="preserve"><value>Barnebarn</value></data>
+  <data name="Great-aunt" xml:space="preserve"><value>Grandtante</value></data>
+  <data name="Great-grandchild" xml:space="preserve"><value>Oldebarn</value></data>
+  <data name="Great-granddaughter" xml:space="preserve"><value>Oldebarn</value></data>
+  <data name="Great-grandfather" xml:space="preserve"><value>Oldefar</value></data>
+  <data name="Great-grandmother" xml:space="preserve"><value>Oldemor</value></data>
+  <data name="Great-grandparent" xml:space="preserve"><value>Oldeforælder</value></data>
+  <data name="Great-grandson" xml:space="preserve"><value>Oldebarn</value></data>
+  <data name="Great-great-grandfather" xml:space="preserve"><value>Tipoldefar</value></data>
+  <data name="Great-great-grandmother" xml:space="preserve"><value>Tipoldemor</value></data>
+  <data name="Great-great-grandparent" xml:space="preserve"><value>Tipoldeforælder</value></data>
+  <data name="Great-uncle" xml:space="preserve"><value>Grandonkel</value></data>
+  <data name="Great-uncle or great-aunt" xml:space="preserve"><value>Grandonkel eller grandtante</value></data>
+  <data name="Half-brother" xml:space="preserve"><value>Halvbror</value></data>
+  <data name="Half-sibling" xml:space="preserve"><value>Halvsøskende</value></data>
+  <data name="Half-sister" xml:space="preserve"><value>Halvsøster</value></data>
+  <data name="Husband" xml:space="preserve"><value>Ægtemand</value></data>
+  <data name="Import" xml:space="preserve"><value>Importér</value></data>
+  <data name="Import / Export" xml:space="preserve"><value>Import / eksport</value></data>
+  <data name="Import JSON" xml:space="preserve"><value>Importér JSON</value></data>
+  <data name="Imported {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} personer, {1} ægteskaber og {2} fotos er importeret.</value></data>
+  <data name="In-laws" xml:space="preserve"><value>Svigerfamilier</value></data>
+  <data name="Drag photos here or choose them:" xml:space="preserve"><value>Træk fotos hertil, eller vælg dem:</value></data>
+  <data name="JPEG images, ideally at most 5 MB each. They are stored when you save." xml:space="preserve"><value>JPEG-billeder, helst højst 5 MB hver. De bliver lagret, når du gemmer.</value></data>
+  <data name="Language" xml:space="preserve"><value>Sprog</value></data>
+  <data name="Last name" xml:space="preserve"><value>Efternavn</value></data>
+  <data name="Life dates" xml:space="preserve"><value>Levetid</value></data>
+  <data name="List of ancestors" xml:space="preserve"><value>Aneliste</value></data>
+  <data name="Loading …" xml:space="preserve"><value>Indlæser …</value></data>
+  <data name="Main name, shown in the family tree" xml:space="preserve"><value>Kaldenavn, vises i stamtræet</value></data>
+  <data name="Main photo, shown in the family tree" xml:space="preserve"><value>Hovedfoto, vises i stamtræet</value></data>
+  <data name="Marriage" xml:space="preserve"><value>Ægteskab</value></data>
+  <data name="Married" xml:space="preserve"><value>Gift</value></data>
+  <data name="Media" xml:space="preserve"><value>Medier</value></data>
+  <data name="Mother" xml:space="preserve"><value>Mor</value></data>
+  <data name="Mother-in-law" xml:space="preserve"><value>Svigermor</value></data>
+  <data name="Move down" xml:space="preserve"><value>Flyt ned</value></data>
+  <data name="Move left" xml:space="preserve"><value>Flyt til venstre</value></data>
+  <data name="Move right" xml:space="preserve"><value>Flyt til højre</value></data>
+  <data name="Move up" xml:space="preserve"><value>Flyt op</value></data>
+  <data name="Name" xml:space="preserve"><value>Navn</value></data>
+  <data name="Nephew" xml:space="preserve"><value>Nevø</value></data>
+  <data name="Nephew or niece" xml:space="preserve"><value>Nevø eller niece</value></data>
+  <data name="New child" xml:space="preserve"><value>Nyt barn</value></data>
+  <data name="New father" xml:space="preserve"><value>Ny far</value></data>
+  <data name="New marriage" xml:space="preserve"><value>Nyt ægteskab</value></data>
+  <data name="New mother" xml:space="preserve"><value>Ny mor</value></data>
+  <data name="New person" xml:space="preserve"><value>Ny person</value></data>
+  <data name="New spouse" xml:space="preserve"><value>Ny ægtefælle</value></data>
+  <data name="New: {0}" xml:space="preserve"><value>Ny: {0}</value></data>
+  <data name="Niece" xml:space="preserve"><value>Niece</value></data>
+  <data name="No" xml:space="preserve"><value>Nej</value></data>
+  <data name="No OneDrive folder was found on this computer, so the file is being downloaded instead." xml:space="preserve"><value>Der blev ikke fundet nogen OneDrive-mappe på denne computer, så filen bliver downloadet i stedet.</value></data>
+  <data name="No camera data" xml:space="preserve"><value>Ingen kameradata</value></data>
+  <data name="No OneDrive folder was found on this computer." xml:space="preserve"><value>Der blev ikke fundet nogen OneDrive-mappe på denne computer.</value></data>
+  <data name="No ancestors recorded yet. Use Edit to add a father or mother." xml:space="preserve"><value>Der er ikke registreret nogen aner endnu. Brug “Rediger” til at tilføje en far eller mor.</value></data>
+  <data name="No children recorded." xml:space="preserve"><value>Ingen børn registreret.</value></data>
+  <data name="No parents are recorded, so only this person is shown." xml:space="preserve"><value>Der er ikke registreret nogen forældre, så kun denne person vises.</value></data>
+  <data name="No people yet." xml:space="preserve"><value>Ingen personer endnu.</value></data>
+  <data name="No spouse recorded." xml:space="preserve"><value>Ingen ægtefælle registreret.</value></data>
+  <data name="No." xml:space="preserve"><value>Nr.</value></data>
+  <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Ingen af dem hører til en svigerfamilie, så alle vises.</value></data>
+  <data name="Not found" xml:space="preserve"><value>Ikke fundet</value></data>
+  <data name="Notes" xml:space="preserve"><value>Noter</value></data>
+  <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Kun forfædrene vises: {0}.</value></data>
+  <data name="Parent" xml:space="preserve"><value>Forælder</value></data>
+  <data name="Parent's cousin" xml:space="preserve"><value>Forælders fætter eller kusine</value></data>
+  <data name="Parent's cousin (female)" xml:space="preserve"><value>Forælders kusine</value></data>
+  <data name="Parent's cousin (male)" xml:space="preserve"><value>Forælders fætter</value></data>
+  <data name="Parent-in-law" xml:space="preserve"><value>Svigerforælder</value></data>
+  <data name="Parents" xml:space="preserve"><value>Forældre</value></data>
+  <data name="Partner" xml:space="preserve"><value>Partner</value></data>
+  <data name="Partner: {0}" xml:space="preserve"><value>Partner: {0}</value></data>
+  <data name="People" xml:space="preserve"><value>Personer</value></data>
+  <data name="Person" xml:space="preserve"><value>Person</value></data>
+  <data name="Photo of {0}" xml:space="preserve"><value>Foto af {0}</value></data>
+  <data name="Photos of {0}" xml:space="preserve"><value>Fotos af {0}</value></data>
+  <data name="Photo of {0}, created {1}" xml:space="preserve"><value>Foto af {0}, oprettet {1}</value></data>
+  <data name="Photo without a date" xml:space="preserve"><value>Foto uden dato</value></data>
+  <data name="Photo {0}" xml:space="preserve"><value>Foto {0}</value></data>
+  <data name="Photos" xml:space="preserve"><value>Fotos</value></data>
+  <data name="Place of birth" xml:space="preserve"><value>Fødested</value></data>
+  <data name="Place of death" xml:space="preserve"><value>Dødssted</value></data>
+  <data name="Place of marriage" xml:space="preserve"><value>Bryllupssted</value></data>
+  <data name="Please check the date of birth. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Kontrollér fødselsdatoen. Skriv den f.eks. sådan: 12. marts 1850, marts 1850, 1850, omkring 1850, før 1850 eller mellem 1850 og 1860.</value></data>
+  <data name="Please check the date of death. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Kontrollér dødsdatoen. Skriv den f.eks. sådan: 12. marts 1850, marts 1850, 1850, omkring 1850, før 1850 eller mellem 1850 og 1860.</value></data>
+  <data name="Please check the date of divorce. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Kontrollér skilsmissedatoen. Skriv den f.eks. sådan: 12. marts 1850, marts 1850, 1850, omkring 1850, før 1850 eller mellem 1850 og 1860.</value></data>
+  <data name="Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Kontrollér bryllupsdatoen. Skriv den f.eks. sådan: 12. marts 1850, marts 1850, 1850, omkring 1850, før 1850 eller mellem 1850 og 1860.</value></data>
+  <data name="Please choose a JPEG image." xml:space="preserve"><value>Vælg et JPEG-billede.</value></data>
+  <data name="Please choose a spouse." xml:space="preserve"><value>Vælg en ægtefælle.</value></data>
+  <data name="Please choose at most 50 photos at once." xml:space="preserve"><value>Vælg højst 50 fotos ad gangen.</value></data>
+  <data name="Please choose both spouses." xml:space="preserve"><value>Vælg begge ægtefæller.</value></data>
+  <data name="Please decide first whether to use the photos without a date." xml:space="preserve"><value>Beslut først, om fotoene uden dato skal bruges.</value></data>
+  <data name="Please enter a first name." xml:space="preserve"><value>Angiv et fornavn.</value></data>
+  <data name="Please retry or reload the page." xml:space="preserve"><value>Prøv igen, eller genindlæs siden.</value></data>
+  <data name="Please set the sex to male or female before adding children." xml:space="preserve"><value>Angiv kønnet som mand eller kvinde, før du tilføjer børn.</value></data>
+  <data name="Please type the new last name, or choose one from the list." xml:space="preserve"><value>Skriv det nye efternavn, eller vælg et fra listen.</value></data>
+  <data name="Print" xml:space="preserve"><value>Udskriv</value></data>
+  <data name="Print the family tree on one page width" xml:space="preserve"><value>Udskriv stamtræet i én sides bredde</value></data>
+  <data name="Printed on {0}" xml:space="preserve"><value>Udskrevet {0}</value></data>
+  <data name="Really delete? Children will lose their link to this person." xml:space="preserve"><value>Vil du virkelig slette? Børn mister forbindelsen til denne person.</value></data>
+  <data name="Really remove this marriage? Both people are kept." xml:space="preserve"><value>Vil du virkelig fjerne dette ægteskab? Begge personer bevares.</value></data>
+  <data name="Redo" xml:space="preserve"><value>Gentag</value></data>
+  <data name="Redone: {0}" xml:space="preserve"><value>Gentaget: {0}</value></data>
+  <data name="Rejoin failed, trying again in" xml:space="preserve"><value>Forbindelsen mislykkedes, prøver igen om</value></data>
+  <data name="Rejoining the server…" xml:space="preserve"><value>Genopretter forbindelsen til serveren …</value></data>
+  <data name="Relationship" xml:space="preserve"><value>Slægtskab</value></data>
+  <data name="Reload" xml:space="preserve"><value>Genindlæs</value></data>
+  <data name="Remove" xml:space="preserve"><value>Fjern</value></data>
+  <data name="Remove marriage" xml:space="preserve"><value>Fjern ægteskab</value></data>
+  <data name="Remove photo" xml:space="preserve"><value>Fjern foto</value></data>
+  <data name="Remove the marriage of {0}" xml:space="preserve"><value>Fjern ægteskabet mellem {0}</value></data>
+  <data name="Remove {0}" xml:space="preserve"><value>Fjern {0}</value></data>
+  <data name="Replace all data" xml:space="preserve"><value>Erstat alle data</value></data>
+  <data name="Replace all data with a JSON file exported before" xml:space="preserve"><value>Erstat alle data med en tidligere eksporteret JSON-fil</value></data>
+  <data name="Replace the database with a backup from a folder or OneDrive" xml:space="preserve"><value>Erstat databasen med en sikkerhedskopi fra en mappe eller OneDrive</value></data>
+  <data name="Reset zoom to 100%" xml:space="preserve"><value>Nulstil zoom til 100 %</value></data>
+  <data name="Restore" xml:space="preserve"><value>Gendan</value></data>
+  <data name="Restore database" xml:space="preserve"><value>Gendan database</value></data>
+  <data name="Restored {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} personer, {1} ægteskaber og {2} fotos er gendannet.</value></data>
+  <data name="Resume" xml:space="preserve"><value>Genoptag</value></data>
+  <data name="Retry" xml:space="preserve"><value>Prøv igen</value></data>
+  <data name="Save" xml:space="preserve"><value>Gem</value></data>
+  <data name="Save the file in your OneDrive folder, replacing the last one" xml:space="preserve"><value>Gem filen i din OneDrive-mappe; den seneste bliver erstattet</value></data>
+  <data name="Scanned {0}" xml:space="preserve"><value>Scannet {0}</value></data>
+  <data name="Search by name or place …" xml:space="preserve"><value>Søg efter navn eller sted …</value></data>
+  <data name="Sections" xml:space="preserve"><value>Afsnit</value></data>
+  <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Angiv kønnet som mand eller kvinde for at tilføje børn.</value></data>
+  <data name="Sex" xml:space="preserve"><value>Køn</value></data>
+  <data name="Show everyone connected to the first person entered" xml:space="preserve"><value>Vis alle, der er forbundet med den først registrerede person</value></data>
+  <data name="Show family tree" xml:space="preserve"><value>Vis stamtræ</value></data>
+  <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Vis, hvordan alle er beslægtet med {0}, med slægtskabsgrad</value></data>
+  <data name="Show only the parents, grandparents and so on of {0}" xml:space="preserve"><value>Vis kun forældre, bedsteforældre osv. til {0}</value></data>
+  <data name="Show people" xml:space="preserve"><value>Vis personer</value></data>
+  <data name="Sibling" xml:space="preserve"><value>Søskende</value></data>
+  <data name="Sibling-in-law" xml:space="preserve"><value>Svoger eller svigerinde</value></data>
+  <data name="Sister" xml:space="preserve"><value>Søster</value></data>
+  <data name="Sister-in-law" xml:space="preserve"><value>Svigerinde</value></data>
+  <data name="Software: {0}" xml:space="preserve"><value>Software: {0}</value></data>
+  <data name="Son" xml:space="preserve"><value>Søn</value></data>
+  <data name="Son-in-law" xml:space="preserve"><value>Svigersøn</value></data>
+  <data name="Spouse" xml:space="preserve"><value>Ægtefælle</value></data>
+  <data name="Spouse not recorded yet?" xml:space="preserve"><value>Er ægtefællen ikke registreret endnu?</value></data>
+  <data name="Spouses" xml:space="preserve"><value>Ægtefæller</value></data>
+  <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Begynd med dig selv (eller den person, hvis aner du vil se), og tilføj derefter forældre trin for trin.</value></data>
+  <data name="Starting from the first person entered." xml:space="preserve"><value>Med udgangspunkt i den først registrerede person.</value></data>
+  <data name="Step-parent" xml:space="preserve"><value>Stedforælder</value></data>
+  <data name="Stepchild" xml:space="preserve"><value>Stedbarn</value></data>
+  <data name="Stepdaughter" xml:space="preserve"><value>Steddatter</value></data>
+  <data name="Stepfather" xml:space="preserve"><value>Stedfar</value></data>
+  <data name="Stepmother" xml:space="preserve"><value>Stedmor</value></data>
+  <data name="Stepson" xml:space="preserve"><value>Stedsøn</value></data>
+  <data name="Subject" xml:space="preserve"><value>Proband</value></data>
+  <data name="Taken at {0}" xml:space="preserve"><value>Taget ved {0}</value></data>
+  <data name="Taken {0}" xml:space="preserve"><value>Taget {0}</value></data>
+  <data name="The backup could not be read." xml:space="preserve"><value>Sikkerhedskopien kunne ikke læses.</value></data>
+  <data name="The backup is damaged or not from Ahnenbaum." xml:space="preserve"><value>Sikkerhedskopien er beskadiget eller stammer ikke fra Ahnenbaum.</value></data>
+  <data name="The backup was made by a newer version of Ahnenbaum. Please update the app first." xml:space="preserve"><value>Sikkerhedskopien er lavet med en nyere version af Ahnenbaum. Opdater appen først.</value></data>
+  <data name="The backup {0} was saved on {1} and contains {2} people, {3} marriages and {4} photos." xml:space="preserve"><value>Sikkerhedskopien {0} blev gemt {1} og indeholder {2} personer, {3} ægteskaber og {4} fotos.</value></data>
+  <data name="The database with its photos as a zip file" xml:space="preserve"><value>Databasen med dens fotos som zip-fil</value></data>
+  <data name="The file contains invalid data and was not imported." xml:space="preserve"><value>Filen indeholder ugyldige data og blev ikke importeret.</value></data>
+  <data name="The file could not be read." xml:space="preserve"><value>Filen kunne ikke læses.</value></data>
+  <data name="The file could not be saved in OneDrive and is being downloaded instead: {0}" xml:space="preserve"><value>Filen kunne ikke gemmes i OneDrive og bliver downloadet i stedet: {0}</value></data>
+  <data name="The file could not be saved: {0}" xml:space="preserve"><value>Filen kunne ikke gemmes: {0}</value></data>
+  <data name="The file is too large (at most 2 GB)." xml:space="preserve"><value>Filen er for stor (højst 2 GB).</value></data>
+  <data name="The file is too large (at most 200 MB)." xml:space="preserve"><value>Filen er for stor (højst 200 MB).</value></data>
+  <data name="The file was exported on {0} and contains {1} people, {2} marriages and {3} photos." xml:space="preserve"><value>Filen blev eksporteret {0} og indeholder {1} personer, {2} ægteskaber og {3} fotos.</value></data>
+  <data name="The file was saved as {0}." xml:space="preserve"><value>Filen blev gemt som {0}.</value></data>
+  <data name="The first names are too long (at most 200 characters)." xml:space="preserve"><value>Fornavnene er for lange (højst 200 tegn).</value></data>
+  <data name="The number is the degree of relationship: the steps through parents and children." xml:space="preserve"><value>Tallet er slægtskabsgraden: antallet af trin gennem forældre og børn.</value></data>
+  <data name="The photo is too large (at most 20 MB)." xml:space="preserve"><value>Fotoet er for stort (højst 20 MB).</value></data>
+  <data name="Photos marked with ⚠ are larger than 5 MB. They are stored anyway, but load more slowly and make backups larger." xml:space="preserve"><value>Fotos markeret med ⚠ er større end 5 MB. De bliver gemt alligevel, men indlæses langsommere og gør sikkerhedskopier større.</value></data>
+  <data name="The previous data was saved as {0} next to the database." xml:space="preserve"><value>De tidligere data blev gemt som {0} ved siden af databasen.</value></data>
+  <data name="The previous database was kept as {0} in the folder of the database." xml:space="preserve"><value>Den tidligere database blev bevaret som {0} i databasens mappe.</value></data>
+  <data name="The session has been paused by the server." xml:space="preserve"><value>Sessionen er sat på pause af serveren.</value></data>
+  <data name="There is no JSON export in the OneDrive folder yet." xml:space="preserve"><value>Der er endnu ingen JSON-eksport i OneDrive-mappen.</value></data>
+  <data name="There is no backup in the OneDrive folder yet." xml:space="preserve"><value>Der er endnu ingen sikkerhedskopi i OneDrive-mappen.</value></data>
+  <data name="These dates could not be read. Please correct them:" xml:space="preserve"><value>Disse datoer kunne ikke læses. Ret dem venligst:</value></data>
+  <data name="These two people are already recorded as spouses." xml:space="preserve"><value>Disse to personer er allerede registreret som ægtefæller.</value></data>
+  <data name="This file has an older format that can no longer be imported." xml:space="preserve"><value>Denne fil har et ældre format, der ikke længere kan importeres.</value></data>
+  <data name="This file is not an Ahnenbaum JSON dump." xml:space="preserve"><value>Denne fil er ikke en JSON-eksport fra Ahnenbaum.</value></data>
+  <data name="This file was made by a newer version of Ahnenbaum." xml:space="preserve"><value>Denne fil er lavet med en nyere version af Ahnenbaum.</value></data>
+  <data name="This is no longer possible, as the data was changed in another way." xml:space="preserve"><value>Det er ikke længere muligt, da dataene er blevet ændret på anden vis.</value></data>
+  <data name="This marriage or person does not exist." xml:space="preserve"><value>Dette ægteskab eller denne person findes ikke.</value></data>
+  <data name="This page does not exist." xml:space="preserve"><value>Denne side findes ikke.</value></data>
+  <data name="This person does not exist." xml:space="preserve"><value>Denne person findes ikke.</value></data>
+  <data name="This replaces the database with its {0} people. The database of now is kept under a new name." xml:space="preserve"><value>Dette erstatter databasen med dens {0} personer. Den nuværende database bevares under et nyt navn.</value></data>
+  <data name="This replaces the {0} people in the database now. A copy of the database is saved first." xml:space="preserve"><value>Dette erstatter de {0} personer, der er i databasen nu. Først gemmes en kopi af databasen.</value></data>
+  <data name="Type the new last name" xml:space="preserve"><value>Skriv det nye efternavn</value></data>
+  <data name="Uncle" xml:space="preserve"><value>Onkel</value></data>
+  <data name="Uncle or aunt" xml:space="preserve"><value>Onkel eller tante</value></data>
+  <data name="Undo" xml:space="preserve"><value>Fortryd</value></data>
+  <data name="Undone: {0}" xml:space="preserve"><value>Fortrudt: {0}</value></data>
+  <data name="Wife" xml:space="preserve"><value>Hustru</value></data>
+  <data name="Will be added as the father of" xml:space="preserve"><value>Bliver tilføjet som far til</value></data>
+  <data name="Will be added as the mother of" xml:space="preserve"><value>Bliver tilføjet som mor til</value></data>
+  <data name="Will be added as the spouse of" xml:space="preserve"><value>Bliver tilføjet som ægtefælle til</value></data>
+  <data name="Write dates like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Skriv datoer f.eks. sådan: 12. marts 1850, marts 1850, 1850, omkring 1850, før 1850 eller mellem 1850 og 1860.</value></data>
+  <data name="Yes, delete" xml:space="preserve"><value>Ja, slet</value></data>
+  <data name="Yes, remove" xml:space="preserve"><value>Ja, fjern</value></data>
+  <data name="You have unsaved changes. Leave this page without saving?" xml:space="preserve"><value>Du har ændringer, der ikke er gemt. Vil du forlade siden uden at gemme?</value></data>
+  <data name="Zoom in (Ctrl + mouse wheel)" xml:space="preserve"><value>Zoom ind (Ctrl + musehjul)</value></data>
+  <data name="Zoom out (Ctrl + mouse wheel)" xml:space="preserve"><value>Zoom ud (Ctrl + musehjul)</value></data>
+  <data name="about {0}" xml:space="preserve"><value>omkring {0}</value></data>
+  <data name="after {0}" xml:space="preserve"><value>efter {0}</value></data>
+  <data name="before {0}" xml:space="preserve"><value>før {0}</value></data>
+  <data name="between {0} and {1}" xml:space="preserve"><value>mellem {0} og {1}</value></data>
+  <data name="blue sapphire wedding" xml:space="preserve"><value>krondiamantbryllup</value></data>
+  <data name="created {0}" xml:space="preserve"><value>oprettet {0}</value></data>
+  <data name="crown jewel wedding" xml:space="preserve"><value>atombryllup</value></data>
+  <data name="diamond wedding" xml:space="preserve"><value>diamantbryllup</value></data>
+  <data name="divorced {0}" xml:space="preserve"><value>skilt {0}</value></data>
+  <data name="e.g. 12 Mar 1850 or about 1850" xml:space="preserve"><value>f.eks. 12.03.1850 eller omkring 1850</value></data>
+  <data name="estimated {0}" xml:space="preserve"><value>anslået {0}</value></data>
+  <data name="female" xml:space="preserve"><value>kvinde</value></data>
+  <data name="golden wedding" xml:space="preserve"><value>guldbryllup</value></data>
+  <data name="male" xml:space="preserve"><value>mand</value></data>
+  <data name="married to" xml:space="preserve"><value>gift med</value></data>
+  <data name="married {0}" xml:space="preserve"><value>gift {0}</value></data>
+  <data name="new" xml:space="preserve"><value>ny</value></data>
+  <data name="née {0}" xml:space="preserve"><value>født {0}</value></data>
+  <data name="pearl wedding" xml:space="preserve"><value>perlebryllup</value></data>
+  <data name="platinum wedding" xml:space="preserve"><value>jernbryllup</value></data>
+  <data name="ruby wedding" xml:space="preserve"><value>rubinbryllup</value></data>
+  <data name="seconds." xml:space="preserve"><value>sekunder.</value></data>
+  <data name="silver wedding" xml:space="preserve"><value>sølvbryllup</value></data>
+  <data name="unknown" xml:space="preserve"><value>ukendt</value></data>
+  <data name="{0} (by marriage)" xml:space="preserve"><value>{0} (ved giftermål)</value></data>
+  <data name="{0} across {1}, numbered by the Ahnentafel system (father = 2·n, mother = 2·n+1)." xml:space="preserve"><value>{0} over {1}, nummereret efter Kekulé (far = 2·n, mor = 2·n+1).</value></data>
+  <data name="{0} after {1} years" xml:space="preserve"><value>{0} efter {1} år</value></data>
+  <data name="{0} entries" xml:space="preserve"><value>{0} poster</value></data>
+  <data name="{0} entry" xml:space="preserve"><value>{0} post</value></data>
+  <data name="{0} generation" xml:space="preserve"><value>{0} generation</value></data>
+  <data name="{0} generations" xml:space="preserve"><value>{0} generationer</value></data>
+  <data name="{0} in-law is hidden." xml:space="preserve"><value>{0} person fra svigerfamilierne er skjult.</value></data>
+  <data name="{0} in-laws are hidden." xml:space="preserve"><value>{0} personer fra svigerfamilierne er skjult.</value></data>
+  <data name="{0} KB" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="{0} MB" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="{0} of {1} people" xml:space="preserve"><value>{0} af {1} personer</value></data>
+  <data name="{0} people" xml:space="preserve"><value>{0} personer</value></data>
+  <data name="{0} people are not connected." xml:space="preserve"><value>{0} personer er ikke forbundet.</value></data>
+  <data name="{0} person" xml:space="preserve"><value>{0} person</value></data>
+  <data name="{0} person is not connected." xml:space="preserve"><value>{0} person er ikke forbundet.</value></data>
+  <data name="{0} × {1} px" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="{0}, {1}× removed" xml:space="preserve"><value>{0}, {1} gen. forskudt</value></data>
+  <data name="{0}: please save or close the form first" xml:space="preserve"><value>{0}: Gem eller luk formularen først</value></data>
+  <data name="{0}× great-grand-aunt" xml:space="preserve"><value>Grandtante, {0} led længere oppe</value></data>
+  <data name="{0}× great-grand-uncle" xml:space="preserve"><value>Grandonkel, {0} led længere oppe</value></data>
+  <data name="{0}× great-grand-uncle or -aunt" xml:space="preserve"><value>Grandonkel eller grandtante, {0} led længere oppe</value></data>
+  <data name="{0}× great-grandchild" xml:space="preserve"><value>{0}× oldebarn</value></data>
+  <data name="{0}× great-granddaughter" xml:space="preserve"><value>{0}× oldebarn</value></data>
+  <data name="{0}× great-grandfather" xml:space="preserve"><value>{0}× oldefar</value></data>
+  <data name="{0}× great-grandmother" xml:space="preserve"><value>{0}× oldemor</value></data>
+  <data name="{0}× great-grandnephew" xml:space="preserve"><value>Grandnevø, {0} led længere nede</value></data>
+  <data name="{0}× great-grandnephew or -niece" xml:space="preserve"><value>Grandnevø eller grandniece, {0} led længere nede</value></data>
+  <data name="{0}× great-grandniece" xml:space="preserve"><value>Grandniece, {0} led længere nede</value></data>
+  <data name="{0}× great-grandparent" xml:space="preserve"><value>{0}× oldeforælder</value></data>
+  <data name="{0}× great-grandson" xml:space="preserve"><value>{0}× oldebarn</value></data>
+  <data name="– none –" xml:space="preserve"><value>– ingen –</value></data>
+  <data name="– please choose –" xml:space="preserve"><value>– vælg –</value></data>
+  <data name="– same as last name –" xml:space="preserve"><value>– samme som efternavn –</value></data>
+  <data name="– unknown –" xml:space="preserve"><value>– ukendt –</value></data>
+  <data name="This photo has no date of when it was taken or scanned." xml:space="preserve"><value>Dette foto har ingen dato for, hvornår det blev taget eller scannet.</value></data>
+  <data name="Use it anyway" xml:space="preserve"><value>Brug det alligevel</value></data>
+  <data name="Don't use it" xml:space="preserve"><value>Brug det ikke</value></data>
+  <data name="Groups" xml:space="preserve"><value>Grupper</value></data>
+  <data name="+ New group" xml:space="preserve"><value>+ Ny gruppe</value></data>
+  <data name="A group, such as the grandchildren, can call people by nicknames like “Grandpa”. Enter the nicknames in the form of each person; the family tree of a member shows them." xml:space="preserve"><value>En gruppe, f.eks. børnebørnene, kan kalde personer ved kælenavne som “Bedste”. Kælenavnene angives i formularen for hver person; stamtræet for et medlem viser dem.</value></data>
+  <data name="No groups yet." xml:space="preserve"><value>Ingen grupper endnu.</value></data>
+  <data name="Members" xml:space="preserve"><value>Medlemmer</value></data>
+  <data name="No members yet." xml:space="preserve"><value>Ingen medlemmer endnu.</value></data>
+  <data name="Nicknames" xml:space="preserve"><value>Kælenavne</value></data>
+  <data name="None yet. Enter them in the form of a person." xml:space="preserve"><value>Ingen endnu. De angives i formularen for en person.</value></data>
+  <data name="This group does not exist." xml:space="preserve"><value>Denne gruppe findes ikke.</value></data>
+  <data name="Group" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="e.g. Grandchildren" xml:space="preserve"><value>f.eks. Børnebørn</value></data>
+  <data name="+ Add member…" xml:space="preserve"><value>+ Tilføj medlem …</value></data>
+  <data name="The nicknames this group uses are entered in the form of each person." xml:space="preserve"><value>De kælenavne, som denne gruppe bruger, angives i formularen for hver person.</value></data>
+  <data name="Really delete this group? Its nicknames are deleted too; the people are kept." xml:space="preserve"><value>Vil du virkelig slette denne gruppe? Dens kælenavne slettes også; personerne bevares.</value></data>
+  <data name="Delete group" xml:space="preserve"><value>Slet gruppe</value></data>
+  <data name="New group" xml:space="preserve"><value>Ny gruppe</value></data>
+  <data name="Add the group {0}" xml:space="preserve"><value>Tilføj gruppen {0}</value></data>
+  <data name="Edit the group {0}" xml:space="preserve"><value>Rediger gruppen {0}</value></data>
+  <data name="Delete the group {0}" xml:space="preserve"><value>Slet gruppen {0}</value></data>
+  <data name="Nicknames such as “Grandpa” belong to a group of people who use them." xml:space="preserve"><value>Kælenavne som “Bedste” hører til en gruppe af personer, der bruger dem.</value></data>
+  <data name="Create a group" xml:space="preserve"><value>Opret en gruppe</value></data>
+  <data name="Called by {0}" xml:space="preserve"><value>Kaldes af {0}</value></data>
+  <data name="What the members of each group call this person; leave it empty if they have no nickname for them." xml:space="preserve"><value>Hvad medlemmerne af hver gruppe kalder denne person; lad feltet være tomt, hvis de ikke har et kælenavn til personen.</value></data>
+  <data name="called so by {0}" xml:space="preserve"><value>kaldes sådan af {0}</value></data>
+  <data name="Please enter a name for the group." xml:space="preserve"><value>Angiv et navn til gruppen.</value></data>
+  <data name="The name of the group is too long (at most 100 characters)." xml:space="preserve"><value>Gruppens navn er for langt (højst 100 tegn).</value></data>
+  <data name="A group with this name already exists." xml:space="preserve"><value>Der findes allerede en gruppe med dette navn.</value></data>
+  <data name="A selected member no longer exists." xml:space="preserve"><value>Et valgt medlem findes ikke længere.</value></data>
+  <data name="A nickname is too long (at most 100 characters)." xml:space="preserve"><value>Et kælenavn er for langt (højst 100 tegn).</value></data>
+  <data name="A group no longer exists." xml:space="preserve"><value>En gruppe findes ikke længere.</value></data>
+  <data name="Two groups with a member in common would call this person by different nicknames." xml:space="preserve"><value>To grupper med et fælles medlem ville kalde denne person ved forskellige kælenavne.</value></data>
+  <data name="“{0}” and “{1}” call this person by different nicknames, but {2} belongs to both groups. Give both groups the same nickname, or leave one empty." xml:space="preserve"><value>“{0}” og “{1}” kalder denne person ved forskellige kælenavne, men {2} hører til begge grupper. Giv begge grupper det samme kælenavn, eller lad det ene være tomt.</value></data>
+  <data name="A new member would see two different nicknames for the same person." xml:space="preserve"><value>Et nyt medlem ville se to forskellige kælenavne for den samme person.</value></data>
+  <data name="{0} would call {1} both “{2}” (this group) and “{3}” (group “{4}”). Give both groups the same nickname in the person form of {1}, or leave one empty." xml:space="preserve"><value>{0} ville kalde {1} både “{2}” (denne gruppe) og “{3}” (gruppen “{4}”). Giv begge grupper det samme kælenavn i formularen for {1}, eller lad det ene være tomt.</value></data>
+</root>

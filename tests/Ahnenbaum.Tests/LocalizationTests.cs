@@ -25,29 +25,39 @@ public partial class LocalizationTests
         return Path.Combine(dir?.FullName ?? throw new InvalidOperationException("Repository not found."), "src", "Ahnenbaum.Web");
     }
 
-    private static HashSet<string> GermanKeys() =>
-        XDocument.Load(Path.Combine(WebProject, "Resources", "SharedResource.de.resx"))
-            .Root!.Elements("data").Select(d => (string)d.Attribute("name")!).ToHashSet();
+    /// <summary>The languages with a full translation: all but English, whose texts are the keys.</summary>
+    public static TheoryData<string> Translations => [.. Localization.Cultures.Where(c => c != "en")];
+
+    private static List<(string Key, string Text)> Entries(string culture) =>
+        XDocument.Load(Path.Combine(WebProject, "Resources", $"SharedResource.{culture}.resx"))
+            .Root!.Elements("data").Select(d => ((string)d.Attribute("name")!, (string)d.Element("value")!)).ToList();
+
+    private static HashSet<string> Keys(string culture) => Entries(culture).Select(e => e.Key).ToHashSet();
+
+    [GeneratedRegex(@"\{[0-9]\}")]
+    private static partial Regex Placeholder();
 
     [GeneratedRegex("""L\["((?:[^"\\]|\\.)*)"[,\]]""")]
     private static partial Regex LocalizerKey();
 
-    [Fact]
-    public void Every_text_of_the_pages_has_a_German_translation()
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void Every_text_of_the_pages_is_translated(string culture)
     {
-        var german = GermanKeys();
+        var translated = Keys(culture);
         var used = Directory.EnumerateFiles(Path.Combine(WebProject, "Components"), "*.razor", SearchOption.AllDirectories)
             .SelectMany(f => LocalizerKey().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
             .ToHashSet();
 
         Assert.NotEmpty(used);
-        Assert.Empty(used.Where(k => !german.Contains(k)).Order());
+        Assert.Empty(used.Where(k => !translated.Contains(k)).Order());
     }
 
-    [Fact]
-    public void Messages_from_the_services_have_a_German_translation()
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void Messages_from_the_services_are_translated(string culture)
     {
-        var german = GermanKeys();
+        var translated = Keys(culture);
         var messages = new[] { "PersonService.cs", "GroupService.cs" }
             .SelectMany(f => Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", f)), "return \"([^\"]+)\";"))
             .Select(m => m.Groups[1].Value)
@@ -66,22 +76,36 @@ public partial class LocalizationTests
             .Concat(["Date of birth", "Date of death", "Date of marriage", "Date of divorce"])
             .Distinct();
 
-        var missing = messages.Where(m => !german.Contains(m)).ToList();
+        var missing = messages.Where(m => !translated.Contains(m)).ToList();
         Assert.Empty(missing);
     }
 
-    [Fact]
-    public void Keys_differ_in_more_than_case()
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void Translations_have_the_same_keys_and_placeholders(string culture)
+    {
+        Assert.Empty(Keys("de").Except(Keys(culture)));
+        Assert.Empty(Keys(culture).Except(Keys("de")));
+        Assert.All(Entries(culture), e =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(e.Text), e.Key);
+            Assert.Equal(Placeholders(e.Key).Order(), Placeholders(e.Text).Order());
+        });
+
+        static HashSet<string> Placeholders(string text) => Placeholder().Matches(text).Select(m => m.Value).ToHashSet();
+    }
+
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void Keys_differ_in_more_than_case(string culture)
     {
         // The resource manager ignores the case of keys, so such a pair would lose one of its translations.
-        var keys = XDocument.Load(Path.Combine(WebProject, "Resources", "SharedResource.de.resx"))
-            .Root!.Elements("data").Select(d => (string)d.Attribute("name")!);
-        var clashes = keys.GroupBy(k => k, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        var clashes = Entries(culture).Select(e => e.Key).GroupBy(k => k, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         Assert.Empty(clashes);
     }
 
     [Fact]
-    public void German_texts_are_loaded_and_English_is_the_fallback()
+    public void Translated_texts_are_loaded_and_English_is_the_fallback()
     {
         var factory = new ResourceManagerStringLocalizerFactory(
             Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance);
@@ -98,6 +122,12 @@ public partial class LocalizationTests
             Assert.Equal("Cousine 2. Grades", Kinship.Blood(3, 3, Sex.Female).Text(localizer));
             Assert.Equal("Großcousin", ChildOfGreatUncle(Sex.Male));
             Assert.Equal("Großcousine", ChildOfGreatUncle(Sex.Female));
+
+            CultureInfo.CurrentUICulture = new CultureInfo("da-DK");
+            Assert.Equal("Gem", localizer["Save"]);
+            Assert.Equal("Fætter", Cousin(Sex.Male));
+            Assert.Equal("Kusine", Cousin(Sex.Female));
+            Assert.Equal("Forælders kusine", ChildOfGreatUncle(Sex.Female));
 
             CultureInfo.CurrentUICulture = new CultureInfo("en");
             Assert.Equal("Save", localizer["Save"]);

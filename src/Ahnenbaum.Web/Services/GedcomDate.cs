@@ -9,14 +9,15 @@ public static partial class GedcomDate
     private static readonly string[] MonthCodes =
         ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-    // English and German names, as family dates are often copied from German documents.
+    // The names of all UI languages, as the forms show dates in the language of the reader and read them back;
+    // all of them always count, as family dates are often copied from documents in another language.
     private static readonly Dictionary<string, int> Months = new(StringComparer.OrdinalIgnoreCase)
     {
         ["jan"] = 1, ["january"] = 1, ["januar"] = 1, ["jänner"] = 1,
         ["feb"] = 2, ["february"] = 2, ["februar"] = 2,
-        ["mar"] = 3, ["march"] = 3, ["mär"] = 3, ["mrz"] = 3, ["märz"] = 3,
+        ["mar"] = 3, ["march"] = 3, ["mär"] = 3, ["mrz"] = 3, ["märz"] = 3, ["marts"] = 3,
         ["apr"] = 4, ["april"] = 4,
-        ["may"] = 5, ["mai"] = 5,
+        ["may"] = 5, ["mai"] = 5, ["maj"] = 5,
         ["jun"] = 6, ["june"] = 6, ["juni"] = 6,
         ["jul"] = 7, ["july"] = 7, ["juli"] = 7,
         ["aug"] = 8, ["august"] = 8,
@@ -140,21 +141,21 @@ public static partial class GedcomDate
     [GeneratedRegex(@"^(?<year>[0-9]{4})-(?<month>[0-9]{2})(-(?<day>[0-9]{2}))?$", Options)]
     private static partial Regex IsoDate();
 
-    [GeneratedRegex(@"^(between|bet\.?|zwischen) (?<from>.+?) (and|und|&) (?<to>.+)$", Options)]
+    [GeneratedRegex(@"^(between|bet\.?|zwischen|mellem) (?<from>.+?) (and|und|og|&) (?<to>.+)$", Options)]
     private static partial Regex Between();
 
     [GeneratedRegex(@"^(?<from>[0-9]{4}) ?[-–] ?(?<to>[0-9]{4})$", Options)]
     private static partial Regex YearRange();
 
-    [GeneratedRegex(@"^(~ ?|(ca|c|abt|approx)\. ?|(about|abt|around|circa|ca|approx|approximately|um|etwa) )(?<date>.+)$", Options)]
+    [GeneratedRegex(@"^(~ ?|(ca|c|abt|approx)\. ?|(about|abt|around|circa|ca|approx|approximately|um|etwa|omkring|cirka) )(?<date>.+)$", Options)]
     private static partial Regex About();
 
-    [GeneratedRegex(@"^(estimated|est\.?|geschätzt) (?<date>.+)$", Options)]
+    [GeneratedRegex(@"^(estimated|est\.?|geschätzt|anslået) (?<date>.+)$", Options)]
     private static partial Regex Estimated();
 
-    [GeneratedRegex(@"^(before|bef\.?|vor) (?<date>.+)$", Options)]
+    [GeneratedRegex(@"^(before|bef\.?|vor|før) (?<date>.+)$", Options)]
     private static partial Regex Before();
 
-    [GeneratedRegex(@"^(after|aft\.?|nach) (?<date>.+)$", Options)]
+    [GeneratedRegex(@"^(after|aft\.?|nach|efter) (?<date>.+)$", Options)]
     private static partial Regex After();
 }
