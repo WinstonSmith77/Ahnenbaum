@@ -21,8 +21,8 @@ else
     <div class="person-head">
         <dl class="facts">
             @if (person.BirthName is not null) { <dt>@L["Birth name"]</dt><dd>@person.BirthName.Name</dd> }
-            @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd>@birth</dd> }
-            @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd>@death</dd> }
+            @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace, L) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd>@birth</dd> }
+            @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace, L) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd>@death</dd> }
             <dt>@L["Spouses"]</dt>
             <dd>
                 @foreach (var spouse in spouses)

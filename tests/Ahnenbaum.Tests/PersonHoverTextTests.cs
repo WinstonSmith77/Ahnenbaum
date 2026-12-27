@@ -25,6 +25,19 @@ public sealed class PersonHoverTextTests : IDisposable
 
     private static Person P(int id, string first, string last) => new() { Id = id, FirstName = first, LastName = new LastName { Name = last } };
 
+    [Theory]
+    [InlineData("en", "12 MAR 1850", "Aarhus", "married 12 March 1850 in Aarhus")]
+    [InlineData("de", "12 MAR 1850", "Aarhus", "verheiratet 12. März 1850 in Aarhus")]
+    [InlineData("da", "12 MAR 1850", "Aarhus", "gift 12. marts 1850 i Aarhus")]
+    [InlineData("da", "1850", " ", "gift 1850")]
+    [InlineData("da", null, "Aarhus", "gift Aarhus")]
+    [InlineData("da", null, null, "")]
+    public void Joins_date_and_place_in_the_UI_language(string culture, string? date, string? place, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        Assert.Equal(expected, PersonHoverText.MarriageText(new() { Date = date, Place = place }, localizer));
+    }
+
     [Fact]
     public void Lists_birth_death_marriages_notes_and_the_hint()
     {

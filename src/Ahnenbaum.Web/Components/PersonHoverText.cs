@@ -24,13 +24,13 @@ public static class PersonHoverText
             p.BirthName is null ? p.FullName : $"{p.FullName} {L["née {0}", p.BirthName.Name]}",
         };
 
-        var birth = Home.DateAndPlace(p.BirthDate, p.BirthPlace);
+        var birth = Home.DateAndPlace(p.BirthDate, p.BirthPlace, L);
         if (birth.Length > 0)
         {
             lines.Add($"* {birth}");
         }
 
-        var death = Home.DateAndPlace(p.DeathDate, p.DeathPlace);
+        var death = Home.DateAndPlace(p.DeathDate, p.DeathPlace, L);
         if (death.Length > 0)
         {
             lines.Add($"† {death}");
@@ -83,7 +83,7 @@ public static class PersonHoverText
     /// <summary>E.g. "married 12 March 1850 in Springfield, silver wedding after 25 years, divorced 1880".</summary>
     public static string MarriageText(Marriage m, IStringLocalizer L, WeddingJubilee? jubilee = null)
     {
-        var married = Home.DateAndPlace(m.Date, m.Place);
+        var married = Home.DateAndPlace(m.Date, m.Place, L);
         var parts = new List<string>();
         if (married.Length > 0)
         {

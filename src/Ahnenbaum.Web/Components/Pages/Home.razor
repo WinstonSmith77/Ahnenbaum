@@ -48,8 +48,8 @@ else
                 <tr>
                     <td><a href="person/@p.Id"><span class="symbol">@Symbol(p)</span> @p.FullName</a>
                         @if (p.BirthName is not null) { <span class="muted">@(" " + L["née {0}", p.BirthName.Name])</span> }</td>
-                    <td>@DateAndPlace(p.BirthDate, p.BirthPlace)</td>
-                    <td>@DateAndPlace(p.DeathDate, p.DeathPlace)</td>
+                    <td>@DateAndPlace(p.BirthDate, p.BirthPlace, L)</td>
+                    <td>@DateAndPlace(p.DeathDate, p.DeathPlace, L)</td>
                     <td class="muted">@ParentsText(p)</td>
                 </tr>
             }
@@ -89,6 +89,12 @@ else
         _ => "○",
     };
 
-    internal static string DateAndPlace(string? date, string? place) =>
-        string.Join(" in ", new[] { GenealogyDate.Format(date), place }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    /// <summary>E.g. "12 March 1850 in Springfield"; only the date or the place if the other one is missing.</summary>
+    internal static string DateAndPlace(string? date, string? place, IStringLocalizer L)
+    {
+        var shown = GenealogyDate.Format(date);
+        return string.IsNullOrWhiteSpace(place) ? shown ?? ""
+            : string.IsNullOrWhiteSpace(shown) ? place
+            : L["{0} in {1}", shown, place];
+    }
 }

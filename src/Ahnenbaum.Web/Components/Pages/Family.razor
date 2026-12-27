@@ -147,8 +147,8 @@ else
                     </a>
                     <div class="card card-back @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "")">
                         @{
-                            var birth = Home.DateAndPlace(card.Person.BirthDate, card.Person.BirthPlace);
-                            var death = Home.DateAndPlace(card.Person.DeathDate, card.Person.DeathPlace);
+                            var birth = Home.DateAndPlace(card.Person.BirthDate, card.Person.BirthPlace, L);
+                            var death = Home.DateAndPlace(card.Person.DeathDate, card.Person.DeathPlace, L);
                         }
                         <span class="card-facts">
                             @if (birth.Length > 0) { <span title="@birth">* @birth</span> }

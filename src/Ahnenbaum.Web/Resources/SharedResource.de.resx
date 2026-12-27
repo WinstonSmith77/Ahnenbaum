@@ -406,4 +406,5 @@
   <data name="Style" xml:space="preserve"><value>Stil</value></data>
   <data name="Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Gothic" xml:space="preserve"><value>Altdeutsch</value></data>
+  <data name="{0} in {1}" xml:space="preserve"><value>{0} in {1}</value></data>
 </root>
