@@ -3,6 +3,14 @@ English | [Deutsch](README.de.md)
 # Ahnenbaum
 Shows all ancestors of a person.
 
+![The family tree of a made-up family, with photos, wedding rings and relationships](docs/pictures/tree-en.png)
+
+| Person page with all ancestors | The style "Gothic" |
+| --- | --- |
+| ![The page of a person with their dates, photo and list of ancestors](docs/pictures/person-en.png) | ![The same family tree in the style of an old German book](docs/pictures/gothic-en.png) |
+
+The people in the pictures are made up.
+
 ## Run
 
 ```bash

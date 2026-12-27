@@ -3,6 +3,14 @@
 # Ahnenbaum
 Zeigt alle Vorfahren einer Person.
 
+![Der Stammbaum einer erfundenen Familie mit Fotos, Eheringen und Verwandtschaftsbeziehungen](docs/pictures/tree-de.png)
+
+| Personenseite mit allen Vorfahren | Der Stil „Altdeutsch“ |
+| --- | --- |
+| ![Die Seite einer Person mit ihren Daten, ihrem Foto und der Liste der Vorfahren](docs/pictures/person-de.png) | ![Derselbe Stammbaum im Stil eines alten deutschen Buches](docs/pictures/gothic-de.png) |
+
+Die Personen auf den Bildern sind erfunden.
+
 ## Starten
 
 ```bash
