@@ -281,9 +281,27 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await CheckAsync(() => IsAsync("Modern"), "'Modern' brings the usual style back");
     }
 
+    /// <summary>The lists of spouses and children are as wide as their box; the signs of certainty in the form opened there must not be.</summary>
+    private async Task NewSpouseFieldsAsync()
+    {
+        await page.Locator(".boxes select").First.SelectOptionAsync("new");
+        await page.Locator(".new-person").WaitForAsync();
+        await CheckAsync(() => page.EvaluateAsync<bool>("""
+            () => {
+                const width = e => e.getBoundingClientRect().width;
+                const signs = [...document.querySelectorAll('.new-person .certainty')];
+                const fields = [...document.querySelectorAll('.new-person :is(input, select:not(.certainty))')];
+                return signs.length > 0 && signs.every(e => width(e) < 50) && fields.every(e => width(e) > 150);
+            }
+            """), "in the inline form for a new spouse the fields are wide and the signs of certainty small");
+        await page.Locator(".new-person [data-cancel]").ClickAsync();
+        await page.Locator(".new-person").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+    }
+
     private async Task NewParentAsync(int ben)
     {
         await GoAsync($"person/{ben}/edit");
+        await NewSpouseFieldsAsync();
         var father = page.GetByLabel("Father");
         await father.SelectOptionAsync("new");
         await page.Locator(".new-person").WaitForAsync();
