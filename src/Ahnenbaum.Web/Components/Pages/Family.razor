@@ -114,39 +114,61 @@ else
             {
                 var hasPhoto = photos.TryGetValue(card.Person.Id, out var ofPerson);
                 @* Keyed by person, so that a card moves and changes its width with a transition instead of being replaced. *@
-                <a @key="card.Person.Id" class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
-                   href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
-                   data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
-                   style="left: @Px(card.X); top: @Px(card.Y); width: @Px(layout.CardWidth); height: @Px(FamilyGraph.CardHeight)">
-                    @if (hasPhoto)
-                    {
-                        @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
-                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below data-hover-photos="@SeveralPhotos(ofPerson!)"
-                              data-hover="@PhotoText(ofPerson!, card.Person.FullNameWith(nicknames.GetValueOrDefault(card.Person.Id)))">
-                            <img class="thumb" src="@ofPerson![0].Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                <div @key="card.Person.Id" class="card-box" data-edit-url="person/@card.Person.Id/edit"
+                     style="left: @Px(card.X); top: @Px(card.Y); width: @Px(layout.CardWidth); height: @Px(FamilyGraph.CardHeight)">
+                    @* A click flips the card (tree-clicks.js); the link is for a new tab. *@
+                    <a class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
+                       href="family/@card.Person.Id"
+                       data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to flip the card, double-click to edit."])">
+                        @if (hasPhoto)
+                        {
+                            @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
+                            <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below data-hover-photos="@SeveralPhotos(ofPerson!)"
+                                  data-hover="@PhotoText(ofPerson!, card.Person.FullNameWith(nicknames.GetValueOrDefault(card.Person.Id)))">
+                                <img class="thumb" src="@ofPerson![0].Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                            </span>
+                        }
+                        @if (Options.ShowRelations && relations.TryGetValue(card.Person.Id, out var relation))
+                        {
+                            <span class="relation">@relation.Text(L)@(relation.Degree is int degree ? $" · {degree}" : "")</span>
+                        }
+                        <span class="text">
+                            <span class="name">@CardName(card.Person)</span>
+                            @if (card.Person.FirstNames.Count > 1)
+                            {
+                                <span class="small-name">@card.Person.FirstName</span>
+                            }
+                            @if (card.Person.BirthName is not null && card.Person.BirthNameId != card.Person.LastNameId)
+                            {
+                                <span class="small-name">@L["née {0}", card.Person.BirthName.Name]</span>
+                            }
+                            <span class="dates">@card.Person.LifeDates</span>
                         </span>
-                    }
-                    @if (Options.ShowRelations && relations.TryGetValue(card.Person.Id, out var relation))
-                    {
-                        <span class="relation">@relation.Text(L)@(relation.Degree is int degree ? $" · {degree}" : "")</span>
-                    }
-                    <span class="text">
-                        <span class="name">@CardName(card.Person)</span>
-                        @if (card.Person.FirstNames.Count > 1)
-                        {
-                            <span class="small-name">@card.Person.FirstName</span>
+                    </a>
+                    <div class="card card-back @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "")">
+                        @{
+                            var birth = Home.DateAndPlace(card.Person.BirthDate, card.Person.BirthPlace);
+                            var death = Home.DateAndPlace(card.Person.DeathDate, card.Person.DeathPlace);
                         }
-                        @if (card.Person.BirthName is not null && card.Person.BirthNameId != card.Person.LastNameId)
-                        {
-                            <span class="small-name">@L["née {0}", card.Person.BirthName.Name]</span>
-                        }
-                        <span class="dates">@card.Person.LifeDates</span>
-                    </span>
-                </a>
+                        <span class="card-facts">
+                            @if (birth.Length > 0) { <span title="@birth">* @birth</span> }
+                            @if (death.Length > 0) { <span title="@death">† @death</span> }
+                            @if (birth.Length == 0 && death.Length == 0) { <span>@CardName(card.Person)</span> }
+                        </span>
+                        <span class="card-actions">
+                            @if (card.Person.Id != root.Id)
+                            {
+                                <a href="family/@card.Person.Id" data-show-family title="@L["Family of {0}", card.Person.FullName]">@L["Family"]</a>
+                            }
+                            <a href="person/@card.Person.Id/edit" title="@L["Edit {0}", card.Person.FullName]" aria-label="@L["Edit {0}", card.Person.FullName]">✎</a>
+                            <button type="button" title="@L["Flip back"]" aria-label="@L["Flip back"]">↩</button>
+                        </span>
+                    </div>
+                </div>
             }
         </div>
     </div>
-    <p class="muted no-print">@L["Click a person to centre the family on them. Dashed lines mark divorces."]</p>
+    <p class="muted no-print">@L["Click a card to flip it; “Family” on its back centres the family on that person. Dashed lines mark divorces."]</p>
     <p class="muted print-only">@L["Printed on {0}", DateTime.Now.ToString("d")] – Ahnenbaum</p>
     </div>
 }

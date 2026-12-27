@@ -30,6 +30,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             {
                 await test.OneSpouseAsync(anna, ben);
                 await test.EscapeAsync(ben);
+                await test.FlipAsync(anna, ben);
             }),
             RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
             {
@@ -152,6 +153,50 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForURLAsync(new Regex("/groups$"));
         Check(true, "Escape cancels the group form");
+    }
+
+    private async Task FlipAsync(int anna, int ben)
+    {
+        await GoAsync($"family/{ben}");
+        var box = page.Locator($".card-box[data-edit-url='person/{anna}/edit']");
+        var front = box.Locator(".graph-card");
+        var back = box.Locator(".card-back");
+        async Task<bool> ShowsAsync(bool flipped) => await front.IsVisibleAsync() != flipped && await back.IsVisibleAsync() == flipped;
+        async Task FlippedAsync()
+        {
+            // The wait for a second click and the animation.
+            await SettleAsync();
+            await SettleAsync();
+        }
+
+        Check(await ShowsAsync(false), "a card shows its front first");
+        await front.ClickAsync();
+        await FlippedAsync();
+        Check(await ShowsAsync(true) && page.Url.EndsWith($"/family/{ben}", StringComparison.Ordinal), "a click flips the card and stays on the page");
+        await CheckAsync(async () => await back.EvaluateAsync<bool>("b => b.scrollHeight <= b.clientHeight && b.scrollWidth <= b.clientWidth"), "the back fits into the card");
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+        Check(await ShowsAsync(false), "printing shows the front of a flipped card");
+        await page.EmulateMediaAsync(new() { Media = Media.Null });
+        await FlippedAsync();
+
+        await back.Locator(".card-facts").ClickAsync();
+        await FlippedAsync();
+        Check(await ShowsAsync(false), "a click on the back flips it again");
+
+        await front.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await FlippedAsync();
+        await CheckAsync(async () => await ShowsAsync(true) && await page.EvaluateAsync<string>("document.activeElement.textContent") == "Family", "Enter flips it and goes to the first button");
+
+        await back.GetByText("Family").ClickAsync();
+        await page.WaitForURLAsync(new Uri(baseUrl, $"family/{anna}").ToString());
+        await FlippedAsync();
+        await CheckAsync(async () => await page.Locator(".card-box[data-flipped]").CountAsync() == 0
+            && await box.Locator(".graph-card.root").CountAsync() == 1 && await ShowsAsync(false), "'Family' centres the family on the person and shows the fronts");
+
+        await front.DblClickAsync();
+        await page.WaitForURLAsync(new Uri(baseUrl, $"person/{anna}/edit").ToString());
+        Check(true, "a double click opens the edit form");
     }
 
     private async Task NewParentAsync(int ben)

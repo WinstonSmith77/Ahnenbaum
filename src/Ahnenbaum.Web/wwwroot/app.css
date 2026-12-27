@@ -217,12 +217,29 @@ span.jubilee {
 .graph .jubilee rect { fill: var(--badge); stroke: rgba(0,0,0,.35); stroke-width: .75; }
 .graph .jubilee text { fill: var(--badge-text); font-size: 9.5px; font-weight: 600; text-anchor: middle; }
 .graph { min-height: 190px; }
-.graph-card { position: absolute; justify-content: center; transition: left .4s ease-in-out, top .4s ease-in-out, width .4s ease-in-out; }
+.card-box { position: absolute; transition: left .4s ease-in-out, top .4s ease-in-out, width .4s ease-in-out; }
+.graph-card, .card-back { position: absolute; inset: 0; justify-content: center; }
+/* Flipping a card (tree-clicks.js sets data-flipped): one side turns until it is seen edge-on, then the other one opens.
+   The hidden side is invisible, so that it takes neither clicks nor the focus. */
+.graph-card, .card-box[data-flipped] .card-back { transform: none; visibility: visible; transition: transform .2s ease-out .2s, visibility 0s .2s; }
+.card-back, .card-box[data-flipped] .graph-card { visibility: hidden; transition: transform .2s ease-in, visibility 0s .2s; }
+.card-back { transform: perspective(600px) rotateY(-90deg); }
+.card-box[data-flipped] .graph-card { transform: perspective(600px) rotateY(90deg); }
+.card-back { justify-content: space-between; cursor: pointer; }
+.card-facts { display: flex; flex-direction: column; font-size: .7rem; line-height: 1.25; }
+.card-facts span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-actions { display: flex; gap: .3rem; font-size: .7rem; line-height: 1.1rem; }
+.card-actions a, .card-actions button {
+    padding: 0 .4rem; font: inherit; text-decoration: none; cursor: pointer;
+    border: 1px solid var(--accent); border-radius: 4px; background: var(--surface); color: var(--accent);
+}
+.card-actions a:hover, .card-actions button:hover { background: var(--accent-light); }
+.card-actions button { margin-left: auto; }
 /* After a change of the layout the lines and rings are new; they appear once the cards have moved into place. */
 .graph > svg.fade-in { animation: graph-fade-in .25s ease-out .35s both; }
 @keyframes graph-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-    .graph-card { transition: none; }
+    .card-box, .card-box .graph-card, .card-box .card-back { transition: none; }
     .graph > svg.fade-in { animation: none; }
 }
 .graph-card .text { display: flex; flex-direction: column; min-width: 0; }
@@ -247,9 +264,9 @@ span.jubilee {
 .graph-card .grow-down .thumb { transform-origin: left top; }
 .graph-card .grow-up .thumb { transform-origin: left bottom; }
 .graph-card .thumb-box:not([data-hover-photos]):hover .thumb { transform: scale(var(--grow)); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
-.graph-card:has(.thumb-box:hover) { z-index: 10; }
+.card-box:has(.thumb-box:hover) { z-index: 10; }
 .graph-card:has(.thumb-box:hover) .relation { visibility: hidden; }
-.graph-card.root { box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 4px var(--accent); }
+.graph-card.root, .card-back.root { box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 4px var(--accent); }
 
 /* Last name picker */
 .form label .new-name { margin-top: .3rem; }
@@ -386,6 +403,8 @@ body:has(.family-page) { display: flex; flex-direction: column; height: 100vh; h
     .graph-scroll { overflow: visible; max-height: none; border: none; background: none; }
     .graph { zoom: var(--print-scale, 1); break-inside: avoid; }
     .graph, .graph * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    .graph-card { background: #fff; }
+    /* Always the front, also of flipped cards. */
+    .card-box .graph-card { background: #fff; transform: none !important; visibility: visible !important; transition: none !important; }
+    .card-back { display: none; }
     .graph-card .thumb { transform: none !important; box-shadow: none !important; }
 }

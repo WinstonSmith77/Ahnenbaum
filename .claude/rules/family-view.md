@@ -37,8 +37,10 @@ paths:
   (`--zoom-family`), so re-rendering never resets it. The tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
 - In the family view hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`).
   These texts, those of the rings and of the pictures are in `data-hover`, shown large by `wwwroot/hover-text.js`: the size of a `title` tooltip cannot be changed.
-- In the family view a double click on a person opens their edit form: cards carry `data-edit-url`,
-  handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.
+- In the family view a click flips a card: its back shows birth and death with their places, and the buttons "Family" (centres the family on that person;
+  missing for the one already there), ✎ (edit) and ↩: symbols, as "Bearbeiten" would not fit into the narrowest card. A double click opens the edit form: the card boxes carry `data-edit-url`.
+  Both are handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart and keeps the state in `data-flipped`,
+  unknown to Blazor. "Family" turns all cards to the front again; printing always shows the front. The front is a link only for opening the family in a new tab.
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce
   or today, as a colored badge ("50", or "50+" if the marriage lasted longer) at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
   (`GenealogyDate.Range`); with an unknown end (undated divorce, or a spouse who must be dead without a date) none is shown.
