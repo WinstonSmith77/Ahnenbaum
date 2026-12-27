@@ -237,11 +237,11 @@ span.jubilee {
     border: 1px solid var(--accent); border-radius: 1rem; background: var(--accent-light); color: var(--accent);
     print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
-/* A miniature photo that grows while the mouse is on it, with a caption right below the large picture (hover-text.js). */
-.graph-card.with-photo { flex-direction: row; align-items: center; gap: .45rem; padding-left: .35rem; }
-.graph-card .thumb-box { --grow: 3.5; flex: none; width: 32px; height: 40px; }
+/* A miniature photo, almost as high as the card (its width is also in FamilyGraph.CardWidthFor), that grows while the mouse is on it, with a caption right below the large picture (hover-text.js). */
+.graph-card.with-photo { flex-direction: row; justify-content: flex-start; align-items: center; gap: .45rem; padding-left: .35rem; }
+.graph-card .thumb-box { --grow: 2.25; flex: none; width: 64px; height: 80px; }
 .graph-card .thumb {
-    display: block; width: 32px; height: 40px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line);
+    display: block; width: 64px; height: 80px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line);
     background: var(--surface); transition: transform .15s ease-out, box-shadow .15s ease-out;
 }
 .graph-card .grow-down .thumb { transform-origin: left top; }

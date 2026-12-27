@@ -25,7 +25,7 @@ paths:
 
 - Family view `/family/{id}` (`/family` = first person entered, linked in the title bar): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
-  All cards share one width, wide enough for the longest bold name with its nickname and the smaller lines (170 to 320 px, estimated from the letters by `FamilyGraph.CardWidthFor`).
+  All cards share one width, wide enough for the longest bold name with its nickname and the smaller lines (170 to 352 px, estimated from the letters by `FamilyGraph.CardWidthFor`).
   No text on them is smaller than 12 px. Birth and death have a line each: taller cards cost less than wider ones, as "Fit" makes a wide tree smaller.
   When the layout changes, the cards (keyed by person) move and change their width with a CSS transition; lines and rings are drawn anew and fade in afterwards.
   The "In-laws" checkbox hides the families of people who married in, but not these spouses themselves (`FamilyGraph.WithoutInLaws`), and fits the tree again.

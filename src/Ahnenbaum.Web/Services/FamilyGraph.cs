@@ -29,7 +29,7 @@ public static class FamilyGraph
     public const double CardWidth = 170;
 
     /// <summary>The widest the cards get for long names; longer ones are cut off with "…".</summary>
-    public const double MaxCardWidth = 320;
+    public const double MaxCardWidth = 352;
     /// <summary>Room for five lines: the short name, all first names, the birth name, birth and death.</summary>
     public const double CardHeight = 98;
     /// <summary>Wide enough for the rings and the jubilee badge between a couple.</summary>
@@ -55,7 +55,7 @@ public static class FamilyGraph
 
         // Padding and border of the card, and the miniature with its gap.
         const double Frame = 26;
-        const double Photo = 32 + 7;
+        const double Photo = 64 + 7;
         // The other lines are up to 0.85rem and not bold.
         const double Small = .87;
         var needed = names.Select(n => (Width: TextWidth(n.Name), n.WithPhoto))
@@ -252,6 +252,11 @@ public static class FamilyGraph
         }
 
         var minX = x.Values.Min();
+        var rowOf = rows.SelectMany((row, r) => row.SelectMany(c => c).Select(id => (id, r))).ToDictionary(t => t.id, t => t.r);
+        var position = rows.SelectMany(row => row.SelectMany(c => c).Select((id, i) => (id, i))).ToDictionary(t => t.id, t => t.i);
+
+        // An arc above the first row, with its rings, needs room there.
+        var top = shown.Any(m => rowOf[m.Person1Id] == 0 && rowOf[m.Person2Id] == 0 && !Adjacent(m.Person1Id, m.Person2Id)) ? Margin + 20 : Margin;
         var cards = new List<GraphCard>();
         var y = new Dictionary<int, double>();
         for (var r = 0; r < rows.Count; r++)
@@ -259,14 +264,12 @@ public static class FamilyGraph
             foreach (var id in rows[r].SelectMany(c => c))
             {
                 x[id] = x[id] - minX + Margin;
-                y[id] = Margin + r * (CardHeight + VerticalGap);
+                y[id] = top + r * (CardHeight + VerticalGap);
                 cards.Add(new GraphCard(byId[id], generations[id], x[id], y[id]));
             }
         }
 
         var lines = new List<GraphLine>();
-        var rowOf = rows.SelectMany((row, r) => row.SelectMany(c => c).Select(id => (id, r))).ToDictionary(t => t.id, t => t.r);
-        var position = rows.SelectMany(row => row.SelectMany(c => c).Select((id, i) => (id, i))).ToDictionary(t => t.id, t => t.i);
 
         var rings = new List<GraphRing>();
         foreach (var m in shown)
@@ -377,9 +380,9 @@ public static class FamilyGraph
             if (rowOf[a] == rowOf[b])
             {
                 // Not next to each other: an arc above the cards in between, its highest point 3/4 of the way up.
-                var top = y[a];
-                return ($"M {N(centerA)} {N(top)} C {N(centerA)} {N(top - 28)} {N(centerB)} {N(top - 28)} {N(centerB)} {N(top)}",
-                    (centerA + centerB) / 2, top - 21);
+                var cardTop = y[a];
+                return ($"M {N(centerA)} {N(cardTop)} C {N(centerA)} {N(cardTop - 28)} {N(centerB)} {N(cardTop - 28)} {N(centerB)} {N(cardTop)}",
+                    (centerA + centerB) / 2, cardTop - 21);
             }
             var (middleA, middleB) = (y[a] + CardHeight / 2, y[b] + CardHeight / 2);
             return ($"M {N(centerA)} {N(middleA)} L {N(centerB)} {N(middleB)}", (centerA + centerB) / 2, (middleA + middleB) / 2);

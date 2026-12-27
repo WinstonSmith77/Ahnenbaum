@@ -92,17 +92,20 @@ else
                     var ringText = RingText(ring.Marriage, jubilee);
                     <g class="ring @(ring.Marriage.Divorced ? "divorced" : "")" transform="translate(@Num(ring.X) @Num(ring.Y))"
                        role="img" aria-label="@ringText" data-hover="@ringText">
-                        <rect class="ring-background" x="-10" y="-7" width="20" height="14" rx="7" />
-                        <circle cx="-3" cy="0" r="4.5" />
-                        <circle cx="3" cy="0" r="4.5" />
-                        @if (ring.Marriage.Divorced)
-                        {
-                            <line x1="-7" y1="6" x2="7" y2="-6" />
-                        }
+                        @* 36 px wide with their background: they have to fit into FamilyGraph.HorizontalGap. *@
+                        <g transform="scale(1.8)">
+                            <rect class="ring-background" x="-10" y="-7" width="20" height="14" rx="7" />
+                            <circle cx="-3" cy="0" r="4.5" />
+                            <circle cx="3" cy="0" r="4.5" />
+                            @if (ring.Marriage.Divorced)
+                            {
+                                <line x1="-7" y1="6" x2="7" y2="-6" />
+                            }
+                        </g>
                         @if (jubilee is not null)
                         {
                             @* Above the rings; beside them where cards or the edge would be in the way. *@
-                            <g class="jubilee @jubilee.CssClass" transform="@(ring.SideBySide ? "translate(0 -17)" : "translate(26 0)")">
+                            <g class="jubilee @jubilee.CssClass" transform="@(ring.SideBySide ? "translate(0 -24)" : "translate(38 0)") scale(1.3)">
                                 <rect x="-14" y="-7" width="28" height="14" rx="7" />
                                 @((MarkupString)$"<text y=\"3.5\">{jubilee.Label}</text>")
                             </g>

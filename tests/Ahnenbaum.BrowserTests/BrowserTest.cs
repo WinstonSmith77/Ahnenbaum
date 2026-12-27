@@ -177,6 +177,16 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             }
             """), "all its lines are at least 12 px large and fit into it");
 
+        // Anna and Ben are married. The size is compared with the card, as the tree is zoomed.
+        await CheckAsync(async () => await card.EvaluateAsync<bool>("""
+            card => {
+                const ring = document.querySelector('.ring').getBoundingClientRect();
+                const zoom = card.getBoundingClientRect().width / card.offsetWidth;
+                return ring.width / zoom >= 30 && [...document.querySelectorAll('.graph-card')].map(c => c.getBoundingClientRect())
+                    .every(c => c.right <= ring.left || c.left >= ring.right);
+            }
+            """), "the rings are large and fit between the cards of the couple");
+
         await card.ClickAsync();
         await page.WaitForURLAsync(new Uri(baseUrl, $"family/{anna}").ToString());
         await CheckAsync(async () => await page.Locator($".graph-card.root[href='family/{anna}']").CountAsync() == 1, "a click centres the family on the person");
@@ -349,6 +359,12 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await GoAsync($"family/{ben}");
         await CheckAsync(async () => await page.Locator($".graph-card[href='family/{ben}'] img.thumb").GetAttributeAsync("src") == main,
             "the family view shows the main photo");
+        await CheckAsync(async () => await page.Locator($".graph-card[href='family/{ben}']").EvaluateAsync<bool>("""
+            card => {
+                const photo = card.querySelector('.thumb'), name = card.querySelector('.name');
+                return photo.offsetWidth === 64 && photo.offsetHeight === 80 && photo.offsetParent === card && photo.offsetLeft < 10 && card.scrollHeight <= card.clientHeight && name.scrollWidth <= name.clientWidth;
+            }
+            """), "large enough, and it fits into the card beside the name");
         await page.Locator($".graph-card[href='family/{ben}'] .thumb-box").HoverAsync();
         await SettleAsync();
         var all = page.Locator(".hover-photos img");

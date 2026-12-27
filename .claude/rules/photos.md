@@ -27,7 +27,7 @@ paths:
   chosen or dropped on the photo box (`wwwroot/photo-drop.js` hands them to the file input; holding them over the Media tab opens it),
   removed with ×, reordered with ← →, the star moves one to the front as main photo. Served by `GET /photos/{photoId}?v=<ticks>` (`PhotoInfo.Url`).
   The person page shows the main photo large and, if there are several, miniatures of all below it; a click on one shows it large.
-  The family view cards show the main photo as a miniature, which grows on hover (`PersonService.GetPhotosOfAllAsync`);
+  The family view cards show the main photo as a miniature (64 × 80 px, almost as high as the card), which grows on hover (`PersonService.GetPhotosOfAllAsync`);
   if there are several, a box shows all of them instead, in their order from the left with their dates, smaller if there are many (`data-hover-photos`, `wwwroot/hover-text.js`).
   When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo file (`Services/PhotoDateCache.cs`),
   part of `PhotoInfo.Created`, and shown when hovering over the picture,

@@ -131,6 +131,17 @@ public class FamilyGraphTests
     }
 
     [Fact]
+    public void Leaves_room_for_rings_above_the_first_row()
+    {
+        // One of the three spouses cannot stand next to him: an arc leads there above the cards.
+        var people = Enumerable.Range(1, 4).Select(id => new Person { Id = id, FirstName = $"P{id}" }).ToList();
+        var layout = FamilyGraph.Build(people, [M(1, 1, 2), M(2, 1, 3), M(3, 1, 4)], 1);
+
+        Assert.Contains(layout.Rings, r => !r.SideBySide);
+        Assert.All(layout.Rings, r => Assert.True(r.Y >= 14));
+    }
+
+    [Fact]
     public void Puts_rings_in_the_middle_between_spouses()
     {
         var layout = FamilyGraph.Build(People, [M(1, 1, 2, divorced: true), M(2, 3, 4)], 1);
