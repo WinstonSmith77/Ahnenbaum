@@ -1,5 +1,6 @@
 /* The style "Gothic": like an old German book, with blackletter, parchment, ink and red initials.
-   It only applies with <html data-style="gothic"> (ui-style.js) and changes the look, never the layout, of app.css.
+   It only applies with <html data-style="gothic"> (ui-style.js) and changes the look, hardly the layout, of app.css.
+   The ornaments (ornaments/*.svg) are drawn for this app.
    Blackletter has no bold and is hard to read when small, so running text, inputs and small texts use a book face. */
 @font-face {
     font-family: "UnifrakturMaguntia"; src: url("fonts/UnifrakturMaguntia-Book.ttf") format("truetype");
@@ -61,7 +62,42 @@
 [data-style="gothic"] .card.male { border-left-color: var(--male); }
 [data-style="gothic"] .card.female { border-left-color: var(--female); }
 
-/* Parchment, darker towards the edges; not on paper. */
+/* An oak-leaf rule below the headings of sections. */
+[data-style="gothic"] h2::after { content: ""; display: block; width: 250px; height: 32px; margin: .1rem 0 .3rem -.2rem; background: url("ornaments/oak-rule.svg") no-repeat; }
+
+/* Pointed arches hang from the title bar, above the page but below the menus. */
+[data-style="gothic"] .header { position: relative; }
+[data-style="gothic"] .header::after {
+    content: ""; position: absolute; left: 0; right: 0; top: calc(100% + 4px); height: 16px; pointer-events: none;
+    background: url("ornaments/arches.svg") repeat-x center top / 28px 16px;
+}
+[data-style="gothic"] .content { padding-top: 2.2rem; }
+
+/* Pictures behind the page; not on paper. */
 @media screen {
+    /* Parchment, darker towards the edges. */
     [data-style="gothic"] body { background: radial-gradient(ellipse at center, transparent 55%, rgb(120 80 30 / .22)) fixed, #efe2c2; }
+    /* They stay in the corners while the tree scrolls, behind the cards. */
+    [data-style="gothic"] .graph-scroll {
+        background:
+            url("ornaments/oak-top-left.svg") no-repeat left top / 130px,
+            url("ornaments/oak-top-right.svg") no-repeat right top / 130px,
+            url("ornaments/oak-bottom-left.svg") no-repeat left bottom / 130px,
+            url("ornaments/oak-bottom-right.svg") no-repeat right bottom / 130px, var(--surface);
+    }
+    [data-style="gothic"] .form fieldset {
+        background:
+            url("ornaments/quatrefoil.svg") no-repeat right 2px top 2px / 14px,
+            url("ornaments/quatrefoil.svg") no-repeat left 2px bottom 2px / 14px,
+            url("ornaments/quatrefoil.svg") no-repeat right 2px bottom 2px / 14px, var(--surface);
+    }
+}
+/* An oak branch in the lower right corner of the window: only there and in wide windows, as texts would cross it elsewhere.
+   The family tree has branches of its own. */
+@media screen and (min-width: 1000px) {
+    [data-style="gothic"] body:not(:has(.family-page)) {
+        background:
+            url("ornaments/oak-bottom-right.svg") no-repeat right bottom / 170px fixed,
+            radial-gradient(ellipse at center, transparent 55%, rgb(120 80 30 / .22)) fixed, #efe2c2;
+    }
 }

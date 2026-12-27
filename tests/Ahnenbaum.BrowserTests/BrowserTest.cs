@@ -220,6 +220,13 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             "the style 'Gothic' applies at once and keeps what was typed");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("document.fonts.ready.then(() => [...document.fonts].some(f => f.family.includes('Unifraktur') && f.status === 'loaded'))"),
             "its blackletter font is loaded from the app");
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("""
+            async () => {
+                const css = document.querySelector('link[href*="gothic"]').href;
+                const urls = [...(await (await fetch(css)).text()).matchAll(/url\("?([^")]+)"?\)/g)].map(m => new URL(m[1], css));
+                return urls.length > 5 && (await Promise.all(urls.map(async u => (await fetch(u)).ok))).every(ok => ok);
+            }
+            """), "all its ornaments are there");
         await page.GetByLabel("Place of death").FillAsync("");
         await GoAsync($"family/{ben}");
         await CheckAsync(() => IsAsync("Gothic"), "the style stays when the page is loaded again");
