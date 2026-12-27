@@ -1,4 +1,4 @@
-English | [Deutsch](README.de.md)
+English | [Deutsch](README.de.md) | [Dansk](README.da.md)
 
 # Ahnenbaum
 Shows all ancestors of a person.

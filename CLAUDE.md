@@ -62,7 +62,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 ## Working together
 
 - Talk to the user in English.
-- `README.md` has a German translation, `README.de.md`: change both together.
+- `README.md` has a German and a Danish translation, `README.de.md` and `README.da.md`: change all three together. Their pictures are in `docs/pictures`, in each language, and show only made-up people.
 - Always work directly on `main`, see `.claude/rules/develop-on-main.md` (always loaded).
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
   `/push_commit` does both, and typing it is the go-ahead.
