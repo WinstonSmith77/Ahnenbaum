@@ -30,7 +30,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             {
                 await test.OneSpouseAsync(anna, ben);
                 await test.EscapeAsync(ben);
-                await test.FlipAsync(anna, ben);
+                await test.CardsAsync(anna, ben);
                 await test.StyleAsync(ben);
             }),
             RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
@@ -156,46 +156,32 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         Check(true, "Escape cancels the group form");
     }
 
-    private async Task FlipAsync(int anna, int ben)
+    private async Task CardsAsync(int anna, int ben)
     {
+        // With all lines a card can have, except the birth name.
+        await GoAsync($"person/{anna}/edit");
+        await page.GetByRole(AriaRole.Button, new() { Name = "+ Add first name" }).First.ClickAsync();
+        await SettleAsync();
+        await page.Locator(".first-name input").Nth(1).FillAsync("Sophia");
+        await page.GetByLabel("Date of birth").FillAsync("12 September 1850");
+        await page.GetByLabel("Date of death").FillAsync("24 November 1920");
+        await SaveAsync(anna);
+
         await GoAsync($"family/{ben}");
-        var box = page.Locator($".card-box[data-edit-url='person/{anna}/edit']");
-        var front = box.Locator(".graph-card");
-        var back = box.Locator(".card-back");
-        async Task<bool> ShowsAsync(bool flipped) => await front.IsVisibleAsync() != flipped && await back.IsVisibleAsync() == flipped;
-        async Task FlippedAsync()
-        {
-            // The wait for a second click and the animation.
-            await SettleAsync();
-            await SettleAsync();
-        }
+        var card = page.Locator($".graph-card[href='family/{anna}']");
+        await CheckAsync(async () => await card.EvaluateAsync<bool>("""
+            card => {
+                const lines = [...card.querySelectorAll('.text > *')];
+                return lines.length === 4 && lines.every(l => parseFloat(getComputedStyle(l).fontSize) >= 12 && l.scrollWidth <= l.clientWidth)
+                    && card.scrollHeight <= card.clientHeight;
+            }
+            """), "all its lines are at least 12 px large and fit into it");
 
-        Check(await ShowsAsync(false), "a card shows its front first");
-        await front.ClickAsync();
-        await FlippedAsync();
-        Check(await ShowsAsync(true) && page.Url.EndsWith($"/family/{ben}", StringComparison.Ordinal), "a click flips the card and stays on the page");
-        await CheckAsync(async () => await back.EvaluateAsync<bool>("b => b.scrollHeight <= b.clientHeight && b.scrollWidth <= b.clientWidth"), "the back fits into the card");
-        await page.EmulateMediaAsync(new() { Media = Media.Print });
-        Check(await ShowsAsync(false), "printing shows the front of a flipped card");
-        await page.EmulateMediaAsync(new() { Media = Media.Null });
-        await FlippedAsync();
-
-        await back.Locator(".card-facts").ClickAsync();
-        await FlippedAsync();
-        Check(await ShowsAsync(false), "a click on the back flips it again");
-
-        await front.FocusAsync();
-        await page.Keyboard.PressAsync("Enter");
-        await FlippedAsync();
-        await CheckAsync(async () => await ShowsAsync(true) && await page.EvaluateAsync<string>("document.activeElement.textContent") == "Family", "Enter flips it and goes to the first button");
-
-        await back.GetByText("Family").ClickAsync();
+        await card.ClickAsync();
         await page.WaitForURLAsync(new Uri(baseUrl, $"family/{anna}").ToString());
-        await FlippedAsync();
-        await CheckAsync(async () => await page.Locator(".card-box[data-flipped]").CountAsync() == 0
-            && await box.Locator(".graph-card.root").CountAsync() == 1 && await ShowsAsync(false), "'Family' centres the family on the person and shows the fronts");
-
-        await front.DblClickAsync();
+        await CheckAsync(async () => await page.Locator($".graph-card.root[href='family/{anna}']").CountAsync() == 1, "a click centres the family on the person");
+        await SettleAsync();
+        await card.DblClickAsync();
         await page.WaitForURLAsync(new Uri(baseUrl, $"person/{anna}/edit").ToString());
         Check(true, "a double click opens the edit form");
     }
@@ -218,6 +204,10 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await ChooseAsync("Gothic");
         await CheckAsync(async () => await IsAsync("Gothic") && await page.GetByLabel("Place of death").InputValueAsync() == "Shelbyville",
             "the style 'Gothic' applies at once and keeps what was typed");
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("""
+            [...document.querySelectorAll('.form label, .form select, .form textarea, .form input:not([type=file])')]
+                .every(e => getComputedStyle(e).fontFamily.includes('Unifraktur') && parseFloat(getComputedStyle(e).fontSize) > 16)
+            """), "the form is in blackletter, larger than usual");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("document.fonts.ready.then(() => [...document.fonts].some(f => f.family.includes('Unifraktur') && f.status === 'loaded'))"),
             "its blackletter font is loaded from the app");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("""

@@ -45,9 +45,8 @@
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Wähle eine Sicherung (Zip-Datei) von Ahnenbaum. Das Wiederherstellen ersetzt die ganze Datenbank.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Einen Ordner wählen und die Datei dort speichern</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
-  <data name="Click a card to flip it; “Family” on its back centres the family on that person. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Karte, um sie umzudrehen; „Familie“ auf der Rückseite stellt die Familie der Person in die Mitte. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
-  <data name="Flip back" xml:space="preserve"><value>Zurückdrehen</value></data>
-  <data name="Click to flip the card, double-click to edit." xml:space="preserve"><value>Klick: Karte umdrehen, Doppelklick: bearbeiten.</value></data>
+  <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
+  <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klick: Familie anzeigen, Doppelklick: bearbeiten.</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="Cousin" xml:space="preserve"><value>Cousin oder Cousine</value></data>
   <data name="Cousin (female)" xml:space="preserve"><value>Cousine</value></data>

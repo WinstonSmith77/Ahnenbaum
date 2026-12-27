@@ -153,6 +153,9 @@ public class FamilyGraphTests
         var nickname = FamilyGraph.CardWidthFor([("Sven Meyer", false), ("Maximilian „Opa Maxi“ Müller-Lüdenscheidt", false)]);
         Assert.InRange(nickname, FamilyGraph.CardWidth + 1, FamilyGraph.MaxCardWidth);
         Assert.True(FamilyGraph.CardWidthFor([("Maximilian „Opa“ Müller", true)]) > FamilyGraph.CardWidthFor([("Maximilian „Opa“ Müller", false)]));
+        // The usual dates fit without wider cards; many first names need them.
+        Assert.Equal(FamilyGraph.CardWidth, FamilyGraph.CardWidthFor([("Sven Meyer", false)], [("* 12. September 1850", false)]));
+        Assert.True(FamilyGraph.CardWidthFor([("Sven Meyer", false)], [("Sven Maximilian Karl Friedrich", false)]) > FamilyGraph.CardWidth);
         Assert.Equal(FamilyGraph.MaxCardWidth, FamilyGraph.CardWidthFor([(new string('W', 100), false)]));
     }
 

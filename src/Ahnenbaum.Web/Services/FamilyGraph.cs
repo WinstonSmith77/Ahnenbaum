@@ -30,8 +30,8 @@ public static class FamilyGraph
 
     /// <summary>The widest the cards get for long names; longer ones are cut off with "…".</summary>
     public const double MaxCardWidth = 320;
-    /// <summary>Room for four lines: the short name, all first names, the birth name and the dates.</summary>
-    public const double CardHeight = 68;
+    /// <summary>Room for five lines: the short name, all first names, the birth name, birth and death.</summary>
+    public const double CardHeight = 98;
     /// <summary>Wide enough for the rings and the jubilee badge between a couple.</summary>
     public const double HorizontalGap = 48;
     public const double VerticalGap = 72;
@@ -39,10 +39,10 @@ public static class FamilyGraph
     private const int Sweeps = 4;
 
     /// <summary>
-    /// A card width for all cards in which the longest of the bold names fits, between <see cref="CardWidth"/> and <see cref="MaxCardWidth"/>.
+    /// A card width for all cards in which the longest of the bold names and of the smaller texts below them fits, between <see cref="CardWidth"/> and <see cref="MaxCardWidth"/>.
     /// The width of the text is estimated from its letters, as the server cannot measure it; WithPhoto tells which cards have a miniature.
     /// </summary>
-    public static double CardWidthFor(IEnumerable<(string Name, bool WithPhoto)> names)
+    public static double CardWidthFor(IEnumerable<(string Name, bool WithPhoto)> names, IEnumerable<(string Text, bool WithPhoto)>? smallTexts = null)
     {
         // The bold name is 0.9rem (14.4 px); its letters are about 0.6 of that wide, narrow ones less, wide ones more.
         static double TextWidth(string text) => text.Sum(c => c switch
@@ -56,7 +56,11 @@ public static class FamilyGraph
         // Padding and border of the card, and the miniature with its gap.
         const double Frame = 26;
         const double Photo = 32 + 7;
-        var needed = names.Select(n => TextWidth(n.Name) + Frame + (n.WithPhoto ? Photo : 0)).DefaultIfEmpty(0).Max();
+        // The other lines are up to 0.85rem and not bold.
+        const double Small = .87;
+        var needed = names.Select(n => (Width: TextWidth(n.Name), n.WithPhoto))
+            .Concat((smallTexts ?? []).Select(t => (Width: TextWidth(t.Text) * Small, t.WithPhoto)))
+            .Select(t => t.Width + Frame + (t.WithPhoto ? Photo : 0)).DefaultIfEmpty(0).Max();
         return Math.Clamp(Math.Ceiling(needed), CardWidth, MaxCardWidth);
     }
 

@@ -45,9 +45,8 @@
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Vælg en sikkerhedskopi (zip-fil) fra Ahnenbaum. Gendannelsen erstatter hele databasen.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Vælg en mappe, og gem filen der</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Vælg “+ Ny person …” for at tilføje en, der ikke er registreret endnu.</value></data>
-  <data name="Click a card to flip it; “Family” on its back centres the family on that person. Dashed lines mark divorces." xml:space="preserve"><value>Klik på et kort for at vende det; “Familie” på bagsiden sætter personens familie i midten. Stiplede linjer markerer skilsmisser.</value></data>
-  <data name="Flip back" xml:space="preserve"><value>Vend tilbage</value></data>
-  <data name="Click to flip the card, double-click to edit." xml:space="preserve"><value>Klik: vend kortet, dobbeltklik: rediger.</value></data>
+  <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klik på en person for at sætte vedkommendes familie i midten. Stiplede linjer markerer skilsmisser.</value></data>
+  <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klik: vis familien, dobbeltklik: rediger.</value></data>
   <data name="Close" xml:space="preserve"><value>Luk</value></data>
   <data name="Cousin" xml:space="preserve"><value>Fætter eller kusine</value></data>
   <data name="Cousin (female)" xml:space="preserve"><value>Kusine</value></data>
