@@ -16,6 +16,8 @@ Run git as plain commands, one per call (see `CLAUDE.md`).
 2. If anything under `src`, `tests` or `electron`, or a build file (`*.props`, `*.csproj`, `*.slnx`, `.editorconfig`) changed since the last full check of this session,
    run the check as in `.claude/skills/check/SKILL.md`. Do not commit if a step fails or the build has warnings: report it and offer to fix it.
    Changes of texts only (`*.md`) need no check.
+   Then, if anything under `src/Ahnenbaum.Web` changed since the pictures of the READMEs were last taken, take them again:
+   `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build -- pictures`. It names the files that changed; look at them, as they are committed too.
 3. `git add -A`, then `git commit`. The message is the argument if one was given: "$ARGUMENTS". Otherwise write one in English like those in `git log --oneline -5`:
    one line that says what changes for the user, with a second paragraph (`-m` again) only if needed. Add the usual attribution line at the end.
 4. `git push`. If it is refused because `origin` has newer commits: `git pull --rebase`, then push again. On a conflict stop, name the files and ask. Never force a push.

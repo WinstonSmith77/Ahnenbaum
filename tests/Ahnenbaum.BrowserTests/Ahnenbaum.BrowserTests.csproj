@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <None Include="Photos\*.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Pictures\family.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

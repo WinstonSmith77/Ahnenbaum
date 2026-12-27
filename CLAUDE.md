@@ -18,6 +18,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 - Build: `dotnet build`
 - Test: `dotnet test`
 - Browser tests (after `dotnet build`; needs Chrome): `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build`
+- Pictures of the READMEs (`docs/pictures`, after `dotnet build`; needs Chrome): `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build -- pictures`
 - Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096 (`/start` also opens the browser)
 - New migration after a model change: `dotnet ef migrations add <Name> --project src/Ahnenbaum.Web --output-dir Data/Migrations` (`dotnet tool restore` first)
 - With a separate DB: `... -- --Database:Path=/path/to/test.abdb`
@@ -63,6 +64,8 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 
 - Talk to the user in English.
 - `README.md` has a German and a Danish translation, `README.de.md` and `README.da.md`: change all three together. Their pictures are in `docs/pictures`, in each language, and show only made-up people.
+- Before every commit that may change how the app looks, take these pictures again (command above) and commit them with it. `ReadmePictures.cs` imports the made-up family
+  `tests/Ahnenbaum.BrowserTests/Pictures/family.json` and hides the version number, so a file only changes if the look did. Look at the changed ones before committing.
 - Always work directly on `main`, see `.claude/rules/develop-on-main.md` (always loaded).
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
   `/push_commit` does both, and typing it is the go-ahead.
