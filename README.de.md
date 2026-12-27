@@ -10,6 +10,8 @@ dotnet run --project src/Ahnenbaum.Web --launch-profile http
 ```
 
 Dann http://localhost:5096 öffnen. Die Oberfläche ist auf Englisch, Deutsch oder Dänisch (Auswahl in der Titelleiste).
+Das Menü „Aa“ daneben wechselt zu einem zweiten Stil, „Altdeutsch“, der wie ein altes deutsches Buch aussieht
+(Schrift: UnifrakturMaguntia, SIL Open Font License, siehe `src/Ahnenbaum.Web/wwwroot/fonts`).
 
 ### Desktop-Version
 

@@ -10,6 +10,8 @@ dotnet run --project src/Ahnenbaum.Web --launch-profile http
 ```
 
 Then open http://localhost:5096. The UI is in English, German or Danish (picker in the title bar).
+The menu "Aa" next to it switches to a second style, "Gothic", that looks like an old German book
+(font: UnifrakturMaguntia, SIL Open Font License, see `src/Ahnenbaum.Web/wwwroot/fonts`).
 
 ### Desktop version
 

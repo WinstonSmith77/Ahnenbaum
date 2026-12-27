@@ -31,6 +31,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.OneSpouseAsync(anna, ben);
                 await test.EscapeAsync(ben);
                 await test.FlipAsync(anna, ben);
+                await test.StyleAsync(ben);
             }),
             RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
             {
@@ -197,6 +198,37 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await front.DblClickAsync();
         await page.WaitForURLAsync(new Uri(baseUrl, $"person/{anna}/edit").ToString());
         Check(true, "a double click opens the edit form");
+    }
+
+    private async Task StyleAsync(int ben)
+    {
+        async Task ChooseAsync(string style)
+        {
+            await page.Locator(".style-picker summary").ClickAsync();
+            await page.Locator(".style-picker button", new() { HasTextString = style }).ClickAsync();
+            await SettleAsync();
+        }
+
+        async Task<bool> IsAsync(string style) => await page.Locator("html").GetAttributeAsync("data-style") == (style == "Gothic" ? "gothic" : "modern")
+            && await page.Locator(".style-picker button[aria-current]").TextContentAsync() == style;
+
+        await GoAsync($"person/{ben}/edit");
+        await CheckAsync(() => IsAsync("Modern"), "the usual style comes first");
+        await page.GetByLabel("Place of death").FillAsync("Shelbyville");
+        await ChooseAsync("Gothic");
+        await CheckAsync(async () => await IsAsync("Gothic") && await page.GetByLabel("Place of death").InputValueAsync() == "Shelbyville",
+            "the style 'Gothic' applies at once and keeps what was typed");
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("document.fonts.ready.then(() => [...document.fonts].some(f => f.family.includes('Unifraktur') && f.status === 'loaded'))"),
+            "its blackletter font is loaded from the app");
+        await page.GetByLabel("Place of death").FillAsync("");
+        await GoAsync($"family/{ben}");
+        await CheckAsync(() => IsAsync("Gothic"), "the style stays when the page is loaded again");
+        await page.SetViewportSizeAsync(1210, 720);
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("(h => h.scrollWidth <= h.clientWidth && h.querySelector('.brand').getClientRects().length === 1 && h.offsetHeight < 80)(document.querySelector('.header'))"),
+            "the title bar fits on one line, also in a window of medium width");
+        await page.SetViewportSizeAsync(1280, 720);
+        await ChooseAsync("Modern");
+        await CheckAsync(() => IsAsync("Modern"), "'Modern' brings the usual style back");
     }
 
     private async Task NewParentAsync(int ben)

@@ -51,6 +51,7 @@ builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<JsonDumpService>();
 builder.Services.AddScoped<BackupService>();
 builder.Services.AddScoped<FamilyViewOptions>();
+builder.Services.AddScoped<UiStyle>();
 builder.Services.AddScoped<LastView>();
 
 var app = builder.Build();

@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="@Localization.Current">
+<html lang="@Localization.Current" data-style="@UiStyle.FromCookie(HttpContext?.Request.Cookies[UiStyle.CookieName])">
 
 <head>
     <meta charset="utf-8" />
@@ -7,6 +7,7 @@
     <BasePath />
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["gothic.css"]" />
     <link rel="stylesheet" href="@Assets["Ahnenbaum.Web.styles.css"]" />
     <link rel="icon" type="image/png" href="@Assets["icon.png"]" />
     <ImportMap />
@@ -14,7 +15,7 @@
 </head>
 
 <body>
-    <Routes FamilyOptions="@HttpContext?.Request.Cookies[FamilyViewOptions.CookieName]" @rendermode="InteractiveServer" />
+    <Routes FamilyOptions="@HttpContext?.Request.Cookies[FamilyViewOptions.CookieName]" StyleCookie="@HttpContext?.Request.Cookies[UiStyle.CookieName]" @rendermode="InteractiveServer" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["tree-clicks.js"]"></script>
@@ -24,6 +25,7 @@
     <script src="@Assets["save-as.js"]"></script>
     <script src="@Assets["cancel.js"]"></script>
     <script src="@Assets["family-options.js"]"></script>
+    <script src="@Assets["ui-style.js"]"></script>
     <script src="@Assets["undo.js"]"></script>
     <script src="@Assets["hover-text.js"]"></script>
     <script src="@Assets["photo-drop.js"]"></script>

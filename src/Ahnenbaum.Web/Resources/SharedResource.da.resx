@@ -403,4 +403,7 @@
   <data name="“{0}” and “{1}” call this person by different nicknames, but {2} belongs to both groups. Give both groups the same nickname, or leave one empty." xml:space="preserve"><value>“{0}” og “{1}” kalder denne person ved forskellige kælenavne, men {2} hører til begge grupper. Giv begge grupper det samme kælenavn, eller lad det ene være tomt.</value></data>
   <data name="A new member would see two different nicknames for the same person." xml:space="preserve"><value>Et nyt medlem ville se to forskellige kælenavne for den samme person.</value></data>
   <data name="{0} would call {1} both “{2}” (this group) and “{3}” (group “{4}”). Give both groups the same nickname in the person form of {1}, or leave one empty." xml:space="preserve"><value>{0} ville kalde {1} både “{2}” (denne gruppe) og “{3}” (gruppen “{4}”). Giv begge grupper det samme kælenavn i formularen for {1}, eller lad det ene være tomt.</value></data>
+  <data name="Style" xml:space="preserve"><value>Stil</value></data>
+  <data name="Modern" xml:space="preserve"><value>Moderne</value></data>
+  <data name="Gothic" xml:space="preserve"><value>Gotisk</value></data>
 </root>

@@ -2,6 +2,8 @@
 @implements IDisposable
 @inject NavigationManager Navigation
 @inject LastView LastView
+@inject UiStyle Style
+@inject IJSRuntime JS
 
 <header class="header">
     <a class="brand" href="">🌳 Ahnenbaum</a>
@@ -13,6 +15,13 @@
     <ImportExportMenu />
     <UndoButtons Moved="() => dataVersion++" />
     <span class="version">v@(AppVersion.Current)</span>
+    <details class="menu style-picker">
+        <summary aria-label="@L["Style"]" title="@L["Style"]">Aa</summary>
+        <div class="menu-items">
+            <button type="button" aria-current="@(Style.Current == UiStyle.Modern ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Modern)">@L["Modern"]</button>
+            <button type="button" aria-current="@(Style.Current == UiStyle.Gothic ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Gothic)">@L["Gothic"]</button>
+        </div>
+    </details>
     @* A menu, as the entries of a <select> cannot hold the pictures of the flags. *@
     <details class="menu language">
         @{ var current = Localization.Languages.First(l => l.Culture == Localization.Current); }
@@ -51,6 +60,20 @@
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) =>
         LastView.Visit(Navigation.ToBaseRelativePath(e.Location));
+
+    /// <summary>Changes the look at once; the page is not loaded again, so an open form keeps what was typed.</summary>
+    private async Task ChangeStyleAsync(string style)
+    {
+        Style.Current = style;
+        try
+        {
+            await JS.InvokeVoidAsync("ahnenbaumSetStyle", UiStyle.CookieName, style);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // The page is closing or lost its connection; it keeps the look it has.
+        }
+    }
 
     /// <summary>Stores the choice in a cookie and reloads, as the language of a running page cannot change.</summary>
     private void ChangeLanguage(string culture)

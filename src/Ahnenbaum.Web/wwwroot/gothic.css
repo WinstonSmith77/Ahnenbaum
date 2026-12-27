@@ -1,0 +1,67 @@
+/* The style "Gothic": like an old German book, with blackletter, parchment, ink and red initials.
+   It only applies with <html data-style="gothic"> (ui-style.js) and changes the look, never the layout, of app.css.
+   Blackletter has no bold and is hard to read when small, so running text, inputs and small texts use a book face. */
+@font-face {
+    font-family: "UnifrakturMaguntia"; src: url("fonts/UnifrakturMaguntia-Book.ttf") format("truetype");
+    font-weight: 100 900; font-display: swap;
+}
+
+:root[data-style="gothic"] {
+    --background: #f3e8cd;
+    --surface: #fbf4e2;
+    --text: #2a1c10;
+    --muted: #6b5436;
+    --line: #c9b184;
+    --accent: #7a1f1a;
+    --accent-light: #ecd8b2;
+    --male: #2f4a6b;
+    --female: #8f3355;
+    --gold: #b8860b;
+    --gold-dark: #7d5a06;
+    --wood: #2e1d12;
+    --blackletter: "UnifrakturMaguntia", "Old English Text MT", serif;
+}
+
+[data-style="gothic"] body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+
+/* Blackletter; it looks smaller than other faces, hence the larger sizes. */
+[data-style="gothic"] :is(h1, h2, legend, .brand, .header nav a, .header summary, .menu-items, .button, .tab, .card .name, .new-person-title, .table th, .table tr.generation td, .jubilee) {
+    font-family: var(--blackletter); font-weight: 400; letter-spacing: .01em;
+}
+[data-style="gothic"] h1 { font-size: 2.1rem; line-height: 1.2; }
+[data-style="gothic"] h2 { font-size: 1.6rem; }
+[data-style="gothic"] .header .brand { font-size: 1.5rem; }
+[data-style="gothic"] :is(.header nav a, .header summary, .form legend, .new-person-title) { font-size: 1.15rem; }
+[data-style="gothic"] :is(.button, .tab, .menu-items) { font-size: 1.08rem; }
+[data-style="gothic"] .menu-items :is(a, button) { font-size: inherit; }
+[data-style="gothic"] :is(.table th, .table tr.generation td) { font-size: 1.05rem; }
+[data-style="gothic"] .card .name { font-size: 1.05rem; line-height: 1.15; }
+[data-style="gothic"] span.jubilee { font-size: .95rem; }
+/* Symbols and numbers stay as clear as before. */
+[data-style="gothic"] :is(.zoom .button, .first-name .button) { font-family: inherit; font-size: 1rem; }
+
+/* The chosen entry: this face has no bold. */
+[data-style="gothic"] .menu-items button[aria-current] { color: var(--accent); }
+
+/* Red initials, as painted by a rubricator. */
+[data-style="gothic"] :is(h1, h2, legend, .new-person-title)::first-letter { color: var(--accent); }
+
+/* Dark wood with a golden double rule. */
+[data-style="gothic"] .header { background: var(--wood); border-bottom: 4px double var(--gold); }
+[data-style="gothic"] .header :is(.brand, nav a.active) { color: #f0d78c; }
+[data-style="gothic"] .button.primary { background: var(--wood); border-color: var(--gold); color: #f0d78c; }
+
+/* Square frames, the larger ones with a double rule. */
+[data-style="gothic"] :is(.button, input, select, textarea, .menu-items, .menu-items a, .menu-items button, .header summary, .header nav a, .card, .note, .hover-text, .hover-photos, .toast,
+    .new-person, .unclear-dates, .portrait, .tab, .chip, .table, .graph-scroll, .empty, .import-summary, .form fieldset) { border-radius: 0; }
+[data-style="gothic"] :is(.form fieldset, .graph-scroll, .import-summary, .menu-items, .hover-text, .hover-photos) { border: 3px double var(--gold-dark); }
+[data-style="gothic"] .table { outline: 3px double var(--gold-dark); }
+[data-style="gothic"] .portrait { border: 5px double var(--gold-dark); }
+[data-style="gothic"] .card { border-color: #a98d5a; }
+[data-style="gothic"] .card.male { border-left-color: var(--male); }
+[data-style="gothic"] .card.female { border-left-color: var(--female); }
+
+/* Parchment, darker towards the edges; not on paper. */
+@media screen {
+    [data-style="gothic"] body { background: radial-gradient(ellipse at center, transparent 55%, rgb(120 80 30 / .22)) fixed, #efe2c2; }
+}

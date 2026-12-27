@@ -1,4 +1,5 @@
 ﻿@inject FamilyViewOptions Options
+@inject UiStyle Style
 
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
@@ -11,5 +12,12 @@
     /// <summary>The cookie with the choices in the family view, read when the page was loaded.</summary>
     [Parameter] public string? FamilyOptions { get; set; }
 
-    protected override void OnInitialized() => Options.Load(FamilyOptions);
+    /// <summary>The cookie with the look of the UI, read when the page was loaded.</summary>
+    [Parameter] public string? StyleCookie { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Options.Load(FamilyOptions);
+        Style.Current = UiStyle.FromCookie(StyleCookie);
+    }
 }
