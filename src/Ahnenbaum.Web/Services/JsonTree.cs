@@ -16,11 +16,12 @@ namespace Ahnenbaum.Web.Services;
 public static class JsonTree
 {
     public const string FormatName = "ahnenbaum";
-    public const int CurrentVersion = 6;
+    public const int CurrentVersion = 7;
 
     /// <summary>
     /// Files since version 2 can be imported: that one had all first names in one text ("firstName"),
-    /// version 3 no "mainFirstName", version 4 no groups, version 5 at most one "photo" instead of "photos".
+    /// version 3 no "mainFirstName", version 4 no groups, version 5 at most one "photo" instead of "photos",
+    /// version 6 no levels of certainty.
     /// </summary>
     private const int OldestVersion = 2;
 
@@ -42,6 +43,12 @@ public static class JsonTree
 
         /// <summary>The name the person goes by, if it is not the first one.</summary>
         public string? MainFirstName { get; init; }
+
+        /// <summary>How sure each of the first names is; missing if all are.</summary>
+        public List<Certainty>? FirstNameCertainties { get; init; }
+
+        /// <summary>The other fields that are not sure; missing if all are.</summary>
+        public FieldCertainties? Certainty { get; init; }
 
         /// <summary>Only in files of version 2.</summary>
         public string? FirstName { get; init; }
@@ -143,6 +150,8 @@ public static class JsonTree
                 Key = keys.TryGetValue(id, out var key) ? key : null,
                 FirstNames = p.FirstNames,
                 MainFirstName = p.MainFirstName,
+                FirstNameCertainties = p.FirstNameCertainties.Count > 0 ? p.FirstNameCertainties : null,
+                Certainty = p.Certainty == new FieldCertainties() ? null : p.Certainty,
                 LastName = p.LastNameId is int l ? names[l] : null,
                 BirthName = p.BirthNameId is int b ? names[b] : null,
                 Sex = p.Sex,
@@ -297,7 +306,7 @@ public static class JsonTree
             people[id - 1] = (new DumpPerson(
                 id, node.FirstNames ?? Person.SplitFirstNames(node.FirstName), node.MainFirstName, lastName, birthName, node.Sex ?? Sex.Unknown,
                 node.BirthDate, node.BirthPlace, node.DeathDate, node.DeathPlace, node.Notes,
-                null, null), father, mother);
+                null, null, node.FirstNameCertainties ?? [], node.Certainty ?? new()), father, mother);
             foreach (var m in node.Marriages ?? [])
             {
                 if (m is null)

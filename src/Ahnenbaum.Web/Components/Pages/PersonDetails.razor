@@ -12,7 +12,7 @@
 else
 {
     <div class="title-row">
-        <h1><span class="symbol">@Home.Symbol(person)</span> @person.FullName</h1>
+        <h1><span class="symbol">@Home.Symbol(person)</span>@(" ")@for (var i = 0; i < person.FirstNames.Count; i++) { <span class="@CertaintyText.CssClass(person.CertaintyOfFirstName(i))">@person.FirstNames[i]</span>@(" ") }<span class="@CertaintyText.CssClass(person.Certainty.LastName)">@person.LastName?.Name</span></h1>
         <div class="actions">
             <a class="button" href="person/@person.Id/edit">@L["Edit"]</a>
         </div>
@@ -20,9 +20,19 @@ else
 
     <div class="person-head">
         <dl class="facts">
-            @if (person.BirthName is not null) { <dt>@L["Birth name"]</dt><dd>@person.BirthName.Name</dd> }
-            @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace, L) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd>@birth</dd> }
-            @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace, L) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd>@death</dd> }
+            @if (person.BirthName is not null) { <dt>@L["Birth name"]</dt><dd><span class="@CertaintyText.CssClass(person.Certainty.BirthName)">@person.BirthName.Name</span></dd> }
+            @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace, L) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd><span class="@CertaintyText.CssClass(CertaintyText.Lowest(person.Certainty.BirthDate, person.Certainty.BirthPlace))">@birth</span></dd> }
+            @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace, L) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd><span class="@CertaintyText.CssClass(CertaintyText.Lowest(person.Certainty.DeathDate, person.Certainty.DeathPlace))">@death</span></dd> }
+            @if (CertaintyText.Uncertain(person, L) is { Count: > 0 } uncertain)
+            {
+                <dt>@L["Uncertain"]</dt>
+                <dd class="uncertain">
+                    @foreach (var (text, level) in uncertain)
+                    {
+                        <div><span class="certainty-sign @CertaintyText.CssClass(level)" aria-hidden="true"></span>@text</div>
+                    }
+                </dd>
+            }
             <dt>@L["Spouses"]</dt>
             <dd>
                 @foreach (var spouse in spouses)

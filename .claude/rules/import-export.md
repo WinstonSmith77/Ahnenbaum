@@ -22,16 +22,16 @@ paths:
   Chrome and Edge only; elsewhere the link is an ordinary download) and reports back to the menu. "OneDrive" writes `ahnenbaum.ged`/`.json`/`.zip` to the OneDrive folder, replacing the last one
   (`BackupService.WriteToOneDriveAsync`). Only without such a folder, or when that fails, the file is downloaded instead.
   The pages `/import` and `/restore` each take a file from a folder (sent by the browser) or the one in OneDrive.
-- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 6):
+- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 7):
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.
   Last names are text; marriages (in the first spouse), the `photos` (base64, the main one first), the person's `groups` and `nicknames` (by group name) sit inside the person,
   `groups` at the top lists all group names. An import numbers everyone anew.
-  The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name), 4 (no groups) and 5 (at most one `photo`), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
+  The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name), 4 (no groups), 5 (at most one `photo`) and 6 (no levels of certainty), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes.
 - "Database backup" in that menu (`Services/BackupService.cs`) is the database with its photo files (`images/…`, uncompressed) as a zip file (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
 - "Restore database" (page `/restore`) checks such a zip (integrity, known migrations, a file for every photo) and brings it up to the current schema in a temporary folder
   (older zips with the photos inside the database get them written out there), copies the photo files that are new into `images`, then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.
-- GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`. There is no import yet.
+- GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`; a level of certainty becomes a `NOTE` below its name or event. There is no import yet.

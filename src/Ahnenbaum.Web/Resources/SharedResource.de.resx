@@ -38,6 +38,7 @@
   <data name="Brother" xml:space="preserve"><value>Bruder</value></data>
   <data name="Brother-in-law" xml:space="preserve"><value>Schwager</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Certainty: {0}" xml:space="preserve"><value>Sicherheit: {0}</value></data>
   <data name="Child" xml:space="preserve"><value>Kind</value></data>
   <data name="Child-in-law" xml:space="preserve"><value>Schwiegerkind</value></data>
   <data name="Children" xml:space="preserve"><value>Kinder</value></data>
@@ -68,6 +69,7 @@
   <data name="Died" xml:space="preserve"><value>Gestorben</value></data>
   <data name="Distant in-law" xml:space="preserve"><value>Entfernt verschwägert</value></data>
   <data name="Divorced" xml:space="preserve"><value>Geschieden</value></data>
+  <data name="Doubts" xml:space="preserve"><value>Zweifelhaft</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="Edit marriage" xml:space="preserve"><value>Ehe bearbeiten</value></data>
   <data name="Edit the marriage of {0}" xml:space="preserve"><value>Ehe von {0} bearbeiten</value></data>
@@ -244,6 +246,7 @@
   <data name="Software: {0}" xml:space="preserve"><value>Software: {0}</value></data>
   <data name="Son" xml:space="preserve"><value>Sohn</value></data>
   <data name="Son-in-law" xml:space="preserve"><value>Schwiegersohn</value></data>
+  <data name="Spelling doubts" xml:space="preserve"><value>Schreibweise unsicher</value></data>
   <data name="Spouse" xml:space="preserve"><value>Ehepartner</value></data>
   <data name="Spouse not recorded yet?" xml:space="preserve"><value>Ehepartner noch nicht erfasst?</value></data>
   <data name="Spouses" xml:space="preserve"><value>Ehepartner</value></data>
@@ -256,6 +259,7 @@
   <data name="Stepmother" xml:space="preserve"><value>Stiefmutter</value></data>
   <data name="Stepson" xml:space="preserve"><value>Stiefsohn</value></data>
   <data name="Subject" xml:space="preserve"><value>Proband</value></data>
+  <data name="Sure" xml:space="preserve"><value>Sicher</value></data>
   <data name="Taken at {0}" xml:space="preserve"><value>Aufgenommen bei {0}</value></data>
   <data name="Taken {0}" xml:space="preserve"><value>Aufgenommen {0}</value></data>
   <data name="The backup could not be read." xml:space="preserve"><value>Die Sicherung konnte nicht gelesen werden.</value></data>
@@ -292,6 +296,7 @@
   <data name="This replaces the database with its {0} people. The database of now is kept under a new name." xml:space="preserve"><value>Das ersetzt die jetzige Datenbank mit {0} Personen. Sie wird unter einem neuen Namen aufgehoben.</value></data>
   <data name="This replaces the {0} people in the database now. A copy of the database is saved first." xml:space="preserve"><value>Das ersetzt die {0} Personen, die jetzt in der Datenbank sind. Vorher wird eine Kopie der Datenbank gesichert.</value></data>
   <data name="Type the new last name" xml:space="preserve"><value>Neuen Nachnamen eingeben</value></data>
+  <data name="Uncertain" xml:space="preserve"><value>Unsicher</value></data>
   <data name="Uncle" xml:space="preserve"><value>Onkel</value></data>
   <data name="Uncle or aunt" xml:space="preserve"><value>Onkel oder Tante</value></data>
   <data name="Undo" xml:space="preserve"><value>Rückgängig</value></data>

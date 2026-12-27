@@ -164,6 +164,25 @@ public class GedcomExporterTests
     }
 
     [Fact]
+    public void Notes_what_is_not_sure()
+    {
+        var text = GedcomExporter.Export([
+            new Person
+            {
+                Id = 1, FirstNames = ["Johann", "Georg"], FirstNameCertainties = [Certainty.Sure, Certainty.SpellingDoubts], LastName = new LastName { Name = "Doe" },
+                BirthDate = "1850", BirthPlace = "Springfield", Sex = Sex.Male,
+                Certainty = new() { LastName = Certainty.Doubts, BirthPlace = Certainty.SpellingDoubts, Sex = Certainty.Doubts },
+            },
+            new Person { Id = 2, FirstNames = ["Anna"], BirthDate = "1852" },
+        ]).ReplaceLineEndings("\n");
+
+        Assert.Contains("1 NAME Johann Georg /Doe/\n2 NOTE Georg: spelling doubts\n2 NOTE Doe: doubts\n1 SEX M\n", text, StringComparison.Ordinal);
+        Assert.Contains("1 BIRT\n2 DATE 1850\n2 PLAC Springfield\n2 NOTE Place: spelling doubts\n", text, StringComparison.Ordinal);
+        Assert.Contains("1 NOTE Sex: doubts\n", text, StringComparison.Ordinal);
+        Assert.Equal(4, text.Split('\n').Count(l => l.Contains("NOTE", StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public void Writes_the_main_first_name_unless_it_is_the_first()
     {
         var last = new LastName { Name = "Doe" };

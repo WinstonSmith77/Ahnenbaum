@@ -134,14 +134,14 @@ else
                         <span class="relation">@relation.Text(L)@(relation.Degree is int degree ? $" · {degree}" : "")</span>
                     }
                     <span class="text">
-                        <span class="name">@CardName(card.Person)</span>
-                        @foreach (var text in SmallNames(card.Person))
+                        <span class="name @CertaintyText.CssClass(CardNameLevel(card.Person))">@CardName(card.Person)</span>
+                        @foreach (var (text, level) in SmallNames(card.Person))
                         {
-                            <span class="small-name">@text</span>
+                            <span class="small-name @CertaintyText.CssClass(level)">@text</span>
                         }
-                        @foreach (var text in Dates(card.Person))
+                        @foreach (var (text, level) in Dates(card.Person))
                         {
-                            <span class="dates">@text</span>
+                            <span class="dates @CertaintyText.CssClass(level)">@text</span>
                         }
                     </span>
                 </a>
@@ -233,37 +233,40 @@ else
         var shown = ShownPeople(root.Id);
         var width = FamilyGraph.CardWidthFor(
             shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))),
-            shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t, photos.ContainsKey(p.Id)))));
+            shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t.Text, photos.ContainsKey(p.Id)))));
         layout = FamilyGraph.Build(shown, marriages, root.Id, width);
     }
 
     private string CardName(Person p) => p.ShortNameWith(nicknames.GetValueOrDefault(p.Id));
 
+    /// <summary>The least certain part of the name on the card: the main first name or the last name.</summary>
+    private static Certainty CardNameLevel(Person p) => CertaintyText.Lowest(p.CertaintyOfFirstName(p.FirstNames.IndexOf(p.CallName)), p.Certainty.LastName);
+
     /// <summary>All first names, if there are several, and the last name at birth, if it was another one.</summary>
-    private IEnumerable<string> SmallNames(Person p)
+    private IEnumerable<(string Text, Certainty Level)> SmallNames(Person p)
     {
         if (p.FirstNames.Count > 1)
         {
-            yield return p.FirstName;
+            yield return (p.FirstName, CertaintyText.Lowest(p.FirstNameCertainties));
         }
 
         if (p.BirthName is not null && p.BirthNameId != p.LastNameId)
         {
-            yield return L["née {0}", p.BirthName.Name];
+            yield return (L["née {0}", p.BirthName.Name], p.Certainty.BirthName);
         }
     }
 
     /// <summary>Birth and death on a line each: a full date takes most of the width.</summary>
-    private static IEnumerable<string> Dates(Person p)
+    private static IEnumerable<(string Text, Certainty Level)> Dates(Person p)
     {
         if (!string.IsNullOrWhiteSpace(p.BirthDate))
         {
-            yield return $"* {GenealogyDate.Format(p.BirthDate)}";
+            yield return ($"* {GenealogyDate.Format(p.BirthDate)}", p.Certainty.BirthDate);
         }
 
         if (!string.IsNullOrWhiteSpace(p.DeathDate))
         {
-            yield return $"† {GenealogyDate.Format(p.DeathDate)}";
+            yield return ($"† {GenealogyDate.Format(p.DeathDate)}", p.Certainty.DeathDate);
         }
     }
 

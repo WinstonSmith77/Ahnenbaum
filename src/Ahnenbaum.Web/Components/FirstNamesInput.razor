@@ -1,5 +1,5 @@
 @* The first names of a person, one text field each: they can be added, removed and moved up or down.
-   The star marks the main one, which the family view shows. *@
+   The star marks the main one, which the family view shows. Each has its own level of certainty. *@
 
 <div class="first-names" role="group" aria-label="@L["First names"]">
     @for (var i = 0; i < rows.Count; i++)
@@ -9,6 +9,7 @@
         <div class="first-name" @key="row">
             <input form="@Form" value="@row.Text" @oninput="e => TypedAsync(row, e)" maxlength="200"
                    aria-label="@L["First name {0}", index + 1]" autofocus="@(Autofocus && index == 0)" />
+            <CertaintySelect Value="row.Level" ValueChanged="level => LevelChosenAsync(row, level)" Field="@L["First name {0}", index + 1]" Form="@Form" />
             @if (rows.Count > 1)
             {
                 <button type="button" class="button star @(row == MainRow ? "main" : "")" aria-pressed="@(row == MainRow ? "true" : "false")"
@@ -35,6 +36,10 @@
     [Parameter] public string? Main { get; set; }
     [Parameter] public EventCallback<string?> MainChanged { get; set; }
 
+    /// <summary>The levels of certainty as they are saved: one per name, or none if all are sure.</summary>
+    [Parameter] public List<Certainty> Certainties { get; set; } = [];
+    [Parameter] public EventCallback<List<Certainty>> CertaintiesChanged { get; set; }
+
     /// <summary>The id of the form the fields belong to; without it, the one around them.</summary>
     [Parameter] public string? Form { get; set; }
     [Parameter] public bool Autofocus { get; set; }
@@ -42,6 +47,7 @@
     private sealed class Row
     {
         public string Text { get; set; } = "";
+        public Certainty Level { get; set; }
     }
 
     // Also holds fields that are still empty, so there is always at least one.
@@ -54,13 +60,16 @@
 
     private List<string> Names => Person.CleanFirstNames(rows.Select(r => r.Text));
 
+    private List<Certainty> Levels => Person.CleanFirstNameCertainties(rows.Select(r => r.Text), rows.ConvertAll(r => r.Level));
+
     protected override void OnParametersSet()
     {
         // Only when other names come from outside, so that empty fields stay while typing.
-        if (rows.Count == 0 || !Names.SequenceEqual(Value) || MainName != Person.CleanMainFirstName(Value, Main))
+        if (rows.Count == 0 || !Names.SequenceEqual(Value) || MainName != Person.CleanMainFirstName(Value, Main)
+            || !Levels.SequenceEqual(Certainties))
         {
             rows.Clear();
-            rows.AddRange(Value.DefaultIfEmpty("").Select(name => new Row { Text = name }));
+            rows.AddRange(Value.DefaultIfEmpty("").Select((name, i) => new Row { Text = name, Level = Certainties.ElementAtOrDefault(i) }));
             chosen = Main is null ? null : rows.Find(r => r.Text == Main);
         }
     }
@@ -68,6 +77,12 @@
     private Task TypedAsync(Row row, ChangeEventArgs e)
     {
         row.Text = e.Value?.ToString() ?? "";
+        return ChangedAsync();
+    }
+
+    private Task LevelChosenAsync(Row row, Certainty level)
+    {
+        row.Level = level;
         return ChangedAsync();
     }
 
@@ -97,8 +112,9 @@
 
     private async Task ChangedAsync()
     {
-        // Both are set before anything is rendered again, as nothing is awaited in between.
+        // All are set before anything is rendered again, as nothing is awaited in between.
         await ValueChanged.InvokeAsync(Names);
         await MainChanged.InvokeAsync(MainName);
+        await CertaintiesChanged.InvokeAsync(Levels);
     }
 }

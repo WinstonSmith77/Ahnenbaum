@@ -618,6 +618,8 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
             Id = p.Id,
             FirstNames = firstNames,
             MainFirstName = Person.CleanMainFirstName(firstNames, p.MainFirstName),
+            FirstNameCertainties = Person.CleanFirstNameCertainties(p.FirstNames, p.FirstNameCertainties),
+            Certainty = p.CleanCertainty(),
             LastNameId = p.LastNameId,
             BirthNameId = p.BirthNameId,
             Sex = p.Sex,

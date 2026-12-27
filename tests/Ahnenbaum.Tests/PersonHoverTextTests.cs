@@ -75,6 +75,21 @@ public sealed class PersonHoverTextTests : IDisposable
     }
 
     [Fact]
+    public void Says_what_is_not_sure()
+    {
+        var max = new Person
+        {
+            FirstNames = ["Max", "Karl"], FirstNameCertainties = [Certainty.Sure, Certainty.SpellingDoubts], BirthDate = "1850",
+            Certainty = new() { BirthDate = Certainty.Doubts },
+        };
+
+        Assert.Equal("Max Karl\n* 1850\nUncertain – Karl: Spelling doubts, Date of birth: Doubts",
+            PersonHoverText.Build(max, [], new Dictionary<int, Person>(), localizer));
+        CultureInfo.CurrentUICulture = new CultureInfo("de");
+        Assert.Equal(["Karl: Schreibweise unsicher", "Geburtsdatum: Zweifelhaft"], CertaintyText.Uncertain(max, localizer).Select(u => u.Text));
+    }
+
+    [Fact]
     public void The_picture_has_a_text_of_its_own()
     {
         var max = P(1, "Max", "Doe");

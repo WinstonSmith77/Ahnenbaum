@@ -14,7 +14,7 @@ public static class PersonHoverText
 
     /// <summary>
     /// What is shown when hovering over a person in a tree, one fact per line: name and birth name, birth, death,
-    /// marriages, the beginning of the notes, and last <paramref name="hint"/> (what a click does).
+    /// what is not sure about these, marriages, the beginning of the notes, and last <paramref name="hint"/> (what a click does).
     /// </summary>
     public static string Build(Person p, IEnumerable<Marriage> marriages, IReadOnlyDictionary<int, Person> people,
         IStringLocalizer L, string? hint = null)
@@ -34,6 +34,11 @@ public static class PersonHoverText
         if (death.Length > 0)
         {
             lines.Add($"† {death}");
+        }
+
+        if (CertaintyText.Uncertain(p, L) is { Count: > 0 } uncertain)
+        {
+            lines.Add($"{L["Uncertain"]} – {string.Join(", ", uncertain.Select(u => u.Text))}");
         }
 
         foreach (var m in marriages.Where(m => m.Involves(p.Id)))

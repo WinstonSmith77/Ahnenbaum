@@ -24,6 +24,10 @@ paths:
   `Person.FirstName` is all of them in one text (not stored; not usable in database queries).
   One of them is the main one, chosen with the star (`Person.MainFirstName`, null for the first one). The family view shows that one and the last name in bold
   (`Person.ShortName`), below it in small text all first names if there are several and on a line of its own the birth name ("née Doe"), and the complete name in the hover text.
+- Levels of certainty (`Data/Certainty.cs`: Sure, Spelling doubts, Doubts): one for each first name (`Person.FirstNameCertainties`, in the order of the names, empty if all are sure)
+  and one for each other field (`Person.Certainty`, columns `Certainty_…`), but none for relatives, marriages, nicknames, notes and photos. An empty field is always saved as sure (`CleanCertainty`).
+  Names and dates stay without extra signs; `Components/CertaintyText.cs` underlines them (wavy for the spelling, dotted for doubts) on the person page and the cards and says it in words there and in the hover text;
+  the signs (green check mark, letter on a wavy line, question mark) are pictures in `wwwroot/certainty`.
 - Last names live in the `LastNames` table (unique, case-insensitive); `Person.LastNameId` and `Person.BirthNameId` point to it.
   The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
   Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.

@@ -32,6 +32,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.EscapeAsync(ben);
                 await test.CardsAsync(anna, ben);
                 await test.StyleAsync(ben);
+                await test.CertaintyAsync(ben);
             }),
             RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
             {
@@ -110,6 +111,48 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             "keeps the saved spouse, still without a dropdown");
     }
 
+    /// <summary>The field with this label, not the level of certainty beside it.</summary>
+    private ILocator Field(string label) => page.GetByLabel(label).And(page.Locator(":not(.certainty)"));
+
+    private async Task CertaintyAsync(int ben)
+    {
+        await GoAsync($"person/{ben}/edit");
+        await CheckAsync(async () => await page.GetByLabel("Father").Locator("xpath=ancestor::fieldset").Locator(".certainty").CountAsync() == 0, "the relatives have no level of certainty");
+        await page.GetByText("+ Add first name").ClickAsync();
+        await SettleAsync();
+        await page.Locator(".first-name input").Nth(1).FillAsync("Karl");
+        await page.GetByLabel("Certainty: First name 2").SelectOptionAsync("SpellingDoubts");
+        await Field("Date of birth").FillAsync("1850");
+        await page.GetByLabel("Certainty: Date of birth").SelectOptionAsync("Doubts");
+        await SettleAsync();
+        await page.Locator(".first-name").Nth(1).GetByLabel("Move up").ClickAsync();
+        await SettleAsync();
+        await CheckAsync(async () => await page.GetByLabel("Certainty: First name 1").InputValueAsync() == "SpellingDoubts"
+            && await page.GetByLabel("Certainty: First name 2").InputValueAsync() == "Sure", "each first name keeps its own level when it is moved");
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("""
+            () => {
+                const picture = s => getComputedStyle(s).backgroundImage.split('/').pop().split('.')[0];
+                return [...document.querySelectorAll('.certainty')].every(s => s.offsetWidth < 45 && s.offsetHeight > 20 && getComputedStyle(s).color === 'rgba(0, 0, 0, 0)'
+                    && picture(s) === { Sure: 'sure', SpellingDoubts: 'spelling-doubts', Doubts: 'doubts' }[s.value]);
+            }
+            """), "closed, the levels show only their sign: check mark, letter on a wavy line or question mark");
+        await SaveAsync(ben);
+        await CheckAsync(async () => await page.Locator("dd.uncertain").InnerTextAsync() == "Karl: Spelling doubts\nDate of birth: Doubts", "the person page says what is not sure");
+        await CheckAsync(async () => await page.Locator("h1 .spelling-doubts").InnerTextAsync() == "Karl", "and underlines only that first name");
+
+        await GoAsync($"family/{ben}");
+        await CheckAsync(async () => await page.Locator($".graph-card[href='family/{ben}'] .dates.doubts").CountAsync() == 1, "so does the card with the date");
+
+        await GoAsync($"person/{ben}/edit");
+        await page.Locator(".first-name").Nth(0).GetByLabel("Remove").ClickAsync();
+        await SettleAsync();
+        await CheckAsync(async () => await page.GetByLabel("Certainty: First name 1").InputValueAsync() == "Sure", "removing a first name takes its level with it");
+        await Field("Date of birth").FillAsync("");
+        await SettleAsync();
+        await SaveAsync(ben);
+        await CheckAsync(async () => await page.Locator("dd.uncertain").CountAsync() == 0, "an empty date has nothing to doubt");
+    }
+
     private async Task EscapeAsync(int ben)
     {
         await GoAsync($"person/{ben}/edit");
@@ -118,7 +161,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await CheckAsync(async () => await AskedAsync() == 0, "Escape leaves an unchanged form without asking");
 
         await GoAsync($"person/{ben}/edit");
-        await page.GetByLabel("Place of birth").FillAsync("Springfield");
+        await Field("Place of birth").FillAsync("Springfield");
         await page.Keyboard.PressAsync("Escape");
         await SettleAsync();
         await CheckAsync(async () => await AskedAsync() == 1 && IsEditPage(), "Escape right after typing asks first, and No stays");
@@ -163,8 +206,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await page.GetByRole(AriaRole.Button, new() { Name = "+ Add first name" }).First.ClickAsync();
         await SettleAsync();
         await page.Locator(".first-name input").Nth(1).FillAsync("Sophia");
-        await page.GetByLabel("Date of birth").FillAsync("12 September 1850");
-        await page.GetByLabel("Date of death").FillAsync("24 November 1920");
+        await Field("Date of birth").FillAsync("12 September 1850");
+        await Field("Date of death").FillAsync("24 November 1920");
         await SaveAsync(anna);
 
         await GoAsync($"family/{ben}");
@@ -210,9 +253,9 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
 
         await GoAsync($"person/{ben}/edit");
         await CheckAsync(() => IsAsync("Modern"), "the usual style comes first");
-        await page.GetByLabel("Place of death").FillAsync("Shelbyville");
+        await Field("Place of death").FillAsync("Shelbyville");
         await ChooseAsync("Gothic");
-        await CheckAsync(async () => await IsAsync("Gothic") && await page.GetByLabel("Place of death").InputValueAsync() == "Shelbyville",
+        await CheckAsync(async () => await IsAsync("Gothic") && await Field("Place of death").InputValueAsync() == "Shelbyville",
             "the style 'Gothic' applies at once and keeps what was typed");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("""
             [...document.querySelectorAll('.form label, .form select, .form textarea, .form input:not([type=file])')]
@@ -227,7 +270,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 return urls.length > 5 && (await Promise.all(urls.map(async u => (await fetch(u)).ok))).every(ok => ok);
             }
             """), "all its ornaments are there");
-        await page.GetByLabel("Place of death").FillAsync("");
+        await Field("Place of death").FillAsync("");
         await GoAsync($"family/{ben}");
         await CheckAsync(() => IsAsync("Gothic"), "the style stays when the page is loaded again");
         await page.SetViewportSizeAsync(1210, 720);
@@ -244,7 +287,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         var father = page.GetByLabel("Father");
         await father.SelectOptionAsync("new");
         await page.Locator(".new-person").WaitForAsync();
-        await page.Locator(".new-person").GetByLabel("First name 1").FillAsync("Carl");
+        await Field("First name 1").And(page.Locator(".new-person *")).FillAsync("Carl");
         await page.Locator(".new-person").GetByRole(AriaRole.Button, new() { Name = "Add", Exact = true }).ClickAsync();
         await SettleAsync();
         await CheckAsync(async () => await page.Locator(".new-person").CountAsync() == 0
@@ -571,7 +614,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     {
         var details = page.GetByRole(AriaRole.Tab, new() { Name = "Details" });
         var notes = page.GetByRole(AriaRole.Group, new() { Name = "Notes" }).Locator("textarea");
-        var place = page.GetByLabel("Place of birth");
+        var place = Field("Place of birth");
 
         await GoAsync($"person/{ben}/edit");
         await CheckAsync(async () => await details.GetAttributeAsync("aria-selected") == "true" && await place.IsVisibleAsync() && !await notes.IsVisibleAsync(),
@@ -586,14 +629,14 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await SettleAsync();
         await CheckAsync(async () => await place.InputValueAsync() == "Ogdenville", "switching tabs keeps what was typed");
 
-        await page.GetByLabel("First name 1").FillAsync("");
+        await Field("First name 1").FillAsync("");
         await MediaTabAsync();
         await page.Locator("button[type=submit]").First.ClickAsync();
         await SettleAsync();
         await CheckAsync(async () => await details.GetAttributeAsync("aria-selected") == "true" && IsEditPage(),
             "a missing first name switches back to the Details tab");
 
-        await page.GetByLabel("First name 1").FillAsync("Ben");
+        await Field("First name 1").FillAsync("Ben");
         await SaveAsync(ben);
         await GoAsync($"person/{ben}/edit");
         await MediaTabAsync();
@@ -608,8 +651,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     private async Task<int> NewPersonAsync(string firstName, string sex)
     {
         await GoAsync("person/new");
-        await page.GetByLabel("First name 1").FillAsync(firstName);
-        await page.GetByLabel("Sex").SelectOptionAsync(sex);
+        await Field("First name 1").FillAsync(firstName);
+        await Field("Sex").SelectOptionAsync(sex);
         await SettleAsync();
         await page.Locator("button[type=submit]").First.ClickAsync();
         await page.WaitForURLAsync(AnyPersonPage());

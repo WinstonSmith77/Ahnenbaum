@@ -18,6 +18,7 @@ paths:
   `PersonService.SetSpousesAsync` / `SetChildrenAsync`; the Spouse box takes only one (`Max="1"`; people who already have several keep them), a new child gets the person as father or mother by their sex.
 - The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
   so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (undecided photo → Media, first name → Details).
+- Beside each field with a level of certainty is a `Components/CertaintySelect.razor`, closed only its sign (green check mark, letter on a wavy line, question mark); it stands outside the `<label>` of the field.
 - "+ New person…" in the Father/Mother dropdowns (`Components/ParentsInput.razor`) and both boxes opens `Components/NewPersonForm.razor` inline.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
 - The person and marriage forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`):

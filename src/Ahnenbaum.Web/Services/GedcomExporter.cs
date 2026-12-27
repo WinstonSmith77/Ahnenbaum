@@ -45,8 +45,8 @@ public static class GedcomExporter
             Line(output, 0, $"@I{person.Id}@ INDI");
             WriteNames(output, person);
             Line(output, 1, "SEX", person.Sex switch { Sex.Male => "M", Sex.Female => "F", _ => "U" });
-            WriteEvent(output, "BIRT", person.BirthDate, person.BirthPlace);
-            WriteEvent(output, "DEAT", person.DeathDate, person.DeathPlace);
+            WriteEvent(output, "BIRT", person.BirthDate, person.BirthPlace, person.Certainty.BirthDate, person.Certainty.BirthPlace);
+            WriteEvent(output, "DEAT", person.DeathDate, person.DeathPlace, person.Certainty.DeathDate, person.Certainty.DeathPlace);
             if (familyOfChild.TryGetValue(person.Id, out var parents))
             {
                 Line(output, 1, "FAMC", $"@F{parents.Number}@");
@@ -58,6 +58,8 @@ public static class GedcomExporter
             }
 
             WriteNotes(output, person.Notes);
+            // SEX cannot have a note of its own.
+            WriteCertainty(output, 1, "Sex", person.Certainty.Sex);
         }
 
         foreach (var family in families)
@@ -169,20 +171,18 @@ public static class GedcomExporter
         var birthName = person.BirthName?.Name;
         if (string.IsNullOrWhiteSpace(birthName))
         {
-            WriteName(lastName);
+            WriteName(lastName, person.Certainty.LastName);
             return;
         }
 
         // Genealogy programs treat the first name as the main one, which by convention is the birth name.
-        WriteName(birthName);
-        Line(output, 2, "TYPE", "birth");
+        WriteName(birthName, person.Certainty.BirthName, "birth");
         if (!string.IsNullOrWhiteSpace(lastName))
         {
-            WriteName(lastName);
-            Line(output, 2, "TYPE", "married");
+            WriteName(lastName, person.Certainty.LastName, "married");
         }
 
-        void WriteName(string last)
+        void WriteName(string last, Certainty certainty, string? type = null)
         {
             Line(output, 1, "NAME", Name(person.FirstName, last));
             if (Person.CleanMainFirstName(person.FirstNames, person.MainFirstName) is { } main)
@@ -190,6 +190,27 @@ public static class GedcomExporter
                 // Not in the standard, but the usual tag for it in German genealogy programs.
                 Line(output, 2, "_RUFNAME", Text(main));
             }
+
+            if (type is not null)
+            {
+                Line(output, 2, "TYPE", type);
+            }
+
+            for (var i = 0; i < person.FirstNames.Count; i++)
+            {
+                WriteCertainty(output, 2, Text(person.FirstNames[i]), person.CertaintyOfFirstName(i));
+            }
+
+            WriteCertainty(output, 2, Text(last), certainty);
+        }
+    }
+
+    /// <summary>GEDCOM has no field for this, so it becomes a note, e.g. "Date: doubts".</summary>
+    private static void WriteCertainty(StringBuilder output, int level, string field, Certainty certainty)
+    {
+        if (certainty != Certainty.Sure)
+        {
+            Line(output, level, "NOTE", $"{field}: {(certainty == Certainty.SpellingDoubts ? "spelling doubts" : "doubts")}");
         }
     }
 
@@ -201,7 +222,8 @@ public static class GedcomExporter
         return last.Length == 0 ? first : $"{first} /{last}/";
     }
 
-    private static void WriteEvent(StringBuilder output, string tag, string? date, string? place)
+    private static void WriteEvent(
+        StringBuilder output, string tag, string? date, string? place, Certainty dateCertainty = default, Certainty placeCertainty = default)
     {
         if (string.IsNullOrWhiteSpace(date) && string.IsNullOrWhiteSpace(place))
         {
@@ -218,6 +240,9 @@ public static class GedcomExporter
         {
             Line(output, 2, "PLAC", Text(place));
         }
+
+        WriteCertainty(output, 2, "Date", dateCertainty);
+        WriteCertainty(output, 2, "Place", placeCertainty);
     }
 
     private static void WriteNotes(StringBuilder output, string? notes)

@@ -165,6 +165,38 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
+    public async Task Levels_of_certainty_survive_export_and_import()
+    {
+        Assert.Null(await source.People.SaveAsync(new Person
+        {
+            FirstNames = ["Johann", " ", "Georg"], FirstNameCertainties = [Certainty.Sure, Certainty.Doubts, Certainty.SpellingDoubts],
+            BirthDate = "1850",
+            // There is no date of death that could be doubted.
+            Certainty = new() { BirthDate = Certainty.Doubts, DeathDate = Certainty.Doubts },
+        }));
+        Assert.Null(await source.People.SaveAsync(new Person { FirstNames = ["Mary"], FirstNameCertainties = [Certainty.Sure] }));
+
+        var file = await source.Dumps.ExportAsync();
+        await target.Dumps.ImportAsync((await Read(file))!);
+
+        var people = (await target.People.GetAllAsync()).OrderBy(p => p.Id).ToList();
+        Assert.Equal([Certainty.Sure, Certainty.SpellingDoubts], people[0].FirstNameCertainties);
+        Assert.Equal(new FieldCertainties { BirthDate = Certainty.Doubts }, people[0].Certainty);
+        Assert.Empty(people[1].FirstNameCertainties);
+        Assert.Equal(new FieldCertainties(), people[1].Certainty);
+        // Only written for who has doubts.
+        Assert.Single(Encoding.UTF8.GetString(file).Split('\n'), l => l.Contains("\"certainty\"", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(""" "firstNameCertainties":["Doubts","Sure"] """)]
+    [InlineData(""" "firstNameCertainties":[7] """)]
+    [InlineData(""" "certainty":{"sex":7} """)]
+    public async Task Refuses_broken_levels_of_certainty(string levels) =>
+        Assert.Equal("The file contains invalid data and was not imported.",
+            await ReadError($$"""{"format":"ahnenbaum","version":7,"people":[{"firstNames":["Jane"],{{levels}}}]}"""));
+
+    [Fact]
     public async Task Splits_the_first_names_of_version_2()
     {
         var dump = await Read("""{"format":"ahnenbaum","version":2,"people":[{"firstName":"Johann  Georg"}]}"""u8.ToArray());
@@ -198,7 +230,7 @@ public sealed class JsonDumpTests : IDisposable
         using var json = JsonDocument.Parse(await source.Dumps.ExportAsync());
 
         var root = json.RootElement;
-        Assert.Equal(6, root.GetProperty("version").GetInt32());
+        Assert.Equal(7, root.GetProperty("version").GetInt32());
         Assert.DoesNotContain("\"id\"", root.GetRawText());
         var people = root.GetProperty("people").EnumerateArray().ToList();
         Assert.Equal(["Jane", "Jim"], people.Select(p => p.GetProperty("firstNames")[0].GetString()));

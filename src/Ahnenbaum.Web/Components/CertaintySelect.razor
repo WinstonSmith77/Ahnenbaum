@@ -1,0 +1,20 @@
+@* Chooses how sure a value is. Closed it shows only the sign, a picture; the list and the tooltip have the words. *@
+
+<select class="certainty @CertaintyText.CssClass(Value)" form="@Form" value="@Value" title="@CertaintyText.Name(Value, L)"
+        aria-label="@L["Certainty: {0}", Field]" @onchange="e => ValueChanged.InvokeAsync(Enum.Parse<Certainty>(e.Value!.ToString()!))">
+    @foreach (var level in Enum.GetValues<Certainty>())
+    {
+        <option value="@level">@CertaintyText.Sign(level)&emsp;@CertaintyText.Name(level, L)</option>
+    }
+</select>
+
+@code {
+    [Parameter] public Certainty Value { get; set; }
+    [Parameter] public EventCallback<Certainty> ValueChanged { get; set; }
+
+    /// <summary>The translated name of the field it belongs to.</summary>
+    [Parameter, EditorRequired] public string Field { get; set; } = "";
+
+    /// <summary>The id of the form the field belongs to; without it, the one around it.</summary>
+    [Parameter] public string? Form { get; set; }
+}

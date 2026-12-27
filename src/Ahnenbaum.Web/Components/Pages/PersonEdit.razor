@@ -54,37 +54,58 @@ else
             <fieldset>
                 <legend>@L["Name"]</legend>
                 <div class="field">@L["First names"]
-                    <FirstNamesInput @bind-Value="person.FirstNames" @bind-Main="person.MainFirstName" Autofocus="true" />
+                    <FirstNamesInput @bind-Value="person.FirstNames" @bind-Main="person.MainFirstName" @bind-Certainties="person.FirstNameCertainties" Autofocus="true" />
                 </div>
                 @foreach (var message in form.GetValidationMessages(() => person.FirstName))
                 {
                     <div class="validation-message">@L[message]</div>
                 }
                 <div class="two-columns">
-                    <label>@L["Last name"]
-                        <LastNameSelect Names="lastNames" @bind-Value="person.LastNameId" @bind-NewName="newLastName" />
-                    </label>
-                    <label>@L["Birth name"]
-                        <LastNameSelect Names="lastNames" @bind-Value="person.BirthNameId" @bind-NewName="newBirthName"
-                                        EmptyText="@L["– same as last name –"]" Label="@L["Birth name"]" />
-                    </label>
+                    <div class="with-certainty">
+                        <label>@L["Last name"]
+                            <LastNameSelect Names="lastNames" @bind-Value="person.LastNameId" @bind-NewName="newLastName" />
+                        </label>
+                        <CertaintySelect @bind-Value="person.Certainty.LastName" Field="@L["Last name"]" />
+                    </div>
+                    <div class="with-certainty">
+                        <label>@L["Birth name"]
+                            <LastNameSelect Names="lastNames" @bind-Value="person.BirthNameId" @bind-NewName="newBirthName"
+                                            EmptyText="@L["– same as last name –"]" Label="@L["Birth name"]" />
+                        </label>
+                        <CertaintySelect @bind-Value="person.Certainty.BirthName" Field="@L["Birth name"]" />
+                    </div>
                 </div>
-                <label>@L["Sex"]
-                    <InputSelect @bind-Value="person.Sex">
-                        <option value="@Sex.Unknown">@L["unknown"]</option>
-                        <option value="@Sex.Male">@L["male"]</option>
-                        <option value="@Sex.Female">@L["female"]</option>
-                    </InputSelect>
-                </label>
+                <div class="with-certainty">
+                    <label>@L["Sex"]
+                        <InputSelect @bind-Value="person.Sex">
+                            <option value="@Sex.Unknown">@L["unknown"]</option>
+                            <option value="@Sex.Male">@L["male"]</option>
+                            <option value="@Sex.Female">@L["female"]</option>
+                        </InputSelect>
+                    </label>
+                    <CertaintySelect @bind-Value="person.Certainty.Sex" Field="@L["Sex"]" />
+                </div>
             </fieldset>
 
             <fieldset>
                 <legend>@L["Life dates"]</legend>
                 <div class="two-columns">
-                    <label>@L["Date of birth"] <InputText @bind-Value="person.BirthDate" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
-                    <label>@L["Place of birth"] <InputText @bind-Value="person.BirthPlace" /></label>
-                    <label>@L["Date of death"] <InputText @bind-Value="person.DeathDate" /></label>
-                    <label>@L["Place of death"] <InputText @bind-Value="person.DeathPlace" /></label>
+                    <div class="with-certainty">
+                        <label>@L["Date of birth"] <InputText @bind-Value="person.BirthDate" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
+                        <CertaintySelect @bind-Value="person.Certainty.BirthDate" Field="@L["Date of birth"]" />
+                    </div>
+                    <div class="with-certainty">
+                        <label>@L["Place of birth"] <InputText @bind-Value="person.BirthPlace" /></label>
+                        <CertaintySelect @bind-Value="person.Certainty.BirthPlace" Field="@L["Place of birth"]" />
+                    </div>
+                    <div class="with-certainty">
+                        <label>@L["Date of death"] <InputText @bind-Value="person.DeathDate" /></label>
+                        <CertaintySelect @bind-Value="person.Certainty.DeathDate" Field="@L["Date of death"]" />
+                    </div>
+                    <div class="with-certainty">
+                        <label>@L["Place of death"] <InputText @bind-Value="person.DeathPlace" /></label>
+                        <CertaintySelect @bind-Value="person.Certainty.DeathPlace" Field="@L["Place of death"]" />
+                    </div>
                 </div>
             </fieldset>
 
@@ -254,7 +275,7 @@ else
 
     private string State() => string.Join('\u001f', new object?[]
     {
-        string.Join('\u001e', person!.FirstNames), person.MainFirstName, person.LastNameId, person.BirthNameId, person.Sex,
+        string.Join('\u001e', person!.FirstNames), person.MainFirstName, string.Join(',', person.FirstNameCertainties), person.Certainty, person.LastNameId, person.BirthNameId, person.Sex,
         person.BirthDate, person.BirthPlace, person.DeathDate, person.DeathPlace, person.Notes,
         person.FatherId, person.MotherId, newLastName, newBirthName,
         string.Join(',', spouses.Select(p => p.Id)), string.Join(',', children.Select(p => p.Id)),
@@ -414,6 +435,8 @@ else
             Id = nextDraftId--,
             FirstNames = d.FirstNames,
             MainFirstName = d.MainFirstName,
+            FirstNameCertainties = d.FirstNameCertainties,
+            Certainty = d.Certainty,
             LastNameId = d.LastNameId,
             Sex = d.Sex,
             BirthDate = d.BirthDate,

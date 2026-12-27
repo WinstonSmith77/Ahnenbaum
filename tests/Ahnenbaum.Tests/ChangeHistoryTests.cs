@@ -81,6 +81,15 @@ public sealed class ChangeHistoryTests : IDisposable
     }
 
     [Fact]
+    public async Task A_changed_level_of_certainty()
+    {
+        var john = await Add("John");
+        john.FirstNameCertainties = [Certainty.SpellingDoubts];
+        john.Certainty.LastName = Certainty.Doubts;
+        await CheckBothWays(() => people.SaveAsync(john));
+    }
+
+    [Fact]
     public async Task A_deleted_person_gets_children_marriage_and_photo_back()
     {
         var john = await Add("John", Sex.Male);

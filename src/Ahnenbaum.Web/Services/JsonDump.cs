@@ -24,7 +24,7 @@ public record DumpLastName(int Id, string Name);
 public record DumpPerson(
     int Id, List<string> FirstNames, string? MainFirstName, int? LastNameId, int? BirthNameId, Sex Sex,
     string? BirthDate, string? BirthPlace, string? DeathDate, string? DeathPlace, string? Notes,
-    int? FatherId, int? MotherId);
+    int? FatherId, int? MotherId, List<Certainty> FirstNameCertainties, FieldCertainties Certainty);
 
 public record DumpMarriage(
     int Id, int Person1Id, int Person2Id, string? Date, string? Place, bool Divorced, string? DivorceDate);
@@ -64,7 +64,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             People = await db.People.OrderBy(p => p.Id).Select(p => new DumpPerson(
                 p.Id, p.FirstNames, p.MainFirstName, p.LastNameId, p.BirthNameId, p.Sex,
                 p.BirthDate, p.BirthPlace, p.DeathDate, p.DeathPlace, p.Notes,
-                p.FatherId, p.MotherId)).ToListAsync(),
+                p.FatherId, p.MotherId, p.FirstNameCertainties, p.Certainty)).ToListAsync(),
             Marriages = await db.Marriages.OrderBy(m => m.Id).Select(m => new DumpMarriage(
                 m.Id, m.Person1Id, m.Person2Id, m.Date, m.Place, m.Divorced, m.DivorceDate)).ToListAsync(),
             Photos = photos,
@@ -140,6 +140,8 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         {
             Id = p.Id, FirstNames = Person.CleanFirstNames(p.FirstNames),
             MainFirstName = Person.CleanMainFirstName(Person.CleanFirstNames(p.FirstNames), p.MainFirstName),
+            FirstNameCertainties = Person.CleanFirstNameCertainties(p.FirstNames, p.FirstNameCertainties),
+            Certainty = p.Certainty with { },
             LastNameId = p.LastNameId, BirthNameId = p.BirthNameId, Sex = p.Sex,
             BirthDate = p.BirthDate, BirthPlace = p.BirthPlace, DeathDate = p.DeathDate, DeathPlace = p.DeathPlace, Notes = p.Notes,
         }).ToList();
@@ -203,6 +205,8 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
                 || string.Join(' ', p.FirstNames).Length > 200
                 || p.MainFirstName is not null && !p.FirstNames.Contains(p.MainFirstName)
                 || !Enum.IsDefined(p.Sex)
+                || p.FirstNameCertainties.Count > 0 && p.FirstNameCertainties.Count != p.FirstNames.Count
+                || p.FirstNameCertainties.Concat(p.Certainty.All().Select(f => f.Level)).Any(level => !Enum.IsDefined(level))
                 || p.LastNameId is int l && !names.Contains(l)
                 || p.BirthNameId is int b && !names.Contains(b)
                 || p.FatherId is int f && !people.ContainsKey(f)

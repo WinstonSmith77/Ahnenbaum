@@ -4,29 +4,38 @@
 <div class="new-person">
     <div class="new-person-title">@Title</div>
     <div class="field">@L["First names"]
-        <FirstNamesInput @bind-Value="firstNames" @bind-Main="mainFirstName" Form="@DetachedForm" />
+        <FirstNamesInput @bind-Value="firstNames" @bind-Main="mainFirstName" @bind-Certainties="firstNameCertainties" Form="@DetachedForm" />
     </div>
     @if (error is not null)
     {
         <div class="validation-message">@L[error]</div>
     }
-    <label>@L["Last name"]
-        <LastNameSelect Names="LastNames" @bind-Value="lastNameId" @bind-NewName="newLastName" Form="@DetachedForm" />
-    </label>
+    <div class="with-certainty">
+        <label>@L["Last name"]
+            <LastNameSelect Names="LastNames" @bind-Value="lastNameId" @bind-NewName="newLastName" Form="@DetachedForm" />
+        </label>
+        <CertaintySelect @bind-Value="certainty.LastName" Field="@L["Last name"]" Form="@DetachedForm" />
+    </div>
     @if (FixedSex is null)
     {
-        <label>@L["Sex"]
-            <select form="@DetachedForm" value="@sex" @onchange="e => sex = Enum.Parse<Sex>(e.Value?.ToString() ?? nameof(Sex.Unknown))">
-                <option value="@Sex.Unknown">@L["unknown"]</option>
-                <option value="@Sex.Male">@L["male"]</option>
-                <option value="@Sex.Female">@L["female"]</option>
-            </select>
-        </label>
+        <div class="with-certainty">
+            <label>@L["Sex"]
+                <select form="@DetachedForm" value="@sex" @onchange="e => sex = Enum.Parse<Sex>(e.Value?.ToString() ?? nameof(Sex.Unknown))">
+                    <option value="@Sex.Unknown">@L["unknown"]</option>
+                    <option value="@Sex.Male">@L["male"]</option>
+                    <option value="@Sex.Female">@L["female"]</option>
+                </select>
+            </label>
+            <CertaintySelect @bind-Value="certainty.Sex" Field="@L["Sex"]" Form="@DetachedForm" />
+        </div>
     }
-    <label>@L["Date of birth"]
-        <input form="@DetachedForm" value="@birthDate" @oninput="e => birthDate = e.Value?.ToString()"
-               placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" />
-    </label>
+    <div class="with-certainty">
+        <label>@L["Date of birth"]
+            <input form="@DetachedForm" value="@birthDate" @oninput="e => birthDate = e.Value?.ToString()"
+                   placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" />
+        </label>
+        <CertaintySelect @bind-Value="certainty.BirthDate" Field="@L["Date of birth"]" Form="@DetachedForm" />
+    </div>
     <div class="actions">
         <button type="button" class="button primary" @onclick="AddAsync">@L["Add"]</button>
         <button type="button" class="button" data-cancel @onclick="() => OnCancel.InvokeAsync()">@L["Cancel"]</button>
@@ -50,6 +59,8 @@
 
     private List<string> firstNames = [];
     private string? mainFirstName;
+    private List<Certainty> firstNameCertainties = [];
+    private readonly FieldCertainties certainty = new();
     private int? lastNameId;
     private string? newLastName;
     private Sex sex;
@@ -67,7 +78,7 @@
 
     private bool HasInput =>
         firstNames.Count > 0 || !string.IsNullOrWhiteSpace(birthDate) || !string.IsNullOrWhiteSpace(newLastName)
-        || lastNameId != DefaultLastNameId || sex != (FixedSex ?? DefaultSex);
+        || lastNameId != DefaultLastNameId || sex != (FixedSex ?? DefaultSex) || certainty != new FieldCertainties();
 
     // Every change of a field renders the form again.
     protected override void OnAfterRender(bool firstRender) => Pending?.Set(this, HasInput);
@@ -96,6 +107,6 @@
 
         await OnAdd.InvokeAsync(new NewPersonDraft(
             firstNames, mainFirstName, newLastName is null ? lastNameId : null, newLastName?.Trim(), FixedSex ?? sex,
-            string.IsNullOrWhiteSpace(birthDate) ? null : birthDate.Trim()));
+            string.IsNullOrWhiteSpace(birthDate) ? null : birthDate.Trim(), firstNameCertainties, certainty));
     }
 }

@@ -23,6 +23,35 @@ public class Person
     [MaxLength(200)]
     public string? MainFirstName { get; set; }
 
+    /// <summary>How sure each of <see cref="FirstNames"/> is, in the same order; empty if all are sure.</summary>
+#pragma warning disable CA2227 // The form replaces the whole list.
+    public List<Certainty> FirstNameCertainties { get; set; } = [];
+#pragma warning restore CA2227
+
+    /// <summary>How sure the other fields are.</summary>
+    public FieldCertainties Certainty { get; set; } = new();
+
+    public Certainty CertaintyOfFirstName(int index) => FirstNameCertainties.ElementAtOrDefault(index);
+
+    /// <summary>The levels as they are stored: only those of the names that are not empty, and none at all if everything is sure.</summary>
+    public static List<Certainty> CleanFirstNameCertainties(IEnumerable<string?> names, IReadOnlyList<Certainty> levels)
+    {
+        var kept = names.Select((name, i) => (name, Level: levels.ElementAtOrDefault(i))).Where(n => !string.IsNullOrWhiteSpace(n.name)).Select(n => n.Level).ToList();
+        return kept.TrueForAll(level => level == Data.Certainty.Sure) ? [] : kept;
+    }
+
+    /// <summary>The levels of the fields as they are stored: an empty field has nothing to doubt.</summary>
+    public FieldCertainties CleanCertainty() => new()
+    {
+        LastName = LastNameId is null ? default : Certainty.LastName,
+        BirthName = BirthNameId is null ? default : Certainty.BirthName,
+        Sex = Sex == Sex.Unknown ? default : Certainty.Sex,
+        BirthDate = string.IsNullOrWhiteSpace(BirthDate) ? default : Certainty.BirthDate,
+        BirthPlace = string.IsNullOrWhiteSpace(BirthPlace) ? default : Certainty.BirthPlace,
+        DeathDate = string.IsNullOrWhiteSpace(DeathDate) ? default : Certainty.DeathDate,
+        DeathPlace = string.IsNullOrWhiteSpace(DeathPlace) ? default : Certainty.DeathPlace,
+    };
+
     /// <summary>All first names in one text, e.g. "Johann Georg". Setting it splits the text at the spaces.</summary>
     [NotMapped]
     [Required(ErrorMessage = "Please enter a first name.")]
