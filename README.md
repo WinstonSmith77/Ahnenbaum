@@ -40,6 +40,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 - People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos (chosen, or dragged from a folder into the form).
 - A level of certainty for each first name and every other detail: sure, spelling doubts or doubts.
 - Parents, spouses (with marriage and divorce) and children.
+- The start page lists details that do not fit together, e.g. a child born before its mother.
 - An assistant above the list of people asks for missing places one by one.
 - The person page lists all ancestors, numbered by the Ahnentafel system.
 - The family view draws everyone connected as a tree. It can hide in-laws, show only the ancestors or only the children and grandchildren, label relationships ("Uncle · 3"),
@@ -53,6 +54,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 Everything is stored locally, in the folder `ahnenbaum` in your home folder:
 
 - `ahnenbaum.abdb`: the SQLite database.
+- `ahnenbaum.abdb.md`: a description of the database format, for reading the data with other programs or an AI assistant. It is in the backups too.
 - `images/`: the photos, as JPEG files.
 - `ahnenbaum.before-….abdb`: safety copies made before updates, imports and restores.
 

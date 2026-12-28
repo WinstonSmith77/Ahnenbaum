@@ -71,6 +71,16 @@ using (var scope = app.Services.CreateScope())
         app.Logger.LogInformation("Converted {Count} dates to the stored date format.", converted);
     }
 
+    try
+    {
+        DatabaseDescription.WriteNextTo(dbPath);
+    }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    {
+        // Only a help for other programs: the app works without it.
+        app.Logger.LogWarning(e, "The description of the database could not be written.");
+    }
+
     // Photos replaced or deleted in the last session, kept until now for undo.
     var unused = PhotoFiles.DeleteUnused(dbPath);
     if (unused > 0)

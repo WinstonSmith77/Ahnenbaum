@@ -81,7 +81,8 @@ public static partial class GenealogyDate
 
     /// <summary>
     /// The first and last day a stored date can mean: "1850" is the whole year, "BEF 1850" has no first day,
-    /// "AFT 1850" no last one. "ABT" and "EST" count as the date they name. Unclear text gives neither.
+    /// "AFT 1850" no last one. "ABT" and "EST" count as the date they name (see <see cref="IsVague"/>). Unclear text gives neither,
+    /// and neither does a date before the first or after the last day there is ("AFT 9999").
     /// </summary>
     public static (DateOnly? Earliest, DateOnly? Latest) Range(string? stored)
     {
@@ -105,11 +106,15 @@ public static partial class GenealogyDate
         var (first, last) = SingleRange(qualified.Groups["date"].Value);
         return qualified.Groups["keyword"].Value switch
         {
-            "BEF" => (null, first?.AddDays(-1)),
-            "AFT" => (last?.AddDays(1), null),
+            "BEF" => (null, first > DateOnly.MinValue ? first?.AddDays(-1) : null),
+            "AFT" => (last < DateOnly.MaxValue ? last?.AddDays(1) : null, null),
             _ => (first, last),
         };
     }
+
+    /// <summary>Whether a stored date is only about right: "ABT 1850" or "EST 1850".</summary>
+    public static bool IsVague(string? stored) =>
+        stored is not null && QualifiedValue().Match(stored).Groups["keyword"].Value is ("ABT" or "EST");
 
     private static (DateOnly? Earliest, DateOnly? Latest) SingleRange(string value)
     {

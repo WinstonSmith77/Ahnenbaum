@@ -55,8 +55,13 @@ public sealed class BackupServiceTests : IDisposable
     private List<string> NamesIn(Stream zip)
     {
         using var archive = new ZipArchive(zip);
-        var entry = Assert.Single(archive.Entries);
-        Assert.Equal("ahnenbaum.abdb", entry.Name);
+        Assert.Equal(["ahnenbaum.abdb", "ahnenbaum.abdb.md"], archive.Entries.Select(e => e.FullName));
+        using (var description = new StreamReader(archive.Entries[1].Open()))
+        {
+            Assert.Equal(DatabaseDescription.Text, description.ReadToEnd());
+        }
+
+        var entry = archive.Entries[0];
         var path = Path.Combine(directory, $"{Guid.NewGuid()}.abdb");
         entry.ExtractToFile(path);
         using var db = Open(path).CreateDbContext();

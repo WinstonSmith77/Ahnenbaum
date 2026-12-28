@@ -55,6 +55,8 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
   by default `~/ahnenbaum/ahnenbaum.abdb` in the user's home folder, outside the repo (setting `Database:Path`); its backups are saved next to it.
   Up to 1.0.42 the extension was `.db`: at startup `Data/DatabaseFile.cs` renames such a file if there is no `.abdb` one yet, and a restore accepts both names in the zip.
 - Every schema change needs a new migration; never edit an applied one. Real data exists.
+- Keep `src/Ahnenbaum.Web/Data/DatabaseDescription.md` up to date whenever the format of the `.abdb` file changes, also if only the meaning of stored values does:
+  it is the description of the format stored next to the database and in the backups.
 - Every write from a page must run inside `History.RecordAsync`, otherwise undo misses it; a new table must be added to `ChangeHistory.Tables`.
 - Queries for people must `Include` both last names (`PersonService.WithNames`).
 - Bump `JsonTree.CurrentVersion` when the format of the JSON dump changes.

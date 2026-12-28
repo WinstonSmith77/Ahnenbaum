@@ -452,4 +452,24 @@
   <data name="Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people." xml:space="preserve"><value>Karte und Positionen kommen von OpenStreetMap; dorthin gehen die Namen der Orte, aber nichts über Personen.</value></data>
   <data name="{0} people have none of the chosen places." xml:space="preserve"><value>{0} Personen haben keinen der gewählten Orte.</value></data>
   <data name="{0} person has none of the chosen places." xml:space="preserve"><value>{0} Person hat keinen der gewählten Orte.</value></data>
+  <data name="These details do not fit together. Please check them:" xml:space="preserve"><value>Diese Angaben passen nicht zusammen. Bitte prüfe sie:</value></data>
+  <data name="A woman cannot be the father." xml:space="preserve"><value>Eine Frau kann nicht der Vater sein.</value></data>
+  <data name="A man cannot be the mother." xml:space="preserve"><value>Ein Mann kann nicht die Mutter sein.</value></data>
+  <data name="died before being born" xml:space="preserve"><value>vor der Geburt gestorben</value></data>
+  <data name="born in the future" xml:space="preserve"><value>in der Zukunft geboren</value></data>
+  <data name="died in the future" xml:space="preserve"><value>in der Zukunft gestorben</value></data>
+  <data name="lived longer than {0} years" xml:space="preserve"><value>älter als {0} Jahre geworden</value></data>
+  <data name="born before the father, {0}" xml:space="preserve"><value>vor dem Vater, {0}, geboren</value></data>
+  <data name="born before the mother, {0}" xml:space="preserve"><value>vor der Mutter, {0}, geboren</value></data>
+  <data name="the father, {0}, was younger than {1} at the birth" xml:space="preserve"><value>der Vater, {0}, war bei der Geburt jünger als {1}</value></data>
+  <data name="the mother, {0}, was younger than {1} at the birth" xml:space="preserve"><value>die Mutter, {0}, war bei der Geburt jünger als {1}</value></data>
+  <data name="the father, {0}, was older than {1} at the birth" xml:space="preserve"><value>der Vater, {0}, war bei der Geburt älter als {1}</value></data>
+  <data name="the mother, {0}, was older than {1} at the birth" xml:space="preserve"><value>die Mutter, {0}, war bei der Geburt älter als {1}</value></data>
+  <data name="born long after the death of the father, {0}" xml:space="preserve"><value>lange nach dem Tod des Vaters, {0}, geboren</value></data>
+  <data name="born after the death of the mother, {0}" xml:space="preserve"><value>nach dem Tod der Mutter, {0}, geboren</value></data>
+  <data name="the father, {0}, is recorded as female" xml:space="preserve"><value>der Vater, {0}, ist als weiblich erfasst</value></data>
+  <data name="the mother, {0}, is recorded as male" xml:space="preserve"><value>die Mutter, {0}, ist als männlich erfasst</value></data>
+  <data name="married before the birth of {0}" xml:space="preserve"><value>Hochzeit vor der Geburt von {0}</value></data>
+  <data name="married after the death of {0}" xml:space="preserve"><value>Hochzeit nach dem Tod von {0}</value></data>
+  <data name="divorced before the wedding" xml:space="preserve"><value>Scheidung vor der Hochzeit</value></data>
 </root>

@@ -452,4 +452,24 @@
   <data name="Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people." xml:space="preserve"><value>Kort og placeringer kommer fra OpenStreetMap, som får stedernes navne, men intet om personer.</value></data>
   <data name="{0} people have none of the chosen places." xml:space="preserve"><value>{0} personer har ingen af de valgte steder.</value></data>
   <data name="{0} person has none of the chosen places." xml:space="preserve"><value>{0} person har ingen af de valgte steder.</value></data>
+  <data name="These details do not fit together. Please check them:" xml:space="preserve"><value>Disse oplysninger passer ikke sammen. Kontrollér dem venligst:</value></data>
+  <data name="A woman cannot be the father." xml:space="preserve"><value>En kvinde kan ikke være faderen.</value></data>
+  <data name="A man cannot be the mother." xml:space="preserve"><value>En mand kan ikke være moderen.</value></data>
+  <data name="died before being born" xml:space="preserve"><value>død før fødslen</value></data>
+  <data name="born in the future" xml:space="preserve"><value>født i fremtiden</value></data>
+  <data name="died in the future" xml:space="preserve"><value>død i fremtiden</value></data>
+  <data name="lived longer than {0} years" xml:space="preserve"><value>blev over {0} år gammel</value></data>
+  <data name="born before the father, {0}" xml:space="preserve"><value>født før faderen, {0}</value></data>
+  <data name="born before the mother, {0}" xml:space="preserve"><value>født før moderen, {0}</value></data>
+  <data name="the father, {0}, was younger than {1} at the birth" xml:space="preserve"><value>faderen, {0}, var under {1} år ved fødslen</value></data>
+  <data name="the mother, {0}, was younger than {1} at the birth" xml:space="preserve"><value>moderen, {0}, var under {1} år ved fødslen</value></data>
+  <data name="the father, {0}, was older than {1} at the birth" xml:space="preserve"><value>faderen, {0}, var over {1} år ved fødslen</value></data>
+  <data name="the mother, {0}, was older than {1} at the birth" xml:space="preserve"><value>moderen, {0}, var over {1} år ved fødslen</value></data>
+  <data name="born long after the death of the father, {0}" xml:space="preserve"><value>født længe efter faderens, {0}, død</value></data>
+  <data name="born after the death of the mother, {0}" xml:space="preserve"><value>født efter moderens, {0}, død</value></data>
+  <data name="the father, {0}, is recorded as female" xml:space="preserve"><value>faderen, {0}, er registreret som kvinde</value></data>
+  <data name="the mother, {0}, is recorded as male" xml:space="preserve"><value>moderen, {0}, er registreret som mand</value></data>
+  <data name="married before the birth of {0}" xml:space="preserve"><value>gift før {0} blev født</value></data>
+  <data name="married after the death of {0}" xml:space="preserve"><value>gift efter {0} døde</value></data>
+  <data name="divorced before the wedding" xml:space="preserve"><value>skilt før vielsen</value></data>
 </root>

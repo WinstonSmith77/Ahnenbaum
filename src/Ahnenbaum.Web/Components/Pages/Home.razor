@@ -42,6 +42,19 @@ else
         </div>
     }
 
+    @if (contradictions.Count > 0)
+    {
+        <div class="unclear-dates contradictions">
+            <p><strong>@L["These details do not fit together. Please check them:"]</strong></p>
+            <ul>
+                @foreach (var c in contradictions)
+                {
+                    <li><a href="@c.EditUrl">@c.Who</a> – @L[c.Text, [.. c.Args]]</li>
+                }
+            </ul>
+        </div>
+    }
+
     @if (asking)
     {
         <MissingPlacesAssistant Missing="missing" OnSaved="LoadAsync" OnClose="() => asking = false" />
@@ -74,6 +87,7 @@ else
     private Dictionary<int, Person> byId = [];
     private string search = "";
     private List<UnclearDate> unclear = [];
+    private List<Contradiction> contradictions = [];
     private List<MissingPlace> missing = [];
     private bool asking;
 
@@ -84,7 +98,9 @@ else
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
         unclear = await People.GetUnclearDatesAsync(all);
-        missing = MissingPlace.Find(all, await People.GetAllMarriagesAsync());
+        var marriages = await People.GetAllMarriagesAsync();
+        contradictions = Contradiction.Find(all, marriages, DateOnly.FromDateTime(DateTime.Today));
+        missing = MissingPlace.Find(all, marriages);
     }
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)

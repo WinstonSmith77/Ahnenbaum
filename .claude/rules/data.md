@@ -14,12 +14,18 @@ paths:
 - The schema is managed with EF Core migrations (`src/Ahnenbaum.Web/Data/Migrations`), applied at startup by `Data/DatabaseMigrator.cs`.
   It also adopts databases created by the old `EnsureCreated` (no history table) by marking the migrations their tables already match.
   Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.abdb`.
+- `Data/DatabaseDescription.md` describes the format for people and AI assistants who read the database without the app. It is embedded in the app, written next to the database at startup
+  (`ahnenbaum.abdb.md`, replaced when it differs) and put into every backup. Change it with every migration, and also when only the meaning of stored values changes (e.g. the form of dates, a new enum value, the names of photo files).
+  `DatabaseDescriptionTests` compares its tables and columns with the real ones, runs its SQL examples, and fails after a new migration until the version in it is changed too.
 - Data model: `Person` with `FatherId`/`MotherId`.
 - Dates are stored as GEDCOM date values ("12 MAR 1850", "ABT 1850", "BET 1850 AND 1860"), see `Data/GenealogyDate.cs`:
   `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged);
   the UI shows them translated (`GenealogyDate.Format`, words like "about {0}" are resource keys).
   At startup `DatabaseMigrator.NormalizeDates` converts older dates (backup `ahnenbaum.before-NormalizeDates.abdb` first);
-  unclear ones are kept and listed on the start page.
+  unclear ones are kept and listed on the start page. A date that means no day ("between 1860 and 1850", "after 9999") counts as unclear.
+- Details that do not fit together (`Services/Contradiction.cs`: death before birth, a child older than its mother, a wedding after a death …) are never refused,
+  only listed on the start page. Only certain contradictions count: it compares the earliest and latest possible days, with 5 years of leeway for "about" and "estimated".
+  `PersonService.SaveAsync` refuses a woman as new father and a man as new mother; an old link of that kind stays and is listed too.
 - First names are a list per person (`Person.FirstNames`, a JSON array in the column), edited one field each in `Components/FirstNamesInput.razor`.
   `Person.FirstName` is all of them in one text (not stored; not usable in database queries).
   One of them is the main one, chosen with the star (`Person.MainFirstName`, null for the first one). The family view shows that one and the last name in bold

@@ -67,6 +67,22 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Refuses_a_new_parent_of_the_wrong_sex_but_keeps_an_old_one()
+    {
+        var parent = await Add("Kim");
+        var child = await Add("Jane", father: parent.Id);
+        parent.Sex = Sex.Female;
+        Assert.Null(await service.SaveAsync(parent));
+
+        Assert.Null(await service.SaveAsync(child));
+        Assert.Equal("A woman cannot be the father.", await service.SaveAsync(new Person { FirstName = "Max", FatherId = parent.Id }));
+
+        parent.Sex = Sex.Male;
+        Assert.Null(await service.SaveAsync(parent));
+        Assert.Equal("A man cannot be the mother.", await service.SaveAsync(new Person { FirstName = "Max", MotherId = parent.Id }));
+    }
+
+    [Fact]
     public async Task Delete_clears_childrens_references()
     {
         var father = await Add("John");

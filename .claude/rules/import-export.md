@@ -31,7 +31,7 @@ paths:
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes. The app must not store what the import refuses (lengths, names that differ only in case).
 - The app answers only to `localhost`, `127.0.0.1` and `[::1]` (`AllowedHosts` in `appsettings.json`), so that no website can read the exports by DNS rebinding.
-- "Database backup" in that menu (`Services/BackupService.cs`) is the database with its photo files (`images/…`, uncompressed) as a zip file (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
+- "Database backup" in that menu (`Services/BackupService.cs`) is the database with the description of its format (`ahnenbaum.abdb.md`) and its photo files (`images/…`, uncompressed) as a zip file (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
 - "Restore database" (page `/restore`) checks such a zip (integrity, known migrations, a file for every photo) and brings it up to the current schema in a temporary folder
   (older zips with the photos inside the database get them written out there), copies the photo files that are new into `images`, then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.

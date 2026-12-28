@@ -33,6 +33,10 @@ public class GenealogyDateTests
     [InlineData("spring 1850")]
     [InlineData("03/12/1850")]
     [InlineData("31 Feb 1850")]
+    [InlineData("between 1860 and 1850")]
+    [InlineData("1860-1850")]
+    [InlineData("after 9999")]
+    [InlineData("before 001")]
     public void Refuses_unclear_dates(string typed)
     {
         Assert.False(GenealogyDate.TryNormalize(typed, out var value));
@@ -65,6 +69,12 @@ public class GenealogyDateTests
             CultureInfo.CurrentUICulture = previous;
         }
     }
+
+    [Theory]
+    [InlineData("AFT 9999")]
+    [InlineData("BEF 001")]
+    public void Dates_outside_the_calendar_have_no_range(string stored) =>
+        Assert.Equal((null, null), GenealogyDate.Range(stored));
 
     [Fact]
     public void Blank_is_no_date()

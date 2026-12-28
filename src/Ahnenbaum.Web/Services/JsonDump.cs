@@ -226,7 +226,8 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         if (dump.Marriages.Any(m => m.Id <= 0 || m.Person1Id == m.Person2Id
                 || !people.ContainsKey(m.Person1Id) || !people.ContainsKey(m.Person2Id)
                 || TooLong(m.Date, 100) || TooLong(m.DivorceDate, 100) || TooLong(m.Place, 200))
-            || dump.Marriages.Select(m => m.Id).Distinct().Count() != dump.Marriages.Count)
+            || dump.Marriages.Select(m => m.Id).Distinct().Count() != dump.Marriages.Count
+            || dump.Marriages.Select(m => (Math.Min(m.Person1Id, m.Person2Id), Math.Max(m.Person1Id, m.Person2Id))).Distinct().Count() != dump.Marriages.Count)
         {
             return false;
         }

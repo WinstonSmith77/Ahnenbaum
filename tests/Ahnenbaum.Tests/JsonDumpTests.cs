@@ -285,6 +285,8 @@ public sealed class JsonDumpTests : IDisposable
     [InlineData("""{"key":1,"firstName":"Jane","sex":"Male","father":{"firstName":"John","sex":"Male","father":{"ref":1}}}""")]
     // A marriage with someone who is not in the file.
     [InlineData("""{"firstName":"Jane","sex":"Female","marriages":[{"spouse":5}]}""")]
+    // The same couple twice, once from each side.
+    [InlineData("""{"key":1,"firstName":"Jane","marriages":[{"spouse":2}]},{"key":2,"firstName":"John","marriages":[{"spouse":1}]}""")]
     public async Task Refuses_invalid_people(string people) =>
         Assert.Equal("The file contains invalid data and was not imported.",
             await ReadError($$"""{"format":"ahnenbaum","version":2,"people":[{{people}}]}"""));

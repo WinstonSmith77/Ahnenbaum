@@ -31,6 +31,11 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
   </ItemGroup>
 
+  <!-- Written next to the database and into the backups (Data/DatabaseDescription.cs). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Data/DatabaseDescription.md" LogicalName="DatabaseDescription.md" />
+  </ItemGroup>
+
 
   <PropertyGroup>
     <!-- Made from icon.svg, like icon.icns (for macOS) and wwwroot/icon.png. -->

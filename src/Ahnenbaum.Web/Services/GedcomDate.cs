@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Ahnenbaum.Web.Data;
 
 namespace Ahnenbaum.Web.Services;
 
@@ -29,7 +30,8 @@ public static partial class GedcomDate
 
     /// <summary>
     /// Returns e.g. "12 MAR 1850" or "ABT 1850". Text that is not clearly a date is kept
-    /// as a GEDCOM date phrase in parentheses, so that nothing is lost or guessed.
+    /// as a GEDCOM date phrase in parentheses, so that nothing is lost or guessed. So are dates that
+    /// mean no day at all: "between 1860 and 1850", "after 9999".
     /// </summary>
     public static string Convert(string text)
     {
@@ -48,7 +50,8 @@ public static partial class GedcomDate
 
         if (between.Success
             && ParseDate(between.Groups["from"].Value) is { } from
-            && ParseDate(between.Groups["to"].Value) is { } to)
+            && ParseDate(between.Groups["to"].Value) is { } to
+            && GenealogyDate.Range(from).Earliest <= GenealogyDate.Range(to).Latest)
         {
             return $"BET {from} AND {to}";
         }
@@ -56,7 +59,8 @@ public static partial class GedcomDate
         foreach (var (pattern, keyword) in new[] { (About(), "ABT"), (Estimated(), "EST"), (Before(), "BEF"), (After(), "AFT") })
         {
             var match = pattern.Match(text);
-            if (match.Success && ParseDate(match.Groups["date"].Value) is { } date)
+            if (match.Success && ParseDate(match.Groups["date"].Value) is { } date
+                && GenealogyDate.Range($"{keyword} {date}") is not (null, null))
             {
                 return $"{keyword} {date}";
             }

@@ -584,6 +584,18 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
             return "A selected parent no longer exists.";
         }
 
+        // Only new links: an old one that does not fit stays until someone corrects it, listed on the start page.
+        var stored = all.Find(p => p.Id == person.Id);
+        if (person.FatherId != stored?.FatherId && all.Find(p => p.Id == person.FatherId)?.Sex == Sex.Female)
+        {
+            return "A woman cannot be the father.";
+        }
+
+        if (person.MotherId != stored?.MotherId && all.Find(p => p.Id == person.MotherId)?.Sex == Sex.Male)
+        {
+            return "A man cannot be the mother.";
+        }
+
         if (person.Id != 0)
         {
             var forbidden = Pedigree.Descendants(all, person.Id);

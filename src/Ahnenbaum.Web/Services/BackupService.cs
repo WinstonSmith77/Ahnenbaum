@@ -27,7 +27,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
 
     /// <summary>
     /// A zip file with a complete copy of the database, made safely while the app is running,
-    /// and the photos it uses in the folder "images" (see <see cref="PhotoFiles"/>).
+    /// the description of its format (see <see cref="DatabaseDescription"/>) and the photos it uses in the folder "images" (see <see cref="PhotoFiles"/>).
     /// </summary>
     public async Task<byte[]> CreateZipAsync()
     {
@@ -50,6 +50,11 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             await using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
             {
                 await archive.CreateEntryFromFileAsync(copy, DatabaseFile.Name, CompressionLevel.Optimal);
+                await using (var description = new StreamWriter(await archive.CreateEntry(DatabaseDescription.FileNameFor(DatabaseFile.Name)).OpenAsync()))
+                {
+                    await description.WriteAsync(DatabaseDescription.Text);
+                }
+
                 foreach (var name in PhotoFileNames(copy))
                 {
                     var file = Path.Combine(photos!, name);
