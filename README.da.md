@@ -37,7 +37,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 - Et niveau af sikkerhed for hvert fornavn og alle andre oplysninger: sikker, stavemåde usikker eller tvivlsom.
 - Forældre, ægtefæller (med vielse og skilsmisse) og børn.
 - Personsiden viser alle aner i en liste, nummereret efter Kekulés system.
-- Familievisningen tegner alle, der er forbundet med personen, som et træ. Den kan skjule svigerfamilier, vise kun forfædrene,
+- Familievisningen tegner alle, der er forbundet med personen, som et træ. Den kan skjule svigerfamilier, vise kun forfædrene eller kun børn og børnebørn,
   angive slægtskab (“Onkel · 3”), markere bryllupsjubilæer, zoome og udskrive.
 - Grupper giver personer kælenavne, f.eks. kalder børnebørnene Hans “Bedste”.
 - Gemte ændringer kan fortrydes og gentages (Ctrl/⌘ + Z).

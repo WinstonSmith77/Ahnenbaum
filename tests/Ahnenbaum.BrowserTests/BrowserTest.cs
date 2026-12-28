@@ -44,6 +44,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             RunGroupAsync(browser, "Parents, nicknames, export and import", async (test, anna, ben) =>
             {
                 await test.NewParentAsync(ben);
+                await test.FamilyPartAsync(ben);
                 await test.NicknameAsync(anna, ben);
                 await test.ExportAndImportAsync();
             }));
@@ -296,6 +297,35 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             """), "in the inline form for a new spouse the fields are wide and the signs of certainty small");
         await page.Locator(".new-person [data-cancel]").ClickAsync();
         await page.Locator(".new-person").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+    }
+
+    /// <summary>The dropdown of the family view, with Ben and his father Carl.</summary>
+    private async Task FamilyPartAsync(int ben)
+    {
+        var part = page.Locator(".view-options select");
+        var cards = page.Locator(".graph-card");
+        var inLaws = page.GetByLabel("In-laws");
+
+        await GoAsync($"family/{ben}");
+        await CheckAsync(async () => await part.InputValueAsync() == "Everyone" && await cards.CountAsync() == 2, "the family view starts with the whole family");
+        await part.SelectOptionAsync("Children only");
+        await SettleAsync();
+        await CheckAsync(async () => await cards.CountAsync() == 1 && await inLaws.IsDisabledAsync(), "'Children only' hides the father, and 'In-laws' is off");
+        await part.SelectOptionAsync("Ancestors only");
+        await SettleAsync();
+        await CheckAsync(async () => await cards.CountAsync() == 2, "'Ancestors only' shows the father");
+
+        await cards.Filter(new() { HasTextString = "Carl" }).ClickAsync();
+        await page.Locator(".graph-card.root", new() { HasTextString = "Carl" }).WaitForAsync();
+        await CheckAsync(async () => await cards.CountAsync() == 1, "'Ancestors only' hides the son of the father");
+        await part.SelectOptionAsync("Children only");
+        await SettleAsync();
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(async () => await part.InputValueAsync() == "Children" && await cards.CountAsync() == 2, "'Children only' shows the son, also after loading the page again");
+        await part.SelectOptionAsync("Whole family");
+        await SettleAsync();
+        await CheckAsync(async () => await inLaws.IsEnabledAsync(), "'Whole family' turns 'In-laws' on again");
     }
 
     private async Task NewParentAsync(int ben)

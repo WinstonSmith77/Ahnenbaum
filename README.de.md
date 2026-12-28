@@ -37,7 +37,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 - Eine Stufe der Sicherheit für jeden Vornamen und jede andere Angabe: sicher, Schreibweise unsicher oder zweifelhaft.
 - Eltern, Ehepartner (mit Heirat und Scheidung) und Kinder.
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
-- Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren zeigen,
+- Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren oder nur die Kinder und Enkel zeigen,
   Verwandtschaftsbeziehungen beschriften („Onkel · 3“), Hochzeitsjubiläen markieren, zoomen und drucken.
 - Gruppen geben Personen Spitznamen, z. B. nennen die Enkel Hans „Opa“.
 - Gespeicherte Änderungen lassen sich rückgängig machen und wiederholen (Strg/⌘ + Z).

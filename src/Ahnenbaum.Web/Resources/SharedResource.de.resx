@@ -42,6 +42,7 @@
   <data name="Child" xml:space="preserve"><value>Kind</value></data>
   <data name="Child-in-law" xml:space="preserve"><value>Schwiegerkind</value></data>
   <data name="Children" xml:space="preserve"><value>Kinder</value></data>
+  <data name="Children only" xml:space="preserve"><value>Nur Kinder</value></data>
   <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Wähle eine von Ahnenbaum exportierte JSON-Datei. Der Import ersetzt alle Personen, Nachnamen, Ehen und Fotos.</value></data>
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Wähle eine Sicherung (Zip-Datei) von Ahnenbaum. Das Wiederherstellen ersetzt die ganze Datenbank.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Einen Ordner wählen und die Datei dort speichern</value></data>
@@ -157,6 +158,7 @@
   <data name="New: {0}" xml:space="preserve"><value>Neu: {0}</value></data>
   <data name="Niece" xml:space="preserve"><value>Nichte</value></data>
   <data name="No" xml:space="preserve"><value>Nein</value></data>
+  <data name="No children are recorded, so only this person is shown." xml:space="preserve"><value>Es sind keine Kinder erfasst, daher wird nur diese Person angezeigt.</value></data>
   <data name="No OneDrive folder was found on this computer, so the file is being downloaded instead." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden, daher wird die Datei stattdessen heruntergeladen.</value></data>
   <data name="No camera data" xml:space="preserve"><value>Keine Kameradaten</value></data>
   <data name="No OneDrive folder was found on this computer." xml:space="preserve"><value>Auf diesem Computer wurde kein OneDrive-Ordner gefunden.</value></data>
@@ -170,6 +172,7 @@
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
   <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Nur die Vorfahren werden angezeigt: {0}.</value></data>
+  <data name="Only the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Nur die Kinder, Enkel usw. werden angezeigt: {0}.</value></data>
   <data name="Parent" xml:space="preserve"><value>Elternteil</value></data>
   <data name="Parent's cousin" xml:space="preserve"><value>Großcousin oder Großcousine</value></data>
   <data name="Parent's cousin (female)" xml:space="preserve"><value>Großcousine</value></data>
@@ -237,8 +240,8 @@
   <data name="Show everyone connected to the first person entered" xml:space="preserve"><value>Alle anzeigen, die mit der zuerst erfassten Person verbunden sind</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Familienbaum anzeigen</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Zeigen, wie alle mit {0} verwandt sind, mit dem Verwandtschaftsgrad</value></data>
-  <data name="Show only the parents, grandparents and so on of {0}" xml:space="preserve"><value>Nur die Eltern, Großeltern usw. von {0} zeigen</value></data>
   <data name="Show people" xml:space="preserve"><value>Personen anzeigen</value></data>
+  <data name="Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on" xml:space="preserve"><value>Die ganze Familie von {0} zeigen, nur die Eltern, Großeltern usw. oder nur die Kinder, Enkel usw.</value></data>
   <data name="Sibling" xml:space="preserve"><value>Geschwister</value></data>
   <data name="Sibling-in-law" xml:space="preserve"><value>Schwager oder Schwägerin</value></data>
   <data name="Sister" xml:space="preserve"><value>Schwester</value></data>
@@ -301,6 +304,8 @@
   <data name="Uncle or aunt" xml:space="preserve"><value>Onkel oder Tante</value></data>
   <data name="Undo" xml:space="preserve"><value>Rückgängig</value></data>
   <data name="Undone: {0}" xml:space="preserve"><value>Rückgängig gemacht: {0}</value></data>
+  <data name="Which people are shown" xml:space="preserve"><value>Welche Personen gezeigt werden</value></data>
+  <data name="Whole family" xml:space="preserve"><value>Ganze Familie</value></data>
   <data name="Wife" xml:space="preserve"><value>Ehefrau</value></data>
   <data name="Will be added as the father of" xml:space="preserve"><value>Wird eingetragen als Vater von</value></data>
   <data name="Will be added as the mother of" xml:space="preserve"><value>Wird eingetragen als Mutter von</value></data>

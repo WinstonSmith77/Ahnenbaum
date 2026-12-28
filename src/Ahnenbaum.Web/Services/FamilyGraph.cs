@@ -127,6 +127,20 @@ public static class FamilyGraph
         return people.Where(p => shown.Contains(p.Id)).ToList();
     }
 
+    /// <summary>The person and their descendants: children, grandchildren and so on, without the spouses.</summary>
+    public static List<Person> OnlyChildren(IReadOnlyCollection<Person> people, int rootId)
+    {
+        var byId = people.ToDictionary(p => p.Id);
+        if (!byId.ContainsKey(rootId))
+        {
+            return [];
+        }
+
+        var children = ChildrenOf(people, byId);
+        var shown = Reach([rootId], id => children[id]);
+        return people.Where(p => shown.Contains(p.Id)).ToList();
+    }
+
     /// <summary>
     /// The person's blood relatives (their ancestors and all descendants of those) and the partners of these,
     /// but not the partners' own families.

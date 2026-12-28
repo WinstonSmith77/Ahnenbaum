@@ -194,6 +194,7 @@ input, select, textarea {
 .facts dd > .small-link { margin-left: 0; }
 .actions label.checkbox { display: inline-flex; align-items: center; gap: .4rem; }
 .view-options { display: flex; flex-direction: column; gap: .15rem; margin-right: .5rem; }
+.view-options select { margin-bottom: .2rem; }
 .actions label.checkbox:has(input:disabled) { color: var(--muted); }
 .form label.checkbox { flex-direction: row; align-items: center; gap: .4rem; color: var(--text); }
 

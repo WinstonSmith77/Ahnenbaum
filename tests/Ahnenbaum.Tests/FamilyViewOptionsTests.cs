@@ -5,19 +5,21 @@ namespace Ahnenbaum.Tests;
 public class FamilyViewOptionsTests
 {
     [Theory]
-    [InlineData(false, false, false)]
-    [InlineData(true, false, false)]
-    [InlineData(false, true, false)]
-    [InlineData(false, false, true)]
-    [InlineData(true, true, true)]
-    public void Survives_being_saved_and_loaded(bool hideInLaws, bool showRelations, bool onlyAncestors)
+    [InlineData(false, false, FamilyPart.Everyone)]
+    [InlineData(true, false, FamilyPart.Everyone)]
+    [InlineData(false, true, FamilyPart.Everyone)]
+    [InlineData(false, false, FamilyPart.Ancestors)]
+    [InlineData(false, false, FamilyPart.Children)]
+    [InlineData(true, true, FamilyPart.Ancestors)]
+    [InlineData(true, true, FamilyPart.Children)]
+    public void Survives_being_saved_and_loaded(bool hideInLaws, bool showRelations, FamilyPart part)
     {
         var loaded = new FamilyViewOptions();
-        loaded.Load(new FamilyViewOptions { HideInLaws = hideInLaws, ShowRelations = showRelations, OnlyAncestors = onlyAncestors }.Save());
+        loaded.Load(new FamilyViewOptions { HideInLaws = hideInLaws, ShowRelations = showRelations, Part = part }.Save());
 
         Assert.Equal(hideInLaws, loaded.HideInLaws);
         Assert.Equal(showRelations, loaded.ShowRelations);
-        Assert.Equal(onlyAncestors, loaded.OnlyAncestors);
+        Assert.Equal(part, loaded.Part);
     }
 
     [Theory]
@@ -31,6 +33,6 @@ public class FamilyViewOptionsTests
 
         Assert.False(options.HideInLaws);
         Assert.False(options.ShowRelations);
-        Assert.False(options.OnlyAncestors);
+        Assert.Equal(FamilyPart.Everyone, options.Part);
     }
 }

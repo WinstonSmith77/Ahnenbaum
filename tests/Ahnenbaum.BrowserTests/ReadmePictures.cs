@@ -74,7 +74,7 @@ public static class ReadmePictures
     }
 
     /// <summary>
-    /// Whether nobody could tell the pictures apart. Chrome smooths edges a little differently each time (less than 1 % of the pixels, by up to 26 of 255),
+    /// Whether nobody could tell the pictures apart. Chrome smooths edges a little differently each time (less than 1 % of the pixels, by up to 53 of 255),
     /// so the bytes cannot be compared.
     /// </summary>
     private static Task<bool> LooksSameAsync(IPage page, byte[] before, byte[] after) => page.EvaluateAsync<bool>("""
@@ -93,7 +93,7 @@ public static class ReadmePictures
             let changed = 0;
             for (let i = 0; i < a.data.length; i += 4) {
                 const difference = Math.max(...[0, 1, 2].map(k => Math.abs(a.data[i + k] - b.data[i + k])));
-                if (difference > 40) {
+                if (difference > 80) {
                     return false;
                 }
                 changed += difference > 0 ? 1 : 0;

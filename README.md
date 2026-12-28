@@ -37,7 +37,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 - A level of certainty for each first name and every other detail: sure, spelling doubts or doubts.
 - Parents, spouses (with marriage and divorce) and children.
 - The person page lists all ancestors, numbered by the Ahnentafel system.
-- The family view draws everyone connected as a tree. It can hide in-laws, show only the ancestors, label relationships ("Uncle · 3"),
+- The family view draws everyone connected as a tree. It can hide in-laws, show only the ancestors or only the children and grandchildren, label relationships ("Uncle · 3"),
   mark wedding jubilees, zoom and print.
 - Groups give people nicknames, e.g. the grandchildren call Hans "Opa".
 - Undo and redo of saved changes (Ctrl/⌘ + Z).

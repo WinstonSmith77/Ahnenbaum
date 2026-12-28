@@ -24,12 +24,15 @@ else
         <h1>@L["Family of"] <a href="person/@root.Id">@root.FullName</a></h1>
         <div class="actions no-print">
             <div class="view-options">
-                <label class="checkbox" title="@L["Show only the parents, grandparents and so on of {0}", root.FullName]">
-                    <input type="checkbox" @bind="Options.OnlyAncestors" @bind:after="FilterChangedAsync" /> @L["Ancestors only"]
-                </label>
+                <select @bind="Options.Part" @bind:after="FilterChangedAsync" aria-label="@L["Which people are shown"]"
+                        title="@L["Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on", root.FullName]">
+                    <option value="@FamilyPart.Everyone">@L["Whole family"]</option>
+                    <option value="@FamilyPart.Ancestors">@L["Ancestors only"]</option>
+                    <option value="@FamilyPart.Children">@L["Children only"]</option>
+                </select>
                 @* Always there, so that it does not seem to switch off for people without in-laws, such as a child of both families. *@
                 <label class="checkbox" title="@L["Also show the families of the people who married in"]">
-                    <input type="checkbox" checked="@(!Options.HideInLaws)" disabled="@Options.OnlyAncestors" @onchange="ToggleInLaws" /> @L["In-laws"]
+                    <input type="checkbox" checked="@(!Options.HideInLaws)" disabled="@(Options.Part != FamilyPart.Everyone)" @onchange="ToggleInLaws" /> @L["In-laws"]
                 </label>
                 <label class="checkbox" title="@L["Show how everyone is related to {0}, with the degree of relationship", root.FullName]">
                     <input type="checkbox" @bind="Options.ShowRelations" @bind:after="SaveOptionsAsync" /> @L["Relationship"]
@@ -43,9 +46,13 @@ else
     </div>
     <p class="muted">
         @L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, Count(connected, "{0} person", "{0} people")]
-        @if (Options.OnlyAncestors)
+        @if (Options.Part == FamilyPart.Ancestors)
         {
             <span>@(" " + (layout.Cards.Count == 1 ? L["No parents are recorded, so only this person is shown."] : L["Only the ancestors are shown: {0}.", Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
+        }
+        else if (Options.Part == FamilyPart.Children)
+        {
+            <span>@(" " + (layout.Cards.Count == 1 ? L["No children are recorded, so only this person is shown."] : L["Only the children, grandchildren and so on are shown: {0}.", Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
         }
         else if (Options.HideInLaws)
         {
@@ -271,12 +278,13 @@ else
     }
 
     private List<Person> ShownPeople(int rootId) =>
-        Options.OnlyAncestors ? FamilyGraph.OnlyAncestors(people, rootId)
+        Options.Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId)
+        : Options.Part == FamilyPart.Children ? FamilyGraph.OnlyChildren(people, rootId)
         : Options.HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
         : people;
 
     /// <summary>Tells the zoom which part of the family is shown, so that it is fitted again when that changes.</summary>
-    private string Filter => Options.OnlyAncestors ? "ancestors" : Options.HideInLaws ? "without in-laws" : "";
+    private string Filter => Options.Part == FamilyPart.Ancestors ? "ancestors" : Options.Part == FamilyPart.Children ? "children" : Options.HideInLaws ? "without in-laws" : "";
 
     private static string Num(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 

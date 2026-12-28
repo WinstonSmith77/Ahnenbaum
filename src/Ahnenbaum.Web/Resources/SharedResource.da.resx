@@ -42,6 +42,7 @@
   <data name="Child" xml:space="preserve"><value>Barn</value></data>
   <data name="Child-in-law" xml:space="preserve"><value>Svigerbarn</value></data>
   <data name="Children" xml:space="preserve"><value>Børn</value></data>
+  <data name="Children only" xml:space="preserve"><value>Kun børn</value></data>
   <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Vælg en JSON-fil, der er eksporteret fra Ahnenbaum. Importen erstatter alle personer, efternavne, ægteskaber og fotos.</value></data>
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Vælg en sikkerhedskopi (zip-fil) fra Ahnenbaum. Gendannelsen erstatter hele databasen.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Vælg en mappe, og gem filen der</value></data>
@@ -157,6 +158,7 @@
   <data name="New: {0}" xml:space="preserve"><value>Ny: {0}</value></data>
   <data name="Niece" xml:space="preserve"><value>Niece</value></data>
   <data name="No" xml:space="preserve"><value>Nej</value></data>
+  <data name="No children are recorded, so only this person is shown." xml:space="preserve"><value>Der er ikke registreret nogen børn, så kun denne person vises.</value></data>
   <data name="No OneDrive folder was found on this computer, so the file is being downloaded instead." xml:space="preserve"><value>Der blev ikke fundet nogen OneDrive-mappe på denne computer, så filen bliver downloadet i stedet.</value></data>
   <data name="No camera data" xml:space="preserve"><value>Ingen kameradata</value></data>
   <data name="No OneDrive folder was found on this computer." xml:space="preserve"><value>Der blev ikke fundet nogen OneDrive-mappe på denne computer.</value></data>
@@ -170,6 +172,7 @@
   <data name="Not found" xml:space="preserve"><value>Ikke fundet</value></data>
   <data name="Notes" xml:space="preserve"><value>Noter</value></data>
   <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Kun forfædrene vises: {0}.</value></data>
+  <data name="Only the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Kun børn, børnebørn osv. vises: {0}.</value></data>
   <data name="Parent" xml:space="preserve"><value>Forælder</value></data>
   <data name="Parent's cousin" xml:space="preserve"><value>Forælders fætter eller kusine</value></data>
   <data name="Parent's cousin (female)" xml:space="preserve"><value>Forælders kusine</value></data>
@@ -237,8 +240,8 @@
   <data name="Show everyone connected to the first person entered" xml:space="preserve"><value>Vis alle, der er forbundet med den først registrerede person</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Vis stamtræ</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Vis, hvordan alle er beslægtet med {0}, med slægtskabsgrad</value></data>
-  <data name="Show only the parents, grandparents and so on of {0}" xml:space="preserve"><value>Vis kun forældre, bedsteforældre osv. til {0}</value></data>
   <data name="Show people" xml:space="preserve"><value>Vis personer</value></data>
+  <data name="Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on" xml:space="preserve"><value>Vis hele familien til {0}, kun forældre, bedsteforældre osv. eller kun børn, børnebørn osv.</value></data>
   <data name="Sibling" xml:space="preserve"><value>Søskende</value></data>
   <data name="Sibling-in-law" xml:space="preserve"><value>Svoger eller svigerinde</value></data>
   <data name="Sister" xml:space="preserve"><value>Søster</value></data>
@@ -301,6 +304,8 @@
   <data name="Uncle or aunt" xml:space="preserve"><value>Onkel eller tante</value></data>
   <data name="Undo" xml:space="preserve"><value>Fortryd</value></data>
   <data name="Undone: {0}" xml:space="preserve"><value>Fortrudt: {0}</value></data>
+  <data name="Which people are shown" xml:space="preserve"><value>Hvilke personer der vises</value></data>
+  <data name="Whole family" xml:space="preserve"><value>Hele familien</value></data>
   <data name="Wife" xml:space="preserve"><value>Hustru</value></data>
   <data name="Will be added as the father of" xml:space="preserve"><value>Bliver tilføjet som far til</value></data>
   <data name="Will be added as the mother of" xml:space="preserve"><value>Bliver tilføjet som mor til</value></data>
