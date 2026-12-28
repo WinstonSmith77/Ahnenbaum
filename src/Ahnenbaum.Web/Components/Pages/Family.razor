@@ -38,24 +38,29 @@ else
                     <input type="checkbox" @bind="Options.ShowRelations" @bind:after="SaveOptionsAsync" /> @L["Relationship"]
                 </label>
             </div>
-            <ZoomControls PersonId="root.Id" Filter="@Filter" />
-            @* What only changes the look, not who or what is shown. *@
-            <details class="menu look-menu">
-                <summary class="button" title="@L["Look"]" aria-label="@L["Look"]">⚙︎</summary>
-                <div class="menu-items">
-                    @* The lines follow while it is moved; saved once it is let go. *@
-                    <label title="@L["How sharp the lines are: soft curves on the left, right angles on the right"]">
-                        @L["Line Sharpness"]
-                        <input type="range" min="0" max="@FamilyViewOptions.MaxRoundness" step="5" value="@(FamilyViewOptions.MaxRoundness - Options.Roundness)" @oninput="SharpnessMoved" @onchange="SaveOptionsAsync" />
-                    </label>
-                    <label>
-                        @L["Line Width"]
-                        <input type="range" min="@FamilyViewOptions.MinLineWidth" max="@FamilyViewOptions.MaxLineWidth" @bind="Options.LineWidth" @bind:event="oninput" @onchange="SaveOptionsAsync" />
-                    </label>
-                </div>
-            </details>
-            @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
-            <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
+            @if (!Options.ShowMap)
+            {
+                <ZoomControls PersonId="root.Id" Filter="@Filter" />
+                @* What only changes the look, not who or what is shown. *@
+                <details class="menu look-menu">
+                    <summary class="button" title="@L["Look"]" aria-label="@L["Look"]">⚙︎</summary>
+                    <div class="menu-items">
+                        @* The lines follow while it is moved; saved once it is let go. *@
+                        <label title="@L["How sharp the lines are: soft curves on the left, right angles on the right"]">
+                            @L["Line Sharpness"]
+                            <input type="range" min="0" max="@FamilyViewOptions.MaxRoundness" step="5" value="@(FamilyViewOptions.MaxRoundness - Options.Roundness)" @oninput="SharpnessMoved" @onchange="SaveOptionsAsync" />
+                        </label>
+                        <label>
+                            @L["Line Width"]
+                            <input type="range" min="@FamilyViewOptions.MinLineWidth" max="@FamilyViewOptions.MaxLineWidth" @bind="Options.LineWidth" @bind:event="oninput" @onchange="SaveOptionsAsync" />
+                        </label>
+                    </div>
+                </details>
+                @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
+                <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
+            }
+            <button type="button" class="button view-switch" @onclick="SwitchViewAsync"
+                    title="@(Options.ShowMap ? L["Show the family tree again"] : L["Show the places of birth on a map"])">@(Options.ShowMap ? $"🌳 {L["Tree"]}" : $"🗺 {L["Map"]}")</button>
             <a class="button" href="person/@root.Id">@L["Back to {0}", root.CallName]</a>
         </div>
     </div>
@@ -87,90 +92,97 @@ else
         }
     </p>
 
-    <div class="graph-scroll">
-        <div class="graph" style="width: @Px(layout.Width); height: @Px(layout.Height); --line-width: @Px(Options.LineWidth)">
-            @* Lines and rings are drawn anew after each change of the layout and fade in once the cards have moved (app.css). *@
-            <svg @key="@($"lines-{layoutVersion}")" class="@FadeIn" width="@Px(layout.Width)" height="@Px(layout.Height)" aria-hidden="true">
-                @foreach (var line in layout.Lines)
-                {
-                    <path d="@line.Path" class="@(line.IsSpouse ? "spouse-line" : "child-line") @(line.Dashed ? "dashed" : "")" />
-                }
-            </svg>
-            @* Above the lines (the children's line starts where the rings are), but below the cards. *@
-            <svg @key="@($"rings-{layoutVersion}")" class="rings @FadeIn" width="@Px(layout.Width)" height="@Px(layout.Height)">
-                <defs>
-                    @* The shine of the rings: light falls on each one from the top left. *@
-                    <linearGradient id="ring-gold" x1="0" y1="0" x2="1" y2="1">
-                        <stop class="gold-dark" offset="0" />
-                        <stop class="gold-light" offset=".28" />
-                        <stop class="gold" offset=".55" />
-                        <stop class="gold-dark" offset=".85" />
-                        <stop class="gold" offset="1" />
-                    </linearGradient>
-                </defs>
-                @foreach (var ring in layout.Rings)
-                {
-                    var jubilee = Jubilee(ring.Marriage);
-                    var ringText = RingText(ring.Marriage, jubilee);
-                    <g class="ring @(ring.Marriage.Divorced ? "divorced" : "")" transform="translate(@Num(ring.X) @Num(ring.Y))"
-                       role="img" aria-label="@ringText" data-hover="@ringText">
-                        @* 36 px wide with their background: they have to fit into FamilyGraph.HorizontalGap. *@
-                        <g transform="scale(1.8)">
-                            <rect class="ring-background" x="-10" y="-7" width="20" height="14" rx="7" />
-                            <circle cx="-3" cy="0" r="4.5" />
-                            <circle cx="3" cy="0" r="4.5" />
-                            @if (ring.Marriage.Divorced)
+    @if (Options.ShowMap)
+    {
+        <FamilyMap People="layout.Cards.Select(c => c.Person).ToList()" RootId="root.Id" NameOf="CardName" RelationOf="RelationText" />
+    }
+    else
+    {
+        <div class="graph-scroll">
+            <div class="graph" style="width: @Px(layout.Width); height: @Px(layout.Height); --line-width: @Px(Options.LineWidth)">
+                @* Lines and rings are drawn anew after each change of the layout and fade in once the cards have moved (app.css). *@
+                <svg @key="@($"lines-{layoutVersion}")" class="@FadeIn" width="@Px(layout.Width)" height="@Px(layout.Height)" aria-hidden="true">
+                    @foreach (var line in layout.Lines)
+                    {
+                        <path d="@line.Path" class="@(line.IsSpouse ? "spouse-line" : "child-line") @(line.Dashed ? "dashed" : "")" />
+                    }
+                </svg>
+                @* Above the lines (the children's line starts where the rings are), but below the cards. *@
+                <svg @key="@($"rings-{layoutVersion}")" class="rings @FadeIn" width="@Px(layout.Width)" height="@Px(layout.Height)">
+                    <defs>
+                        @* The shine of the rings: light falls on each one from the top left. *@
+                        <linearGradient id="ring-gold" x1="0" y1="0" x2="1" y2="1">
+                            <stop class="gold-dark" offset="0" />
+                            <stop class="gold-light" offset=".28" />
+                            <stop class="gold" offset=".55" />
+                            <stop class="gold-dark" offset=".85" />
+                            <stop class="gold" offset="1" />
+                        </linearGradient>
+                    </defs>
+                    @foreach (var ring in layout.Rings)
+                    {
+                        var jubilee = Jubilee(ring.Marriage);
+                        var ringText = RingText(ring.Marriage, jubilee);
+                        <g class="ring @(ring.Marriage.Divorced ? "divorced" : "")" transform="translate(@Num(ring.X) @Num(ring.Y))"
+                           role="img" aria-label="@ringText" data-hover="@ringText">
+                            @* 36 px wide with their background: they have to fit into FamilyGraph.HorizontalGap. *@
+                            <g transform="scale(1.8)">
+                                <rect class="ring-background" x="-10" y="-7" width="20" height="14" rx="7" />
+                                <circle cx="-3" cy="0" r="4.5" />
+                                <circle cx="3" cy="0" r="4.5" />
+                                @if (ring.Marriage.Divorced)
+                                {
+                                    <line x1="-7" y1="6" x2="7" y2="-6" />
+                                }
+                            </g>
+                            @if (jubilee is not null)
                             {
-                                <line x1="-7" y1="6" x2="7" y2="-6" />
+                                @* Above the rings; beside them where cards or the edge would be in the way. *@
+                                <g class="jubilee @jubilee.CssClass" transform="@(ring.SideBySide ? "translate(0 -24)" : "translate(38 0)") scale(1.3)">
+                                    <rect x="-14" y="-7" width="28" height="14" rx="7" />
+                                    @((MarkupString)$"<text y=\"3.5\">{jubilee.Label}</text>")
+                                </g>
                             }
                         </g>
-                        @if (jubilee is not null)
+                    }
+                </svg>
+                @foreach (var card in layout.Cards)
+                {
+                    var hasPhoto = photos.TryGetValue(card.Person.Id, out var ofPerson);
+                    @* Keyed by person, so that a card moves and changes its width with a transition instead of being replaced. *@
+                    <a @key="card.Person.Id" class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
+                       href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
+                       data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
+                       style="left: @Px(card.X); top: @Px(card.Y); width: @Px(layout.CardWidth); height: @Px(FamilyGraph.CardHeight)">
+                        @if (hasPhoto)
                         {
-                            @* Above the rings; beside them where cards or the edge would be in the way. *@
-                            <g class="jubilee @jubilee.CssClass" transform="@(ring.SideBySide ? "translate(0 -24)" : "translate(38 0)") scale(1.3)">
-                                <rect x="-14" y="-7" width="28" height="14" rx="7" />
-                                @((MarkupString)$"<text y=\"3.5\">{jubilee.Label}</text>")
-                            </g>
+                            @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
+                            <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below data-hover-photos="@SeveralPhotos(ofPerson!)"
+                                  data-hover="@PhotoText(ofPerson!, card.Person)">
+                                <img class="thumb" src="@ofPerson![0].Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                            </span>
                         }
-                    </g>
-                }
-            </svg>
-            @foreach (var card in layout.Cards)
-            {
-                var hasPhoto = photos.TryGetValue(card.Person.Id, out var ofPerson);
-                @* Keyed by person, so that a card moves and changes its width with a transition instead of being replaced. *@
-                <a @key="card.Person.Id" class="card graph-card @CssClass(card.Person) @(card.Person.Id == root.Id ? "root" : "") @(hasPhoto ? "with-photo" : "")"
-                   href="family/@card.Person.Id" data-edit-url="person/@card.Person.Id/edit"
-                   data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, L["Click to show their family, double-click to edit."])"
-                   style="left: @Px(card.X); top: @Px(card.Y); width: @Px(layout.CardWidth); height: @Px(FamilyGraph.CardHeight)">
-                    @if (hasPhoto)
-                    {
-                        @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
-                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below data-hover-photos="@SeveralPhotos(ofPerson!)"
-                              data-hover="@PhotoText(ofPerson!, card.Person)">
-                            <img class="thumb" src="@ofPerson![0].Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                        @if (RelationText(card.Person) is { } relation)
+                        {
+                            <span class="relation">@relation</span>
+                        }
+                        <span class="text">
+                            <span class="name @CertaintyText.CssClass(CardNameLevel(card.Person))">@CardName(card.Person)</span>
+                            @foreach (var (text, level) in SmallNames(card.Person))
+                            {
+                                <span class="small-name @CertaintyText.CssClass(level)">@text</span>
+                            }
+                            @foreach (var (text, level) in Dates(card.Person))
+                            {
+                                <span class="dates @CertaintyText.CssClass(level)">@text</span>
+                            }
                         </span>
-                    }
-                    @if (Options.ShowRelations && relations.TryGetValue(card.Person.Id, out var relation))
-                    {
-                        <span class="relation">@relation.Text(L)@(relation.Degree is int degree ? $" · {degree}" : "")</span>
-                    }
-                    <span class="text">
-                        <span class="name @CertaintyText.CssClass(CardNameLevel(card.Person))">@CardName(card.Person)</span>
-                        @foreach (var (text, level) in SmallNames(card.Person))
-                        {
-                            <span class="small-name @CertaintyText.CssClass(level)">@text</span>
-                        }
-                        @foreach (var (text, level) in Dates(card.Person))
-                        {
-                            <span class="dates @CertaintyText.CssClass(level)">@text</span>
-                        }
-                    </span>
-                </a>
-            }
+                    </a>
+                }
+            </div>
         </div>
-    </div>
-    <p class="muted no-print">@L["Click a person to centre the family on them. Dashed lines mark divorces."]</p>
+        <p class="muted no-print">@L["Click a person to centre the family on them. Dashed lines mark divorces."]</p>
+    }
     <p class="muted print-only">@L["Printed on {0}", DateTime.Now.ToString("d")] – Ahnenbaum</p>
     </div>
 }
@@ -212,6 +224,18 @@ else
         BuildLayout();
         loaded = true;
     }
+
+    private async Task SwitchViewAsync()
+    {
+        Options.ShowMap = !Options.ShowMap;
+        // The tree is new when it comes back, so nothing has to fade in.
+        layoutVersion = 0;
+        await FilterChangedAsync();
+    }
+
+    /// <summary>E.g. "Uncle · 3"; null if the relationships are not shown.</summary>
+    private string? RelationText(Person p) => !Options.ShowRelations || !relations.TryGetValue(p.Id, out var relation) ? null
+        : relation.Degree is int degree ? $"{relation.Text(L)} · {degree}" : relation.Text(L);
 
     private async Task ToggleInLaws(ChangeEventArgs e)
     {

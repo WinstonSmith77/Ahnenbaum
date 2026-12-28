@@ -22,6 +22,16 @@ public class FamilyViewOptionsTests
         Assert.Equal(part, loaded.Part);
     }
 
+    [Fact]
+    public void Keeps_the_map()
+    {
+        var loaded = new FamilyViewOptions();
+        loaded.Load(new FamilyViewOptions { ShowMap = true }.Save());
+        Assert.True(loaded.ShowMap);
+        loaded.Load("relations");
+        Assert.False(loaded.ShowMap);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(35)]

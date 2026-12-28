@@ -11,6 +11,7 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
     public DbSet<PersonGroup> Groups => Set<PersonGroup>();
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
     public DbSet<Nickname> Nicknames => Set<Nickname>();
+    public DbSet<PlacePosition> PlacePositions => Set<PlacePosition>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -65,5 +66,9 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         nickname.HasOne(n => n.Group).WithMany().HasForeignKey(n => n.GroupId).OnDelete(DeleteBehavior.Cascade);
         nickname.HasOne(n => n.Person).WithMany().HasForeignKey(n => n.PersonId).OnDelete(DeleteBehavior.Cascade);
         nickname.HasIndex(n => new { n.GroupId, n.PersonId }).IsUnique();
+
+        var position = modelBuilder.Entity<PlacePosition>();
+        position.ToTable("PlacePositions");
+        position.HasIndex(p => p.Name).IsUnique();
     }
 }

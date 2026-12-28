@@ -16,7 +16,7 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227174641_AddCertainty";
+    public override string LastMigrationId => "20261228100134_AddPlacePositions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -260,6 +260,31 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Photos");
+            });
+
+        modelBuilder.Entity("Ahnenbaum.Web.Data.PlacePosition", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<double?>("Latitude")
+                    .HasColumnType("REAL");
+
+                b.Property<double?>("Longitude")
+                    .HasColumnType("REAL");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique();
+
+                b.ToTable("PlacePositions");
             });
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.GroupMember", b =>

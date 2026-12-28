@@ -42,6 +42,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.LargePhotoAsync(ben);
             }),
             RunGroupAsync(browser, "Missing places", (test, _, _) => test.MissingPlacesAsync()),
+            RunGroupAsync(browser, "Map", (test, anna, ben) => test.MapAsync(anna, ben)),
             RunGroupAsync(browser, "Parents, nicknames, export and import", async (test, anna, ben) =>
             {
                 await test.NewParentAsync(ben);
@@ -784,6 +785,67 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
 
         await page.Locator(".undo-buttons .undo").ClickAsync();
         await CheckAsync(async () => await ask.CountAsync() == 1 && await ask.TextContentAsync() == "Ask for missing places (1)", "undo takes back an answer");
+    }
+
+    /// <summary>The map of the family view, with Ben and his mother Anna. The places come from <see cref="FakeMapService"/>.</summary>
+    private async Task MapAsync(int anna, int ben)
+    {
+        var markers = page.Locator(".map-place");
+        var arrows = page.Locator(".map-arrow");
+        var view = page.Locator(".view-switch");
+
+        await GoAsync($"person/{anna}/edit");
+        await TypeNewPlaceAsync("Place of birth", "Springfield");
+        await SaveAsync(anna);
+        await GoAsync($"person/{ben}/edit");
+        await TypeNewPlaceAsync("Place of birth", "Ogdenville");
+        await page.GetByLabel("Mother").SelectOptionAsync(Id(anna));
+        await SettleAsync();
+        await SaveAsync(ben);
+
+        await GoAsync($"family/{ben}");
+        await view.ClickAsync();
+        await CheckAsync(async () => await markers.CountAsync() == 2 && await arrows.CountAsync() == 1 && await page.Locator(".graph-card").CountAsync() == 0,
+            "the map shows both places of birth and an arrow from the mother's to the son's, instead of the tree");
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("""
+            () => {
+                const box = document.querySelector('.family-map').getBoundingClientRect();
+                const inside = [...document.querySelectorAll('.map-place')].every(m => {
+                    const r = m.getBoundingClientRect();
+                    return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom;
+                });
+                return inside && box.height >= 320 && document.documentElement.scrollWidth <= innerWidth;
+            }
+            """), "both are in view");
+
+        await page.Locator(".map-place[title=Springfield]").ClickAsync();
+        await page.Locator(".map-popup a", new() { HasTextString = "Anna" }).ClickAsync();
+        await page.WaitForURLAsync(new Regex($"/family/{anna}$"));
+        await CheckAsync(async () => await page.Locator(".map-place.root[title=Springfield]").CountAsync() == 1, "a click on a person in the list of a place puts them in the middle");
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(async () => await markers.CountAsync() == 2, "the map stays when the page is loaded again");
+
+        await GoAsync($"person/{ben}/edit");
+        await TypeNewPlaceAsync("Place of birth", "Nowhere");
+        await SaveAsync(ben);
+        await GoAsync($"family/{ben}");
+        await CheckAsync(async () => await markers.CountAsync() == 1 && await page.Locator(".map-places li", new() { HasTextString = "Nowhere" }).GetByText("place not found").CountAsync() == 1,
+            "a place that is not found is listed below the map");
+        var set = page.GetByRole(AriaRole.Button, new() { Name = "Set position" });
+        await set.ClickAsync();
+        await CheckAsync(async () => await page.GetByText("Click on the map where Nowhere is.").IsVisibleAsync(), "'Set position' asks for a click on the map");
+        await page.Keyboard.PressAsync("Escape");
+        await CheckAsync(async () => await page.GetByText("Click on the map where Nowhere is.").CountAsync() == 0 && await markers.CountAsync() == 1, "Escape leaves it as it is");
+        await set.ClickAsync();
+        await SettleAsync();
+        await page.Locator(".family-map").ClickAsync(new() { Position = new() { X = 200, Y = 100 } });
+        await CheckAsync(async () => await markers.CountAsync() == 2 && await arrows.CountAsync() == 1 && await set.CountAsync() == 0, "the click puts the place there");
+        await page.Locator(".undo-buttons .undo").ClickAsync();
+        await CheckAsync(async () => await markers.CountAsync() == 1 && await set.CountAsync() == 1, "undo takes that back");
+
+        await view.ClickAsync();
+        await CheckAsync(async () => await page.Locator(".graph-card").CountAsync() == 2 && await page.Locator(".family-map").CountAsync() == 0, "the same button brings the tree back");
     }
 
     /// <summary>The dropdown with the places used before.</summary>

@@ -40,6 +40,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
 - Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren oder nur die Kinder und Enkel zeigen,
   Verwandtschaftsbeziehungen beschriften („Onkel · 3“), Hochzeitsjubiläen markieren, zoomen und drucken.
+- Statt des Baums kann eine Karte zeigen, wo alle geboren sind, mit Pfeilen von den Geburtsorten der Eltern zu denen der Kinder.
 - Gruppen geben Personen Spitznamen, z. B. nennen die Enkel Hans „Opa“.
 - Gespeicherte Änderungen lassen sich rückgängig machen und wiederholen (Strg/⌘ + Z).
 
@@ -52,6 +53,8 @@ Alles wird lokal gespeichert, im Ordner `ahnenbaum` in deinem Benutzerordner:
 - `ahnenbaum.before-….abdb`: Sicherheitskopien vor Updates, Importen und Wiederherstellungen.
 
 Eine andere Datenbank nutzt man mit `-- --Database:Path=/pfad/zur/datei.abdb`; ihre Fotos kommen dann in einen Ordner `images` daneben.
+
+Nur die Karte nutzt das Internet: Solange sie offen ist, erhält OpenStreetMap die Namen der Geburtsorte (jeden einmal) und den angesehenen Kartenausschnitt, aber nichts über Personen.
 
 ## Sicherung
 

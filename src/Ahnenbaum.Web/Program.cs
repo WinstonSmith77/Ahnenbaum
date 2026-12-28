@@ -46,6 +46,11 @@ DatabaseFile.AdoptOldExtension(dbPath);
 builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddSingleton<ChangeHistory>();
 builder.Services.AddSingleton<PhotoDateCache>();
+builder.Services.AddHttpClient(nameof(PlaceFinder), c => c.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddSingleton(s => new PlaceFinder(
+    s.GetRequiredService<IDbContextFactory<FamilyTreeDbContext>>(),
+    s.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(PlaceFinder)),
+    builder.Configuration["Map:SearchUrl"]));
 builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<JsonDumpService>();

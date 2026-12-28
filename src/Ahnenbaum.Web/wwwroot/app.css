@@ -382,6 +382,29 @@ body:has(.family-page) { display: flex; flex-direction: column; height: 100vh; h
 .family-page .graph { margin: 0 auto; }
 .family-page > p:last-of-type { margin-bottom: 0; }
 
+/* The map of the places of birth (FamilyMap.razor, family-map.js), instead of the tree. Leaflet's own layers stay below the menus. */
+.family-map { flex: 1 1 0; min-height: 320px; isolation: isolate; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--surface); }
+.family-map.placing, .family-map.placing .leaflet-interactive { cursor: crosshair; }
+.family-map .leaflet-popup-content-wrapper, .family-map .leaflet-popup-tip, .family-map .leaflet-tooltip { background: var(--surface); color: var(--text); }
+.family-map .leaflet-popup-content { font-size: .95rem; line-height: 1.35; }
+.family-map .leaflet-tooltip { font-size: .9rem; }
+.map-place {
+    display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--accent); color: #fff;
+    font-size: .85rem; font-weight: 700; box-shadow: 0 1px 5px rgb(0 0 0 / .5);
+}
+.map-place.root { box-shadow: 0 0 0 3px var(--gold), 0 1px 5px 3px rgb(0 0 0 / .5); }
+.map-move { stroke: var(--accent); stroke-opacity: .75; fill: none; }
+.map-arrow { width: 16px; height: 16px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%, 25% 50%); }
+.map-popup ul { margin: .3rem 0 0; padding: 0; list-style: none; }
+.map-popup li { margin-top: .3rem; }
+.family-map .map-popup a { color: var(--accent); }
+.map-popup li.root a { font-weight: 700; }
+.map-popup .muted { display: block; }
+.map-info p { margin: .4rem 0 0; }
+.map-info .button { padding: .1rem .5rem; font-size: .85rem; }
+.map-info .error { font-size: .9rem; }
+.map-places { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; max-height: 6.5rem; margin: .5rem 0 0; padding: 0; overflow: auto; list-style: none; }
+
 /* Zoom of the family view (zoom.js keeps the level on <html>). Printing uses its own scale for the graph. */
 .graph { zoom: var(--zoom-family, 1); }
 .zoom { display: inline-flex; }

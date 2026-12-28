@@ -15,9 +15,11 @@ public sealed class TestApp : IAsyncDisposable
     private static readonly ConcurrentDictionary<int, bool> UsedPorts = new();
 
     private readonly Process process;
+    private readonly FakeMapService map;
 
-    private TestApp(Process process, string directory, Uri url)
+    private TestApp(Process process, FakeMapService map, string directory, Uri url)
     {
+        this.map = map;
         this.process = process;
         Directory = directory;
         Url = url;
@@ -35,6 +37,8 @@ public sealed class TestApp : IAsyncDisposable
         System.IO.Directory.CreateDirectory(Path.Combine(directory, "onedrive"));
         var url = new Uri($"http://localhost:{FreePort()}/");
 
+        // Never the real one: tests must not ask OpenStreetMap for anything.
+        var map = new FakeMapService(new Uri($"http://localhost:{FreePort()}/"));
         var start = new ProcessStartInfo("dotnet")
         {
             WorkingDirectory = root,
@@ -48,6 +52,8 @@ public sealed class TestApp : IAsyncDisposable
             "--urls", url.ToString().TrimEnd('/'),
             $"--Database:Path={Path.Combine(directory, "test.abdb")}",
             $"--Backup:OneDrivePath={Path.Combine(directory, "onedrive")}",
+            $"--Map:SearchUrl={map.Url}search",
+            $"--Map:TileUrl={map.Url}{{z}}/{{x}}/{{y}}.png",
         })
         {
             start.ArgumentList.Add(argument);
@@ -58,7 +64,7 @@ public sealed class TestApp : IAsyncDisposable
         process.ErrorDataReceived += (_, _) => { };
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-        var app = new TestApp(process, directory, url);
+        var app = new TestApp(process, map, directory, url);
         await app.WaitUntilUpAsync();
         return app;
     }
@@ -72,6 +78,7 @@ public sealed class TestApp : IAsyncDisposable
         }
 
         process.Dispose();
+        map.Dispose();
         try
         {
             System.IO.Directory.Delete(Directory, recursive: true);

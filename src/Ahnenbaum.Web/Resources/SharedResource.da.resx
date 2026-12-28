@@ -430,4 +430,23 @@
   <data name="Modern" xml:space="preserve"><value>Moderne</value></data>
   <data name="Gothic" xml:space="preserve"><value>Gotisk</value></data>
   <data name="{0} in {1}" xml:space="preserve"><value>{0} i {1}</value></data>
+  <data name="Click on the map where {0} is." xml:space="preserve"><value>Klik på kortet, hvor {0} ligger.</value></data>
+  <data name="Looking up {0} at OpenStreetMap …" xml:space="preserve"><value>Slår {0} op hos OpenStreetMap …</value></data>
+  <data name="Map" xml:space="preserve"><value>Kort</value></data>
+  <data name="Move" xml:space="preserve"><value>Flyt</value></data>
+  <data name="Move {0} on the map" xml:space="preserve"><value>Flyt {0} på kortet</value></data>
+  <data name="No places of birth are recorded for these people." xml:space="preserve"><value>Der er ikke registreret fødesteder for disse personer.</value></data>
+  <data name="place not found" xml:space="preserve"><value>ikke fundet</value></data>
+  <data name="OpenStreetMap could not be reached, so places are missing on the map." xml:space="preserve"><value>OpenStreetMap kunne ikke nås, så der mangler steder på kortet.</value></data>
+  <data name="Places of birth" xml:space="preserve"><value>Fødesteder</value></data>
+  <data name="Set position" xml:space="preserve"><value>Angiv placering</value></data>
+  <data name="Show the family tree again" xml:space="preserve"><value>Vis stamtræet igen</value></data>
+  <data name="Show the places of birth on a map" xml:space="preserve"><value>Vis fødestederne på et kort</value></data>
+  <data name="The arrows lead from the places of birth of the parents to those of their children. Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people." xml:space="preserve"><value>Pilene går fra forældrenes fødesteder til børnenes. Kort og placeringer kommer fra OpenStreetMap, som får stedernes navne, men intet om personer.</value></data>
+  <data name="Tree" xml:space="preserve"><value>Træ</value></data>
+  <data name="Try again" xml:space="preserve"><value>Prøv igen</value></data>
+  <data name="Zoom in" xml:space="preserve"><value>Zoom ind</value></data>
+  <data name="Zoom out" xml:space="preserve"><value>Zoom ud</value></data>
+  <data name="{0} people without a place of birth are not shown." xml:space="preserve"><value>{0} personer uden fødested vises ikke.</value></data>
+  <data name="{0} person without a place of birth is not shown." xml:space="preserve"><value>{0} person uden fødested vises ikke.</value></data>
 </root>

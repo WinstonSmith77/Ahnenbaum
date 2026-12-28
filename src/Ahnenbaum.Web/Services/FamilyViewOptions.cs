@@ -27,6 +27,7 @@ public class FamilyViewOptions
     private const string RelationsShown = "relations";
     private const string AncestorsOnly = "ancestors-only";
     private const string ChildrenOnly = "children-only";
+    private const string MapShown = "map";
     private const string RoundnessIs = "roundness-";
     private const string LineWidthIs = "line-width-";
 
@@ -48,6 +49,9 @@ public class FamilyViewOptions
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
 
+    /// <summary>Whether a map of the places of birth is shown instead of the tree.</summary>
+    public bool ShowMap { get; set; }
+
     /// <summary>How round the lines between the cards are, from 0 (right angles) to <see cref="MaxRoundness"/> (the softest curves).</summary>
     public int Roundness { get; set; } = DefaultRoundness;
 
@@ -59,6 +63,7 @@ public class FamilyViewOptions
     {
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
+        ShowMap ? MapShown : null,
         Part switch { FamilyPart.Ancestors => AncestorsOnly, FamilyPart.Children => ChildrenOnly, _ => null },
         Roundness != DefaultRoundness ? string.Create(CultureInfo.InvariantCulture, $"{RoundnessIs}{Roundness}") : null,
         LineWidth != DefaultLineWidth ? string.Create(CultureInfo.InvariantCulture, $"{LineWidthIs}{LineWidth}") : null,
@@ -70,6 +75,7 @@ public class FamilyViewOptions
         var words = (cookie ?? "").Split('.');
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
+        ShowMap = words.Contains(MapShown);
         Part = words.Contains(AncestorsOnly) ? FamilyPart.Ancestors
             : words.Contains(ChildrenOnly) ? FamilyPart.Children
             : FamilyPart.Everyone;

@@ -59,7 +59,7 @@
 
 /* Square frames, the larger ones with a double rule. */
 [data-style="gothic"] :is(.button, input, select, textarea, .menu-items, .menu-items a, .menu-items button, .header summary, .header nav a, .card, .note, .hover-text, .hover-photos, .toast,
-    .new-person, .unclear-dates, .portrait, .tab, .chip, .table, .graph-scroll, .empty, .import-summary, .form fieldset) { border-radius: 0; }
+    .new-person, .unclear-dates, .portrait, .tab, .chip, .table, .graph-scroll, .family-map, .empty, .import-summary, .form fieldset) { border-radius: 0; }
 [data-style="gothic"] :is(.form fieldset, .graph-scroll, .import-summary, .menu-items, .hover-text, .hover-photos) { border: 3px double var(--gold-dark); }
 [data-style="gothic"] .table { outline: 3px double var(--gold-dark); }
 [data-style="gothic"] .portrait { border: 5px double var(--gold-dark); }
@@ -77,6 +77,10 @@
     background: url("ornaments/arches.svg") repeat-x center top / 28px 16px;
 }
 [data-style="gothic"] .content { padding-top: 2.2rem; }
+
+/* The map like an old one. */
+[data-style="gothic"] .family-map { border: 3px double var(--gold-dark); }
+[data-style="gothic"] .family-map .leaflet-tile-pane { filter: sepia(.55) saturate(.8); }
 
 /* Pictures behind the page; not on paper. */
 @media screen {

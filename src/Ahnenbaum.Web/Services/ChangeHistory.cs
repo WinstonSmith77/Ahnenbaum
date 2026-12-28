@@ -24,11 +24,12 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
     public const string AddGroup = "Add the group {0}";
     public const string EditGroup = "Edit the group {0}";
     public const string DeleteGroup = "Delete the group {0}";
+    public const string MovePlace = "Move {0} on the map";
     public const string Outdated = "This is no longer possible, as the data was changed in another way.";
 
     /// <summary>All texts used here, for the check of the translations.</summary>
     public static IReadOnlyList<string> TextKeys { get; } =
-        [AddPerson, EditPerson, DeletePerson, AddMarriage, EditMarriage, RemoveMarriage, AddGroup, EditGroup, DeleteGroup, Outdated];
+        [AddPerson, EditPerson, DeletePerson, AddMarriage, EditMarriage, RemoveMarriage, AddGroup, EditGroup, DeleteGroup, MovePlace, Outdated];
 
     /// <summary>How many changes are kept.</summary>
     public const int MaxChanges = 50;
@@ -37,7 +38,7 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
     // A photo row only names its file, which stays until the next start (see PhotoFiles), so undo can point back to it.
     private static readonly (string Name, string Key)[] Tables =
         [("LastNames", "Id"), ("People", "Id"), ("Groups", "Id"), ("GroupMembers", "Id"), ("Nicknames", "Id"),
-         ("Marriages", "Id"), ("Photos", "Id")];
+         ("Marriages", "Id"), ("Photos", "Id"), ("PlacePositions", "Id")];
 
     /// <summary>A row before and after a change; null where it did not exist.</summary>
     private sealed record RowChange(string Table, long Key, Row? Before, Row? After);

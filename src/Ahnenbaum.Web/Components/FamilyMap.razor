@@ -1,0 +1,231 @@
+@* The places of birth on a map of OpenStreetMap, with arrows from those of the parents to those of their children.
+   The map itself is drawn by wwwroot/family-map.js; places not known yet are looked up one after the other. *@
+@implements IDisposable
+@inject PlaceFinder Finder
+@inject ChangeHistory History
+@inject IConfiguration Configuration
+@inject IJSRuntime JS
+
+@* Blazor must not put anything into this element: its content belongs to the map. *@
+<div class="family-map @(placing is null ? "" : "placing")" @ref="element"></div>
+
+<div class="map-info no-print">
+    @if (placing is not null)
+    {
+        <p class="note">@L["Click on the map where {0} is.", placing] <button type="button" class="button" data-cancel @onclick="StopPlacingAsync">@L["Cancel"]</button></p>
+    }
+    else if (searching is not null)
+    {
+        <p class="muted" role="status">@L["Looking up {0} at OpenStreetMap …", searching]</p>
+    }
+    else if (failed)
+    {
+        <p class="error">@L["OpenStreetMap could not be reached, so places are missing on the map."] <button type="button" class="button" @onclick="RetryAsync">@L["Try again"]</button></p>
+    }
+
+    @if (places.Count == 0)
+    {
+        <p>@L["No places of birth are recorded for these people."]</p>
+    }
+    else
+    {
+        <ul class="map-places" aria-label="@L["Places of birth"]">
+            @foreach (var place in places)
+            {
+                var found = positions.GetValueOrDefault(place.Name);
+                <li @key="place.Name">
+                    @place.Name (@place.People.Count)
+                    @if (found is { Latitude: null })
+                    {
+                        <span class="error">@L["place not found"]</span>
+                    }
+                    @if (found is not null)
+                    {
+                        <button type="button" class="button" title="@L["Click on the map where {0} is.", place.Name]" @onclick="() => StartPlacingAsync(place.Name)">@(found.Latitude is null ? L["Set position"] : L["Move"])</button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    <p class="muted">
+        @if (withoutPlace > 0)
+        {
+            <span>@(L[withoutPlace == 1 ? "{0} person without a place of birth is not shown." : "{0} people without a place of birth are not shown.", withoutPlace] + " ")</span>
+        }
+        @L["The arrows lead from the places of birth of the parents to those of their children. Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people."]
+    </p>
+</div>
+
+@code {
+    /// <summary>Those shown, as in the tree.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Person> People { get; set; } = [];
+    [Parameter, EditorRequired] public int RootId { get; set; }
+
+    /// <summary>The name as on the cards.</summary>
+    [Parameter, EditorRequired] public Func<Person, string> NameOf { get; set; } = p => p.FullName;
+
+    /// <summary>The relationship to the selected person, or null if it is not shown.</summary>
+    [Parameter] public Func<Person, string?>? RelationOf { get; set; }
+
+    private const string DefaultTiles = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
+    private ElementReference element;
+    private DotNetObjectReference<FamilyMap>? self;
+    private readonly CancellationTokenSource closed = new();
+    private List<BirthPlace> places = [];
+    private List<BirthMove> moves = [];
+    private int withoutPlace;
+    private Dictionary<string, PlacePosition> positions = [];
+    private bool changed;
+    // Who is shown on the map; it is fitted again when that changes.
+    private string? fittedFor;
+    private string? searching;
+    private bool failed;
+    private string? placing;
+
+    protected override void OnParametersSet()
+    {
+        places = BirthPlaces.Of(People);
+        moves = BirthPlaces.Moves(People);
+        withoutPlace = People.Count - places.Sum(p => p.People.Count);
+        changed = true;
+    }
+
+    // Only here, as the page is rendered once more on the server before, where nothing may be looked up.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!changed)
+        {
+            return;
+        }
+
+        changed = false;
+        positions = await Finder.GetAllAsync();
+        var shown = $"{RootId}:{string.Join(',', People.Select(p => p.Id).Order())}";
+        await DrawAsync(fit: shown != fittedFor);
+        fittedFor = shown;
+        StateHasChanged();
+        await LookUpAsync();
+    }
+
+    private async Task LookUpAsync()
+    {
+        if (searching is not null || failed)
+        {
+            return;
+        }
+
+        try
+        {
+            while (places.Find(p => !positions.ContainsKey(p.Name)) is { } next)
+            {
+                searching = next.Name;
+                StateHasChanged();
+                positions[next.Name] = await Finder.FindAsync(next.Name, Localization.Current, closed.Token);
+                await DrawAsync(fit: placing is null);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            failed = true;
+        }
+        catch (OperationCanceledException)
+        {
+            // The map was closed.
+            return;
+        }
+        finally
+        {
+            searching = null;
+        }
+
+        StateHasChanged();
+    }
+
+    private Task RetryAsync()
+    {
+        failed = false;
+        return LookUpAsync();
+    }
+
+    private async Task DrawAsync(bool fit)
+    {
+        var known = places.Where(p => positions.GetValueOrDefault(p.Name)?.Latitude is not null).ToList();
+        var names = known.Select(p => p.Name).ToHashSet();
+        self ??= DotNetObjectReference.Create(this);
+        await CallAsync("ahnenbaumShowMap", element, self, new
+        {
+            Tiles = Configuration["Map:TileUrl"] ?? DefaultTiles,
+            ZoomIn = L["Zoom in"].Value,
+            ZoomOut = L["Zoom out"].Value,
+            Fit = fit,
+            Places = known.Select(p => new
+            {
+                p.Name,
+                positions[p.Name].Latitude,
+                positions[p.Name].Longitude,
+                People = p.People.Select(q => new
+                {
+                    q.Id,
+                    Name = NameOf(q),
+                    Dates = q.LifeDates,
+                    Relation = RelationOf?.Invoke(q),
+                    Root = q.Id == RootId,
+                }),
+            }),
+            Moves = moves.Where(m => names.Contains(m.From) && names.Contains(m.To)).GroupBy(m => (m.From, m.To)).Select(g => new
+            {
+                g.Key.From,
+                g.Key.To,
+                Texts = g.Select(m => $"{string.Join(" & ", m.Parents.Select(NameOf))} → {NameOf(m.Child)}"),
+            }),
+        });
+    }
+
+    private async Task StartPlacingAsync(string name)
+    {
+        placing = name;
+        await CallAsync("ahnenbaumPlaceOnMap", element, true);
+    }
+
+    private async Task StopPlacingAsync()
+    {
+        placing = null;
+        await CallAsync("ahnenbaumPlaceOnMap", element, false);
+    }
+
+    /// <summary>Called by family-map.js: the click on the map while a place is being put there.</summary>
+    [JSInvokable]
+    public async Task PlacedAsync(double latitude, double longitude)
+    {
+        if (placing is not { } name || latitude is not (>= -90 and <= 90) || longitude is not (>= -180 and <= 180))
+        {
+            return;
+        }
+
+        await StopPlacingAsync();
+        await History.RecordAsync(ChangeHistory.MovePlace, () => Task.FromResult(name), () => Finder.SetAsync(name, latitude, longitude));
+        positions = await Finder.GetAllAsync();
+        await DrawAsync(fit: false);
+        StateHasChanged();
+    }
+
+    private async Task CallAsync(string function, params object?[] arguments)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(function, arguments);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // The page is closing.
+        }
+    }
+
+    public void Dispose()
+    {
+        closed.Cancel();
+        closed.Dispose();
+        self?.Dispose();
+    }
+}

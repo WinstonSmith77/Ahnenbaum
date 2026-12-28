@@ -1,7 +1,7 @@
 // Starts the standalone Ahnenbaum (the .NET program in Resources/server) and shows it in a window; closing the window ends both.
 // For tests: the environment variables Database__Path and Backup__OneDrivePath are read by the .NET program,
 // Desktop__Folder moves its settings and those of the window, AHNENBAUM_HIDDEN=1 keeps the window invisible.
-const { app, BrowserWindow, dialog, Menu, session } = require('electron');
+const { app, BrowserWindow, dialog, Menu, session, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
@@ -67,7 +67,13 @@ function openWindow(url) {
     const page = window.webContents;
 
     // Only the app itself is shown here, nothing from elsewhere.
-    page.setWindowOpenHandler(() => ({ action: 'deny' }));
+    page.setWindowOpenHandler(details => {
+        // The source of the map, which has to be named with a link; it opens in the browser.
+        if (details.url === 'https://www.openstreetmap.org/copyright') {
+            shell.openExternal(details.url);
+        }
+        return { action: 'deny' };
+    });
     page.on('will-navigate', event => {
         if (new URL(event.url).origin !== url) {
             event.preventDefault();
