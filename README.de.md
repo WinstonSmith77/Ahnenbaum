@@ -9,7 +9,11 @@ Zeigt alle Vorfahren einer Person.
 | --- | --- |
 | ![Die Seite einer Person mit ihren Daten, ihrem Foto und der Liste der Vorfahren](docs/pictures/person-de.png) | ![Derselbe Stammbaum im Stil eines alten deutschen Buches](docs/pictures/gothic-de.png) |
 
-Die Personen auf den Bildern sind erfunden.
+Die Karte mit den Orten von Geburten, Hochzeiten und Todesfällen:
+
+![Eine Karte mit den erfundenen Orten, Pfeilen dazwischen und der Liste der Ereignisse an einem davon](docs/pictures/map-de.png)
+
+Die Personen auf den Bildern und ihre Orte sind erfunden. Karte: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright).
 
 ## Starten
 

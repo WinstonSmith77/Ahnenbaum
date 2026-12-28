@@ -48,7 +48,7 @@ paths:
   This is the only part of the app that uses the internet, and only while the map is open. The pictures of the map come from OpenStreetMap (`Map:TileUrl`), and `Services/PlaceFinder.cs` looks up each place once
   at its search service Nominatim (`Map:SearchUrl`; at most one request per second, as its rules demand). Never send anything but the name of the place there, and keep the link to OpenStreetMap on the map.
   Positions are kept by name in the table `PlacePositions`, without coordinates if the place was not found; "Move" or "Set position" below the map and a click on it correct them (can be undone).
-  They are in the database backup, but not in the JSON export, and an import leaves them alone. The browser tests use `FakeMapService` instead of OpenStreetMap.
+  They are in the database backup, but not in the JSON export, and an import leaves them alone. The browser tests use `FakeMapService` instead of OpenStreetMap. It also has the made-up places and the stored parts of the map (`Pictures/map`) for the pictures of the READMEs, which name the missing parts if the view changes.
 - The family view zooms (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the level is a CSS variable on `<html>`
   (`--zoom-family`), so re-rendering never resets it. The tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
 - In the family view hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`).

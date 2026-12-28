@@ -57,19 +57,13 @@
         return box;
     };
 
-    // A curve, so that the ways there and back lie side by side. Computed at a fixed zoom: the shape on the map is the same at each.
-    const curve = (map, from, to) => {
+    // Where the arrowhead sits on the straight line: past the middle, so that those of the ways there and back do not cover each other.
+    // Computed at a fixed zoom: the place on the map is the same at each.
+    const arrowhead = (map, from, to) => {
         const zoom = 10;
         const [a, b] = [map.project(from, zoom), map.project(to, zoom)];
         const way = b.subtract(a);
-        const bend = a.add(b).divideBy(2).add(L.point(way.y, -way.x).multiplyBy(.2));
-        const at = t => a.multiplyBy((1 - t) ** 2).add(bend.multiplyBy(2 * t * (1 - t))).add(b.multiplyBy(t ** 2));
-        return {
-            points: Array.from({ length: 33 }, (_, i) => map.unproject(at(i / 32), zoom)),
-            // In the middle the curve runs parallel to the straight line.
-            middle: map.unproject(at(.5), zoom),
-            angle: Math.atan2(way.y, way.x) * 180 / Math.PI,
-        };
+        return { position: map.unproject(a.add(way.multiplyBy(.6)), zoom), angle: Math.atan2(way.y, way.x) * 180 / Math.PI };
     };
 
     window.ahnenbaumShowMap = (box, dotnet, data) => {
@@ -83,16 +77,16 @@
             const [from, to] = [positions.get(move.from), positions.get(move.to)];
             if (from.equals(to))
                 continue;
-            const { points, middle, angle } = curve(map, from, to);
+            const { position, angle } = arrowhead(map, from, to);
             const text = () => {
                 const tip = element('div', '');
                 tip.append(element('strong', '', `${move.from} → ${move.to}`), ...move.texts.map(t => element('div', '', t)));
                 return tip;
             };
-            L.polyline(points, { className: 'map-move', weight: Math.min(3 + move.texts.length, 8) }).bindTooltip(text, { sticky: true }).addTo(drawn);
+            L.polyline([from, to], { className: 'map-move', weight: Math.min(3 + move.texts.length, 8) }).bindTooltip(text, { sticky: true }).addTo(drawn);
             const arrow = element('div', 'map-arrow');
             arrow.style.transform = `rotate(${angle}deg)`;
-            L.marker(middle, { icon: L.divIcon({ className: '', html: arrow, iconSize: [16, 16] }), keyboard: false }).bindTooltip(text).addTo(drawn);
+            L.marker(position, { icon: L.divIcon({ className: '', html: arrow, iconSize: [16, 16] }), keyboard: false }).bindTooltip(text).addTo(drawn);
         }
 
         for (const place of data.places) {

@@ -17,6 +17,8 @@
   <ItemGroup>
     <None Include="Photos\*.jpg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Pictures\family.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Parts of a map, © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), for the pictures of the READMEs. -->
+    <None Include="Pictures\map\*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

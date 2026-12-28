@@ -9,7 +9,11 @@ Shows all ancestors of a person.
 | --- | --- |
 | ![The page of a person with their dates, photo and list of ancestors](docs/pictures/person-en.png) | ![The same family tree in the style of an old German book](docs/pictures/gothic-en.png) |
 
-The people in the pictures are made up.
+The map with the places of births, marriages and deaths:
+
+![A map with the made-up places, arrows between them and the list of what happened at one](docs/pictures/map-en.png)
+
+The people in the pictures are made up, and so are their places. Map: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 ## Run
 

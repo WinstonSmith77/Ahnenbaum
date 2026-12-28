@@ -9,7 +9,11 @@ Viser alle en persons aner.
 | --- | --- |
 | ![En persons side med datoer, foto og aneliste](docs/pictures/person-da.png) | ![Det samme stamtræ i stil med en gammel tysk bog](docs/pictures/gothic-da.png) |
 
-Personerne på billederne er opdigtede.
+Kortet med stederne for fødsler, vielser og dødsfald:
+
+![Et kort med de opdigtede steder, pile mellem dem og listen over, hvad der skete et af stederne](docs/pictures/map-da.png)
+
+Personerne på billederne og deres steder er opdigtede. Kort: © [OpenStreetMaps bidragydere](https://www.openstreetmap.org/copyright).
 
 ## Start
 

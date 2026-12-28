@@ -42,9 +42,10 @@ public static class ReadmePictures
             await ShootAsync("tree", "modern", $"family/{id}", 900),
             await ShootAsync("person", "modern", $"person/{id}", 900),
             await ShootAsync("gothic", "gothic", $"family/{id}", 940),
+            await ShootAsync("map", "modern", $"family/{id}", 900, "map", OpenPlaceAsync),
         ];
 
-        async Task<string> ShootAsync(string name, string style, string path, int height)
+        async Task<string> ShootAsync(string name, string style, string path, int height, string view = "relations", Func<IPage, Task>? prepare = null)
         {
             await using var context = await browser.NewContextAsync(new()
             {
@@ -53,11 +54,16 @@ public static class ReadmePictures
             await context.AddCookiesAsync(
             [
                 new() { Name = "ahnenbaum.style", Value = style, Url = app.Url.ToString() },
-                new() { Name = "ahnenbaum.family", Value = "relations", Url = app.Url.ToString() },
+                new() { Name = "ahnenbaum.family", Value = view, Url = app.Url.ToString() },
             ]);
             var page = await context.NewPageAsync();
             await OpenAsync(page, new Uri(app.Url, path));
             await page.AddStyleTagAsync(new() { Content = ".version { visibility: hidden; }" });
+            if (prepare is not null)
+            {
+                await prepare(page);
+            }
+
             // The tree is fitted into the window and its lines fade in.
             await page.WaitForTimeoutAsync(1500);
             var picture = await page.ScreenshotAsync();
@@ -70,6 +76,23 @@ public static class ReadmePictures
 
             await File.WriteAllBytesAsync(file, picture);
             return $"CHANGED    {name}-{language}.png";
+        }
+    }
+
+    /// <summary>Waits until all three places are found, one per second, and opens the list of one.</summary>
+    private static async Task OpenPlaceAsync(IPage page)
+    {
+        await page.Locator(".map-place").Nth(2).WaitForAsync();
+        await page.WaitForTimeoutAsync(500);
+        await page.Locator(".map-place[title=Rosenau]").ClickAsync();
+        await page.Locator(".map-popup").WaitForAsync();
+        await page.WaitForTimeoutAsync(1000);
+
+        var tiles = await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('.leaflet-tile')].map(t => new URL(t.src).pathname)");
+        var missing = tiles.Where(t => !File.Exists(FakeMapService.TileFile(t))).Order(StringComparer.Ordinal).ToList();
+        if (missing.Count > 0)
+        {
+            throw new InvalidOperationException($"Get these parts of the map from https://tile.openstreetmap.org and keep them as Pictures/map/zoom-x-y.png: {string.Join(' ', missing)}");
         }
     }
 
