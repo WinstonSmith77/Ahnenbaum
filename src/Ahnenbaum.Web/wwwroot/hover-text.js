@@ -1,6 +1,7 @@
 // Shows the text in data-hover while the mouse is on an element: larger than the browser's own tooltips, whose size is fixed.
 // With data-hover-below it appears at once, right below the picture inside, which grows by --grow; else after a moment at the mouse.
-// With data-hover-photos (JSON: url and text of each) these pictures appear in a box instead, below the text as their title.
+// With data-hover-photos (JSON: url and text of each) these pictures appear in a box instead, below the text as their title;
+// large and uncropped with data-hover-large.
 (() => {
     const delay = 500, gap = 8;
     let current = null, timer = null, box = null, panel = null, x = 0, y = 0;
@@ -53,11 +54,13 @@
             figure.append(Object.assign(document.createElement('img'), { src: url, alt: '' }), caption);
             panel.append(figure);
         }
+        const large = current.dataset.hoverLarge !== undefined;
+        panel.classList.toggle('large', large);
         document.body.append(panel);
 
         const picture = current.getBoundingClientRect();
         const grow = parseFloat(getComputedStyle(current).getPropertyValue('--grow')) || 1;
-        let size = Math.max(110, picture.width * grow);
+        let size = large ? 400 : Math.max(110, picture.width * grow);
         do {
             panel.style.setProperty('--photo-width', `${size}px`);
             panel.classList.toggle('small', size < 100);

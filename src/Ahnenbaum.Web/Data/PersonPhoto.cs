@@ -4,7 +4,7 @@ namespace Ahnenbaum.Web.Data;
 /// A photo of a person; a person can have several. The JPEG itself is a file in the folder "images" next to the database,
 /// named after the person and <see cref="UpdatedAt"/> (see <see cref="PhotoFiles"/>).
 /// </summary>
-public class PersonPhoto
+public class PersonPhoto : IPhoto
 {
     public int Id { get; set; }
 
@@ -18,4 +18,6 @@ public class PersonPhoto
 
     /// <summary>The order of the person's photos; the first one is the main photo, shown in the family view.</summary>
     public int Position { get; set; }
+
+    public string FileName => PhotoFiles.FileName(PersonId, UpdatedAt);
 }

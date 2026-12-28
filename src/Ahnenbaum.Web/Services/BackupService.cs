@@ -55,7 +55,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                     await description.WriteAsync(DatabaseDescription.Text);
                 }
 
-                foreach (var name in PhotoFileNames(copy))
+                foreach (var name in PhotoFiles.NamesUsedBy(copy))
                 {
                     var file = Path.Combine(photos!, name);
                     if (File.Exists(file))
@@ -208,10 +208,11 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                 await using var current = await factory.CreateDbContextAsync();
                 string[] folders = [PhotoFiles.FolderOf(backup)!, .. PhotoFiles.FolderOf(current) is { } own ? [own] : Array.Empty<string>()];
                 // A missing photo is no reason to refuse everything else.
-                var missing = await PhotoFiles.FindPeopleWithMissingAsync(backup, folders);
+                var missing = await PhotoFiles.FindMissingAsync(backup, folders);
                 info = new BackupInfo(path, File.GetLastWriteTime(path),
-                    await backup.People.CountAsync(), await backup.Marriages.CountAsync(), await backup.Photos.CountAsync(),
-                    missing.ConvertAll(p => p.FullName));
+                    await backup.People.CountAsync(), await backup.Marriages.CountAsync(),
+                    await backup.Photos.CountAsync() + await backup.MarriagePhotos.CountAsync(),
+                    missing.ConvertAll(m => m.Who));
             }
             catch (Exception e) when (e is InvalidDataException or SqliteException)
             {
@@ -232,23 +233,6 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         {
             folder.Delete(recursive: true);
         }
-    }
-
-    /// <summary>The names of the photo files the database file at <paramref name="databasePath"/> points to.</summary>
-    private static List<string> PhotoFileNames(string databasePath)
-    {
-        using var connection = new SqliteConnection($"Data Source={databasePath};Mode=ReadOnly;Pooling=False");
-        connection.Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT PersonId, UpdatedAt FROM Photos";
-        using var reader = command.ExecuteReader();
-        var names = new List<string>();
-        while (reader.Read())
-        {
-            names.Add(PhotoFiles.FileName(reader.GetInt32(0), reader.GetDateTime(1)));
-        }
-
-        return names;
     }
 
     /// <summary>Copies the photo files that are not in <paramref name="to"/> yet; a file with the same name is the same picture.</summary>

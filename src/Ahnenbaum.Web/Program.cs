@@ -105,9 +105,11 @@ app.UseHttpsRedirection();
 
 app.MapStaticAssets();
 // A photo by its id. Pages add "?v=<time it was added>" (PhotoInfo.Url), so another picture under the same id gets a new address.
-app.MapGet("/photos/{photoId:int}", async (int photoId, PersonService people, HttpContext context) =>
+app.MapGet("/photos/{photoId:int}", async (int photoId, PersonService people, HttpContext context) => Photo(await people.GetPhotoAsync(photoId), context));
+app.MapGet("/photos/marriage/{photoId:int}", async (int photoId, PersonService people, HttpContext context) => Photo(await people.GetMarriagePhotoAsync(photoId), context));
+
+static IResult Photo(PhotoContent? photo, HttpContext context)
 {
-    var photo = await people.GetPhotoAsync(photoId);
     if (photo is null)
     {
         return Results.NotFound();
@@ -115,7 +117,7 @@ app.MapGet("/photos/{photoId:int}", async (int photoId, PersonService people, Ht
 
     context.Response.Headers.CacheControl = "private, max-age=31536000";
     return Results.File(photo.Data, "image/jpeg", lastModified: DateTime.SpecifyKind(photo.UpdatedAt, DateTimeKind.Utc));
-});
+}
 
 app.MapGet("/export/gedcom", async (PersonService people) => Results.File(
     GedcomExporter.ExportFile(await people.GetAllAsync(), await people.GetAllMarriagesAsync()),

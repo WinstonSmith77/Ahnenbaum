@@ -8,6 +8,7 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
     public DbSet<Marriage> Marriages => Set<Marriage>();
     public DbSet<LastName> LastNames => Set<LastName>();
     public DbSet<PersonPhoto> Photos => Set<PersonPhoto>();
+    public DbSet<MarriagePhoto> MarriagePhotos => Set<MarriagePhoto>();
     public DbSet<PersonGroup> Groups => Set<PersonGroup>();
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
     public DbSet<Nickname> Nicknames => Set<Nickname>();
@@ -48,6 +49,11 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         photo.ToTable("Photos");
         photo.HasOne(p => p.Person).WithMany().HasForeignKey(p => p.PersonId).OnDelete(DeleteBehavior.Cascade);
         photo.HasIndex(p => new { p.PersonId, p.UpdatedAt }).IsUnique();
+
+        var marriagePhoto = modelBuilder.Entity<MarriagePhoto>();
+        marriagePhoto.ToTable("MarriagePhotos");
+        marriagePhoto.HasOne(p => p.Marriage).WithMany().HasForeignKey(p => p.MarriageId).OnDelete(DeleteBehavior.Cascade);
+        marriagePhoto.HasIndex(p => new { p.MarriageId, p.UpdatedAt }).IsUnique();
 
         var group = modelBuilder.Entity<PersonGroup>();
         group.ToTable("Groups");

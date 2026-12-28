@@ -1,0 +1,21 @@
+namespace Ahnenbaum.Web.Data;
+
+/// <summary>
+/// A photo of a couple, e.g. of their wedding or their gravestone; a marriage can have several. Like <see cref="PersonPhoto"/>,
+/// but its file is named after the marriage (see <see cref="PhotoFiles"/>).
+/// </summary>
+public class MarriagePhoto : IPhoto
+{
+    public int Id { get; set; }
+
+    public int MarriageId { get; set; }
+    public Marriage? Marriage { get; set; }
+
+    /// <summary>When the photo was added: part of its file name (unique per marriage).</summary>
+    public DateTime UpdatedAt { get; set; }
+
+    /// <summary>The order of the couple's photos; the first one is shown at the rings in the family view.</summary>
+    public int Position { get; set; }
+
+    public string FileName => PhotoFiles.MarriageFileName(MarriageId, UpdatedAt);
+}

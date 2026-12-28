@@ -81,19 +81,19 @@ else
         </dl>
         @if (photos.Count > 0)
         {
-            var large = photos.Find(p => p.Id == shown) ?? photos[0];
+            @* Those of their marriages come last. *@
+            var large = photos.Find(p => p.Url == shown) ?? photos[0];
             <div class="portraits">
-                <img class="portrait" src="@large.Url" alt="@L["Photo of {0}", person.FullName]"
-                     data-hover="@PersonHoverText.PhotoText(person, large.Created, L, AllNicknames)" />
+                <img class="portrait" src="@large.Url" alt="@PhotoText(large)" data-hover="@PhotoText(large)" />
                 @if (photos.Count > 1)
                 {
                     @* The other photos as miniatures: a click shows one large. *@
                     <div class="portrait-thumbs">
                         @foreach (var p in photos)
                         {
-                            <button type="button" class="portrait-thumb @(p == large ? "shown" : "")" @onclick="() => shown = p.Id"
-                                    data-hover="@PersonHoverText.PhotoText(person, p.Created, L, AllNicknames)">
-                                <img src="@p.Url" alt="@L["Photo of {0}", person.FullName]" loading="lazy" />
+                            <button type="button" class="portrait-thumb @(p == large ? "shown" : "")" @onclick="() => shown = p.Url"
+                                    data-hover="@PhotoText(p)">
+                                <img src="@p.Url" alt="@PhotoText(p)" loading="lazy" />
                             </button>
                         }
                     </div>
@@ -148,9 +148,9 @@ else
     private List<GroupNickname> nicknames = [];
     private List<PersonGroup> memberOf = [];
 
-    // The person's photos, the main one first, and the one shown large (null for the main one).
+    // The person's photos, the main one first, then those of their marriages; and the address of the one shown large (null for the first).
     private List<PhotoInfo> photos = [];
-    private int? shown;
+    private string? shown;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -159,11 +159,21 @@ else
         shown = null;
         children = person is null ? [] : await People.GetChildrenAsync(Id);
         spouses = person is null ? [] : await People.GetSpousesAsync(Id);
+        foreach (var spouse in spouses)
+        {
+            photos.AddRange(await People.GetMarriagePhotosAsync(spouse.Marriage.Id));
+        }
+
         ancestors = person is null ? [] : await People.GetAncestorsAsync(Id);
         nicknames = person is null ? [] : await Groups.GetNicknamesWithGroupsAsync(Id);
         memberOf = person is null ? [] : await Groups.GetGroupsOfPersonAsync(Id);
         loaded = true;
     }
+
+    /// <summary>Whom a photo shows, the person or the couple, and when it was taken.</summary>
+    private string PhotoText(PhotoInfo photo) => photo.OfMarriage
+        ? PersonHoverText.PhotoText(person!, spouses.First(s => s.Marriage.Id == photo.OwnerId).Person, photo.Created, L)
+        : PersonHoverText.PhotoText(person!, photo.Created, L, AllNicknames);
 
     /// <summary>The relationship in the current language; beyond the great-great-grandparents it is counted, e.g. "3× great-grandfather".</summary>
     private string Relationship(long number)

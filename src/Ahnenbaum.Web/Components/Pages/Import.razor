@@ -11,7 +11,7 @@
 
 @if (imported is not null)
 {
-    <p>@L["Imported {0} people, {1} marriages and {2} photos.", imported.People.Count, imported.Marriages.Count, imported.Photos.Count]</p>
+    <p>@L["Imported {0} people, {1} marriages and {2} photos.", imported.People.Count, imported.Marriages.Count, imported.Photos.Count + imported.MarriagePhotos.Count]</p>
     @if (backup is not null)
     {
         <p class="muted">@L["The previous data was saved as {0} next to the database.", backup]</p>
@@ -40,7 +40,7 @@ else
     {
         <div class="import-summary">
             <p>@L["The file was exported on {0} and contains {1} people, {2} marriages and {3} photos.",
-                dump.ExportedAt.ToLocalTime().ToString("g"), dump.People.Count, dump.Marriages.Count, dump.Photos.Count]</p>
+                dump.ExportedAt.ToLocalTime().ToString("g"), dump.People.Count, dump.Marriages.Count, dump.Photos.Count + dump.MarriagePhotos.Count]</p>
             @if (currentCount > 0)
             {
                 <p><strong>@L["This replaces the {0} people in the database now. A copy of the database is saved first.", currentCount]</strong></p>

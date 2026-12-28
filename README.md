@@ -37,7 +37,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 
 ## Features
 
-- People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos (chosen, or dragged from a folder into the form).
+- People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos (chosen, or dragged from a folder into the form). Couples have photos too, e.g. of their wedding.
 - A level of certainty for each first name and every other detail: sure, spelling doubts or doubts.
 - Parents, spouses (with marriage and divorce) and children.
 - The start page lists details that do not fit together, e.g. a child born before its mother.

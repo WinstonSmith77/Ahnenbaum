@@ -243,12 +243,12 @@ public sealed class PersonServiceTests : IDisposable
     {
         var cache = new PhotoDateCache();
         var time = DateTime.UtcNow;
-        cache.Set(1, time, new DateOnly(1985, 7, 14));
-        cache.Set(1, time.AddTicks(1), null);
-        Assert.True(cache.TryGet(1, time, out var first));
+        cache.Set(PhotoFiles.FileName(1, time), new DateOnly(1985, 7, 14));
+        cache.Set(PhotoFiles.FileName(1, time.AddTicks(1)), null);
+        Assert.True(cache.TryGet(PhotoFiles.FileName(1, time), out var first));
         Assert.Equal(new DateOnly(1985, 7, 14), first);
-        Assert.True(cache.TryGet(1, time.AddTicks(1), out _));
-        Assert.False(cache.TryGet(2, time, out _));
+        Assert.True(cache.TryGet(PhotoFiles.FileName(1, time.AddTicks(1)), out _));
+        Assert.False(cache.TryGet(PhotoFiles.FileName(2, time), out _));
     }
 
     [Fact]

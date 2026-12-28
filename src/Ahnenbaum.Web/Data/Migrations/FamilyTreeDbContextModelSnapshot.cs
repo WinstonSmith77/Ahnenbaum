@@ -16,7 +16,7 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228100134_AddPlacePositions";
+    public override string LastMigrationId => "20261228215651_AddMarriagePhotos";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -99,6 +99,29 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Person2Id");
 
                 b.ToTable("Marriages");
+            });
+
+        modelBuilder.Entity("Ahnenbaum.Web.Data.MarriagePhoto", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("MarriageId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Position")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MarriageId", "UpdatedAt")
+                    .IsUnique();
+
+                b.ToTable("MarriagePhotos");
             });
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.Nickname", b =>
@@ -323,6 +346,17 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person1");
 
                 b.Navigation("Person2");
+            });
+
+        modelBuilder.Entity("Ahnenbaum.Web.Data.MarriagePhoto", b =>
+            {
+                b.HasOne("Ahnenbaum.Web.Data.Marriage", "Marriage")
+                    .WithMany()
+                    .HasForeignKey("MarriageId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Marriage");
             });
 
         modelBuilder.Entity("Ahnenbaum.Web.Data.Nickname", b =>

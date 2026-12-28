@@ -37,7 +37,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 
 ## Funktioner
 
-- Personer med flere fornavne, efternavn og fødenavn, datoer (også omtrentlige som “omkring 1850”), steder, noter og fotos (valgt eller trukket fra en mappe ind i formularen).
+- Personer med flere fornavne, efternavn og fødenavn, datoer (også omtrentlige som “omkring 1850”), steder, noter og fotos (valgt eller trukket fra en mappe ind i formularen). Par har også fotos, f.eks. fra deres bryllup.
 - Et niveau af sikkerhed for hvert fornavn og alle andre oplysninger: sikker, stavemåde usikker eller tvivlsom.
 - Forældre, ægtefæller (med vielse og skilsmisse) og børn.
 - Startsiden viser oplysninger, der ikke passer sammen, f.eks. et barn, der er født før sin mor.

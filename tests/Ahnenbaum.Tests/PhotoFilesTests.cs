@@ -38,4 +38,38 @@ public sealed class PhotoFilesTests : IDisposable
         Assert.Equal(1, PhotoFiles.DeleteUnused(path));
         Assert.Equal(new[] { inCopy, now }.Select(t => PhotoFiles.FileName(1, t)).Order(), Directory.GetFiles(folder).Select(f => Path.GetFileName(f)).Order());
     }
+
+    [Fact]
+    public void Keeps_the_photos_of_marriages()
+    {
+        var path = Path.Combine(directory, "family.abdb");
+        var folder = Path.Combine(directory, PhotoFiles.FolderName);
+        var (used, unused) = (new DateTime(2026, 1, 1), new DateTime(2026, 1, 2));
+        Directory.CreateDirectory(folder);
+        foreach (var time in new[] { used, unused })
+        {
+            File.WriteAllBytes(Path.Combine(folder, PhotoFiles.MarriageFileName(1, time)), [0xFF, 0xD8, 0xFF, 0xE0]);
+        }
+
+        using (var db = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options))
+        {
+            DatabaseMigrator.Migrate(db);
+            db.Marriages.Add(new Marriage { Id = 1, Person1 = new Person { FirstName = "Max" }, Person2 = new Person { FirstName = "Ann" } });
+            db.MarriagePhotos.Add(new MarriagePhoto { MarriageId = 1, UpdatedAt = used });
+            db.SaveChanges();
+        }
+
+        Assert.Equal(1, PhotoFiles.DeleteUnused(path));
+        Assert.Equal([PhotoFiles.MarriageFileName(1, used)], Directory.GetFiles(folder).Select(f => Path.GetFileName(f)));
+    }
+
+    [Theory]
+    [InlineData("17-639.jpg", true)]
+    [InlineData("m17-639.jpg", true)]
+    [InlineData("mm17-639.jpg", false)]
+    [InlineData("m-639.jpg", false)]
+    [InlineData("m.jpg", false)]
+    [InlineData(".jpg", false)]
+    [InlineData("../17-639.jpg", false)]
+    public void Knows_its_file_names(string name, bool expected) => Assert.Equal(expected, PhotoFiles.IsPhotoFileName(name));
 }

@@ -77,6 +77,14 @@ public static class PersonHoverText
         ? L["Photo of {0}, created {1}", p.FullNameWith(nickname), Day(date)]
         : L["Photo of {0}", p.FullNameWith(nickname)];
 
+    /// <summary>The same for a photo of a couple, e.g. "Photo of Max Doe &amp; Jane Roe, created 14 July 1985".</summary>
+    public static string PhotoText(Person spouse1, Person spouse2, DateOnly? created, IStringLocalizer L) => created is { } date
+        ? L["Photo of {0}, created {1}", Couple(spouse1, spouse2), Day(date)]
+        : L["Photo of {0}", Couple(spouse1, spouse2)];
+
+    /// <summary>The names of both spouses.</summary>
+    public static string Couple(Person spouse1, Person spouse2) => $"{spouse1.FullName} & {spouse2.FullName}";
+
     /// <summary>E.g. "created 14 July 1985", the second line below the enlarged picture in the family view.</summary>
     public static string PhotoCreatedText(DateOnly created, IStringLocalizer L) => L["created {0}", Day(created)];
 

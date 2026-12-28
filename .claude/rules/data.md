@@ -41,7 +41,7 @@ paths:
   (`Components/PlaceSelect.razor`, `PersonService.GetPlacesAsync`) with "+ New place…" for new ones; a place no longer used by anyone disappears from it.
   "Ask for missing places" above the list of people (`Components/MissingPlacesAssistant.razor`) asks for them one by one (`Services/MissingPlace.cs`): births, deaths with a date, then marriages.
   Each answer is saved and can be undone on its own; the questions are those of when it was opened, so skipped ones come again only after opening it anew.
-- Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce); it is deleted together with either spouse.
+- Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce, and photos, see `photos.md`); it is deleted together with either spouse.
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
 - Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,
   e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`). The page `/groups` lists them,

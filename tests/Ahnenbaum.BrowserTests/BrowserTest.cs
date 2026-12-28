@@ -33,6 +33,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.CardsAsync(anna, ben);
                 await test.StyleAsync(ben);
                 await test.CertaintyAsync(ben);
+                await test.MarriagePhotoAsync(anna, ben);
             }),
             RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
             {
@@ -414,6 +415,68 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await CheckAsync(async () => await field.InputValueAsync() == "Opa", "saves the nickname and shows it again");
         await GoAsync("groups");
         await CheckAsync(async () => await page.GetByText("„Opa“").CountAsync() == 1, "lists the nickname on the Groups page");
+    }
+
+    private async Task MarriagePhotoAsync(int anna, int ben)
+    {
+        async Task OpenAsync()
+        {
+            await GoAsync($"person/{ben}");
+            await page.Locator("a[href^='marriage/']").First.ClickAsync();
+            await page.WaitForURLAsync(new Regex("/marriage/"));
+            await ReadyAsync();
+        }
+
+        await OpenAsync();
+        await page.EvaluateAsync("window.__answer = false; window.__asked = 0");
+        await page.Locator("input[type=file]").SetInputFilesAsync([Photo("dated.jpg"), Photo("undated.jpg")]);
+        await page.Locator(".photo-warning").WaitForAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.Locator("p.error").First.WaitForAsync();
+        await CheckAsync(async () => (await page.Locator("p.error").First.InnerTextAsync()).Contains("Please decide first", StringComparison.Ordinal),
+            "the marriage form takes photos and asks about one without a date");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Use it anyway" }).ClickAsync();
+        await SettleAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await SettleAsync();
+        await CheckAsync(async () => await AskedAsync() == 1 && page.Url.Contains("/marriage/", StringComparison.Ordinal), "counts a new photo as an unsaved change");
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.WaitForURLAsync(PersonPage(ben));
+
+        foreach (var spouse in new[] { ben, anna })
+        {
+            await GoAsync($"person/{spouse}");
+            await CheckAsync(async () => await page.Locator("img.portrait[src^='photos/marriage/'][data-hover*=' & '][data-hover*='1985']").CountAsync() == 1
+                && await page.Locator(".portrait-thumb").CountAsync() == 2, "the page of each spouse shows the photos of the couple");
+        }
+
+        await GoAsync($"family/{ben}");
+        var photo = page.Locator(".ring-photo");
+        await CheckAsync(async () => await photo.CountAsync() == 1 && await photo.EvaluateAsync<bool>("""
+            photo => {
+                const box = photo.getBoundingClientRect();
+                return box.width > 0 && [...document.querySelectorAll('.graph-card')].map(c => c.getBoundingClientRect())
+                    .every(c => c.right <= box.left || c.left >= box.right || c.bottom <= box.top || c.top >= box.bottom);
+            }
+            """), "the tree shows the first one at the rings, beside the cards");
+        await photo.HoverAsync();
+        await SettleAsync();
+        await CheckAsync(async () => await page.Locator(".hover-photos.large img").EvaluateAllAsync<bool>(
+            "l => l.length === 2 && l.every(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 150 && i.getBoundingClientRect().bottom <= innerHeight && i.getBoundingClientRect().right <= innerWidth)"),
+            "hovering over it shows all of them large");
+        await page.Mouse.MoveAsync(0, 0);
+
+        await OpenAsync();
+        for (var left = 2; left > 0; left--)
+        {
+            await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).First.ClickAsync();
+            await SettleAsync();
+        }
+
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.WaitForURLAsync(PersonPage(ben));
+        await SettleAsync();
+        await CheckAsync(async () => await page.Locator("img.portrait").CountAsync() == 0, "and they can be removed again");
     }
 
     private async Task PhotoAsync(int ben)

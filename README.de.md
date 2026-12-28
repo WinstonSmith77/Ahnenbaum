@@ -37,7 +37,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 
 ## Funktionen
 
-- Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und Fotos (ausgewählt oder aus einem Ordner in das Formular gezogen).
+- Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und Fotos (ausgewählt oder aus einem Ordner in das Formular gezogen). Auch Paare haben Fotos, z. B. von ihrer Hochzeit.
 - Eine Stufe der Sicherheit für jeden Vornamen und jede andere Angabe: sicher, Schreibweise unsicher oder zweifelhaft.
 - Eltern, Ehepartner (mit Heirat und Scheidung) und Kinder.
 - Die Startseite nennt Angaben, die nicht zusammenpassen, z. B. ein Kind, das vor seiner Mutter geboren ist.

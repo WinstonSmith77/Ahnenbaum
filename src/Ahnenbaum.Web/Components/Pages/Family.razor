@@ -172,6 +172,15 @@ else
                                 </g>
                             }
                         </g>
+                        @if (marriagePhotos.TryGetValue(ring.Marriage.Id, out var ofCouple))
+                        {
+                            @* Below the rings, on the line to the children; beside them where cards or the edge would be in the way. *@
+                            <g class="ring-photo" transform="translate(@Num(ring.SideBySide ? ring.X : ring.X - 42) @Num(ring.SideBySide ? ring.Y + 31 : ring.Y))"
+                               data-hover="@CoupleText(ofCouple, ring.Marriage)" data-hover-photos="@PhotoList(ofCouple)" data-hover-large>
+                                <image href="@ofCouple[0].Url" x="-20" y="-15" width="40" height="30" preserveAspectRatio="xMidYMid slice" role="img" aria-label="@CoupleText(ofCouple, ring.Marriage)" />
+                                <rect x="-20" y="-15" width="40" height="30" />
+                            </g>
+                        }
                     }
                 </svg>
                 @foreach (var card in layout.Cards)
@@ -229,6 +238,8 @@ else
     private Dictionary<int, Relation> relations = [];
     // The photos of each person who has some, the main one first.
     private Dictionary<int, List<PhotoInfo>> photos = [];
+    // The photos of each marriage that has some.
+    private Dictionary<int, List<PhotoInfo>> marriagePhotos = [];
     private List<Marriage> marriages = [];
     private Dictionary<int, Person> byId = [];
     private bool loaded;
@@ -248,6 +259,7 @@ else
         inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, rootId).Count;
         relations = Kinship.Of(people, marriages, rootId);
         photos = await People.GetPhotosOfAllAsync();
+        marriagePhotos = await People.GetPhotosOfAllMarriagesAsync();
         nicknames = root is null ? [] : await Groups.GetNicknamesUsedByAsync(root.Id);
         BuildLayout();
         loaded = true;
@@ -404,6 +416,12 @@ else
     }
 
     /// <summary>All photos in their order with their dates, for hover-text.js; null if there is only one.</summary>
-    private string? SeveralPhotos(List<PhotoInfo> ofPerson) => ofPerson.Count == 1 ? null : JsonSerializer.Serialize(
-        ofPerson.Select(p => new { url = p.Url, text = p.Created is { } created ? PersonHoverText.Day(created) : "" }));
+    private string? SeveralPhotos(List<PhotoInfo> ofPerson) => ofPerson.Count == 1 ? null : PhotoList(ofPerson);
+
+    /// <summary>The title above the photos of a couple.</summary>
+    private string CoupleText(List<PhotoInfo> ofCouple, Marriage m) =>
+        L[ofCouple.Count > 1 ? "Photos of {0}" : "Photo of {0}", PersonHoverText.Couple(byId[m.Person1Id], byId[m.Person2Id])];
+
+    private static string PhotoList(List<PhotoInfo> list) => JsonSerializer.Serialize(
+        list.Select(p => new { url = p.Url, text = p.Created is { } created ? PersonHoverText.Day(created) : "" }));
 }

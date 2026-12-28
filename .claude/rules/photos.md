@@ -6,6 +6,7 @@ paths:
   - "src/Ahnenbaum.Web/Services/BackupService.cs"
   - "src/Ahnenbaum.Web/Components/Pages/PersonDetails.razor"
   - "src/Ahnenbaum.Web/Components/Pages/PersonEdit.razor"
+  - "src/Ahnenbaum.Web/Components/Pages/MarriageEdit.razor"
   - "src/Ahnenbaum.Web/Components/Pages/Family.razor"
   - "src/Ahnenbaum.Web/wwwroot/hover-text.js"
   - "src/Ahnenbaum.Web/wwwroot/photo-drop.js"
@@ -21,7 +22,7 @@ paths:
   Files are never changed: a new photo gets a new file,
   and a removed one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
   that neither the database (whatever its extension) nor its safety copies nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
-  People with a photo whose file is missing are listed on the start page (`PhotoFiles.FindPeopleWithMissingAsync`).
+  People and couples with a photo whose file is missing are listed on the start page (`PhotoFiles.FindMissingAsync`).
   Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files;
   up to 0.0.87 a person had at most one photo (key `PersonId`, migration `AllowSeveralPhotos`).
   Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (checked by the JPEG signature; above 5 MB with a warning, `PersonService.LargePhotoBytes`; above 20 MB refused, `MaxPhotoBytes`),
@@ -37,3 +38,6 @@ paths:
   software, GPS position, size in pixels (turned by the EXIF orientation) and bytes; read by `Services/JpegMetadata.cs`
   (which `JpegDate` also uses) from new photos directly and from saved ones by `PersonService.GetPhotoDetailsAsync`.
   Each chosen photo without such a date shows a warning in the person form and is only added after "Use it anyway"; Save refuses until each is decided.
+- Marriages have photos too (wedding, common gravestone …): table `MarriagePhotos` (`MarriagePhoto`, deleted with the marriage), files `m<marriageId>-<UpdatedAt ticks>.jpg`, `GET /photos/marriage/{photoId}`,
+  chosen in the marriage form with the same `PhotoInput`; `IPhoto` is what both kinds have in common, so files are read and deleted by `IPhoto.FileName`.
+  The pages of both spouses show them after the person's own ones. In the family view the first one is at the rings (`.ring-photo`), and hovering over it shows all of them large and uncropped (`data-hover-large`).

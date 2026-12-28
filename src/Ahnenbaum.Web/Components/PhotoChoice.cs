@@ -3,8 +3,8 @@ using Ahnenbaum.Web.Services;
 namespace Ahnenbaum.Web.Components;
 
 /// <summary>
-/// The photos in the person form (<see cref="PhotoInput"/>): the saved ones and newly chosen ones, in their order, the main one first.
-/// Applied on Save by <see cref="SaveAsync"/>.
+/// The photos in the person or marriage form (<see cref="PhotoInput"/>): the saved ones and newly chosen ones, in their order, the main one first.
+/// Applied on Save by <see cref="SaveAsync"/> or <see cref="SaveOfMarriageAsync"/>.
 /// </summary>
 public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionary<int, PhotoDetails>? details = null)
 {
@@ -83,7 +83,13 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionar
 
     /// <summary>Stores the photos for the person, if they were changed. Returns an error message, or null.</summary>
     public async Task<string?> SaveAsync(PersonService people, int id) =>
-        Changed ? await people.SetPhotosAsync(id, Items.Select(i => new PhotoSlot(i.SavedId, i.Data)).ToList()) : null;
+        Changed ? await people.SetPhotosAsync(id, Slots) : null;
+
+    /// <summary>Like <see cref="SaveAsync"/>, for a marriage.</summary>
+    public async Task<string?> SaveOfMarriageAsync(PersonService people, int id) =>
+        Changed ? await people.SetMarriagePhotosAsync(id, Slots) : null;
+
+    private List<PhotoSlot> Slots => Items.Select(i => new PhotoSlot(i.SavedId, i.Data)).ToList();
 
     private static string DataUrl(byte[] jpeg) => $"data:image/jpeg;base64,{Convert.ToBase64String(jpeg)}";
 }

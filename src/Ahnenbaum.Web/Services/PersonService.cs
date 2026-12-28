@@ -9,11 +9,11 @@ public record UnclearDate(string Who, string Field, string Value, string EditUrl
 /// <summary>A photo as a JPEG, with when it was added.</summary>
 public record PhotoContent(byte[] Data, DateTime UpdatedAt);
 
-/// <summary>A saved photo without its image: when it was added, and when it was taken or scanned, if it says so.</summary>
-public record PhotoInfo(int Id, int PersonId, DateTime UpdatedAt, DateOnly? Created)
+/// <summary>A saved photo of a person or, with <see cref="OfMarriage"/>, of a marriage (the owner), without its image: when it was added, and when it was taken or scanned, if it says so.</summary>
+public record PhotoInfo(int Id, int OwnerId, DateTime UpdatedAt, DateOnly? Created, bool OfMarriage = false)
 {
     /// <summary>Where the browser gets it; the time makes a new address for a different picture under the same id (after an import).</summary>
-    public string Url => $"photos/{Id}?v={UpdatedAt.Ticks}";
+    public string Url => $"photos/{(OfMarriage ? "marriage/" : "")}{Id}?v={UpdatedAt.Ticks}";
 }
 
 /// <summary>The size of a photo file in bytes and what the file says about itself.</summary>
@@ -174,25 +174,40 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
     public async Task<PhotoContent?> GetPhotoAsync(int photoId)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        var photo = await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == photoId);
-        return photo is not null && PhotoFiles.FolderOf(db) is { } folder && await PhotoFiles.ReadAsync(folder, photo.PersonId, photo.UpdatedAt) is { } data
+        return await ContentAsync(db, await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == photoId));
+    }
+
+    /// <summary>Like <see cref="GetPhotoAsync"/>, for a photo of a marriage.</summary>
+    public async Task<PhotoContent?> GetMarriagePhotoAsync(int photoId)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await ContentAsync(db, await db.MarriagePhotos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == photoId));
+    }
+
+    private static async Task<PhotoContent?> ContentAsync(FamilyTreeDbContext db, IPhoto? photo) =>
+        photo is not null && PhotoFiles.FolderOf(db) is { } folder && await PhotoFiles.ReadAsync(folder, photo.FileName) is { } data
             ? new PhotoContent(data, photo.UpdatedAt)
             : null;
-    }
 
     /// <summary>The person's photos in their order, the main one first. Reads only the beginning of images not read before.</summary>
     public async Task<List<PhotoInfo>> GetPhotosAsync(int personId)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        var photos = await db.Photos.AsNoTracking().Where(p => p.PersonId == personId).OrderBy(p => p.Position).ThenBy(p => p.Id).ToListAsync();
-        return await InfoAsync(db, photos);
+        return await InfoAsync(db, await db.Photos.AsNoTracking().Where(p => p.PersonId == personId).ToListAsync(), p => p.PersonId);
     }
 
-    /// <summary>Everyone with a photo whose file is missing.</summary>
-    public async Task<List<Person>> GetPeopleWithMissingPhotosAsync()
+    /// <summary>The photos of a marriage in their order.</summary>
+    public async Task<List<PhotoInfo>> GetMarriagePhotosAsync(int marriageId)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return PhotoFiles.FolderOf(db) is { } folder ? await PhotoFiles.FindPeopleWithMissingAsync(db, folder) : [];
+        return await InfoAsync(db, await db.MarriagePhotos.AsNoTracking().Where(p => p.MarriageId == marriageId).ToListAsync(), p => p.MarriageId);
+    }
+
+    /// <summary>Everyone, also couples, with a photo whose file is missing.</summary>
+    public async Task<List<MissingPhoto>> GetMissingPhotosAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return PhotoFiles.FolderOf(db) is { } folder ? await PhotoFiles.FindMissingAsync(db, folder) : [];
     }
 
     /// <summary>
@@ -202,18 +217,29 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
     public async Task<Dictionary<int, PhotoDetails>> GetPhotoDetailsAsync(int personId)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
+        return await DetailsAsync(db, await db.Photos.AsNoTracking().Where(p => p.PersonId == personId).ToListAsync());
+    }
+
+    /// <summary>Like <see cref="GetPhotoDetailsAsync"/>, for the photos of a marriage.</summary>
+    public async Task<Dictionary<int, PhotoDetails>> GetMarriagePhotoDetailsAsync(int marriageId)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await DetailsAsync(db, await db.MarriagePhotos.AsNoTracking().Where(p => p.MarriageId == marriageId).ToListAsync());
+    }
+
+    private static async Task<Dictionary<int, PhotoDetails>> DetailsAsync(FamilyTreeDbContext db, IEnumerable<IPhoto> photos)
+    {
         var result = new Dictionary<int, PhotoDetails>();
         if (PhotoFiles.FolderOf(db) is not { } folder)
         {
             return result;
         }
 
-        foreach (var photo in await db.Photos.AsNoTracking().Where(p => p.PersonId == personId).ToListAsync())
+        foreach (var photo in photos)
         {
-            var path = PhotoFiles.PathOf(folder, photo.PersonId, photo.UpdatedAt);
-            if (await PhotoFiles.ReadHeadAsync(folder, photo.PersonId, photo.UpdatedAt, JpegMetadata.HeadBytes) is { } head)
+            if (await PhotoFiles.ReadHeadAsync(folder, photo.FileName, JpegMetadata.HeadBytes) is { } head)
             {
-                result[photo.Id] = new PhotoDetails(new FileInfo(path).Length, JpegMetadata.Read(head));
+                result[photo.Id] = new PhotoDetails(new FileInfo(Path.Combine(folder, photo.FileName)).Length, JpegMetadata.Read(head));
             }
         }
 
@@ -224,25 +250,34 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
     public async Task<Dictionary<int, List<PhotoInfo>>> GetPhotosOfAllAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        var photos = await db.Photos.AsNoTracking().OrderBy(p => p.Position).ThenBy(p => p.Id).ToListAsync();
-        return (await InfoAsync(db, photos)).GroupBy(p => p.PersonId).ToDictionary(g => g.Key, g => g.ToList());
+        return ByOwner(await InfoAsync(db, await db.Photos.AsNoTracking().ToListAsync(), p => p.PersonId));
     }
 
-    /// <summary>The photos with when they were taken or scanned, as far as they say so (see <see cref="JpegDate"/>).</summary>
-    private async Task<List<PhotoInfo>> InfoAsync(FamilyTreeDbContext db, List<PersonPhoto> photos)
+    /// <summary>The photos of all marriages that have some, by marriage id.</summary>
+    public async Task<Dictionary<int, List<PhotoInfo>>> GetPhotosOfAllMarriagesAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return ByOwner(await InfoAsync(db, await db.MarriagePhotos.AsNoTracking().ToListAsync(), p => p.MarriageId));
+    }
+
+    private static Dictionary<int, List<PhotoInfo>> ByOwner(List<PhotoInfo> photos) =>
+        photos.GroupBy(p => p.OwnerId).ToDictionary(g => g.Key, g => g.ToList());
+
+    /// <summary>The photos in their order with when they were taken or scanned, as far as they say so (see <see cref="JpegDate"/>).</summary>
+    private async Task<List<PhotoInfo>> InfoAsync<T>(FamilyTreeDbContext db, List<T> photos, Func<T, int> ownerOf) where T : IPhoto
     {
         var folder = PhotoFiles.FolderOf(db);
         var result = new List<PhotoInfo>();
-        foreach (var photo in photos)
+        foreach (var photo in photos.OrderBy(p => p.Position).ThenBy(p => p.Id))
         {
-            if (!photoDates.TryGet(photo.PersonId, photo.UpdatedAt, out var created)
-                && folder is not null && await PhotoFiles.ReadHeadAsync(folder, photo.PersonId, photo.UpdatedAt, JpegDate.HeadBytes) is { } head)
+            if (!photoDates.TryGet(photo.FileName, out var created)
+                && folder is not null && await PhotoFiles.ReadHeadAsync(folder, photo.FileName, JpegDate.HeadBytes) is { } head)
             {
                 created = JpegDate.Read(head);
-                photoDates.Set(photo.PersonId, photo.UpdatedAt, created);
+                photoDates.Set(photo.FileName, created);
             }
 
-            result.Add(new PhotoInfo(photo.Id, photo.PersonId, photo.UpdatedAt, created));
+            result.Add(new PhotoInfo(photo.Id, ownerOf(photo), photo.UpdatedAt, created, photo is MarriagePhoto));
         }
 
         return result;
@@ -254,30 +289,42 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
     /// </summary>
     public async Task<string?> SetPhotosAsync(int personId, IReadOnlyList<PhotoSlot> photos)
     {
-        var added = photos.Where(p => p.Id is null).Select(p => p.Data ?? throw new ArgumentException("A new photo needs its image.", nameof(photos))).ToList();
-        if (added.Any(jpeg => !IsJpeg(jpeg)))
-        {
-            return "Please choose a JPEG image.";
-        }
-
-        if (added.Any(jpeg => jpeg.Length > MaxPhotoBytes))
-        {
-            return "The photo is too large (at most 20 MB).";
-        }
-
         await using var db = await dbFactory.CreateDbContextAsync();
-        if (!await db.People.AnyAsync(p => p.Id == personId))
-        {
-            return "This person does not exist.";
-        }
+        return CheckNewPhotos(photos)
+            ?? (!await db.People.AnyAsync(p => p.Id == personId) ? "This person does not exist." : null)
+            ?? await SetPhotosAsync(db, await db.Photos.Where(p => p.PersonId == personId).ToListAsync(), photos,
+                (time, position) => new PersonPhoto { PersonId = personId, UpdatedAt = time, Position = position });
+    }
 
-        var saved = await db.Photos.Where(p => p.PersonId == personId).ToDictionaryAsync(p => p.Id);
-        var folder = added.Count == 0 ? null : PhotoFiles.FolderOf(db) ?? throw new InvalidOperationException("Photos need a database stored in a file.");
+    /// <summary>Like <see cref="SetPhotosAsync(int, IReadOnlyList{PhotoSlot})"/>, for the photos of a marriage.</summary>
+    public async Task<string?> SetMarriagePhotosAsync(int marriageId, IReadOnlyList<PhotoSlot> photos)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return CheckNewPhotos(photos)
+            ?? (!await db.Marriages.AnyAsync(m => m.Id == marriageId) ? "This marriage or person does not exist." : null)
+            ?? await SetPhotosAsync(db, await db.MarriagePhotos.Where(p => p.MarriageId == marriageId).ToListAsync(), photos,
+                (time, position) => new MarriagePhoto { MarriageId = marriageId, UpdatedAt = time, Position = position });
+    }
 
-        // New photos get new files, each with its own time, as person and time name the file.
+    private static string? CheckNewPhotos(IReadOnlyList<PhotoSlot> photos)
+    {
+        var added = photos.Where(p => p.Id is null).Select(p => p.Data ?? throw new ArgumentException("A new photo needs its image.", nameof(photos))).ToList();
+        return added.Any(jpeg => !IsJpeg(jpeg)) ? "Please choose a JPEG image."
+            : added.Any(jpeg => jpeg.Length > MaxPhotoBytes) ? "The photo is too large (at most 20 MB)."
+            : null;
+    }
+
+    private static async Task<string?> SetPhotosAsync<T>(FamilyTreeDbContext db, List<T> before, IReadOnlyList<PhotoSlot> photos, Func<DateTime, int, T> create)
+        where T : class, IPhoto
+    {
+        var saved = before.ToDictionary(p => p.Id);
+        var folder = photos.All(p => p.Id is not null) ? null
+            : PhotoFiles.FolderOf(db) ?? throw new InvalidOperationException("Photos need a database stored in a file.");
+
+        // New photos get new files, each with its own time, as owner and time name the file.
         // Removed ones only lose their row: the file stays for undo until the next start (see PhotoFiles).
         var time = DateTime.UtcNow;
-        var times = saved.Values.Select(p => p.UpdatedAt).ToHashSet();
+        var times = before.Select(p => p.UpdatedAt).ToHashSet();
         var position = 0;
         foreach (var slot in photos)
         {
@@ -296,11 +343,12 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
                 time = time.AddTicks(1);
             }
 
-            await PhotoFiles.WriteAsync(folder!, personId, time, slot.Data!);
-            db.Photos.Add(new PersonPhoto { PersonId = personId, UpdatedAt = time, Position = position++ });
+            var added = create(time, position++);
+            await PhotoFiles.WriteAsync(folder!, added.FileName, slot.Data!);
+            db.Add(added);
         }
 
-        db.Photos.RemoveRange(saved.Values);
+        db.RemoveRange(saved.Values);
         await db.SaveChangesAsync();
         return null;
     }

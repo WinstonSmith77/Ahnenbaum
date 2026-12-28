@@ -10,18 +10,18 @@ namespace Ahnenbaum.Web.Services;
 /// Everyone is written in full once. Where someone comes up again (the parents of siblings, a spouse),
 /// the file points to them by a "key" that exists only in the file: <c>{"ref": 1}</c>, or <c>"spouse": 1</c>
 /// in a marriage. Only people pointed to get a key; database ids are not written, so an import numbers everyone anew.
-/// Last names are text, marriages and the photos (base64, the main one first) sit inside the person, a marriage inside the first spouse.
+/// Last names are text, marriages and the photos (base64, the main one first) sit inside the person, a marriage with its own photos inside the first spouse.
 /// "groups" lists the names of all groups; a person names the groups they belong to and their nicknames by group.
 /// </summary>
 public static class JsonTree
 {
     public const string FormatName = "ahnenbaum";
-    public const int CurrentVersion = 7;
+    public const int CurrentVersion = 8;
 
     /// <summary>
     /// Files since version 2 can be imported: that one had all first names in one text ("firstName"),
     /// version 3 no "mainFirstName", version 4 no groups, version 5 at most one "photo" instead of "photos",
-    /// version 6 no levels of certainty.
+    /// version 6 no levels of certainty, version 7 no photos of marriages.
     /// </summary>
     private const int OldestVersion = 2;
 
@@ -76,7 +76,7 @@ public static class JsonTree
     }
 
     /// <summary>A marriage; <see cref="Spouse"/> is the key of the other spouse.</summary>
-    public record MarriageNode(int Spouse, string? Date, string? Place, bool Divorced, string? DivorceDate);
+    public record MarriageNode(int Spouse, string? Date, string? Place, bool Divorced, string? DivorceDate, List<Photo>? Photos = null);
 
     public record Photo(DateTime UpdatedAt, byte[] Data);
 
@@ -97,6 +97,7 @@ public static class JsonTree
         var people = dump.People.ToDictionary(p => p.Id);
         var marriages = dump.Marriages.ToLookup(m => m.Person1Id);
         var photos = dump.Photos.ToLookup(p => p.PersonId);
+        var marriagePhotos = dump.MarriagePhotos.ToLookup(p => p.MarriageId);
         var groupNames = dump.Groups.ToDictionary(g => g.Id, g => g.Name);
         var memberships = dump.GroupMembers.ToLookup(m => m.PersonId, m => groupNames[m.GroupId]);
         var nicknames = dump.Nicknames.ToLookup(n => n.PersonId);
@@ -161,7 +162,8 @@ public static class JsonTree
                 DeathPlace = p.DeathPlace,
                 Notes = p.Notes,
                 Marriages = marriages[id].Any()
-                    ? marriages[id].Select(m => new MarriageNode(keys[m.Person2Id], m.Date, m.Place, m.Divorced, m.DivorceDate)).ToList()
+                    ? marriages[id].Select(m => new MarriageNode(keys[m.Person2Id], m.Date, m.Place, m.Divorced, m.DivorceDate,
+                        marriagePhotos[m.Id].Any() ? marriagePhotos[m.Id].Select(p => new Photo(p.UpdatedAt, p.Data)).ToList() : null)).ToList()
                     : null,
                 Photos = photos[id].Any() ? photos[id].Select(p => new Photo(p.UpdatedAt, p.Data)).ToList() : null,
                 Groups = memberships[id].Any() ? memberships[id].ToList() : null,
@@ -309,7 +311,7 @@ public static class JsonTree
                 null, null, node.FirstNameCertainties ?? [], node.Certainty ?? new()), father, mother);
             foreach (var m in node.Marriages ?? [])
             {
-                if (m is null)
+                if (m is null || m.Photos?.Contains(null!) == true)
                 {
                     return null;
                 }
@@ -376,6 +378,7 @@ public static class JsonTree
         }
 
         var flatMarriages = new List<DumpMarriage>();
+        var marriagePhotos = new List<DumpMarriagePhoto>();
         foreach (var (person1Id, spouseKey, m) in marriages)
         {
             if (!idByKey.TryGetValue(spouseKey, out var spouseId))
@@ -384,6 +387,7 @@ public static class JsonTree
             }
 
             flatMarriages.Add(new DumpMarriage(flatMarriages.Count + 1, person1Id, spouseId, m.Date, m.Place, m.Divorced, m.DivorceDate));
+            marriagePhotos.AddRange((m.Photos ?? []).Select(p => new DumpMarriagePhoto(flatMarriages.Count, p.UpdatedAt, p.Data)));
         }
 
         return new JsonDump
@@ -393,6 +397,7 @@ public static class JsonTree
             People = flatPeople,
             Marriages = flatMarriages,
             Photos = photos,
+            MarriagePhotos = marriagePhotos,
             Groups = groups,
             GroupMembers = members,
             Nicknames = nicknames,

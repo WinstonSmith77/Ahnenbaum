@@ -262,6 +262,28 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_backup_holds_the_photos_of_marriages_too()
+    {
+        Directory.CreateDirectory(oneDrive);
+        Add("Ann");
+        var people = new PersonService(factory);
+        var ann = (await people.GetAllAsync()).Single(p => p.FirstName == "Ann").Id;
+        Assert.Null(await people.SetSpousesAsync(1, [ann]));
+        var marriage = Assert.Single(await people.GetAllMarriagesAsync()).Id;
+        Assert.Null(await people.SetMarriagePhotosAsync(marriage, [new(null, Jpeg)]));
+        await Service().CopyToOneDriveAsync();
+
+        var file = Assert.Single(Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName)));
+        File.Delete(file);
+        Assert.Equal([new MissingPhoto("Max & Ann", $"marriage/{marriage}/edit")], await people.GetMissingPhotosAsync());
+        var (restored, _, error) = await RestoreFromOneDriveAsync();
+
+        Assert.Null(error);
+        Assert.Equal(1, restored!.Photos);
+        Assert.Equal(Jpeg, (await people.GetMarriagePhotoAsync(Assert.Single(await people.GetMarriagePhotosAsync(marriage)).Id))?.Data);
+    }
+
+    [Fact]
     public async Task Restores_backups_with_the_photos_inside_the_database()
     {
         Directory.CreateDirectory(oneDrive);
@@ -298,11 +320,11 @@ public sealed class BackupServiceTests : IDisposable
         Directory.CreateDirectory(oneDrive);
         var people = new PersonService(factory);
         Assert.Null(await people.SetPhotoAsync(1, Jpeg));
-        Assert.Empty(await people.GetPeopleWithMissingPhotosAsync());
+        Assert.Empty(await people.GetMissingPhotosAsync());
         var file = Assert.Single(Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName)));
         File.Move(file, file + ".away");
 
-        Assert.Equal(["Max"], (await people.GetPeopleWithMissingPhotosAsync()).Select(p => p.FullName));
+        Assert.Equal(["Max"], (await people.GetMissingPhotosAsync()).Select(m => m.Who));
         await Service().CopyToOneDriveAsync();
         Add("Ann");
 

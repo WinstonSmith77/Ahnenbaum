@@ -49,6 +49,8 @@ else
             }
         </fieldset>
 
+        <PhotoInput Choice="photo" Changed="StateHasChanged" />
+
         @if (error is not null)
         {
             <p class="error">@L[error]</p>
@@ -91,6 +93,9 @@ else
     private bool confirmDelete;
     private string? error;
 
+    // Of the couple, e.g. their wedding: saved ones and newly chosen ones. Applied on Save.
+    private PhotoChoice photo = new();
+
     private string BackUrl => LastView.Or($"person/{person!.Id}");
 
     private string Heading => Id is null ? L["New marriage"] : L["Edit marriage"];
@@ -131,6 +136,7 @@ else
         spouseId = marriage!.Id == 0 ? 0 : marriage.SpouseOf(person!.Id);
         possibleSpouses = await People.GetPossibleSpousesAsync(person!.Id, marriage.Id);
         places = await People.GetPlacesAsync();
+        photo = Id is int photosOf ? new(await People.GetMarriagePhotosAsync(photosOf), await People.GetMarriagePhotoDetailsAsync(photosOf)) : new();
         leaving = false;
         savedState = State();
     }
@@ -143,7 +149,7 @@ else
 
     private string State() => string.Join('\u001f', new object?[]
     {
-        spouseId, marriage!.Date, marriage.Place, marriage.Divorced, marriage.DivorceDate,
+        spouseId, marriage!.Date, marriage.Place, marriage.Divorced, marriage.DivorceDate, photo.State,
     });
 
     /// <summary>Leaves the form after saving or deleting, without asking.</summary>
@@ -161,6 +167,12 @@ else
             return;
         }
 
+        if (photo.Undated.Count > 0)
+        {
+            error = "Please decide first whether to use the photos without a date.";
+            return;
+        }
+
         // Keep the stored order of the two spouses; only the chosen spouse can change.
         if (marriage!.Person1Id == person!.Id)
         {
@@ -171,8 +183,14 @@ else
             marriage.Person1Id = spouseId;
         }
 
-        await History.RecordAsync(Id is null ? ChangeHistory.AddMarriage : ChangeHistory.EditMarriage, CoupleAsync,
-            async () => error = await People.SaveMarriageAsync(marriage));
+        await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddMarriage : ChangeHistory.EditMarriage, CoupleAsync,
+            async () => (error = await People.SaveMarriageAsync(marriage) ?? await photo.SaveOfMarriageAsync(People, marriage.Id)) is null);
+        if (error is not null && Id is null)
+        {
+            // Taken back, so the next Save has to add it again.
+            marriage.Id = 0;
+        }
+
         if (error is null)
         {
             Leave(BackUrl);

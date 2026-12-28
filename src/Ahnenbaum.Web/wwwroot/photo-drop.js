@@ -1,4 +1,4 @@
-// Photos dragged from a folder onto the photo box of the person form (.photo-drop) are handed to its file input,
+// Photos dragged from a folder onto the photo box of the person or marriage form (.photo-drop) are handed to its file input,
 // as if they had been chosen there. Holding them over the Media tab opens it.
 // Next to the box a drop does nothing: the browser would leave the form and show the picture instead.
 (() => {

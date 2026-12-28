@@ -49,7 +49,7 @@ else
             <ul>
                 @foreach (var p in withMissingPhotos)
                 {
-                    <li><a href="person/@p.Id/edit">@p.FullName</a></li>
+                    <li><a href="@p.EditUrl">@p.Who</a></li>
                 }
             </ul>
         </div>
@@ -100,7 +100,7 @@ else
     private Dictionary<int, Person> byId = [];
     private string search = "";
     private List<UnclearDate> unclear = [];
-    private List<Person> withMissingPhotos = [];
+    private List<MissingPhoto> withMissingPhotos = [];
     private List<Contradiction> contradictions = [];
     private List<MissingPlace> missing = [];
     private bool asking;
@@ -112,7 +112,7 @@ else
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
         unclear = await People.GetUnclearDatesAsync(all);
-        withMissingPhotos = await People.GetPeopleWithMissingPhotosAsync();
+        withMissingPhotos = await People.GetMissingPhotosAsync();
         var marriages = await People.GetAllMarriagesAsync();
         contradictions = Contradiction.Find(all, marriages, DateOnly.FromDateTime(DateTime.Today));
         missing = MissingPlace.Find(all, marriages);

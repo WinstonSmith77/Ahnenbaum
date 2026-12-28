@@ -1,0 +1,12 @@
+namespace Ahnenbaum.Web.Data;
+
+/// <summary>What the photos of people and of marriages have in common.</summary>
+public interface IPhoto
+{
+    int Id { get; }
+    DateTime UpdatedAt { get; }
+    int Position { get; set; }
+
+    /// <summary>The name of its file in the folder of the photos.</summary>
+    string FileName { get; }
+}

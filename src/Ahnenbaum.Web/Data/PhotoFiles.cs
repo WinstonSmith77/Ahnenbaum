@@ -3,9 +3,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Web.Data;
 
+/// <summary>A person or couple with a photo whose file is missing, and the form to correct that.</summary>
+public record MissingPhoto(string Who, string EditUrl);
+
 /// <summary>
 /// The photos are JPEG files in the folder "images" next to the database, named after the person and when the photo was set,
-/// e.g. "17-639012345678901234.jpg". A file never changes once written: a new photo gets a new file, so that undo
+/// e.g. "17-639012345678901234.jpg", those of a couple after the marriage: "m5-639012345678901234.jpg". A file never changes once written: a new photo gets a new file, so that undo
 /// and the safety copies of the database (e.g. "ahnenbaum.before-Import-….abdb") still find the picture they point to.
 /// Files that no database in the folder uses any more are deleted at startup (<see cref="DeleteUnused"/>).
 /// </summary>
@@ -25,18 +28,20 @@ public static class PhotoFiles
     public static string FileName(int personId, DateTime updatedAt) =>
         $"{personId}-{updatedAt.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture)}.jpg";
 
+    public static string MarriageFileName(int marriageId, DateTime updatedAt) => $"m{FileName(marriageId, updatedAt)}";
+
     public static string PathOf(string folder, int personId, DateTime updatedAt) => Path.Combine(folder, FileName(personId, updatedAt));
 
     /// <summary>Whether <paramref name="name"/> looks like a photo file of this app (and nothing else, e.g. a path).</summary>
     public static bool IsPhotoFileName(string name) =>
-        name.EndsWith(".jpg", StringComparison.Ordinal) && name[..^4].Split('-') is [var id, var ticks]
+        name.EndsWith(".jpg", StringComparison.Ordinal) && name[(name[0] == 'm' ? 1 : 0)..^4].Split('-') is [var id, var ticks]
         && id.Length > 0 && ticks.Length > 0 && id.All(char.IsAsciiDigit) && ticks.All(char.IsAsciiDigit);
 
     /// <summary>Writes a photo, first to a temporary file, so that a failure never leaves half a picture.</summary>
-    public static async Task WriteAsync(string folder, int personId, DateTime updatedAt, byte[] jpeg)
+    public static async Task WriteAsync(string folder, string name, byte[] jpeg)
     {
         Directory.CreateDirectory(folder);
-        var path = PathOf(folder, personId, updatedAt);
+        var path = Path.Combine(folder, name);
         var temporary = path + ".tmp";
         await File.WriteAllBytesAsync(temporary, jpeg);
         File.Move(temporary, path, overwrite: true);
@@ -53,16 +58,16 @@ public static class PhotoFiles
     }
 
     /// <summary>The photo, or null if its file is missing.</summary>
-    public static async Task<byte[]?> ReadAsync(string folder, int personId, DateTime updatedAt)
+    public static async Task<byte[]?> ReadAsync(string folder, string name)
     {
-        var path = PathOf(folder, personId, updatedAt);
+        var path = Path.Combine(folder, name);
         return File.Exists(path) ? await File.ReadAllBytesAsync(path) : null;
     }
 
     /// <summary>The first <paramref name="count"/> bytes of the photo, or null if its file is missing.</summary>
-    public static async Task<byte[]?> ReadHeadAsync(string folder, int personId, DateTime updatedAt, int count)
+    public static async Task<byte[]?> ReadHeadAsync(string folder, string name, int count)
     {
-        var path = PathOf(folder, personId, updatedAt);
+        var path = Path.Combine(folder, name);
         if (!File.Exists(path))
         {
             return null;
@@ -123,38 +128,67 @@ public static class PhotoFiles
             .Distinct();
     }
 
-    /// <summary>The people (with their names) who have a photo whose file is in none of the <paramref name="folders"/>.</summary>
-    public static async Task<List<Person>> FindPeopleWithMissingAsync(FamilyTreeDbContext db, params string[] folders)
+    /// <summary>The people and couples who have a photo whose file is in none of the <paramref name="folders"/>.</summary>
+    public static async Task<List<MissingPhoto>> FindMissingAsync(FamilyTreeDbContext db, params string[] folders)
     {
-        var photos = await db.Photos.AsNoTracking().Include(p => p.Person).ThenInclude(p => p!.LastName).OrderBy(p => p.PersonId).ToListAsync();
-        return photos
-            .Where(p => !folders.Any(folder => File.Exists(PathOf(folder, p.PersonId, p.UpdatedAt))))
-            .Select(p => p.Person!)
-            .DistinctBy(p => p.Id)
-            .ToList();
+        bool IsMissing(IPhoto photo) => !folders.Any(folder => File.Exists(Path.Combine(folder, photo.FileName)));
+
+        var ofPeople = await db.Photos.AsNoTracking().Include(p => p.Person).ThenInclude(p => p!.LastName).OrderBy(p => p.PersonId).ToListAsync();
+        var ofCouples = await db.MarriagePhotos.AsNoTracking()
+            .Include(p => p.Marriage).ThenInclude(m => m!.Person1).ThenInclude(p => p!.LastName)
+            .Include(p => p.Marriage).ThenInclude(m => m!.Person2).ThenInclude(p => p!.LastName)
+            .OrderBy(p => p.MarriageId).ToListAsync();
+        return
+        [
+            .. ofPeople.Where(IsMissing).DistinctBy(p => p.PersonId)
+                .Select(p => new MissingPhoto(p.Person!.FullName, $"person/{p.PersonId}/edit")),
+            .. ofCouples.Where(IsMissing).DistinctBy(p => p.MarriageId)
+                .Select(p => new MissingPhoto($"{p.Marriage!.Person1!.FullName} & {p.Marriage.Person2!.FullName}", $"marriage/{p.MarriageId}/edit")),
+        ];
+    }
+
+    /// <summary>
+    /// The names of the photo files the database file at <paramref name="databasePath"/> points to.
+    /// Safety copies can have an older format, without one or both of the tables.
+    /// </summary>
+    public static List<string> NamesUsedBy(string databasePath)
+    {
+        using var connection = new SqliteConnection($"Data Source={databasePath};Mode=ReadOnly;Pooling=False");
+        connection.Open();
+        return
+        [
+            .. Read("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Photos'", "SELECT PersonId, UpdatedAt FROM Photos", FileName),
+            .. Read("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'MarriagePhotos'", "SELECT MarriageId, UpdatedAt FROM MarriagePhotos", MarriageFileName),
+        ];
+
+        List<string> Read(string exists, string select, Func<int, DateTime, string> nameOf)
+        {
+            var names = new List<string>();
+            using var command = connection.CreateCommand();
+#pragma warning disable CA2100 // Only the fixed texts above.
+            command.CommandText = exists;
+            if (command.ExecuteScalar() is not (long and > 0))
+            {
+                return names;
+            }
+
+            command.CommandText = select;
+#pragma warning restore CA2100
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                names.Add(nameOf(reader.GetInt32(0), reader.GetDateTime(1)));
+            }
+
+            return names;
+        }
     }
 
     private static bool TryAddUsed(string database, HashSet<string> used)
     {
         try
         {
-            using var connection = new SqliteConnection($"Data Source={database};Mode=ReadOnly;Pooling=False");
-            connection.Open();
-            using var check = connection.CreateCommand();
-            check.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Photos'";
-            if (check.ExecuteScalar() is not (long and > 0))
-            {
-                return true;
-            }
-
-            using var command = connection.CreateCommand();
-            command.CommandText = "SELECT PersonId, UpdatedAt FROM Photos";
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                used.Add(FileName(reader.GetInt32(0), reader.GetDateTime(1)));
-            }
-
+            used.UnionWith(NamesUsedBy(database));
             return true;
         }
         catch (SqliteException)

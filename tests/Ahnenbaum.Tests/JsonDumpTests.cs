@@ -123,6 +123,33 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
+    public async Task Photos_of_a_marriage_keep_their_order_through_export_and_import()
+    {
+        var john = await Add(source.People, "John");
+        var mary = await Add(source.People, "Mary");
+        var jane = await Add(source.People, "Jane");
+        Assert.Null(await source.People.SetSpousesAsync(john.Id, [jane.Id, mary.Id]));
+        var toMary = (await source.People.GetSpousesAsync(john.Id)).Single(s => s.Person.Id == mary.Id).Marriage;
+        byte[] a = [.. Jpeg, 1], b = [.. Jpeg, 2];
+        Assert.Null(await source.People.SetMarriagePhotosAsync(toMary.Id, [new(null, a), new(null, b)]));
+
+        await target.Dumps.ImportAsync((await Read(await source.Dumps.ExportAsync()))!);
+
+        var importedMary = (await target.People.GetAllAsync()).Single(p => p.FirstName == "Mary");
+        var marriage = Assert.Single(await target.People.GetSpousesAsync(importedMary.Id)).Marriage;
+        var photos = await target.People.GetMarriagePhotosAsync(marriage.Id);
+        Assert.Equal([a, b], await Task.WhenAll(photos.Select(async p => (await target.People.GetMarriagePhotoAsync(p.Id))!.Data)));
+        Assert.Equal([marriage.Id], (await target.People.GetPhotosOfAllMarriagesAsync()).Keys);
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("""{"updatedAt":"2026-12-20T10:30:00Z","data":"AAAA"}""")]
+    public async Task Refuses_broken_photos_of_a_marriage(string photo) =>
+        Assert.Equal("The file contains invalid data and was not imported.", await ReadError(
+            $$"""{"format":"ahnenbaum","version":8,"people":[{"firstNames":["John"],"marriages":[{"spouse":1,"photos":[{{photo}}]}]},{"key":1,"firstNames":["Mary"]}]}"""));
+
+    [Fact]
     public async Task Reads_the_single_photo_of_version_5()
     {
         var dump = await Read(Encoding.UTF8.GetBytes(
@@ -230,7 +257,7 @@ public sealed class JsonDumpTests : IDisposable
         using var json = JsonDocument.Parse(await source.Dumps.ExportAsync());
 
         var root = json.RootElement;
-        Assert.Equal(7, root.GetProperty("version").GetInt32());
+        Assert.Equal(8, root.GetProperty("version").GetInt32());
         Assert.DoesNotContain("\"id\"", root.GetRawText());
         var people = root.GetProperty("people").EnumerateArray().ToList();
         Assert.Equal(["Jane", "Jim"], people.Select(p => p.GetProperty("firstNames")[0].GetString()));

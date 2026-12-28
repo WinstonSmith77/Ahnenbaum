@@ -4,14 +4,14 @@ namespace Ahnenbaum.Web.Services;
 
 /// <summary>
 /// When each photo was taken, as read from its EXIF data (see <see cref="JpegDate"/>), kept in memory while the app runs,
-/// so that the images need not be read on each view. Person and time name a photo, so each of several photos has its own entry:
-/// a replaced photo (also by undo, import or restore) has another <c>UpdatedAt</c> and is read again.
+/// so that the images need not be read on each view. Each photo is known by the name of its file:
+/// a replaced photo (also by undo, import or restore) has another one and is read again.
 /// </summary>
 public sealed class PhotoDateCache
 {
-    private readonly ConcurrentDictionary<(int PersonId, DateTime UpdatedAt), DateOnly?> dates = new();
+    private readonly ConcurrentDictionary<string, DateOnly?> dates = new(StringComparer.Ordinal);
 
-    public bool TryGet(int personId, DateTime updatedAt, out DateOnly? date) => dates.TryGetValue((personId, updatedAt), out date);
+    public bool TryGet(string fileName, out DateOnly? date) => dates.TryGetValue(fileName, out date);
 
-    public void Set(int personId, DateTime updatedAt, DateOnly? date) => dates[(personId, updatedAt)] = date;
+    public void Set(string fileName, DateOnly? date) => dates[fileName] = date;
 }

@@ -14,6 +14,7 @@ public record JsonDump
     public List<DumpPerson> People { get; init; } = [];
     public List<DumpMarriage> Marriages { get; init; } = [];
     public List<DumpPhoto> Photos { get; init; } = [];
+    public List<DumpMarriagePhoto> MarriagePhotos { get; init; } = [];
     public List<DumpGroup> Groups { get; init; } = [];
     public List<DumpGroupMember> GroupMembers { get; init; } = [];
     public List<DumpNickname> Nicknames { get; init; } = [];
@@ -31,6 +32,9 @@ public record DumpMarriage(
 
 /// <summary>A photo; the photos of a person are listed in their order, the main one first.</summary>
 public record DumpPhoto(int PersonId, DateTime UpdatedAt, byte[] Data);
+
+/// <summary>A photo of a couple; also listed in their order.</summary>
+public record DumpMarriagePhoto(int MarriageId, DateTime UpdatedAt, byte[] Data);
 
 public record DumpGroup(int Id, string Name);
 
@@ -51,9 +55,18 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         foreach (var p in await db.Photos.OrderBy(p => p.PersonId).ThenBy(p => p.Position).ThenBy(p => p.Id).ToListAsync())
         {
             // SQLite returns the times without a kind; they are stored as UTC. A missing file leaves the person without a photo.
-            if (folder is not null && await PhotoFiles.ReadAsync(folder, p.PersonId, p.UpdatedAt) is { } data)
+            if (folder is not null && await PhotoFiles.ReadAsync(folder, p.FileName) is { } data)
             {
                 photos.Add(new DumpPhoto(p.PersonId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), data));
+            }
+        }
+
+        var marriagePhotos = new List<DumpMarriagePhoto>();
+        foreach (var p in await db.MarriagePhotos.OrderBy(p => p.MarriageId).ThenBy(p => p.Position).ThenBy(p => p.Id).ToListAsync())
+        {
+            if (folder is not null && await PhotoFiles.ReadAsync(folder, p.FileName) is { } data)
+            {
+                marriagePhotos.Add(new DumpMarriagePhoto(p.MarriageId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), data));
             }
         }
 
@@ -68,6 +81,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             Marriages = await db.Marriages.OrderBy(m => m.Id).Select(m => new DumpMarriage(
                 m.Id, m.Person1Id, m.Person2Id, m.Date, m.Place, m.Divorced, m.DivorceDate)).ToListAsync(),
             Photos = photos,
+            MarriagePhotos = marriagePhotos,
             Groups = await db.Groups.OrderBy(g => g.Id).Select(g => new DumpGroup(g.Id, g.Name)).ToListAsync(),
             GroupMembers = await db.GroupMembers.OrderBy(m => m.Id).Select(m => new DumpGroupMember(m.GroupId, m.PersonId)).ToListAsync(),
             Nicknames = await db.Nicknames.OrderBy(n => n.Id).Select(n => new DumpNickname(n.GroupId, n.PersonId, n.Name)).ToListAsync(),
@@ -105,19 +119,27 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         var backup = DatabaseMigrator.BackUp(db, $"Import-{DateTime.Now:yyyy-MM-dd-HHmmss}");
 
         // The photo files first: should the import fail later, they are only unused files, deleted at the next start.
-        // Each person's photos keep their order.
+        // The photos of each person and couple keep their order.
         var photos = dump.Photos.Select((p, i) => new PersonPhoto
         {
             PersonId = p.PersonId,
             UpdatedAt = Utc(p.UpdatedAt),
             Position = dump.Photos.Take(i).Count(q => q.PersonId == p.PersonId),
         }).ToList();
-        if (photos.Count > 0)
+        var marriagePhotos = dump.MarriagePhotos.Select((p, i) => new MarriagePhoto
+        {
+            MarriageId = p.MarriageId,
+            UpdatedAt = Utc(p.UpdatedAt),
+            Position = dump.MarriagePhotos.Take(i).Count(q => q.MarriageId == p.MarriageId),
+        }).ToList();
+        var files = photos.Zip(dump.Photos, (photo, source) => (photo.FileName, source.Data))
+            .Concat(marriagePhotos.Zip(dump.MarriagePhotos, (photo, source) => (photo.FileName, source.Data))).ToList();
+        if (files.Count > 0)
         {
             var folder = PhotoFiles.FolderOf(db) ?? throw new InvalidOperationException("Photos need a database stored in a file.");
-            foreach (var (photo, source) in photos.Zip(dump.Photos))
+            foreach (var (name, data) in files)
             {
-                await PhotoFiles.WriteAsync(folder, photo.PersonId, photo.UpdatedAt, source.Data);
+                await PhotoFiles.WriteAsync(folder, name, data);
             }
         }
 
@@ -127,6 +149,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         await db.GroupMembers.ExecuteDeleteAsync();
         await db.Groups.ExecuteDeleteAsync();
         await db.Photos.ExecuteDeleteAsync();
+        await db.MarriagePhotos.ExecuteDeleteAsync();
         await db.Marriages.ExecuteDeleteAsync();
         await db.People.ExecuteUpdateAsync(s => s.SetProperty(p => p.FatherId, (int?)null).SetProperty(p => p.MotherId, (int?)null));
         await db.People.ExecuteDeleteAsync();
@@ -159,6 +182,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             Date = StoredDate(m.Date), Place = m.Place, Divorced = m.Divorced, DivorceDate = StoredDate(m.DivorceDate),
         }));
         db.Photos.AddRange(photos);
+        db.MarriagePhotos.AddRange(marriagePhotos);
         db.Groups.AddRange(dump.Groups.Select(g => new PersonGroup { Id = g.Id, Name = g.Name.Trim() }));
         db.GroupMembers.AddRange(dump.GroupMembers.Select(m => new GroupMember { GroupId = m.GroupId, PersonId = m.PersonId }));
         db.Nicknames.AddRange(dump.Nicknames.Select(n => new Nickname { GroupId = n.GroupId, PersonId = n.PersonId, Name = n.Name.Trim() }));
@@ -171,7 +195,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     /// <summary>Whether every id is unique and positive, every reference points into the dump, and the rules of the app hold.</summary>
     public static bool IsValid(JsonDump dump)
     {
-        if (dump.LastNames is null || dump.People is null || dump.Marriages is null || dump.Photos is null
+        if (dump.LastNames is null || dump.People is null || dump.Marriages is null || dump.Photos is null || dump.MarriagePhotos is null
             || dump.Groups is null || dump.GroupMembers is null || dump.Nicknames is null)
         {
             return false;
@@ -185,7 +209,8 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         }
 
         var names = dump.LastNames.Select(n => n.Id).ToHashSet();
-        if (dump.People.Any(p => p is null) || dump.Marriages.Any(m => m is null) || dump.Photos.Any(p => p is null))
+        if (dump.People.Any(p => p is null) || dump.Marriages.Any(m => m is null) || dump.Photos.Any(p => p is null)
+            || dump.MarriagePhotos.Any(p => p is null))
         {
             return false;
         }
@@ -232,12 +257,16 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             return false;
         }
 
-        return dump.Photos.All(p => p is not null && people.ContainsKey(p.PersonId) && p.Data is not null
-                && p.Data.Length <= PersonService.MaxPhotoBytes && PersonService.IsJpeg(p.Data))
-            // Person and time name the file of a photo.
+        var marriages = dump.Marriages.Select(m => m.Id).ToHashSet();
+        return dump.Photos.All(p => people.ContainsKey(p.PersonId) && IsPhoto(p.Data))
+            && dump.MarriagePhotos.All(p => marriages.Contains(p.MarriageId) && IsPhoto(p.Data))
+            // Person or marriage and time name the file of a photo.
+            && dump.MarriagePhotos.Select(p => (p.MarriageId, Utc(p.UpdatedAt))).Distinct().Count() == dump.MarriagePhotos.Count
             && dump.Photos.Select(p => (p.PersonId, Utc(p.UpdatedAt))).Distinct().Count() == dump.Photos.Count
             && GroupsAreValid(dump, people);
     }
+
+    private static bool IsPhoto(byte[]? data) => data is not null && data.Length <= PersonService.MaxPhotoBytes && PersonService.IsJpeg(data);
 
     /// <summary>The date as the forms store it, e.g. "ABT 1850" for "about 1850"; an unclear one is kept and listed on the start page.</summary>
     private static string? StoredDate(string? text) => GenealogyDate.TryNormalize(text, out var value) ? value : text;

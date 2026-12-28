@@ -70,6 +70,19 @@ public sealed class ChangeHistoryTests : IDisposable
     }
 
     [Fact]
+    public async Task Brings_back_the_photos_of_a_removed_marriage()
+    {
+        var john = await Add("John");
+        var jane = await Add("Jane");
+        Assert.Null(await people.SetSpousesAsync(john.Id, [jane.Id]));
+        var marriage = Assert.Single(await people.GetAllMarriagesAsync()).Id;
+
+        await CheckBothWays(async () => Assert.Null(await people.SetMarriagePhotosAsync(marriage, [new(null, Jpeg)])));
+        await CheckBothWays(() => people.DeleteMarriageAsync(marriage));
+        await CheckBothWays(() => people.DeleteAsync(jane.Id));
+    }
+
+    [Fact]
     public Task A_new_person_with_a_new_last_name() => CheckBothWays(() => Add("John"));
 
     [Fact]

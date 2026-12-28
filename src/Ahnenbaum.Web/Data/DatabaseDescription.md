@@ -9,7 +9,7 @@ Ahnenbaum, an app for family trees, writes this file itself and replaces it when
 - It holds personal data, also of **living people**. Think about that before giving it to anyone or to an online service.
 - Other files named `….before-….abdb` are older safety copies. They can have an older format than the one described here.
 
-Version of the format described here: `20261228100134_AddPlacePositions`.
+Version of the format described here: `20261228215651_AddMarriagePhotos`.
 It fits a database whose newest `MigrationId` in the table `__EFMigrationsHistory` is the same.
 
 ## Tables
@@ -54,17 +54,19 @@ One row per couple, married or partners. Parents of a common child do not always
 | `Divorced` | 0 = no, 1 = yes |
 | `DivorceDate` | the date of the divorce, if known |
 
-### Photos
+### Photos, MarriagePhotos
 
 The pictures are not in the database, but JPEG files in the folder `images` next to it.
+`Photos` holds those of a person, `MarriagePhotos` those of a couple, such as their wedding or their gravestone.
 
 | Column | Meaning |
 | --- | --- |
 | `PersonId` | who the photo shows → `People` |
-| `Position` | the order of the person's photos; the lowest one is the main photo |
+| `MarriageId` | the couple the photo shows → `Marriages` |
+| `Position` | the order of the photos of the person or couple; the lowest one is the main photo |
 | `UpdatedAt` | when the photo was added to the app (UTC), not when it was taken |
 
-The file is named `<PersonId>-<ticks>.jpg`; the ticks are `UpdatedAt` in units of 100 nanoseconds since 0001-01-01 (see the example below).
+The file is named `<PersonId>-<ticks>.jpg`, that of a couple `m<MarriageId>-<ticks>.jpg`; the ticks are `UpdatedAt` in units of 100 nanoseconds since 0001-01-01 (see the example below).
 
 ### Groups, GroupMembers, Nicknames
 
@@ -125,7 +127,7 @@ WITH RECURSIVE Ancestors(Id, Generation) AS (
 SELECT a.Generation, p.* FROM Ancestors a JOIN People p ON p.Id = a.Id WHERE a.Generation > 0 ORDER BY a.Generation;
 ```
 
-The photo files of everyone, the main photo first:
+The photo files of all people, the main photo first (for couples use `MarriagePhotos`, `MarriageId` and `images/m`):
 
 ```sql
 SELECT PersonId,
