@@ -30,6 +30,8 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
   and clicks through it in a headless Chrome, for what only a browser shows (JavaScript, focus); `window.confirm` is replaced there, so no dialog opens.
   Its groups of checks run at the same time, each with its own app and database (`BrowserTest.RunAsync`): a check may only rely on earlier ones of its group.
   Add a check there when changing such behavior.
+  No headless browser or test app may stay behind: `TestApp` stops its apps also when a run is interrupted, and the next run removes what a killed one left.
+  After browser tests or screenshots, check that none of those started for them is still running, and stop only these (VS Code has a `--headless` process of its own).
 - For C# code, prefer the language server (LSP tool) over text search to find definitions and usages; it also finds usages in `.razor` files.
 - Code is in English. The UI is translated: English (default), German and Danish.
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,

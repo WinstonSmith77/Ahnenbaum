@@ -1,18 +1,29 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 
 namespace Ahnenbaum.BrowserTests;
 
 /// <summary>
 /// The app, started on a free port with a database and backup folder in a temporary directory,
-/// so that neither real data nor a running instance is touched. Stopped and removed again when disposed.
+/// so that neither real data nor a running instance is touched. Stopped and removed again when disposed,
+/// also when the tests are interrupted (<see cref="CleanUpWhenInterrupted"/>); what a killed run left behind is removed by the next one
+/// (<see cref="RemoveAbandoned"/>). Chrome needs no such care: Playwright ends it together with this program.
 /// </summary>
 public sealed class TestApp : IAsyncDisposable
 {
     // Several apps start at the same time: none may get the port of another that is not listening yet.
     private static readonly ConcurrentDictionary<int, bool> UsedPorts = new();
+
+    private const string FolderPrefix = "ahnenbaum-browser-";
+
+    /// <summary>In the folder of each app: the processes of the tests and of the app, each with its start time, as ids are used again.</summary>
+    private const string ProcessesFile = "processes.txt";
+
+    private static readonly ConcurrentDictionary<TestApp, bool> Running = new();
 
     private readonly Process process;
     private readonly FakeMapService map;
@@ -33,7 +44,7 @@ public sealed class TestApp : IAsyncDisposable
     public static async Task<TestApp> StartAsync()
     {
         var root = RepositoryRoot();
-        var directory = Path.Combine(Path.GetTempPath(), $"ahnenbaum-browser-{Guid.NewGuid():N}");
+        var directory = Path.Combine(Path.GetTempPath(), $"{FolderPrefix}{Guid.NewGuid():N}");
         System.IO.Directory.CreateDirectory(Path.Combine(directory, "onedrive"));
         var url = new Uri($"http://localhost:{FreePort()}/");
 
@@ -65,25 +76,129 @@ public sealed class TestApp : IAsyncDisposable
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         var app = new TestApp(process, map, directory, url);
-        await app.WaitUntilUpAsync();
+        Running[app] = true;
+        using (var self = Process.GetCurrentProcess())
+        {
+            await File.WriteAllLinesAsync(Path.Combine(directory, ProcessesFile), [Describe(self), Describe(process)]);
+        }
+
+        try
+        {
+            await app.WaitUntilUpAsync();
+        }
+        catch
+        {
+            await app.DisposeAsync();
+            throw;
+        }
+
         return app;
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        if (!process.HasExited)
+        // Once only, also if the tests are interrupted meanwhile.
+        if (Running.TryRemove(this, out _))
         {
-            process.Kill(entireProcessTree: true);
-            await process.WaitForExitAsync();
+            Stop(process);
+            process.Dispose();
+            map.Dispose();
+            Delete(Directory);
         }
 
-        process.Dispose();
-        map.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Stops all apps when the tests are ended by Ctrl+C or from outside. Keep the result until the end of the program.</summary>
+    public static IDisposable[] CleanUpWhenInterrupted() =>
+        [.. new[] { PosixSignal.SIGINT, PosixSignal.SIGTERM, PosixSignal.SIGHUP }.Select(signal => PosixSignalRegistration.Create(signal, context =>
+        {
+            context.Cancel = true;
+            foreach (var app in Running.Keys)
+            {
+                Stop(app.process);
+                Delete(app.Directory);
+            }
+
+            Environment.Exit(130);
+        }))];
+
+    /// <summary>Stops the apps and deletes the folders of earlier test runs that were killed. Runs still going on are left alone.</summary>
+    public static void RemoveAbandoned()
+    {
+        foreach (var folder in System.IO.Directory.GetDirectories(Path.GetTempPath(), FolderPrefix + "*"))
+        {
+            var file = Path.Combine(folder, ProcessesFile);
+            if (!File.Exists(file) || File.ReadAllLines(file) is not [var tests, var app])
+            {
+                continue;
+            }
+
+            using var owner = Find(tests);
+            if (owner is not null)
+            {
+                continue;
+            }
+
+            using (var abandoned = Find(app))
+            {
+                if (abandoned is not null)
+                {
+                    Stop(abandoned);
+                }
+            }
+
+            Delete(folder);
+            Console.WriteLine($"Removed what an interrupted test run left behind in {folder}.");
+        }
+    }
+
+    private static string Describe(Process process) =>
+        string.Create(CultureInfo.InvariantCulture, $"{process.Id} {process.StartTime.ToUniversalTime().Ticks}");
+
+    /// <summary>The process written by <see cref="Describe"/>, or null if it has ended.</summary>
+    private static Process? Find(string description)
+    {
+        var parts = description.Split(' ');
+        Process? process = null;
         try
         {
-            System.IO.Directory.Delete(Directory, recursive: true);
+            process = Process.GetProcessById(int.Parse(parts[0], CultureInfo.InvariantCulture));
+            var started = new DateTime(long.Parse(parts[1], CultureInfo.InvariantCulture), DateTimeKind.Utc);
+            if ((process.StartTime.ToUniversalTime() - started).Duration() < TimeSpan.FromSeconds(2))
+            {
+                return process;
+            }
         }
-        catch (IOException)
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            // Ended, or the id belongs to a process of someone else now.
+        }
+
+        process?.Dispose();
+        return null;
+    }
+
+    private static void Stop(Process process)
+    {
+        try
+        {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit(5000);
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException)
+        {
+            // Ended already.
+        }
+    }
+
+    private static void Delete(string folder)
+    {
+        try
+        {
+            System.IO.Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // Still locked for a moment; it is only a temporary folder.
         }
