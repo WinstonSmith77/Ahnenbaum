@@ -5,8 +5,8 @@ namespace Ahnenbaum.Tests;
 
 public class MapPlacesTests
 {
-    private static Person P(int id, string? place, string? born = null, int? father = null, int? mother = null) =>
-        new() { Id = id, FirstName = $"P{id}", BirthPlace = place, BirthDate = born, FatherId = father, MotherId = mother };
+    private static Person P(int id, string? place, string? born = null) =>
+        new() { Id = id, FirstName = $"P{id}", BirthPlace = place, BirthDate = born };
 
     private static readonly PlaceKind[] All = [PlaceKind.Birth, PlaceKind.Marriage, PlaceKind.Death];
 
@@ -32,21 +32,5 @@ public class MapPlacesTests
         Assert.Equal([("Ogdenville", "M2+3"), ("Springfield", "M1+2")], Of(people, marriages, PlaceKind.Marriage));
         Assert.Equal([("Springfield", "D1")], Of(people, marriages, PlaceKind.Death));
         Assert.Empty(Of(people, marriages));
-    }
-
-    [Fact]
-    public void Moves_lead_from_the_places_of_the_parents_to_that_of_the_child()
-    {
-        Person[] people =
-        [
-            P(1, "Springfield"), P(2, "Springfield"), P(3, "Shelbyville"), P(4, null),
-            P(5, "Ogdenville", "1900", 1, 2), P(6, "Ogdenville", "1880", 1, 3),
-            // No move: born where the father was, nothing known about the mother or about the child, father not shown.
-            P(7, "Springfield", null, 1, 4), P(8, null, null, 1, 2), P(9, "Ogdenville", null, 99),
-        ];
-
-        Assert.Equal(
-            [("Springfield", "Ogdenville", "1", 6), ("Shelbyville", "Ogdenville", "3", 6), ("Springfield", "Ogdenville", "1,2", 5)],
-            MapPlaces.Moves(people).Select(m => (m.From, m.To, string.Join(',', m.Parents.Select(p => p.Id)), m.Child.Id)));
     }
 }

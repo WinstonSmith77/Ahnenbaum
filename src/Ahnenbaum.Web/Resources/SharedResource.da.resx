@@ -450,7 +450,6 @@
   <data name="Deaths" xml:space="preserve"><value>Dødsfald</value></data>
   <data name="Which places are shown" xml:space="preserve"><value>Hvilke steder der vises</value></data>
   <data name="Show the places of births, marriages and deaths on a map" xml:space="preserve"><value>Vis stederne for fødsler, vielser og dødsfald på et kort</value></data>
-  <data name="The arrows lead from the places of birth of the parents to those of their children." xml:space="preserve"><value>Pilene går fra forældrenes fødesteder til børnenes.</value></data>
   <data name="Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people." xml:space="preserve"><value>Kort og placeringer kommer fra OpenStreetMap, som får stedernes navne, men intet om personer.</value></data>
   <data name="{0} people have none of the chosen places." xml:space="preserve"><value>{0} personer har ingen af de valgte steder.</value></data>
   <data name="{0} person has none of the chosen places." xml:space="preserve"><value>{0} person har ingen af de valgte steder.</value></data>

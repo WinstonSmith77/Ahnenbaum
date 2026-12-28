@@ -1,5 +1,5 @@
-// Draws the map of FamilyMap.razor with Leaflet: a marker per place with the number of births, marriages and deaths, which are listed after a click,
-// and arrows from the places of birth of the parents to those of their children. All texts are put in as text, never as HTML.
+// Draws the map of FamilyMap.razor with Leaflet: a marker per place with the number of births, marriages and deaths, which are listed after a click.
+// All texts are put in as text, never as HTML.
 (() => {
     const maps = new WeakMap();
 
@@ -57,15 +57,6 @@
         return box;
     };
 
-    // Where the arrowhead sits on the straight line: past the middle, so that those of the ways there and back do not cover each other.
-    // Computed at a fixed zoom: the place on the map is the same at each.
-    const arrowhead = (map, from, to) => {
-        const zoom = 10;
-        const [a, b] = [map.project(from, zoom), map.project(to, zoom)];
-        const way = b.subtract(a);
-        return { position: map.unproject(a.add(way.multiplyBy(.6)), zoom), angle: Math.atan2(way.y, way.x) * 180 / Math.PI };
-    };
-
     window.ahnenbaumShowMap = (box, dotnet, data) => {
         const state = maps.get(box) ?? create(box, data);
         const { map, drawn } = state;
@@ -73,22 +64,6 @@
         drawn.clearLayers();
 
         const positions = new Map(data.places.map(p => [p.name, L.latLng(p.latitude, p.longitude)]));
-        for (const move of data.moves) {
-            const [from, to] = [positions.get(move.from), positions.get(move.to)];
-            if (from.equals(to))
-                continue;
-            const { position, angle } = arrowhead(map, from, to);
-            const text = () => {
-                const tip = element('div', '');
-                tip.append(element('strong', '', `${move.from} → ${move.to}`), ...move.texts.map(t => element('div', '', t)));
-                return tip;
-            };
-            L.polyline([from, to], { className: 'map-move', weight: Math.min(3 + move.texts.length, 8) }).bindTooltip(text, { sticky: true }).addTo(drawn);
-            const arrow = element('div', 'map-arrow');
-            arrow.style.transform = `rotate(${angle}deg)`;
-            L.marker(position, { icon: L.divIcon({ className: '', html: arrow, iconSize: [16, 16] }), keyboard: false }).bindTooltip(text).addTo(drawn);
-        }
-
         for (const place of data.places) {
             const icon = L.divIcon({ className: 'map-place', html: element('span', '', String(place.events.length)), iconSize: [30, 30] });
             const marker = L.marker(positions.get(place.name), { icon, title: place.name, riseOnHover: true }).addTo(drawn);

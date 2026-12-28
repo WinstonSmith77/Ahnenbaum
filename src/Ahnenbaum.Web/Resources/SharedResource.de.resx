@@ -450,7 +450,6 @@
   <data name="Deaths" xml:space="preserve"><value>Todesfälle</value></data>
   <data name="Which places are shown" xml:space="preserve"><value>Welche Orte gezeigt werden</value></data>
   <data name="Show the places of births, marriages and deaths on a map" xml:space="preserve"><value>Die Orte von Geburten, Hochzeiten und Todesfällen auf einer Karte anzeigen</value></data>
-  <data name="The arrows lead from the places of birth of the parents to those of their children." xml:space="preserve"><value>Die Pfeile führen von den Geburtsorten der Eltern zu denen ihrer Kinder.</value></data>
   <data name="Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people." xml:space="preserve"><value>Karte und Positionen kommen von OpenStreetMap; dorthin gehen die Namen der Orte, aber nichts über Personen.</value></data>
   <data name="{0} people have none of the chosen places." xml:space="preserve"><value>{0} Personen haben keinen der gewählten Orte.</value></data>
   <data name="{0} person has none of the chosen places." xml:space="preserve"><value>{0} Person hat keinen der gewählten Orte.</value></data>

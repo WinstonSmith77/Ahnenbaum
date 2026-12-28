@@ -791,7 +791,6 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     private async Task MapAsync(int anna, int ben)
     {
         var markers = page.Locator(".map-place");
-        var arrows = page.Locator(".map-arrow");
         var view = page.Locator(".view-switch");
 
         await GoAsync($"person/{anna}/edit");
@@ -805,8 +804,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
 
         await GoAsync($"family/{ben}");
         await view.ClickAsync();
-        await CheckAsync(async () => await markers.CountAsync() == 2 && await arrows.CountAsync() == 1 && await page.Locator(".graph-card").CountAsync() == 0,
-            "the map shows both places of birth and an arrow from the mother's to the son's, instead of the tree");
+        await CheckAsync(async () => await markers.CountAsync() == 2 && await page.Locator(".family-map path.leaflet-interactive").CountAsync() == 0 && await page.Locator(".graph-card").CountAsync() == 0,
+            "the map shows both places of birth, without a line between them, instead of the tree");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("""
             () => {
                 const box = document.querySelector('.family-map').getBoundingClientRect();
@@ -828,7 +827,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await page.Locator(".view-options select").SelectOptionAsync("Ancestors");
         await CheckAsync(async () => await page.Locator(".graph-card").CountAsync() == 1, "the tree shows only the ancestors of the mother");
         await view.ClickAsync();
-        await CheckAsync(async () => await markers.CountAsync() == 2 && await arrows.CountAsync() == 1, "the map still shows everyone");
+        await CheckAsync(async () => await markers.CountAsync() == 2, "the map still shows everyone");
         await CheckAsync(async () => await page.Locator("h1").InnerTextAsync() == "Map" && await page.Locator("main a[href^='person/'], .view-options select").CountAsync() == 0,
             "the map names no selected person and has no filter that depends on one");
         await view.ClickAsync();
@@ -848,14 +847,14 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         var ogdenville = page.Locator(".map-place[title=Ogdenville]");
         await CheckAsync(async () => await ogdenville.TextContentAsync() == "2", "the map counts births and deaths");
         await births.UncheckAsync();
-        await CheckAsync(async () => await markers.CountAsync() == 1 && await ogdenville.TextContentAsync() == "1" && await arrows.CountAsync() == 0, "without 'Births' only the place of death is left, and no arrow");
+        await CheckAsync(async () => await markers.CountAsync() == 1 && await ogdenville.TextContentAsync() == "1", "without 'Births' only the place of death is left");
         await page.ReloadAsync();
         await ReadyAsync();
         await CheckAsync(async () => !await births.IsCheckedAsync() && await markers.CountAsync() == 1, "the choice stays when the page is loaded again");
         await deaths.UncheckAsync();
         await CheckAsync(async () => await markers.CountAsync() == 0 && await page.GetByText("None of the chosen places are recorded for these people.").IsVisibleAsync(), "without 'Deaths' too the map is empty and says so");
         await births.CheckAsync();
-        await CheckAsync(async () => await markers.CountAsync() == 2 && await arrows.CountAsync() == 1, "'Births' brings them and the arrow back");
+        await CheckAsync(async () => await markers.CountAsync() == 2, "'Births' brings them back");
         // The choice has to be in the cookie before the page is left.
         await SettleAsync();
 
@@ -873,7 +872,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await set.ClickAsync();
         await SettleAsync();
         await page.Locator(".family-map").ClickAsync(new() { Position = new() { X = 200, Y = 100 } });
-        await CheckAsync(async () => await markers.CountAsync() == 2 && await arrows.CountAsync() == 1 && await set.CountAsync() == 0, "the click puts the place there");
+        await CheckAsync(async () => await markers.CountAsync() == 2 && await set.CountAsync() == 0, "the click puts the place there");
         await page.Locator(".undo-buttons .undo").ClickAsync();
         await CheckAsync(async () => await markers.CountAsync() == 1 && await set.CountAsync() == 1, "undo takes that back");
 

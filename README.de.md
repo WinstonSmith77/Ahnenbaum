@@ -11,7 +11,7 @@ Zeigt alle Vorfahren einer Person.
 
 Die Karte mit den Orten von Geburten, Hochzeiten und Todesfällen:
 
-![Eine Karte mit den erfundenen Orten, Pfeilen dazwischen und der Liste der Ereignisse an einem davon](docs/pictures/map-de.png)
+![Eine Karte mit den erfundenen Orten und der Liste der Ereignisse an einem davon](docs/pictures/map-de.png)
 
 Die Personen auf den Bildern und ihre Orte sind erfunden. Karte: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright).
 
@@ -44,7 +44,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
 - Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren oder nur die Kinder und Enkel zeigen,
   Verwandtschaftsbeziehungen beschriften („Onkel · 3“), Hochzeitsjubiläen markieren, zoomen und drucken.
-- Statt des Baums kann eine Karte zeigen, wo alle geboren sind, geheiratet haben und gestorben sind, mit Pfeilen von den Geburtsorten der Eltern zu denen der Kinder.
+- Statt des Baums kann eine Karte zeigen, wo alle geboren sind, geheiratet haben und gestorben sind.
 - Gruppen geben Personen Spitznamen, z. B. nennen die Enkel Hans „Opa“.
 - Gespeicherte Änderungen lassen sich rückgängig machen und wiederholen (Strg/⌘ + Z).
 

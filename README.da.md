@@ -11,7 +11,7 @@ Viser alle en persons aner.
 
 Kortet med stederne for fødsler, vielser og dødsfald:
 
-![Et kort med de opdigtede steder, pile mellem dem og listen over, hvad der skete et af stederne](docs/pictures/map-da.png)
+![Et kort med de opdigtede steder og listen over, hvad der skete et af stederne](docs/pictures/map-da.png)
 
 Personerne på billederne og deres steder er opdigtede. Kort: © [OpenStreetMaps bidragydere](https://www.openstreetmap.org/copyright).
 
@@ -44,7 +44,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 - Personsiden viser alle aner i en liste, nummereret efter Kekulés system.
 - Familievisningen tegner alle, der er forbundet med personen, som et træ. Den kan skjule svigerfamilier, vise kun forfædrene eller kun børn og børnebørn,
   angive slægtskab (“Onkel · 3”), markere bryllupsjubilæer, zoome og udskrive.
-- I stedet for træet kan et kort vise, hvor alle er født, gift og døde, med pile fra forældrenes fødesteder til børnenes.
+- I stedet for træet kan et kort vise, hvor alle er født, gift og døde.
 - Grupper giver personer kælenavne, f.eks. kalder børnebørnene Hans “Bedste”.
 - Gemte ændringer kan fortrydes og gentages (Ctrl/⌘ + Z).
 

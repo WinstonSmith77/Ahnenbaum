@@ -11,7 +11,7 @@ Shows all ancestors of a person.
 
 The map with the places of births, marriages and deaths:
 
-![A map with the made-up places, arrows between them and the list of what happened at one](docs/pictures/map-en.png)
+![A map with the made-up places and the list of what happened at one](docs/pictures/map-en.png)
 
 The people in the pictures are made up, and so are their places. Map: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
@@ -44,7 +44,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 - The person page lists all ancestors, numbered by the Ahnentafel system.
 - The family view draws everyone connected as a tree. It can hide in-laws, show only the ancestors or only the children and grandchildren, label relationships ("Uncle · 3"),
   mark wedding jubilees, zoom and print.
-- Instead of the tree, a map can show where everyone was born, married and died, with arrows from the parents' places of birth to the children's.
+- Instead of the tree, a map can show where everyone was born, married and died.
 - Groups give people nicknames, e.g. the grandchildren call Hans "Opa".
 - Undo and redo of saved changes (Ctrl/⌘ + Z).
 

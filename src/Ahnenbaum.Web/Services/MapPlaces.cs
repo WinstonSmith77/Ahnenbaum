@@ -8,9 +8,6 @@ public record PlaceEvent(PlaceKind Kind, Person Person, Person? Spouse, string? 
 /// <summary>A place with what happened there: births, then marriages, then deaths, the oldest first.</summary>
 public record MapPlace(string Name, IReadOnlyList<PlaceEvent> Events);
 
-/// <summary>A child born elsewhere than one or both of the parents.</summary>
-public record BirthMove(string From, string To, IReadOnlyList<Person> Parents, Person Child);
-
 /// <summary>What the map of the family view shows.</summary>
 public static class MapPlaces
 {
@@ -36,22 +33,6 @@ public static class MapPlaces
                 .ThenBy(e => Day(e.Date))
                 .ThenBy(e => e.Person.FullName, StringComparer.CurrentCultureIgnoreCase)
                 .ToList()))
-            .ToList();
-    }
-
-    /// <summary>From the place of birth of each parent to that of the child, unless they are the same or one is unknown. Parents born at the same place share a move.</summary>
-    public static List<BirthMove> Moves(IReadOnlyCollection<Person> people)
-    {
-        var byId = people.ToDictionary(p => p.Id);
-        return people
-            .Where(child => !string.IsNullOrWhiteSpace(child.BirthPlace))
-            .OrderBy(child => Day(child.BirthDate))
-            .SelectMany(child => child.ParentIds
-                .Where(byId.ContainsKey)
-                .Select(id => byId[id])
-                .Where(parent => !string.IsNullOrWhiteSpace(parent.BirthPlace) && parent.BirthPlace.Trim() != child.BirthPlace!.Trim())
-                .GroupBy(parent => parent.BirthPlace!.Trim())
-                .Select(g => new BirthMove(g.Key, child.BirthPlace!.Trim(), g.ToList(), child)))
             .ToList();
     }
 

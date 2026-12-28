@@ -1,4 +1,4 @@
-@* The places of births, marriages and deaths on a map of OpenStreetMap, with arrows from the places of birth of the parents to those of their children.
+@* The places of births, marriages and deaths on a map of OpenStreetMap.
    The map itself is drawn by wwwroot/family-map.js; places not known yet are looked up one after the other. *@
 @implements IDisposable
 @inject PlaceFinder Finder
@@ -52,10 +52,6 @@
         {
             <span>@(L[withoutPlace == 1 ? "{0} person has none of the chosen places." : "{0} people have none of the chosen places.", withoutPlace] + " ")</span>
         }
-        @if (Kinds.Contains(PlaceKind.Birth))
-        {
-            <span>@(L["The arrows lead from the places of birth of the parents to those of their children."] + " ")</span>
-        }
         @L["Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people."]
     </p>
 </div>
@@ -74,7 +70,6 @@
     private DotNetObjectReference<FamilyMap>? self;
     private readonly CancellationTokenSource closed = new();
     private List<MapPlace> places = [];
-    private List<BirthMove> moves = [];
     private int withoutPlace;
     private Dictionary<string, PlacePosition> positions = [];
     private bool changed;
@@ -87,8 +82,6 @@
     protected override void OnParametersSet()
     {
         places = MapPlaces.Of(People, Marriages, Kinds);
-        // They connect places of birth, so they come and go with these.
-        moves = Kinds.Contains(PlaceKind.Birth) ? MapPlaces.Moves(People) : [];
         withoutPlace = People.Select(p => p.Id).Except(places.SelectMany(p => p.Events).SelectMany(e => new[] { e.Person.Id, e.Spouse?.Id ?? e.Person.Id })).Count();
         changed = true;
     }
@@ -176,12 +169,6 @@
                         Name = q.ShortName,
                     }),
                 }),
-            }),
-            Moves = moves.Where(m => names.Contains(m.From) && names.Contains(m.To)).GroupBy(m => (m.From, m.To)).Select(g => new
-            {
-                g.Key.From,
-                g.Key.To,
-                Texts = g.Select(m => $"{string.Join(" & ", m.Parents.Select(p => p.ShortName))} → {m.Child.ShortName}"),
             }),
         });
     }
