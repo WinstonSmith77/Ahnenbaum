@@ -61,15 +61,15 @@
 
     private string Text(MissingPlace q) => q.Kind switch
     {
-        MissingPlaceKind.Birth => L["Where was {0} born?", q.Person.FullName],
-        MissingPlaceKind.Death => L["Where did {0} die?", q.Person.FullName],
+        PlaceKind.Birth => L["Where was {0} born?", q.Person.FullName],
+        PlaceKind.Death => L["Where did {0} die?", q.Person.FullName],
         _ => L["Where did {0} and {1} marry?", q.Person.FullName, q.Spouse!.FullName],
     };
 
     private string Label(MissingPlace q) => q.Kind switch
     {
-        MissingPlaceKind.Birth => L["Place of birth"],
-        MissingPlaceKind.Death => L["Place of death"],
+        PlaceKind.Birth => L["Place of birth"],
+        PlaceKind.Death => L["Place of death"],
         _ => L["Place of marriage"],
     };
 
@@ -93,7 +93,7 @@
         busy = true;
         try
         {
-            if (question.Kind == MissingPlaceKind.Marriage)
+            if (question.Kind == PlaceKind.Marriage)
             {
                 await History.RecordAsync(ChangeHistory.EditMarriage, () => Task.FromResult($"{question.Person.FullName} & {question.Spouse!.FullName}"),
                     async () => error = await SaveMarriageAsync(question.Marriage!.Id));
@@ -121,7 +121,7 @@
     private async Task<string?> SavePersonAsync(MissingPlace question)
     {
         var person = await People.FindAsync(question.Person.Id);
-        var birth = question.Kind == MissingPlaceKind.Birth;
+        var birth = question.Kind == PlaceKind.Birth;
         if (person is null || !string.IsNullOrWhiteSpace(birth ? person.BirthPlace : person.DeathPlace))
         {
             return null;

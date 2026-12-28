@@ -28,6 +28,9 @@ public class FamilyViewOptions
     private const string AncestorsOnly = "ancestors-only";
     private const string ChildrenOnly = "children-only";
     private const string MapShown = "map";
+    private const string BirthsHidden = "births-hidden";
+    private const string MarriagesHidden = "marriages-hidden";
+    private const string DeathsHidden = "deaths-hidden";
     private const string RoundnessIs = "roundness-";
     private const string LineWidthIs = "line-width-";
 
@@ -49,8 +52,22 @@ public class FamilyViewOptions
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
 
-    /// <summary>Whether a map of the places of birth is shown instead of the tree.</summary>
+    /// <summary>Whether a map of the places is shown instead of the tree.</summary>
     public bool ShowMap { get; set; }
+
+    public bool HideBirths { get; set; }
+
+    public bool HideMarriages { get; set; }
+
+    public bool HideDeaths { get; set; }
+
+    /// <summary>Which places the map shows.</summary>
+    public IReadOnlyList<PlaceKind> MapKinds =>
+    [
+        .. HideBirths ? [] : new[] { PlaceKind.Birth },
+        .. HideMarriages ? [] : new[] { PlaceKind.Marriage },
+        .. HideDeaths ? [] : new[] { PlaceKind.Death },
+    ];
 
     /// <summary>How round the lines between the cards are, from 0 (right angles) to <see cref="MaxRoundness"/> (the softest curves).</summary>
     public int Roundness { get; set; } = DefaultRoundness;
@@ -64,6 +81,9 @@ public class FamilyViewOptions
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
         ShowMap ? MapShown : null,
+        HideBirths ? BirthsHidden : null,
+        HideMarriages ? MarriagesHidden : null,
+        HideDeaths ? DeathsHidden : null,
         Part switch { FamilyPart.Ancestors => AncestorsOnly, FamilyPart.Children => ChildrenOnly, _ => null },
         Roundness != DefaultRoundness ? string.Create(CultureInfo.InvariantCulture, $"{RoundnessIs}{Roundness}") : null,
         LineWidth != DefaultLineWidth ? string.Create(CultureInfo.InvariantCulture, $"{LineWidthIs}{LineWidth}") : null,
@@ -76,6 +96,9 @@ public class FamilyViewOptions
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
         ShowMap = words.Contains(MapShown);
+        HideBirths = words.Contains(BirthsHidden);
+        HideMarriages = words.Contains(MarriagesHidden);
+        HideDeaths = words.Contains(DeathsHidden);
         Part = words.Contains(AncestorsOnly) ? FamilyPart.Ancestors
             : words.Contains(ChildrenOnly) ? FamilyPart.Children
             : FamilyPart.Everyone;

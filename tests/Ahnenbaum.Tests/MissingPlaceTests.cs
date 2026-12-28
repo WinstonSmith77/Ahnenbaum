@@ -21,7 +21,7 @@ public class MissingPlaceTests
         ];
 
         Assert.Equal(
-            [(MissingPlaceKind.Birth, 1, null), (MissingPlaceKind.Death, 1, null), (MissingPlaceKind.Birth, 3, null), (MissingPlaceKind.Marriage, 1, 2)],
+            [(PlaceKind.Birth, 1, null), (PlaceKind.Death, 1, null), (PlaceKind.Birth, 3, null), (PlaceKind.Marriage, 1, 2)],
             MissingPlace.Find(people, marriages).Select(m => (m.Kind, m.Person.Id, m.Spouse?.Id)));
     }
 

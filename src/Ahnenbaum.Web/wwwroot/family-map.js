@@ -1,5 +1,5 @@
-// Draws the map of FamilyMap.razor with Leaflet: a marker per place of birth with the number of people, who are listed after a click,
-// and arrows from the places of the parents to those of their children. All texts are put in as text, never as HTML.
+// Draws the map of FamilyMap.razor with Leaflet: a marker per place with the number of births, marriages and deaths, which are listed after a click,
+// and arrows from the places of birth of the parents to those of their children. All texts are put in as text, never as HTML.
 (() => {
     const maps = new WeakMap();
 
@@ -26,26 +26,31 @@
         return state;
     };
 
-    // Who was born there, each a link that puts them in the middle.
+    // A link to the page of the person.
+    const personLink = person => {
+        const link = element('a', '', person.name);
+        link.href = `person/${person.id}`;
+        link.addEventListener('click', e => {
+            // Leaflet keeps clicks from the page, so Blazor would not see this one and the page would be loaded anew.
+            if (!window.Blazor || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
+                return;
+            e.preventDefault();
+            Blazor.navigateTo(link.href);
+        });
+        return link;
+    };
+
+    // Who was born, married or died there, and when.
     const popup = place => {
         const box = element('div', 'map-popup');
         box.append(element('strong', '', place.name));
         const list = element('ul', '');
-        for (const person of place.people) {
-            const item = element('li', person.root ? 'root' : '');
-            const link = element('a', '', person.name);
-            link.href = `family/${person.id}`;
-            link.addEventListener('click', e => {
-                // Leaflet keeps clicks from the page, so Blazor would not see this one and the page would be loaded anew.
-                if (!window.Blazor || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
-                    return;
-                e.preventDefault();
-                Blazor.navigateTo(link.href);
+        for (const event of place.events) {
+            const item = element('li', '');
+            event.people.forEach((person, i) => {
+                item.append(i > 0 ? ' & ' : '', personLink(person));
             });
-            item.append(link);
-            for (const text of [person.dates, person.relation])
-                if (text)
-                    item.append(element('span', 'muted', text));
+            item.append(element('div', 'muted', event.text));
             list.append(item);
         }
         box.append(list);
@@ -91,8 +96,7 @@
         }
 
         for (const place of data.places) {
-            const root = place.people.some(p => p.root);
-            const icon = L.divIcon({ className: `map-place${root ? ' root' : ''}`, html: element('span', '', String(place.people.length)), iconSize: [30, 30] });
+            const icon = L.divIcon({ className: 'map-place', html: element('span', '', String(place.events.length)), iconSize: [30, 30] });
             const marker = L.marker(positions.get(place.name), { icon, title: place.name, riseOnHover: true }).addTo(drawn);
             marker.bindPopup(() => popup(place), { maxHeight: 260 });
             // While a place is put on the map, a click on another one counts as a click on the map.

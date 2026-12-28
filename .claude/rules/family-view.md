@@ -5,7 +5,7 @@ paths:
   - "src/Ahnenbaum.Web/Components/Pages/PersonDetails.razor"
   - "src/Ahnenbaum.Web/Components/PersonHoverText.cs"
   - "src/Ahnenbaum.Web/Components/ZoomControls.razor"
-  - "src/Ahnenbaum.Web/Services/BirthPlaces.cs"
+  - "src/Ahnenbaum.Web/Services/MapPlaces.cs"
   - "src/Ahnenbaum.Web/Services/Family*.cs"
   - "src/Ahnenbaum.Web/Services/Kinship.cs"
   - "src/Ahnenbaum.Web/Services/Pedigree.cs"
@@ -42,8 +42,9 @@ paths:
   "Line Width" (`FamilyViewOptions.LineWidth`, the CSS variable `--line-width`) sets the width of all lines. Options that only change the look, like these sliders, belong into the menu "Look" (`.look-menu`).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.
-- The button "Map" shows the same people (also after the filters) by place of birth on a map instead of the tree (`FamilyViewOptions.ShowMap`, `Components/FamilyMap.razor`, drawn by `wwwroot/family-map.js`
-  with Leaflet, whose files are in `wwwroot/leaflet`): a marker with the number of people per place, who are listed after a click, and arrows from the places of the parents to those of the children (`Services/BirthPlaces.cs`).
+- The button "Map" shows the places of the births, marriages and deaths of everyone on a map instead of the tree, whoever is selected there and whatever its filters hide (`FamilyViewOptions.ShowMap`, `Components/FamilyMap.razor`, drawn by `wwwroot/family-map.js`
+  with Leaflet, whose files are in `wwwroot/leaflet`): a marker with their number per place, listed after a click (a name there opens the page of the person), and arrows from the places of birth of the parents to those of the children (`Services/MapPlaces.cs`).
+  The checkboxes "Births", "Marriages" and "Deaths" choose the places (`FamilyViewOptions.MapKinds`); without births there are no arrows. Only places shown are looked up.
   This is the only part of the app that uses the internet, and only while the map is open. The pictures of the map come from OpenStreetMap (`Map:TileUrl`), and `Services/PlaceFinder.cs` looks up each place once
   at its search service Nominatim (`Map:SearchUrl`; at most one request per second, as its rules demand). Never send anything but the name of the place there, and keep the link to OpenStreetMap on the map.
   Positions are kept by name in the table `PlacePositions`, without coordinates if the place was not found; "Move" or "Set position" below the map and a click on it correct them (can be undone).

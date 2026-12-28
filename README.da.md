@@ -40,7 +40,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 - Personsiden viser alle aner i en liste, nummereret efter Kekulés system.
 - Familievisningen tegner alle, der er forbundet med personen, som et træ. Den kan skjule svigerfamilier, vise kun forfædrene eller kun børn og børnebørn,
   angive slægtskab (“Onkel · 3”), markere bryllupsjubilæer, zoome og udskrive.
-- I stedet for træet kan et kort vise, hvor alle er født, med pile fra forældrenes fødesteder til børnenes.
+- I stedet for træet kan et kort vise, hvor alle er født, gift og døde, med pile fra forældrenes fødesteder til børnenes.
 - Grupper giver personer kælenavne, f.eks. kalder børnebørnene Hans “Bedste”.
 - Gemte ændringer kan fortrydes og gentages (Ctrl/⌘ + Z).
 
@@ -54,7 +54,7 @@ Alt gemmes lokalt i mappen `ahnenbaum` i din hjemmemappe:
 
 Brug en anden database med `-- --Database:Path=/sti/til/fil.abdb`; dens fotos lægges så i en mappe `images` ved siden af.
 
-Kun kortet bruger internettet: Mens det er åbent, får OpenStreetMap navnene på fødestederne (hvert navn én gang) og det kortudsnit, du ser på, men intet om personer.
+Kun kortet bruger internettet: Mens det er åbent, får OpenStreetMap navnene på stederne (hvert navn én gang) og det kortudsnit, du ser på, men intet om personer.
 
 ## Sikkerhedskopi
 

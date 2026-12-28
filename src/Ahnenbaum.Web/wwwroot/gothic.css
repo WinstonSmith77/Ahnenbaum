@@ -78,6 +78,10 @@
 }
 [data-style="gothic"] .content { padding-top: 2.2rem; }
 
+/* Smaller than other titles, so that the tools beside it stay on one line. */
+[data-style="gothic"] .family-page h1 { font-size: 1.8rem; }
+[data-style="gothic"] .family-page .title-row .button { padding-inline: .7rem; }
+
 /* The map like an old one. */
 [data-style="gothic"] .family-map { border: 3px double var(--gold-dark); }
 [data-style="gothic"] .family-map .leaflet-tile-pane { filter: sepia(.55) saturate(.8); }

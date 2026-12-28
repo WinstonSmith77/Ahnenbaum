@@ -28,8 +28,21 @@ public class FamilyViewOptionsTests
         var loaded = new FamilyViewOptions();
         loaded.Load(new FamilyViewOptions { ShowMap = true }.Save());
         Assert.True(loaded.ShowMap);
+        Assert.Equal([PlaceKind.Birth, PlaceKind.Marriage, PlaceKind.Death], loaded.MapKinds);
         loaded.Load("relations");
         Assert.False(loaded.ShowMap);
+    }
+
+    [Theory]
+    [InlineData(true, false, false, PlaceKind.Marriage, PlaceKind.Death)]
+    [InlineData(false, true, false, PlaceKind.Birth, PlaceKind.Death)]
+    [InlineData(false, false, true, PlaceKind.Birth, PlaceKind.Marriage)]
+    [InlineData(true, true, true)]
+    public void Keeps_which_places_the_map_shows(bool noBirths, bool noMarriages, bool noDeaths, params PlaceKind[] expected)
+    {
+        var loaded = new FamilyViewOptions();
+        loaded.Load(new FamilyViewOptions { HideBirths = noBirths, HideMarriages = noMarriages, HideDeaths = noDeaths }.Save());
+        Assert.Equal(expected, loaded.MapKinds);
     }
 
     [Theory]

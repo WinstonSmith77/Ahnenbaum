@@ -435,18 +435,23 @@
   <data name="Map" xml:space="preserve"><value>Karte</value></data>
   <data name="Move" xml:space="preserve"><value>Verschieben</value></data>
   <data name="Move {0} on the map" xml:space="preserve"><value>{0} auf der Karte verschieben</value></data>
-  <data name="No places of birth are recorded for these people." xml:space="preserve"><value>Für diese Personen ist kein Geburtsort erfasst.</value></data>
   <data name="place not found" xml:space="preserve"><value>nicht gefunden</value></data>
   <data name="OpenStreetMap could not be reached, so places are missing on the map." xml:space="preserve"><value>OpenStreetMap war nicht erreichbar, deshalb fehlen Orte auf der Karte.</value></data>
-  <data name="Places of birth" xml:space="preserve"><value>Geburtsorte</value></data>
   <data name="Set position" xml:space="preserve"><value>Position festlegen</value></data>
   <data name="Show the family tree again" xml:space="preserve"><value>Wieder den Familienbaum anzeigen</value></data>
-  <data name="Show the places of birth on a map" xml:space="preserve"><value>Die Geburtsorte auf einer Karte anzeigen</value></data>
-  <data name="The arrows lead from the places of birth of the parents to those of their children. Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people." xml:space="preserve"><value>Die Pfeile führen von den Geburtsorten der Eltern zu denen ihrer Kinder. Karte und Positionen kommen von OpenStreetMap; dorthin gehen die Namen der Orte, aber nichts über Personen.</value></data>
   <data name="Tree" xml:space="preserve"><value>Baum</value></data>
   <data name="Try again" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Zoom in" xml:space="preserve"><value>Vergrößern</value></data>
   <data name="Zoom out" xml:space="preserve"><value>Verkleinern</value></data>
-  <data name="{0} people without a place of birth are not shown." xml:space="preserve"><value>{0} Personen ohne Geburtsort werden nicht gezeigt.</value></data>
-  <data name="{0} person without a place of birth is not shown." xml:space="preserve"><value>{0} Person ohne Geburtsort wird nicht gezeigt.</value></data>
+  <data name="None of the chosen places are recorded for these people." xml:space="preserve"><value>Für diese Personen ist keiner der gewählten Orte erfasst.</value></data>
+  <data name="Places" xml:space="preserve"><value>Orte</value></data>
+  <data name="Births" xml:space="preserve"><value>Geburten</value></data>
+  <data name="Marriages" xml:space="preserve"><value>Hochzeiten</value></data>
+  <data name="Deaths" xml:space="preserve"><value>Todesfälle</value></data>
+  <data name="Which places are shown" xml:space="preserve"><value>Welche Orte gezeigt werden</value></data>
+  <data name="Show the places of births, marriages and deaths on a map" xml:space="preserve"><value>Die Orte von Geburten, Hochzeiten und Todesfällen auf einer Karte anzeigen</value></data>
+  <data name="The arrows lead from the places of birth of the parents to those of their children." xml:space="preserve"><value>Die Pfeile führen von den Geburtsorten der Eltern zu denen ihrer Kinder.</value></data>
+  <data name="Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people." xml:space="preserve"><value>Karte und Positionen kommen von OpenStreetMap; dorthin gehen die Namen der Orte, aber nichts über Personen.</value></data>
+  <data name="{0} people have none of the chosen places." xml:space="preserve"><value>{0} Personen haben keinen der gewählten Orte.</value></data>
+  <data name="{0} person has none of the chosen places." xml:space="preserve"><value>{0} Person hat keinen der gewählten Orte.</value></data>
 </root>

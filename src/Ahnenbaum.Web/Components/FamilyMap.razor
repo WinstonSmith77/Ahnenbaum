@@ -1,4 +1,4 @@
-@* The places of birth on a map of OpenStreetMap, with arrows from those of the parents to those of their children.
+@* The places of births, marriages and deaths on a map of OpenStreetMap, with arrows from the places of birth of the parents to those of their children.
    The map itself is drawn by wwwroot/family-map.js; places not known yet are looked up one after the other. *@
 @implements IDisposable
 @inject PlaceFinder Finder
@@ -25,16 +25,16 @@
 
     @if (places.Count == 0)
     {
-        <p>@L["No places of birth are recorded for these people."]</p>
+        <p>@L["None of the chosen places are recorded for these people."]</p>
     }
     else
     {
-        <ul class="map-places" aria-label="@L["Places of birth"]">
+        <ul class="map-places" aria-label="@L["Places"]">
             @foreach (var place in places)
             {
                 var found = positions.GetValueOrDefault(place.Name);
                 <li @key="place.Name">
-                    @place.Name (@place.People.Count)
+                    @place.Name (@place.Events.Count)
                     @if (found is { Latitude: null })
                     {
                         <span class="error">@L["place not found"]</span>
@@ -48,36 +48,37 @@
         </ul>
     }
     <p class="muted">
-        @if (withoutPlace > 0)
+        @if (withoutPlace > 0 && places.Count > 0)
         {
-            <span>@(L[withoutPlace == 1 ? "{0} person without a place of birth is not shown." : "{0} people without a place of birth are not shown.", withoutPlace] + " ")</span>
+            <span>@(L[withoutPlace == 1 ? "{0} person has none of the chosen places." : "{0} people have none of the chosen places.", withoutPlace] + " ")</span>
         }
-        @L["The arrows lead from the places of birth of the parents to those of their children. Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people."]
+        @if (Kinds.Contains(PlaceKind.Birth))
+        {
+            <span>@(L["The arrows lead from the places of birth of the parents to those of their children."] + " ")</span>
+        }
+        @L["Map and positions come from OpenStreetMap, which gets the names of the places, but nothing about people."]
     </p>
 </div>
 
 @code {
-    /// <summary>Those shown, as in the tree.</summary>
+    /// <summary>Everyone, whoever is selected in the tree.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<Person> People { get; set; } = [];
-    [Parameter, EditorRequired] public int RootId { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<Marriage> Marriages { get; set; } = [];
 
-    /// <summary>The name as on the cards.</summary>
-    [Parameter, EditorRequired] public Func<Person, string> NameOf { get; set; } = p => p.FullName;
-
-    /// <summary>The relationship to the selected person, or null if it is not shown.</summary>
-    [Parameter] public Func<Person, string?>? RelationOf { get; set; }
+    /// <summary>Which places are shown.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PlaceKind> Kinds { get; set; } = [];
 
     private const string DefaultTiles = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
     private ElementReference element;
     private DotNetObjectReference<FamilyMap>? self;
     private readonly CancellationTokenSource closed = new();
-    private List<BirthPlace> places = [];
+    private List<MapPlace> places = [];
     private List<BirthMove> moves = [];
     private int withoutPlace;
     private Dictionary<string, PlacePosition> positions = [];
     private bool changed;
-    // Who is shown on the map; it is fitted again when that changes.
+    // The places shown on the map; it is fitted again when that changes.
     private string? fittedFor;
     private string? searching;
     private bool failed;
@@ -85,9 +86,10 @@
 
     protected override void OnParametersSet()
     {
-        places = BirthPlaces.Of(People);
-        moves = BirthPlaces.Moves(People);
-        withoutPlace = People.Count - places.Sum(p => p.People.Count);
+        places = MapPlaces.Of(People, Marriages, Kinds);
+        // They connect places of birth, so they come and go with these.
+        moves = Kinds.Contains(PlaceKind.Birth) ? MapPlaces.Moves(People) : [];
+        withoutPlace = People.Select(p => p.Id).Except(places.SelectMany(p => p.Events).SelectMany(e => new[] { e.Person.Id, e.Spouse?.Id ?? e.Person.Id })).Count();
         changed = true;
     }
 
@@ -101,7 +103,7 @@
 
         changed = false;
         positions = await Finder.GetAllAsync();
-        var shown = $"{RootId}:{string.Join(',', People.Select(p => p.Id).Order())}";
+        var shown = string.Join('\n', places.Select(p => p.Name));
         await DrawAsync(fit: shown != fittedFor);
         fittedFor = shown;
         StateHasChanged();
@@ -164,20 +166,22 @@
                 p.Name,
                 positions[p.Name].Latitude,
                 positions[p.Name].Longitude,
-                People = p.People.Select(q => new
+                Events = p.Events.Select(e => new
                 {
-                    q.Id,
-                    Name = NameOf(q),
-                    Dates = q.LifeDates,
-                    Relation = RelationOf?.Invoke(q),
-                    Root = q.Id == RootId,
+                    // The same signs as on the cards and in the hover texts.
+                    Text = $"{(e.Kind == PlaceKind.Birth ? "*" : e.Kind == PlaceKind.Death ? "†" : "⚭")} {GenealogyDate.Format(e.Date)}",
+                    People = new[] { e.Person, e.Spouse }.OfType<Person>().Select(q => new
+                    {
+                        q.Id,
+                        Name = q.ShortName,
+                    }),
                 }),
             }),
             Moves = moves.Where(m => names.Contains(m.From) && names.Contains(m.To)).GroupBy(m => (m.From, m.To)).Select(g => new
             {
                 g.Key.From,
                 g.Key.To,
-                Texts = g.Select(m => $"{string.Join(" & ", m.Parents.Select(NameOf))} → {NameOf(m.Child)}"),
+                Texts = g.Select(m => $"{string.Join(" & ", m.Parents.Select(p => p.ShortName))} → {m.Child.ShortName}"),
             }),
         });
     }

@@ -2,7 +2,8 @@ using Ahnenbaum.Web.Data;
 
 namespace Ahnenbaum.Web.Services;
 
-public enum MissingPlaceKind
+/// <summary>What a place belongs to.</summary>
+public enum PlaceKind
 {
     Birth,
     Death,
@@ -10,7 +11,7 @@ public enum MissingPlaceKind
 }
 
 /// <summary>A place that is not recorded yet: of the birth or death of <paramref name="Person"/>, or of their marriage with <paramref name="Spouse"/>.</summary>
-public record MissingPlace(MissingPlaceKind Kind, Person Person, Person? Spouse = null, Marriage? Marriage = null)
+public record MissingPlace(PlaceKind Kind, Person Person, Person? Spouse = null, Marriage? Marriage = null)
 {
     /// <summary>
     /// All missing places, person by person in the order of <paramref name="people"/>, then the marriages.
@@ -23,12 +24,12 @@ public record MissingPlace(MissingPlaceKind Kind, Person Person, Person? Spouse 
         {
             if (string.IsNullOrWhiteSpace(p.BirthPlace))
             {
-                result.Add(new(MissingPlaceKind.Birth, p));
+                result.Add(new(PlaceKind.Birth, p));
             }
 
             if (string.IsNullOrWhiteSpace(p.DeathPlace) && !string.IsNullOrWhiteSpace(p.DeathDate))
             {
-                result.Add(new(MissingPlaceKind.Death, p));
+                result.Add(new(PlaceKind.Death, p));
             }
         }
 
@@ -37,7 +38,7 @@ public record MissingPlace(MissingPlaceKind Kind, Person Person, Person? Spouse 
         {
             if (byId.TryGetValue(m.Person1Id, out var first) && byId.TryGetValue(m.Person2Id, out var second))
             {
-                result.Add(new(MissingPlaceKind.Marriage, first, second, m));
+                result.Add(new(PlaceKind.Marriage, first, second, m));
             }
         }
 
