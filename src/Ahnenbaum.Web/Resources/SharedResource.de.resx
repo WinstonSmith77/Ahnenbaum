@@ -44,7 +44,6 @@
   <data name="Child" xml:space="preserve"><value>Kind</value></data>
   <data name="Child-in-law" xml:space="preserve"><value>Schwiegerkind</value></data>
   <data name="Children" xml:space="preserve"><value>Kinder</value></data>
-  <data name="Children only" xml:space="preserve"><value>Nur Kinder</value></data>
   <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Wähle eine von Ahnenbaum exportierte JSON-Datei. Der Import ersetzt alle Personen, Nachnamen, Ehen und Fotos.</value></data>
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Wähle eine Sicherung (Zip-Datei) von Ahnenbaum. Das Wiederherstellen ersetzt die ganze Datenbank.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Einen Ordner wählen und die Datei dort speichern</value></data>
@@ -178,6 +177,7 @@
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Niemand davon gehört zu einer Schwiegerfamilie, daher werden alle angezeigt.</value></data>
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
+  <data name="Offspring only" xml:space="preserve"><value>Nur Nachkommen</value></data>
   <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Nur die Vorfahren werden angezeigt: {0}.</value></data>
   <data name="Only the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Nur die Kinder, Enkel usw. werden angezeigt: {0}.</value></data>
   <data name="Parent" xml:space="preserve"><value>Elternteil</value></data>

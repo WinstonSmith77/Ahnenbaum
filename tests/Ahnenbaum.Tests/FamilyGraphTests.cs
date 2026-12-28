@@ -299,6 +299,41 @@ public class FamilyGraphTests
         Assert.Equal(FamilyGraph.MaxCardWidth, FamilyGraph.CardWidthFor([(new string('W', 100), false)]));
     }
 
+    // Two made-up families joined by the marriage of 7 and 23: his has many cousins, hers goes back one more generation.
+    [Theory]
+    [InlineData(25)]
+    [InlineData(7)]
+    [InlineData(12)]
+    [InlineData(13)]
+    public void Large_families_stay_close_together(int root)
+    {
+        Person[] people =
+        [
+            P(1), P(2), P(3, 1, 2), P(4, 1, 2), P(5, 1, 2), P(6), P(7, 3, 6), P(8, 3, 6), P(9), P(10, 4, 9), P(11, 5), P(12, 11),
+            P(13), P(14), P(15, 13, 14), P(16), P(17), P(18, 16, 17), P(19, 15, 18), P(20), P(21), P(22, 20, 21), P(23, 19, 22), P(24, 19, 22),
+            P(25, 7, 23), P(26, 7, 23), P(27), P(28, 24, 27), P(29),
+        ];
+        Marriage[] marriages = [M(1, 7, 23), M(2, 8, 29)];
+
+        var layout = FamilyGraph.Build(people, marriages, root);
+
+        Assert.Equal(people.Length, layout.Cards.Count);
+        const double Step = FamilyGraph.CardWidth + FamilyGraph.HorizontalGap;
+        var rows = layout.Cards.GroupBy(c => c.Y).Select(r => r.Select(c => c.X).Order().ToList()).ToList();
+        Assert.All(rows, xs => Assert.All(xs.Zip(xs.Skip(1)), pair => Assert.True(pair.Second - pair.First >= Step - .01)));
+        // The fullest row decides how wide the tree has to be; a little more keeps the children below their parents.
+        Assert.InRange(layout.Width / (rows.Max(r => r.Count) * Step), 0, 1.3);
+    }
+
+    [Fact]
+    public void A_child_is_right_below_its_parents()
+    {
+        var layout = FamilyGraph.Build([P(1), P(2), P(3, 1, 2)], [M(1, 1, 2)], 3);
+        var card = layout.Cards.ToDictionary(c => c.Person.Id);
+
+        Assert.Equal((card[1].X + card[2].X) / 2, card[3].X, .01);
+    }
+
     [Fact]
     public void Wider_cards_do_not_overlap()
     {

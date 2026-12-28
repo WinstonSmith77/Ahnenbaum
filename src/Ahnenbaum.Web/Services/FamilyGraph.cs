@@ -37,6 +37,12 @@ public static class FamilyGraph
     public const double VerticalGap = 72;
     private const double Margin = 16;
     private const int Sweeps = 4;
+    /// <summary>How often the rows are moved together in the end; more hardly changes anything.</summary>
+    private const int SettlingSweeps = 10;
+    /// <summary>How many starting orders are tried for a usual family; fewer for a very large one, see <see cref="PeopleArranged"/>.</summary>
+    private const int MostTries = 24;
+    /// <summary>About how many cards are arranged in all tries together, so that a very large family does not take long.</summary>
+    private const int PeopleArranged = 4000;
 
     /// <summary>
     /// A card width for all cards in which the longest of the bold names and of the smaller texts below them fits, between <see cref="CardWidth"/> and <see cref="MaxCardWidth"/>.
@@ -237,36 +243,19 @@ public static class FamilyGraph
             .Select(g => Clusters(g.ToList(), partners, byId))
             .ToList();
 
-        var x = new Dictionary<int, double>();
-        foreach (var row in rows)
+        // Where the families end up depends on the order they start in. So several are tried, always the same ones, and the one with the shortest lines and the least width is taken.
+        var x = Arrange(rows);
+        var tries = Math.Clamp(PeopleArranged / byId.Count, 1, MostTries);
+        var (start, best) = (rows, Cost(x));
+        for (var attempt = 1; attempt < tries; attempt++)
         {
-            Place(row, x, _ => null, cardWidth);
-        }
-
-        double? ParentsCenter(List<int> cluster) => Average(cluster.SelectMany(id =>
-            byId[id].ParentIds.Where(x.ContainsKey).Select(p => x[p])));
-        double? ChildrenCenter(List<int> cluster) => Average(cluster.SelectMany(id => children[id]).Distinct().Select(c => x[c]));
-
-        // Barycenter heuristic: move each family below its parents and above its children, a few times in both directions.
-        for (var sweep = 0; sweep < Sweeps; sweep++)
-        {
-            for (var r = rows.Count - 2; r >= 0; r--)
+            var otherRows = start.Select((row, r) => Shuffled(row, attempt * 31 + r)).ToList();
+            var otherX = Arrange(otherRows);
+            var cost = Cost(otherX);
+            // Clearly better, not just by rounding.
+            if (cost < best - 1)
             {
-                Place(rows[r], x, ChildrenCenter, cardWidth);
-            }
-
-            for (var r = 1; r < rows.Count; r++)
-            {
-                foreach (var cluster in rows[r])
-                {
-                    var first = ParentsCenter([cluster[0]]);
-                    var last = ParentsCenter([cluster[^1]]);
-                    if (cluster.Count > 1 && first is double f && last is double l && f > l)
-                    {
-                        cluster.Reverse();
-                    }
-                }
-                Place(rows[r], x, ParentsCenter, cardWidth);
+                (rows, x, best) = (otherRows, otherX, cost);
             }
         }
 
@@ -380,6 +369,59 @@ public static class FamilyGraph
         var height = cards.Max(c => c.Y) + CardHeight + Margin;
         return new FamilyGraphLayout(cards, lines, rings, width, height, cardWidth);
 
+        // Orders the rows (in place) and gives everyone their left edge.
+        Dictionary<int, double> Arrange(List<List<List<int>>> rows)
+        {
+            var x = new Dictionary<int, double>();
+            foreach (var row in rows)
+            {
+                Place(row, x, _ => null, cardWidth);
+            }
+
+            // Barycenter heuristic: move each family below its parents and above its children, a few times in both directions.
+            for (var sweep = 0; sweep < Sweeps; sweep++)
+            {
+                for (var r = rows.Count - 2; r >= 0; r--)
+                {
+                    Place(rows[r], x, ChildrenCenter, cardWidth);
+                }
+
+                for (var r = 1; r < rows.Count; r++)
+                {
+                    foreach (var cluster in rows[r])
+                    {
+                        if (cluster.Count > 1 && ParentsCenter([cluster[0]]) > ParentsCenter([cluster[^1]]))
+                        {
+                            cluster.Reverse();
+                        }
+                    }
+
+                    Place(rows[r], x, ParentsCenter, cardWidth);
+                }
+            }
+
+            // So far each row only followed the one above it. Now that the order is found, each family moves between its parents and its children, which closes gaps.
+            for (var sweep = 0; sweep < SettlingSweeps; sweep++)
+            {
+                foreach (var row in rows.AsEnumerable().Reverse().Concat(rows))
+                {
+                    Place(row, x, RelativesCenter, cardWidth, keepOrder: true);
+                }
+            }
+
+            return x;
+
+            // The middle of the cards, not their left edges: otherwise each pass moves the families sideways, away from those without such relatives.
+            double? ParentsCenter(List<int> cluster) => Average(cluster.SelectMany(id =>
+                byId[id].ParentIds.Where(x.ContainsKey).Select(p => x[p] + cardWidth / 2)));
+            double? ChildrenCenter(List<int> cluster) => Average(cluster.SelectMany(id => children[id]).Distinct().Select(c => x[c] + cardWidth / 2));
+            double? RelativesCenter(List<int> cluster) => Average(new[] { ParentsCenter(cluster), ChildrenCenter(cluster) }.OfType<double>());
+        }
+
+        // The width of the tree and how far all children are to the side of their parents.
+        double Cost(Dictionary<int, double> x) => x.Values.Max() - x.Values.Min()
+            + byId.Values.Sum(p => Average(p.ParentIds.Where(x.ContainsKey).Select(id => x[id])) is double parents ? Math.Abs(parents - x[p.Id]) : 0);
+
         bool Adjacent(int a, int b) => rowOf[a] == rowOf[b] && Math.Abs(position[a] - position[b]) == 1;
 
         // The path of a spouse line, and the middle of it, where the rings go.
@@ -410,39 +452,77 @@ public static class FamilyGraph
     }
 
     /// <summary>
-    /// Sorts the clusters of a row by their desired center (keeping the current order where there is none)
-    /// and places them from left to right as close to that center as possible without overlapping.
+    /// Sorts the clusters of a row by their desired center (keeping the current place where there is none)
+    /// and places them as close to these centers as possible without overlapping. Clusters in each other's way
+    /// give way to both sides: pushed to the right only, the tree would get wider with each pass.
+    /// With <paramref name="keepOrder"/> they are not sorted.
     /// </summary>
-    private static void Place(List<List<int>> row, Dictionary<int, double> x, Func<List<int>, double?> desiredCenter, double cardWidth)
+    private static void Place(List<List<int>> row, Dictionary<int, double> x, Func<List<int>, double?> desiredCenter, double cardWidth,
+        bool keepOrder = false)
     {
-        var current = row.Select(c => c.All(x.ContainsKey) ? c.Average(id => x[id]) + cardWidth / 2 : (double?)null).ToList();
-        var wanted = row.Select((c, i) => desiredCenter(c) ?? current[i]).ToList();
-
+        // Those without a wish hardly count, so that they make room for the others.
+        const double NoWish = .01;
         var sorted = row
-            .Select((cluster, i) => (cluster, wanted: wanted[i], i))
-            .OrderBy(t => t.wanted ?? double.MaxValue)
-            .ThenBy(t => t.i)
+            .Select((cluster, i) =>
+            {
+                var wish = desiredCenter(cluster);
+                var current = cluster.All(x.ContainsKey) ? cluster.Average(id => x[id]) + cardWidth / 2 : (double?)null;
+                return (Cluster: cluster, Center: wish ?? current, Weight: wish is null ? NoWish : 1, Index: i);
+            })
+            .OrderBy(t => keepOrder ? 0 : t.Center ?? double.MaxValue)
+            .ThenBy(t => t.Index)
             .ToList();
         row.Clear();
-        row.AddRange(sorted.Select(t => t.cluster));
+        row.AddRange(sorted.Select(t => t.Cluster));
 
-        double? cursor = null;
-        foreach (var (cluster, center, _) in sorted)
+        // Side by side without spare room, each cluster starts at its offset. How far it is moved from there must not get smaller from left to right,
+        // or they overlap: neighbours for whom it would are joined into a block, moved by the average of what they want.
+        var offsets = new List<double>();
+        var blocks = new List<(double Shift, double Weight, int Count)>();
+        var offset = 0.0;
+        foreach (var (cluster, center, weight, _) in sorted)
         {
             var width = cluster.Count * cardWidth + (cluster.Count - 1) * HorizontalGap;
-            var left = center is double c ? c - width / 2 : cursor ?? 0;
-            if (cursor is double min && left < min)
+            var block = (Shift: center is double c ? c - width / 2 - offset : blocks.Count > 0 ? blocks[^1].Shift : 0, Weight: weight, Count: 1);
+            while (blocks.Count > 0 && blocks[^1].Shift >= block.Shift)
             {
-                left = min;
+                var left = blocks[^1];
+                blocks.RemoveAt(blocks.Count - 1);
+                var sum = left.Weight + block.Weight;
+                block = ((left.Shift * left.Weight + block.Shift * block.Weight) / sum, sum, left.Count + block.Count);
             }
 
+            blocks.Add(block);
+            offsets.Add(offset);
+            offset += width + HorizontalGap;
+        }
+
+        var shifts = blocks.SelectMany(b => Enumerable.Repeat(b.Shift, b.Count));
+        foreach (var ((cluster, start), shift) in row.Zip(offsets).Zip(shifts))
+        {
             for (var i = 0; i < cluster.Count; i++)
             {
-                x[cluster[i]] = left + i * (cardWidth + HorizontalGap);
+                x[cluster[i]] = start + shift + i * (cardWidth + HorizontalGap);
             }
-
-            cursor = left + width + HorizontalGap;
         }
+    }
+
+    /// <summary>A copy of the row in another order, always the same one for the same <paramref name="seed"/>.</summary>
+    private static List<List<int>> Shuffled(List<List<int>> row, int seed)
+    {
+        var result = row.Select(cluster => cluster.ToList()).ToList();
+        // Spread over all bits, as neighbouring seeds would give nearly the same orders.
+        var state = unchecked((uint)seed * 2654435769);
+        state = unchecked((state ^ (state >> 15)) * 2246822519);
+        for (var i = result.Count - 1; i > 0; i--)
+        {
+            // A simple generator (Numerical Recipes); its upper bits are the random ones.
+            state = unchecked(state * 1664525 + 1013904223);
+            var j = (int)((state >> 16) % (uint)(i + 1));
+            (result[i], result[j]) = (result[j], result[i]);
+        }
+
+        return result;
     }
 
     /// <summary>Groups a row into clusters of partners, each ordered as a chain (e.g. first spouse, person, second spouse).</summary>

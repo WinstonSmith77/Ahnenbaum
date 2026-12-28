@@ -44,7 +44,6 @@
   <data name="Child" xml:space="preserve"><value>Barn</value></data>
   <data name="Child-in-law" xml:space="preserve"><value>Svigerbarn</value></data>
   <data name="Children" xml:space="preserve"><value>Børn</value></data>
-  <data name="Children only" xml:space="preserve"><value>Kun børn</value></data>
   <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Vælg en JSON-fil, der er eksporteret fra Ahnenbaum. Importen erstatter alle personer, efternavne, ægteskaber og fotos.</value></data>
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Vælg en sikkerhedskopi (zip-fil) fra Ahnenbaum. Gendannelsen erstatter hele databasen.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Vælg en mappe, og gem filen der</value></data>
@@ -178,6 +177,7 @@
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Ingen af dem hører til en svigerfamilie, så alle vises.</value></data>
   <data name="Not found" xml:space="preserve"><value>Ikke fundet</value></data>
   <data name="Notes" xml:space="preserve"><value>Noter</value></data>
+  <data name="Offspring only" xml:space="preserve"><value>Kun efterkommere</value></data>
   <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Kun forfædrene vises: {0}.</value></data>
   <data name="Only the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Kun børn, børnebørn osv. vises: {0}.</value></data>
   <data name="Parent" xml:space="preserve"><value>Forælder</value></data>
