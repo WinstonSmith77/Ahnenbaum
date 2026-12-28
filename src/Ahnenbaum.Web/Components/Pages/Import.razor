@@ -73,8 +73,14 @@ else
     {
         dump = null;
         error = null;
-        reading = true;
         inputVersion++;
+        if (e.File.Size > JsonDumpService.MaxFileBytes)
+        {
+            error = "The file is too large (at most 2 GB).";
+            return;
+        }
+
+        reading = true;
         try
         {
             using var buffer = new MemoryStream();
@@ -86,9 +92,10 @@ else
             buffer.Position = 0;
             (dump, error) = await JsonDumpService.ReadAsync(buffer);
         }
-        catch (IOException)
+        catch (IOException x)
         {
-            error = "The file is too large (at most 200 MB).";
+            Logger.LogError(x, "The chosen JSON export could not be read.");
+            error = "The file could not be read.";
         }
         finally
         {

@@ -49,7 +49,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.FamilyPartAsync(ben);
                 await test.NicknameAsync(anna, ben);
                 await test.ExportAndImportAsync();
-            }));
+            }),
+            RunGroupAsync(browser, "Refused save and addresses", (test, anna, ben) => test.RefusedSaveAsync(anna, ben)));
 
         var failed = results.Sum(r => r.Failures);
         var total = results.Sum(r => r.Checks);
@@ -787,6 +788,44 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await CheckAsync(async () => await ask.CountAsync() == 1 && await ask.TextContentAsync() == "Ask for missing places (1)", "undo takes back an answer");
     }
 
+    /// <summary>A save that is refused halfway stores nothing and keeps the input; and which addresses the app answers to.</summary>
+    private async Task RefusedSaveAsync(int anna, int ben)
+    {
+        // A daughter of Ben and Anna.
+        await GoAsync("person/new");
+        await Field("First name 1").FillAsync("Clara");
+        await page.GetByLabel("Father").SelectOptionAsync(Id(ben));
+        await page.GetByLabel("Mother").SelectOptionAsync(Id(anna));
+        await SettleAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.WaitForURLAsync(AnyPersonPage());
+
+        // Ben cannot become a woman, as Clara has a mother: refused only after Ben and the new father were saved.
+        await GoAsync($"person/{ben}/edit");
+        await Field("Sex").SelectOptionAsync("Female");
+        await page.GetByLabel("Father").SelectOptionAsync("new");
+        var inline = page.Locator(".new-person");
+        await inline.GetByLabel("First name 1").And(page.Locator("input")).FillAsync("Otto");
+        await inline.GetByRole(AriaRole.Button, new() { Name = "Add", Exact = true }).ClickAsync();
+        await inline.WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await CheckAsync(async () => await page.GetByText("A selected child already has a mother.").CountAsync() > 0 && IsEditPage(), "a sex that does not fit the children is refused");
+
+        await Field("Sex").SelectOptionAsync("Male");
+        await SettleAsync();
+        await SaveAsync(ben);
+        await GoAsync("");
+        await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == 4 && await page.Locator("table tbody tr td:first-child", new() { HasTextString = "Otto" }).CountAsync() == 1,
+            "after a refused save the next one stores the new father once");
+        await page.Locator(".undo-buttons .undo").ClickAsync();
+        await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == 3, "one undo takes the whole save back");
+
+        var refused = await page.APIRequest.GetAsync(baseUrl.ToString(), new() { Headers = new Dictionary<string, string> { ["Host"] = "example.org" } });
+        Check(refused.Status == 400, "another host name is refused");
+        var redirect = await page.APIRequest.GetAsync(new Uri(baseUrl, "culture/set?culture=en&redirectUri=//example.org").ToString(), new() { MaxRedirects = 0 });
+        Check(redirect.Status == 302 && redirect.Headers["location"] == "/", "the language picker leads to pages of the app only");
+    }
+
     /// <summary>The map of the family view, with Ben and his mother Anna. The places come from <see cref="FakeMapService"/>.</summary>
     private async Task MapAsync(int anna, int ben)
     {
@@ -833,7 +872,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await view.ClickAsync();
         await page.Locator(".view-options select").SelectOptionAsync("Everyone");
         await view.ClickAsync();
-        await SettleAsync();
+        await OptionsSavedAsync("map");
         await page.ReloadAsync();
         await ReadyAsync();
         await CheckAsync(async () => await markers.CountAsync() == 2, "the map stays when the page is loaded again");
@@ -848,6 +887,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await CheckAsync(async () => await ogdenville.TextContentAsync() == "2", "the map counts births and deaths");
         await births.UncheckAsync();
         await CheckAsync(async () => await markers.CountAsync() == 1 && await ogdenville.TextContentAsync() == "1", "without 'Births' only the place of death is left");
+        await OptionsSavedAsync("map.births-hidden");
         await page.ReloadAsync();
         await ReadyAsync();
         await CheckAsync(async () => !await births.IsCheckedAsync() && await markers.CountAsync() == 1, "the choice stays when the page is loaded again");
@@ -855,8 +895,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await CheckAsync(async () => await markers.CountAsync() == 0 && await page.GetByText("None of the chosen places are recorded for these people.").IsVisibleAsync(), "without 'Deaths' too the map is empty and says so");
         await births.CheckAsync();
         await CheckAsync(async () => await markers.CountAsync() == 2, "'Births' brings them back");
-        // The choice has to be in the cookie before the page is left.
-        await SettleAsync();
+        await OptionsSavedAsync("map.deaths-hidden");
 
         await GoAsync($"person/{ben}/edit");
         await TypeNewPlaceAsync("Place of birth", "Nowhere");
@@ -958,6 +997,10 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     }
 
     private Task SettleAsync() => page.WaitForTimeoutAsync(400);
+
+    /// <summary>Waits until the choices of the family view are in their cookie, so that they are still there after the page is loaded again.</summary>
+    private async Task OptionsSavedAsync(string options) =>
+        await page.WaitForFunctionAsync("options => document.cookie.split('; ').includes('ahnenbaum.family=' + options)", options);
 
     private Task<int> AskedAsync() => page.EvaluateAsync<int>("window.__asked");
 

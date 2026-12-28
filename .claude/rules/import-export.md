@@ -29,7 +29,8 @@ paths:
   `groups` at the top lists all group names. An import numbers everyone anew.
   The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name), 4 (no groups), 5 (at most one `photo`) and 6 (no levels of certainty), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
-  Bump `JsonTree.CurrentVersion` when the format changes.
+  Bump `JsonTree.CurrentVersion` when the format changes. The app must not store what the import refuses (lengths, names that differ only in case).
+- The app answers only to `localhost`, `127.0.0.1` and `[::1]` (`AllowedHosts` in `appsettings.json`), so that no website can read the exports by DNS rebinding.
 - "Database backup" in that menu (`Services/BackupService.cs`) is the database with its photo files (`images/…`, uncompressed) as a zip file (`GET /export/database`). The setting `Backup:OneDrivePath` overrides
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
 - "Restore database" (page `/restore`) checks such a zip (integrity, known migrations, a file for every photo) and brings it up to the current schema in a temporary folder

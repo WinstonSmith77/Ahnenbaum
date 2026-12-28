@@ -40,8 +40,8 @@ public record DumpNickname(int GroupId, int PersonId, string Name);
 
 public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 {
-    /// <summary>The largest file accepted for import.</summary>
-    public const long MaxFileBytes = 200 * 1024 * 1024;
+    /// <summary>The largest file accepted for import: about as much as an export can have, as both are kept in memory.</summary>
+    public const long MaxFileBytes = 2_000_000_000;
 
     public async Task<JsonDump> CreateAsync()
     {

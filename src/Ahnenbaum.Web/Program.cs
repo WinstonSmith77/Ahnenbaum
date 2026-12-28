@@ -2,6 +2,7 @@ using Ahnenbaum.Web;
 using Ahnenbaum.Web.Components;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
@@ -130,7 +131,7 @@ app.MapGet("/culture/set", (string culture, string? redirectUri, HttpContext con
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
             new CookieOptions { MaxAge = TimeSpan.FromDays(365), IsEssential = true, SameSite = SameSiteMode.Lax });
     }
-    return Results.LocalRedirect(string.IsNullOrEmpty(redirectUri) || !redirectUri.StartsWith('/') ? "/" : redirectUri);
+    return Results.LocalRedirect(RedirectHttpResult.IsLocalUrl(redirectUri) ? redirectUri : "/");
 });
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

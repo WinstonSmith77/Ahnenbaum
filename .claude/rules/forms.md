@@ -15,7 +15,10 @@ paths:
 # Forms for people, marriages and groups
 
 - The person form has Spouses and Children boxes (`Components/PeoplePicker.razor`), applied on save by
-  `PersonService.SetSpousesAsync` / `SetChildrenAsync`; the Spouse box takes only one (`Max="1"`; people who already have several keep them), a new child gets the person as father or mother by their sex.
+  `PersonService.SetSpousesAsync` / `SetChildrenAsync`; the Spouse box takes only one (`Max="1"`; people who already have several keep them), a new child gets the person as father or mother by their sex,
+  and when that sex is changed the children follow (refused if they already have such a parent).
+- Save of the person form is all or nothing: after an error `History.RecordOrRevertAsync` takes back what was written, and `PersonEdit.Remember` puts the form back,
+  so that it does not refer to people or names no longer stored.
 - The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
   so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (undecided photo → Media, first name → Details).
 - Beside each field with a level of certainty is a `Components/CertaintySelect.razor`, closed only its sign (green check mark, letter on a wavy line, question mark); it stands outside the `<label>` of the field.

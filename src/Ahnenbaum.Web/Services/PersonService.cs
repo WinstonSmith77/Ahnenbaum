@@ -105,6 +105,17 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         await using var db = await dbFactory.CreateDbContextAsync();
         var data = Copy(person);
         var stored = person.Id == 0 ? null : await db.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == person.Id);
+        if (person.Id != 0 && stored is null)
+        {
+            // Deleted in another tab.
+            return "This person does not exist.";
+        }
+
+        if (data.FirstName.Length > 200)
+        {
+            return "The first names are too long (at most 200 characters).";
+        }
+
         if (!CheckDate(data.BirthDate, stored?.BirthDate, out var birth))
         {
             return "Please check the date of birth. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";
@@ -301,7 +312,8 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
 
     /// <summary>
     /// Makes exactly the given people the children of <paramref name="personId"/>. New children get the person
-    /// as father or mother, depending on <paramref name="sex"/>; children left out lose their link to the person.
+    /// as father or mother, depending on <paramref name="sex"/>, and so do those who had them as the other one
+    /// before the sex was changed; children left out lose their link to the person.
     /// Returns an error message, or null on success.
     /// </summary>
     public async Task<string?> SetChildrenAsync(int personId, Sex sex, IReadOnlyCollection<int> childIds)
@@ -310,6 +322,9 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         var current = all.Values.Where(p => p.FatherId == personId || p.MotherId == personId).Select(p => p.Id).ToHashSet();
         var added = childIds.Where(id => !current.Contains(id)).Distinct().ToList();
         var removed = current.Where(id => !childIds.Contains(id)).ToList();
+        // Linked as father, but the person is a woman now, or the other way round.
+        var moved = sex == Sex.Unknown ? []
+            : current.Where(id => childIds.Contains(id) && (sex == Sex.Male ? all[id].MotherId : all[id].FatherId) == personId).ToList();
 
         if (added.Count > 0 && sex == Sex.Unknown)
         {
@@ -327,29 +342,15 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
             return "A person cannot be a child of themselves or of their descendants.";
         }
 
-        if (added.Any(id => (sex == Sex.Male ? all[id].FatherId : all[id].MotherId) is not null))
+        if (added.Concat(moved).Any(id => (sex == Sex.Male ? all[id].FatherId : all[id].MotherId) is not null))
         {
             return sex == Sex.Male ? "A selected child already has a father." : "A selected child already has a mother.";
         }
 
         await using var db = await dbFactory.CreateDbContextAsync();
-        var changed = added.Concat(removed).ToList();
+        var changed = added.Concat(moved).Concat(removed).ToList();
         foreach (var child in await db.People.Where(p => changed.Contains(p.Id)).ToListAsync())
         {
-            if (added.Contains(child.Id))
-            {
-                if (sex == Sex.Male)
-                {
-                    child.FatherId = personId;
-                }
-                else
-                {
-                    child.MotherId = personId;
-                }
-
-                continue;
-            }
-
             if (child.FatherId == personId)
             {
                 child.FatherId = null;
@@ -358,6 +359,20 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
             if (child.MotherId == personId)
             {
                 child.MotherId = null;
+            }
+
+            if (removed.Contains(child.Id))
+            {
+                continue;
+            }
+
+            if (sex == Sex.Male)
+            {
+                child.FatherId = personId;
+            }
+            else
+            {
+                child.MotherId = personId;
             }
         }
 
@@ -419,8 +434,16 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
 
         // Collapse inner whitespace, so that "van  der Berg" and "van der Berg" are the same name.
         name = string.Join(' ', name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (name.Length > LastName.MaxNameLength)
+        {
+            // The form does not take more.
+            throw new ArgumentException("The last name is too long.", nameof(name));
+        }
+
         await using var db = await dbFactory.CreateDbContextAsync();
-        var existing = await db.LastNames.FirstOrDefaultAsync(n => n.Name == name);
+        // Compared here: the database ignores the case of A to Z only, but an import that of all letters.
+        var names = await db.LastNames.AsNoTracking().ToListAsync();
+        var existing = names.Find(n => n.Name == name) ?? names.Find(n => n.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         if (existing is not null)
         {
             return existing.Id;
@@ -503,6 +526,12 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
             DivorceDate = marriage.Divorced ? NullIfBlank(marriage.DivorceDate) : null,
         };
         var stored = data.Id == 0 ? null : await db.Marriages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == data.Id);
+        if (data.Id != 0 && stored is null)
+        {
+            // Removed in another tab.
+            return "This marriage or person does not exist.";
+        }
+
         if (!CheckDate(data.Date, stored?.Date, out var date))
         {
             return "Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";

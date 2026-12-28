@@ -295,13 +295,46 @@ else
     private async Task SaveAsync()
     {
         string? next = null;
-        await History.RecordAsync(Id is null ? ChangeHistory.AddPerson : ChangeHistory.EditPerson,
+        var restore = Remember();
+        await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddPerson : ChangeHistory.EditPerson,
             async () => (await People.FindAsync(person!.Id))?.FullName ?? person.FullName,
-            async () => next = await SaveAllAsync());
+            async () => (next = await SaveAllAsync()) is not null);
         if (next is not null)
         {
             Leave(next);
         }
+        else
+        {
+            restore();
+        }
+    }
+
+    /// <summary>
+    /// Returns what puts the form back as it is now. After an error nothing is stored (see <see cref="ChangeHistory.RecordOrRevertAsync"/>),
+    /// so the form must not refer to the people and names saved until then.
+    /// </summary>
+    private Action Remember()
+    {
+        var p = person!;
+        var (id, lastName, birthName, father, mother) = (p.Id, p.LastNameId, p.BirthNameId, p.FatherId, p.MotherId);
+        var (typedLastName, typedBirthName, names, parents) = (newLastName, newBirthName, lastNames, possibleParents);
+        var (childsFather, childsMother) = (child?.FatherId, child?.MotherId);
+        var open = drafts.Select(d => (d.Key, d.Value, d.Value.Person.LastNameId)).ToList();
+        return () =>
+        {
+            (p.Id, p.LastNameId, p.BirthNameId, p.FatherId, p.MotherId) = (id, lastName, birthName, father, mother);
+            (newLastName, newBirthName, lastNames, possibleParents) = (typedLastName, typedBirthName, names, parents);
+            if (child is not null)
+            {
+                (child.FatherId, child.MotherId) = (childsFather, childsMother);
+            }
+
+            foreach (var (key, draft, draftLastName) in open)
+            {
+                (draft.Person.Id, draft.Person.LastNameId) = (key, draftLastName);
+                drafts[key] = draft;
+            }
+        };
     }
 
     /// <summary>Returns the page to go on with, or null after an error.</summary>

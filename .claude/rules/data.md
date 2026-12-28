@@ -28,7 +28,7 @@ paths:
   and one for each other field (`Person.Certainty`, columns `Certainty_…`), but none for relatives, marriages, nicknames, notes and photos. An empty field is always saved as sure (`CleanCertainty`).
   Names and dates stay without extra signs; `Components/CertaintyText.cs` underlines them (wavy for the spelling, dotted for doubts) on the person page and the cards and says it in words there and in the hover text;
   the signs (green check mark, letter on a wavy line, question mark) are pictures in `wwwroot/certainty`.
-- Last names live in the `LastNames` table (unique, case-insensitive); `Person.LastNameId` and `Person.BirthNameId` point to it.
+- Last names live in the `LastNames` table (unique, case-insensitive; SQLite ignores the case of A to Z only, so the services compare names of people and groups themselves, as the import does); `Person.LastNameId` and `Person.BirthNameId` point to it.
   The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
   Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.
 - Places are plain text (`Person.BirthPlace`, `Person.DeathPlace`, `Marriage.Place`), without a table of their own. The forms offer all places used so far in a dropdown
@@ -46,5 +46,5 @@ paths:
   the group form refuses new members who would see two different nicknames that way (`FindMemberConflictAsync`; members already in the group are not checked).
 - Undo and redo (`Components/UndoButtons.razor` in the title bar, `wwwroot/undo.js` for Ctrl/⌘ + Z) take back saved changes, one press of Save or Delete at a time.
   `Services/ChangeHistory.cs` (singleton, in memory: gone after a restart, at most 50) compares the tables before and after and writes the changed rows back.
-  Every write from a page must run inside `History.RecordAsync`; a new table must be added to `ChangeHistory.Tables`. Import and restore clear it, as they keep a backup file.
+  Every write from a page must run inside `History.RecordAsync` (or `RecordOrRevertAsync`, if it has several steps that can fail); a new table must be added to `ChangeHistory.Tables`. Import and restore clear it, as they keep a backup file.
   The buttons are off while a form is open. Afterwards `MainLayout` builds the page anew by its `@key`.

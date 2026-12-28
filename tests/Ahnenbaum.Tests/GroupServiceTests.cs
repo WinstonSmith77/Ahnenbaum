@@ -133,6 +133,8 @@ public sealed class GroupServiceTests : IDisposable
 
         Assert.Equal("Please enter a name for the group.", await db.Groups.SaveAsync(new PersonGroup { Name = " " }, []));
         Assert.Equal("A group with this name already exists.", await db.Groups.SaveAsync(new PersonGroup { Name = "KIDS" }, []));
+        Assert.Null(await db.Groups.SaveAsync(new PersonGroup { Name = "Ärzte" }, []));
+        Assert.Equal("A group with this name already exists.", await db.Groups.SaveAsync(new PersonGroup { Name = "ärzte" }, []));
         Assert.Equal("A selected member no longer exists.", await db.Groups.SaveAsync(new PersonGroup { Name = "Friends" }, [999]));
     }
 

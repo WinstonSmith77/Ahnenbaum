@@ -94,6 +94,37 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
         }
     }
 
+    /// <summary>
+    /// Like <see cref="RecordAsync"/>, but all or nothing: if <paramref name="action"/> returns false or throws, what it wrote until then is taken back.
+    /// </summary>
+    public async Task RecordOrRevertAsync(string text, Func<Task<string>> name, Func<Task<bool>> action)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync();
+            var before = await ReadAllAsync(db);
+            var done = false;
+            try
+            {
+                done = await action();
+            }
+            finally
+            {
+                // Should taking it back not be possible, it can at least be undone.
+                if (done || !await ApplyAsync(Compare(before, await ReadAllAsync(db)), back: true))
+                {
+                    await RememberAsync(db, before, text, name);
+                }
+            }
+        }
+        finally
+        {
+            gate.Release();
+            Changed?.Invoke();
+        }
+    }
+
     /// <summary>Takes the last change back. Returns an error message, or null on success.</summary>
     public Task<string?> UndoAsync() => MoveAsync(undo, redo, back: true);
 
@@ -129,9 +160,9 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
         NextRedo = redo.LastOrDefault()?.Info;
     }
 
-    private async Task RememberAsync(FamilyTreeDbContext db, Dictionary<(string, long), Row> before, string text, Func<Task<string>> name)
+    /// <summary>The rows that differ.</summary>
+    private static List<RowChange> Compare(Dictionary<(string, long), Row> before, Dictionary<(string, long), Row> after)
     {
-        var after = await ReadAllAsync(db);
         var rows = new List<RowChange>();
         foreach (var (table, key) in before.Keys.Union(after.Keys))
         {
@@ -145,6 +176,12 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
             rows.Add(new RowChange(table, key, old, now));
         }
 
+        return rows;
+    }
+
+    private async Task RememberAsync(FamilyTreeDbContext db, Dictionary<(string, long), Row> before, string text, Func<Task<string>> name)
+    {
+        var rows = Compare(before, await ReadAllAsync(db));
         if (rows.Count == 0)
         {
             return;

@@ -284,7 +284,6 @@
   <data name="The file could not be saved in OneDrive and is being downloaded instead: {0}" xml:space="preserve"><value>Filen kunne ikke gemmes i OneDrive og bliver downloadet i stedet: {0}</value></data>
   <data name="The file could not be saved: {0}" xml:space="preserve"><value>Filen kunne ikke gemmes: {0}</value></data>
   <data name="The file is too large (at most 2 GB)." xml:space="preserve"><value>Filen er for stor (højst 2 GB).</value></data>
-  <data name="The file is too large (at most 200 MB)." xml:space="preserve"><value>Filen er for stor (højst 200 MB).</value></data>
   <data name="The file was exported on {0} and contains {1} people, {2} marriages and {3} photos." xml:space="preserve"><value>Filen blev eksporteret {0} og indeholder {1} personer, {2} ægteskaber og {3} fotos.</value></data>
   <data name="The file was saved as {0}." xml:space="preserve"><value>Filen blev gemt som {0}.</value></data>
   <data name="The first names are too long (at most 200 characters)." xml:space="preserve"><value>Fornavnene er for lange (højst 200 tegn).</value></data>

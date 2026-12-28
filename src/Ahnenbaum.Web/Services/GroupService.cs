@@ -57,7 +57,9 @@ public class GroupService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         }
 
         await using var db = await dbFactory.CreateDbContextAsync();
-        if (await db.Groups.AnyAsync(g => g.Id != group.Id && g.Name == name))
+        // Compared here: the database ignores the case of A to Z only, but an import that of all letters.
+        var others = await db.Groups.Where(g => g.Id != group.Id).Select(g => g.Name).ToListAsync();
+        if (others.Contains(name, StringComparer.OrdinalIgnoreCase))
         {
             return "A group with this name already exists.";
         }

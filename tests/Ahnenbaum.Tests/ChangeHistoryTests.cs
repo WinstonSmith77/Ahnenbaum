@@ -162,6 +162,38 @@ public sealed class ChangeHistoryTests : IDisposable
         Assert.Null(history.NextUndo);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task What_was_written_before_an_error_can_be_taken_back_at_once(bool throws)
+    {
+        await Record(() => Add("John"));
+        var john = Assert.Single(await people.GetAllAsync());
+        var before = await State();
+        var record = history.RecordOrRevertAsync(ChangeHistory.EditPerson, () => Task.FromResult("Jane"), async () =>
+        {
+            john.BirthDate = "1850";
+            john.LastNameId = await people.GetOrAddLastNameAsync("Roe");
+            Assert.Null(await people.SaveAsync(john));
+            await Add("Jane", father: john.Id);
+            return throws ? throw new IOException() : false;
+        });
+        if (throws)
+        {
+            await Assert.ThrowsAsync<IOException>(() => record);
+        }
+        else
+        {
+            await record;
+        }
+
+        Assert.Equal(before, await State());
+        // The change before it is still the one to undo.
+        Assert.Equal("John", history.NextUndo?.Name);
+        Assert.Null(await history.UndoAsync());
+        Assert.Empty(await people.GetAllAsync());
+    }
+
     [Fact]
     public async Task What_was_written_before_an_exception_can_be_undone()
     {

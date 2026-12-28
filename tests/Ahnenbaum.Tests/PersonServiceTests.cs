@@ -179,6 +179,63 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Children_follow_when_the_sex_of_a_parent_changes()
+    {
+        var parent = await Add("John");
+        var other = await Add("Mary");
+        var anna = await Add("Anna", father: parent.Id);
+        var ben = await Add("Ben", father: parent.Id, mother: other.Id);
+
+        // Ben has a mother already, so nothing changes.
+        Assert.Equal("A selected child already has a mother.", await service.SetChildrenAsync(parent.Id, Sex.Female, [anna.Id, ben.Id]));
+        Assert.Equal(parent.Id, (await service.FindAsync(anna.Id))!.FatherId);
+
+        Assert.Null(await service.SetChildrenAsync(parent.Id, Sex.Female, [anna.Id]));
+        var moved = (await service.FindAsync(anna.Id))!;
+        Assert.Null(moved.FatherId);
+        Assert.Equal(parent.Id, moved.MotherId);
+        Assert.Null((await service.FindAsync(ben.Id))!.FatherId);
+
+        Assert.Null(await service.SetChildrenAsync(parent.Id, Sex.Unknown, [anna.Id]));
+        Assert.Equal(parent.Id, (await service.FindAsync(anna.Id))!.MotherId);
+    }
+
+    [Fact]
+    public async Task Refuses_to_save_what_was_deleted_in_another_tab()
+    {
+        var john = await Add("John");
+        var jane = await Add("Jane");
+        var marriage = new Marriage { Person1Id = john.Id, Person2Id = jane.Id };
+        Assert.Null(await service.SaveMarriageAsync(marriage));
+        await service.DeleteMarriageAsync(marriage.Id);
+        Assert.Equal("This marriage or person does not exist.", await service.SaveMarriageAsync(marriage));
+        await service.DeleteAsync(john.Id);
+        Assert.Equal("This person does not exist.", await service.SaveAsync(john));
+    }
+
+    [Fact]
+    public async Task Takes_only_names_that_an_import_accepts()
+    {
+        Assert.Equal(await service.GetOrAddLastNameAsync("Müller"), await service.GetOrAddLastNameAsync("MÜLLER"));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.GetOrAddLastNameAsync(new string('x', LastName.MaxNameLength + 1)));
+        Assert.Equal("The first names are too long (at most 200 characters).",
+            await service.SaveAsync(new Person { FirstNames = [new string('x', 150), new string('y', 150)] }));
+    }
+
+    [Fact]
+    public void Keeps_the_dates_of_several_photos_of_a_person()
+    {
+        var cache = new PhotoDateCache();
+        var time = DateTime.UtcNow;
+        cache.Set(1, time, new DateOnly(1985, 7, 14));
+        cache.Set(1, time.AddTicks(1), null);
+        Assert.True(cache.TryGet(1, time, out var first));
+        Assert.Equal(new DateOnly(1985, 7, 14), first);
+        Assert.True(cache.TryGet(1, time.AddTicks(1), out _));
+        Assert.False(cache.TryGet(2, time, out _));
+    }
+
+    [Fact]
     public async Task Rejects_invalid_children()
     {
         var grandpa = await Add("Otto");
