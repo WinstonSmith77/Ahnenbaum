@@ -1,0 +1,19 @@
+@* The details of a marriage: date, place and divorce. Used by the marriage form and below each spouse in the person form. *@
+
+<div class="two-columns marriage-fields">
+    <label>@L["Date of marriage"] <InputText @bind-Value="Marriage.Date" @bind-Value:after="Changed.InvokeAsync" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
+    <label>@L["Place of marriage"] <PlaceSelect Places="Places" @bind-Value="Marriage.Place" @bind-Value:after="Changed.InvokeAsync" Label="@L["Place of marriage"]" /></label>
+</div>
+<label class="checkbox"><InputCheckbox @bind-Value="Marriage.Divorced" @bind-Value:after="Changed.InvokeAsync" /> @L["Divorced"]</label>
+@if (Marriage.Divorced)
+{
+    <label>@L["Date of divorce"] <InputText @bind-Value="Marriage.DivorceDate" @bind-Value:after="Changed.InvokeAsync" /></label>
+}
+
+@code {
+    [Parameter, EditorRequired] public Marriage Marriage { get; set; } = new();
+    [Parameter, EditorRequired] public IReadOnlyList<string> Places { get; set; } = [];
+
+    /// <summary>Called after each input, so that the form can tell it has changes.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+}

@@ -7,7 +7,7 @@
 
 <PageTitle>@Heading – Ahnenbaum</PageTitle>
 
-@if (marriage is null || person is null)
+@if (marriage is null || person is null || !ready)
 {
     <p>@(notFound ? L["This marriage or person does not exist."] : L["Loading …"])</p>
 }
@@ -38,15 +38,7 @@ else
 
         <fieldset>
             <legend>@L["Marriage"]</legend>
-            <div class="two-columns">
-                <label>@L["Date of marriage"] <InputText @bind-Value="marriage.Date" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
-                <label>@L["Place of marriage"] <PlaceSelect Places="places" @bind-Value="marriage.Place" Label="@L["Place of marriage"]" /></label>
-            </div>
-            <label class="checkbox"><InputCheckbox @bind-Value="marriage.Divorced" /> @L["Divorced"]</label>
-            @if (marriage.Divorced)
-            {
-                <label>@L["Date of divorce"] <InputText @bind-Value="marriage.DivorceDate" /></label>
-            }
+            <MarriageFields Marriage="marriage" Places="places" Changed="StateHasChanged" />
         </fieldset>
 
         <PhotoInput Choice="photo" Changed="StateHasChanged" />
@@ -100,8 +92,13 @@ else
 
     private string Heading => Id is null ? L["New marriage"] : L["Edit marriage"];
 
+    // Whether everything is loaded. The form must not be shown before: a dropdown whose options change
+    // after it appeared loses its selection in the browser and shows "none".
+    private bool ready;
+
     protected override async Task OnParametersSetAsync()
     {
+        ready = false;
         error = null;
         confirmDelete = false;
 
@@ -139,6 +136,7 @@ else
         photo = Id is int photosOf ? new(await People.GetMarriagePhotosAsync(photosOf), await People.GetMarriagePhotoDetailsAsync(photosOf)) : new();
         leaving = false;
         savedState = State();
+        ready = true;
     }
 
     // What the form showed when it was opened, to tell whether anything was changed since.

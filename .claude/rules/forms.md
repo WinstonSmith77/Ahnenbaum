@@ -17,6 +17,8 @@ paths:
 - The person form has Spouses and Children boxes (`Components/PeoplePicker.razor`), applied on save by
   `PersonService.SetSpousesAsync` / `SetChildrenAsync`; the Spouse box takes only one (`Max="1"`; people who already have several keep them), a new child gets the person as father or mother by their sex,
   and when that sex is changed the children follow (refused if they already have such a parent).
+- Below each spouse the person form has the details of the marriage (`Components/MarriageFields.razor`, shared with the marriage form: date, place, divorce) and the photos of the couple, folded up (`<details>`).
+  `PersonEdit` keeps them per spouse (`SpouseDetails`) and writes them on Save after `SetSpousesAsync` (`SaveMarriagesAsync`). The marriage form stays for the links from the person page and the start page.
 - Save of the person form is all or nothing: after an error `History.RecordOrRevertAsync` takes back what was written, and `PersonEdit.Remember` puts the form back,
   so that it does not refer to people or names no longer stored.
 - The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
@@ -29,5 +31,6 @@ paths:
   Escape clicks the Cancel button marked `data-cancel` (`wwwroot/cancel.js`): that of an inline `NewPersonForm` the focus is in, else the page's;
   an open menu takes Escape first (`menus.js` calls `preventDefault`).
   Inline `NewPersonForm`s report typed input that was not added yet through the cascading `PendingInput`.
+- The person and marriage forms appear only when everything is loaded (`ready`): a dropdown whose options change after it appeared shows "none" instead of the stored value.
 - After Save, Cancel or Delete an edit form returns to the view it was opened from (`Services/LastView.cs`, noted by `MainLayout`), e.g. the family tree;
   only a new person is shown on their own page.

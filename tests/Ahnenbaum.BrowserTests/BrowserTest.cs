@@ -34,6 +34,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.StyleAsync(ben);
                 await test.CertaintyAsync(ben);
                 await test.MarriagePhotoAsync(anna, ben);
+                await test.InlineMarriageAsync(anna, ben);
             }),
             RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
             {
@@ -477,6 +478,67 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await page.WaitForURLAsync(PersonPage(ben));
         await SettleAsync();
         await CheckAsync(async () => await page.Locator("img.portrait").CountAsync() == 0, "and they can be removed again");
+    }
+
+    private async Task InlineMarriageAsync(int anna, int ben)
+    {
+        var date = page.GetByLabel("Date of marriage");
+        await GoAsync($"person/{ben}/edit");
+        await page.EvaluateAsync("window.__answer = false; window.__asked = 0");
+        await date.FillAsync("gibberish");
+        await page.Keyboard.PressAsync("Escape");
+        await SettleAsync();
+        await CheckAsync(async () => await AskedAsync() == 1 && IsEditPage(), "the person form counts a typed date of marriage as an unsaved change");
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.Locator("p.error").First.WaitForAsync();
+        await CheckAsync(async () => (await page.Locator("p.error").First.InnerTextAsync()).Contains("date of marriage", StringComparison.Ordinal)
+            && await date.InputValueAsync() == "gibberish", "refuses an unclear date of marriage and keeps the input");
+
+        await date.FillAsync("12 May 1875");
+        await page.GetByLabel("Divorced").CheckAsync();
+        await SettleAsync();
+        await page.GetByLabel("Date of divorce").FillAsync("1880");
+        await page.Locator(".marriage-photos summary").ClickAsync();
+        await page.Locator(".marriage-photos input[type=file]").SetInputFilesAsync(Photo("dated.jpg"));
+        await page.Locator(".marriage-photos .photo-item").WaitForAsync();
+        await SaveAsync(ben);
+
+        await GoAsync($"person/{anna}");
+        await CheckAsync(async () => (await page.Locator(".spouse").InnerTextAsync()) is var text && text.Contains("married 12 May 1875", StringComparison.Ordinal)
+            && text.Contains("divorced 1880", StringComparison.Ordinal) && await page.Locator("img.portrait[src^='photos/marriage/']").CountAsync() == 1,
+            "saves the marriage and its photo together with the person");
+
+        await GoAsync($"person/{ben}/edit");
+        await CheckAsync(async () => await date.InputValueAsync() == "12 May 1875" && await page.Locator(".marriage-photos .photo-item").CountAsync() == 1, "and shows them again");
+
+        // The dropdowns must show the stored places, however late the list of places arrives.
+        await TypeNewPlaceAsync("Place of marriage", "Capital City");
+        await TypeNewPlaceAsync("Place of birth", "Brockway");
+        await SaveAsync(ben);
+        await GoAsync($"person/{ben}/edit");
+        await CheckAsync(async () => await page.Locator("select[aria-label='Place of marriage']").InputValueAsync() == "=Capital City"
+            && await page.Locator("select[aria-label='Place of birth']").InputValueAsync() == "=Brockway", "shows the stored places in the dropdowns");
+
+        await GoAsync($"person/{ben}");
+        await page.Locator("a[href^='marriage/']").First.ClickAsync();
+        await page.WaitForURLAsync(new Regex("/marriage/"));
+        await ReadyAsync();
+        await CheckAsync(async () => await page.Locator("select[aria-label='Place of marriage']").InputValueAsync() == "=Capital City", "so does the marriage form");
+        await GoAsync($"person/{ben}/edit");
+
+        // Removing the spouse removes the marriage; a new person as spouse gets the details entered with them.
+        await page.Locator("button.remove[aria-label^='Remove Anna']").ClickAsync();
+        await SettleAsync();
+        await CheckAsync(async () => await date.CountAsync() == 0, "hides the marriage together with the spouse");
+        await page.Locator("select[aria-label='+ Add spouse…']").SelectOptionAsync("new");
+        await SettleAsync();
+        await page.Locator(".new-person input").First.FillAsync("Clara");
+        await page.Locator(".new-person .button.primary, .new-person .actions button").First.ClickAsync();
+        await SettleAsync();
+        await date.FillAsync("1890");
+        await SaveAsync(ben);
+        await CheckAsync(async () => await page.Locator(".spouse").InnerTextAsync() is var text && text.Contains("Clara", StringComparison.Ordinal) && text.Contains("married 1890", StringComparison.Ordinal),
+            "a new person as spouse gets the marriage entered with them");
     }
 
     private async Task PhotoAsync(int ben)

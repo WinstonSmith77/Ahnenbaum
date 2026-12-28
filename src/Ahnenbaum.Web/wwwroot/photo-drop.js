@@ -8,14 +8,15 @@
     document.addEventListener('dragend', () => internal = false);
 
     const box = () => document.querySelector('.photo-drop');
-    const highlight = on => box()?.classList.toggle('drop-over', on);
+    // The person form also has a box for each marriage: only the one below the mouse.
+    const highlight = over => document.querySelectorAll('.photo-drop').forEach(b => b.classList.toggle('drop-over', b === over));
     const concerned = e => !internal && box() && e.dataTransfer?.types.includes('Files');
 
     document.addEventListener('dragover', e => {
         if (!concerned(e))
             return;
         e.preventDefault();
-        const over = !!e.target.closest?.('.photo-drop');
+        const over = e.target.closest?.('.photo-drop');
         e.dataTransfer.dropEffect = over ? 'copy' : 'none';
         highlight(over);
         const tab = e.target.closest?.('#tab-media');
@@ -26,14 +27,14 @@
     // Out of the window.
     document.addEventListener('dragleave', e => {
         if (!e.relatedTarget)
-            highlight(false);
+            highlight(null);
     });
 
     document.addEventListener('drop', e => {
         if (!concerned(e))
             return;
         e.preventDefault();
-        highlight(false);
+        highlight(null);
         const input = e.target.closest?.('.photo-drop')?.querySelector('input[type=file]');
         // Disabled: the photos dropped before are still being read.
         if (!input || input.disabled)

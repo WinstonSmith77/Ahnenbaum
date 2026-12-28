@@ -8,7 +8,7 @@
 
 <PageTitle>@Heading – Ahnenbaum</PageTitle>
 
-@if (person is null)
+@if (person is null || !ready)
 {
     <p>@(notFound ? L["This person does not exist."] : L["Loading …"])</p>
 }
@@ -123,8 +123,16 @@ else
                         <PeoplePicker Selected="spouses" Candidates="possibleSpouses.Where(p => p.Id != person.Id)" Max="1"
                                       AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouse recorded."]"
                                       CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New spouse"]"
-                                      NewDefaultSex="@(person.Sex == Sex.Male ? Sex.Female : person.Sex == Sex.Female ? Sex.Male : Sex.Unknown)" />
-                        <p class="muted">@L["Date and place of a marriage can be added on the person's page after saving."]</p>
+                                      NewDefaultSex="@(person.Sex == Sex.Male ? Sex.Female : person.Sex == Sex.Female ? Sex.Male : Sex.Unknown)">
+                            <Details Context="spouse">
+                                @{ var details = DetailsOf(spouse.Id); }
+                                <MarriageFields Marriage="details.Marriage" Places="places" Changed="StateHasChanged" />
+                                <details class="marriage-photos">
+                                    <summary>@L["Photos of the couple"]@if (details.Photo.Items.Count > 0) { <span class="tab-count">@details.Photo.Items.Count</span> }</summary>
+                                    <PhotoInput Choice="details.Photo" Changed="StateHasChanged" />
+                                </details>
+                            </Details>
+                        </PeoplePicker>
                     </fieldset>
                     <fieldset>
                         <legend>@L["Children"]</legend>
@@ -218,8 +226,13 @@ else
     private string Heading => Id is null ? L["New person"] : L["Edit {0}", person?.FullName ?? ""];
     private string BackUrl => Id is not null ? LastView.Or($"person/{Id}") : child is not null ? $"person/{child.Id}" : spouseOf is not null ? $"person/{spouseOf.Id}" : "";
 
+    // Whether everything is loaded. The form must not be shown before: a dropdown whose options change
+    // after it appeared loses its selection in the browser and shows "none".
+    private bool ready;
+
     protected override async Task OnParametersSetAsync()
     {
+        ready = false;
         error = null;
         confirmDeleteAt = null;
         child = ChildOf is int childId ? await People.FindAsync(childId) : null;
@@ -250,7 +263,17 @@ else
         photo = Id is int photoOf ? new(await People.GetPhotosAsync(photoOf), await People.GetPhotoDetailsAsync(photoOf)) : new();
         possibleSpouses = everyone;
         possibleChildren = PersonService.PossibleChildren(everyone, Id);
-        spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];
+        spouses = [];
+        marriages.Clear();
+        foreach (var (marriage, spouse) in Id is int pid ? await People.GetSpousesAsync(pid) : [])
+        {
+            // Shown in the reader's language; read back on save.
+            marriage.Date = GenealogyDate.Format(marriage.Date);
+            marriage.DivorceDate = GenealogyDate.Format(marriage.DivorceDate);
+            spouses.Add(spouse);
+            marriages[spouse.Id] = new(marriage, new(await People.GetMarriagePhotosAsync(marriage.Id), await People.GetMarriagePhotoDetailsAsync(marriage.Id)));
+        }
+
         children = Id is int cid ? await People.GetChildrenAsync(cid) : [];
         lastNames = await People.GetLastNamesAsync();
         places = await People.GetPlacesAsync();
@@ -262,6 +285,7 @@ else
         leaving = false;
         tab = Tab.Details;
         savedState = person is null ? null : State();
+        ready = true;
     }
 
     // What the form showed when it was opened, to tell whether anything was changed since.
@@ -280,7 +304,7 @@ else
         string.Join('\u001e', person!.FirstNames), person.MainFirstName, string.Join(',', person.FirstNameCertainties), person.Certainty, person.LastNameId, person.BirthNameId, person.Sex,
         person.BirthDate, person.BirthPlace, person.DeathDate, person.DeathPlace, person.Notes,
         person.FatherId, person.MotherId, newLastName, newBirthName,
-        string.Join(',', spouses.Select(p => p.Id)), string.Join(',', children.Select(p => p.Id)),
+        string.Join('\u001e', spouses.Select(p => $"{p.Id}={DetailsOf(p.Id).State}")), string.Join(',', children.Select(p => p.Id)),
         photo.State,
         string.Join('\u001e', nicknames.OrderBy(n => n.Key).Select(n => $"{n.Key}={n.Value?.Trim()}")),
     });
@@ -347,6 +371,13 @@ else
             return null;
         }
 
+        if (spouses.Any(s => DetailsOf(s.Id).Photo.Undated.Count > 0))
+        {
+            error = "Please decide first whether to use the photos without a date.";
+            tab = Tab.Details;
+            return null;
+        }
+
         if (string.IsNullOrWhiteSpace(newLastName) && newLastName is not null ||
             string.IsNullOrWhiteSpace(newBirthName) && newBirthName is not null)
         {
@@ -377,6 +408,9 @@ else
             newLastName = newBirthName = null;
             lastNames = await People.GetLastNamesAsync();
         }
+
+        // Looked up now, as new spouses get their real ids when they are saved.
+        var ofSpouses = spouses.ConvertAll(s => (Spouse: s, Details: DetailsOf(s.Id)));
 
         // Each step runs only if the ones before it succeeded.
         error = await SaveDraftsAsync()
@@ -422,7 +456,8 @@ else
         }
 
         error = await People.SetChildrenAsync(person!.Id, person.Sex, children.Select(c => c.Id).ToList())
-            ?? await People.SetSpousesAsync(person.Id, spouses.Select(s => s.Id).ToList());
+            ?? await People.SetSpousesAsync(person.Id, spouses.Select(s => s.Id).ToList())
+            ?? await SaveMarriagesAsync(ofSpouses);
         if (error is not null)
         {
             return null;
@@ -430,6 +465,23 @@ else
 
         // A new person is shown; after editing it goes on where the form was opened.
         return Id is null ? $"person/{person!.Id}" : BackUrl;
+    }
+
+    /// <summary>Saves the details entered below each spouse; the marriages themselves exist by now.</summary>
+    private async Task<string?> SaveMarriagesAsync(List<(Person Spouse, SpouseDetails Details)> ofSpouses)
+    {
+        foreach (var (marriage, spouse) in await People.GetSpousesAsync(person!.Id))
+        {
+            var (entered, photos) = ofSpouses.Single(s => s.Spouse.Id == spouse.Id).Details;
+            (marriage.Date, marriage.Place, marriage.Divorced, marriage.DivorceDate) = (entered.Date, entered.Place, entered.Divorced, entered.DivorceDate);
+            if ((await People.SaveMarriageAsync(marriage) ?? await photos.SaveOfMarriageAsync(People, marriage.Id)) is { } problem)
+            {
+                tab = Tab.Details;
+                return problem;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -447,6 +499,26 @@ else
         await History.RecordAsync(ChangeHistory.DeletePerson, () => Task.FromResult(name),
             () => People.DeleteAsync(Id!.Value));
         Leave(LastView.AfterDeleting(Id!.Value));
+    }
+
+    /// <summary>What was entered about the marriage with a spouse, applied on Save.</summary>
+    private sealed record SpouseDetails(Marriage Marriage, PhotoChoice Photo)
+    {
+        /// <summary>For telling whether the form was changed.</summary>
+        public string State => string.Join('\u001d', Marriage.Date, Marriage.Place, Marriage.Divorced, Marriage.DivorceDate, Photo.State);
+    }
+
+    // By the id of the spouse, a negative one for a new person. Kept when a spouse is removed, in case they are chosen again.
+    private readonly Dictionary<int, SpouseDetails> marriages = [];
+
+    private SpouseDetails DetailsOf(int spouseId)
+    {
+        if (!marriages.TryGetValue(spouseId, out var details))
+        {
+            marriages[spouseId] = details = new(new Marriage(), new PhotoChoice());
+        }
+
+        return details;
     }
 
     // People typed in with "+ New person…" get negative ids until they are saved together with this person.

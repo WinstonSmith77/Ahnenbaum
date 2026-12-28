@@ -39,5 +39,5 @@ paths:
   (which `JpegDate` also uses) from new photos directly and from saved ones by `PersonService.GetPhotoDetailsAsync`.
   Each chosen photo without such a date shows a warning in the person form and is only added after "Use it anyway"; Save refuses until each is decided.
 - Marriages have photos too (wedding, common gravestone …): table `MarriagePhotos` (`MarriagePhoto`, deleted with the marriage), files `m<marriageId>-<UpdatedAt ticks>.jpg`, `GET /photos/marriage/{photoId}`,
-  chosen in the marriage form with the same `PhotoInput`; `IPhoto` is what both kinds have in common, so files are read and deleted by `IPhoto.FileName`.
+  chosen in the marriage form, or below the spouse in the person form, with the same `PhotoInput`; `IPhoto` is what both kinds have in common, so files are read and deleted by `IPhoto.FileName`.
   The pages of both spouses show them after the person's own ones. In the family view the first one is at the rings (`.ring-photo`), and hovering over it shows all of them large and uncropped (`data-hover-large`).

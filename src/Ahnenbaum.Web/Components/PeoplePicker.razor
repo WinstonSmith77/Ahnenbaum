@@ -9,10 +9,14 @@ else
     <ul class="picked">
         @foreach (var person in Selected)
         {
-            <li>
+            <li @key="person.Id">
                 <span>@Display(person)</span>
                 <button type="button" class="remove" title="@L["Remove"]" aria-label="@L["Remove {0}", person.FullName]"
                         @onclick="() => RemoveAsync(person)">×</button>
+                @if (Details is not null)
+                {
+                    <div class="picked-details">@Details(person)</div>
+                }
             </li>
         }
     </ul>
@@ -52,6 +56,9 @@ else
     [Parameter, EditorRequired] public IEnumerable<Person> Candidates { get; set; } = [];
     [Parameter, EditorRequired] public string AddText { get; set; } = "";
     [Parameter] public string? EmptyText { get; set; }
+
+    /// <summary>What to show below each chosen person, e.g. the fields of the marriage.</summary>
+    [Parameter] public RenderFragment<Person>? Details { get; set; }
 
     /// <summary>When set, adding is not possible and this text says why.</summary>
     [Parameter] public string? DisabledText { get; set; }
