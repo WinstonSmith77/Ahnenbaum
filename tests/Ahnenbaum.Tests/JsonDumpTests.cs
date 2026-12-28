@@ -309,6 +309,22 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
+    public async Task Imported_dates_are_stored_like_typed_ones()
+    {
+        var dump = await Read("""
+            {"format":"ahnenbaum","version":7,"people":[
+              {"firstNames":["Jane"],"birthDate":"about 1850","deathDate":"spring 1910","marriages":[{"spouse":1,"date":"12 Mar 1875","divorced":true,"divorceDate":"before 1880"}]},
+              {"key":1,"firstNames":["John"]}]}
+            """u8.ToArray());
+        await target.Dumps.ImportAsync(dump!);
+
+        var jane = (await target.People.GetAllAsync()).Single(p => p.FirstName == "Jane");
+        Assert.Equal(("ABT 1850", "spring 1910"), (jane.BirthDate, jane.DeathDate));
+        var marriage = Assert.Single(await target.People.GetAllMarriagesAsync());
+        Assert.Equal(("12 MAR 1875", "BEF 1880"), (marriage.Date, marriage.DivorceDate));
+    }
+
+    [Fact]
     public async Task Refuses_photos_that_are_no_jpeg() =>
         Assert.Equal("The file contains invalid data and was not imported.", await ReadError(
             """{"format":"ahnenbaum","version":2,"people":[{"firstName":"Jane","sex":"Female","photo":{"updatedAt":"2026-01-01T00:00:00Z","data":"iVBORw0KGgo="}}]}"""));

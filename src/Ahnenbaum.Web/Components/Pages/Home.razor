@@ -42,6 +42,19 @@ else
         </div>
     }
 
+    @if (withMissingPhotos.Count > 0)
+    {
+        <div class="unclear-dates missing-photos">
+            <p><strong>@L["Photo files of these people are missing, also in new backups. Please add the photos again or remove them:"]</strong></p>
+            <ul>
+                @foreach (var p in withMissingPhotos)
+                {
+                    <li><a href="person/@p.Id/edit">@p.FullName</a></li>
+                }
+            </ul>
+        </div>
+    }
+
     @if (contradictions.Count > 0)
     {
         <div class="unclear-dates contradictions">
@@ -87,6 +100,7 @@ else
     private Dictionary<int, Person> byId = [];
     private string search = "";
     private List<UnclearDate> unclear = [];
+    private List<Person> withMissingPhotos = [];
     private List<Contradiction> contradictions = [];
     private List<MissingPlace> missing = [];
     private bool asking;
@@ -98,6 +112,7 @@ else
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
         unclear = await People.GetUnclearDatesAsync(all);
+        withMissingPhotos = await People.GetPeopleWithMissingPhotosAsync();
         var marriages = await People.GetAllMarriagesAsync();
         contradictions = Contradiction.Find(all, marriages, DateOnly.FromDateTime(DateTime.Today));
         missing = MissingPlace.Find(all, marriages);

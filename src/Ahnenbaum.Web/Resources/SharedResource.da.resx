@@ -472,4 +472,6 @@
   <data name="married before the birth of {0}" xml:space="preserve"><value>gift før {0} blev født</value></data>
   <data name="married after the death of {0}" xml:space="preserve"><value>gift efter {0} døde</value></data>
   <data name="divorced before the wedding" xml:space="preserve"><value>skilt før vielsen</value></data>
+  <data name="Photo files of these people are missing, also in new backups. Please add the photos again or remove them:" xml:space="preserve"><value>Fotofiler for disse personer mangler, også i nye sikkerhedskopier. Tilføj fotoene igen, eller fjern dem:</value></data>
+  <data name="Photos of these people are missing in the backup: {0}. Everything else can be restored." xml:space="preserve"><value>I sikkerhedskopien mangler fotos af disse personer: {0}. Alt andet kan gendannes.</value></data>
 </root>

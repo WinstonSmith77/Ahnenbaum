@@ -293,19 +293,29 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Refuses_a_backup_whose_photo_is_missing()
+    public async Task Restores_a_backup_without_a_missing_photo_and_names_the_person()
     {
         Directory.CreateDirectory(oneDrive);
-        Assert.Null(await new PersonService(factory).SetPhotoAsync(1, Jpeg));
-        var copy = Path.Combine(directory, "copy.abdb");
-        using (var db = factory.CreateDbContext())
-        {
-            DatabaseMigrator.CopyTo(db, copy);
-        }
+        var people = new PersonService(factory);
+        Assert.Null(await people.SetPhotoAsync(1, Jpeg));
+        Assert.Empty(await people.GetPeopleWithMissingPhotosAsync());
+        var file = Assert.Single(Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName)));
+        File.Move(file, file + ".away");
 
-        WriteZip("ahnenbaum.abdb", await File.ReadAllBytesAsync(copy));
+        Assert.Equal(["Max"], (await people.GetPeopleWithMissingPhotosAsync()).Select(p => p.FullName));
+        await Service().CopyToOneDriveAsync();
+        Add("Ann");
 
-        Assert.Equal((null, "The backup is damaged or not from Ahnenbaum."), await InspectOneDriveAsync());
+        var (found, inspectError) = await InspectOneDriveAsync();
+        Assert.Null(inspectError);
+        Assert.Equal(["Max"], found!.WithMissingPhotos);
+        var (_, _, error) = await RestoreFromOneDriveAsync();
+        Assert.Null(error);
+        Assert.Equal(["Max"], Names());
+
+        // With the file next to the database of now, nothing is missing after a restore.
+        File.Move(file + ".away", file);
+        Assert.Empty((await InspectOneDriveAsync()).Backup!.WithMissingPhotos);
     }
 
     private void WriteZip(string name, byte[] data)

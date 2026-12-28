@@ -124,7 +124,9 @@ public static class GedcomExporter
                 (first, second) = (second, first);
             }
 
-            var family = families.FirstOrDefault(f => f.FatherId == first.Id && f.MotherId == second.Id && f.Marriage is null);
+            // Either way round: without a known sex, the child may name the couple in the other order.
+            var family = families.FirstOrDefault(f => f.Marriage is null
+                && (f.FatherId == first.Id && f.MotherId == second.Id || f.FatherId == second.Id && f.MotherId == first.Id));
             if (family is null)
             {
                 family = new Family(families.Count + 1, first.Id, second.Id, []);

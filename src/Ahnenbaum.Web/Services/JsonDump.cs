@@ -143,7 +143,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             FirstNameCertainties = Person.CleanFirstNameCertainties(p.FirstNames, p.FirstNameCertainties),
             Certainty = p.Certainty with { },
             LastNameId = p.LastNameId, BirthNameId = p.BirthNameId, Sex = p.Sex,
-            BirthDate = p.BirthDate, BirthPlace = p.BirthPlace, DeathDate = p.DeathDate, DeathPlace = p.DeathPlace, Notes = p.Notes,
+            BirthDate = StoredDate(p.BirthDate), BirthPlace = p.BirthPlace, DeathDate = StoredDate(p.DeathDate), DeathPlace = p.DeathPlace, Notes = p.Notes,
         }).ToList();
         db.People.AddRange(people);
         await db.SaveChangesAsync();
@@ -156,7 +156,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         db.Marriages.AddRange(dump.Marriages.Select(m => new Marriage
         {
             Id = m.Id, Person1Id = m.Person1Id, Person2Id = m.Person2Id,
-            Date = m.Date, Place = m.Place, Divorced = m.Divorced, DivorceDate = m.DivorceDate,
+            Date = StoredDate(m.Date), Place = m.Place, Divorced = m.Divorced, DivorceDate = StoredDate(m.DivorceDate),
         }));
         db.Photos.AddRange(photos);
         db.Groups.AddRange(dump.Groups.Select(g => new PersonGroup { Id = g.Id, Name = g.Name.Trim() }));
@@ -238,6 +238,9 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             && dump.Photos.Select(p => (p.PersonId, Utc(p.UpdatedAt))).Distinct().Count() == dump.Photos.Count
             && GroupsAreValid(dump, people);
     }
+
+    /// <summary>The date as the forms store it, e.g. "ABT 1850" for "about 1850"; an unclear one is kept and listed on the start page.</summary>
+    private static string? StoredDate(string? text) => GenealogyDate.TryNormalize(text, out var value) ? value : text;
 
     /// <summary>The time as stored: files carry UTC times, older ones possibly without a kind.</summary>
     private static DateTime Utc(DateTime time) => time.Kind == DateTimeKind.Unspecified ? time : time.ToUniversalTime();

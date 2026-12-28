@@ -40,6 +40,10 @@ else
         <div class="import-summary">
             <p>@L["The backup {0} was saved on {1} and contains {2} people, {3} marriages and {4} photos.",
                 found.Path, found.SavedAt.ToString("g"), found.People, found.Marriages, found.Photos]</p>
+            @if (found.WithMissingPhotos.Count > 0)
+            {
+                <p>@L["Photos of these people are missing in the backup: {0}. Everything else can be restored.", string.Join(", ", found.WithMissingPhotos)]</p>
+            }
             @if (currentCount > 0)
             {
                 <p><strong>@L["This replaces the database with its {0} people. The database of now is kept under a new name.", currentCount]</strong></p>

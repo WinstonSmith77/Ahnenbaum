@@ -21,7 +21,7 @@ paths:
 - Dates are stored as GEDCOM date values ("12 MAR 1850", "ABT 1850", "BET 1850 AND 1860"), see `Data/GenealogyDate.cs`:
   `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged);
   the UI shows them translated (`GenealogyDate.Format`, words like "about {0}" are resource keys).
-  At startup `DatabaseMigrator.NormalizeDates` converts older dates (backup `ahnenbaum.before-NormalizeDates.abdb` first);
+  At startup `DatabaseMigrator.NormalizeDates` converts older dates (backup like `ahnenbaum.before-NormalizeDates-2026-12-21-153000.abdb` first); the import converts them itself;
   unclear ones are kept and listed on the start page. A date that means no day ("between 1860 and 1850", "after 9999") counts as unclear.
 - Details that do not fit together (`Services/Contradiction.cs`: death before birth, a child older than its mother, a wedding after a death …) are never refused,
   only listed on the start page. Only certain contradictions count: it compares the earliest and latest possible days, with 5 years of leeway for "about" and "estimated".

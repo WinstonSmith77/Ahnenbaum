@@ -62,8 +62,7 @@ public sealed class DatabaseMigratorTests : IDisposable
             Assert.Equal(0, DatabaseMigrator.Migrate(db));
         }
 
-        var backup = Path.ChangeExtension(path, null) + ".before-NormalizeDates.abdb";
-        Assert.True(File.Exists(backup));
+        var backup = Assert.Single(Directory.GetFiles(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".before-NormalizeDates-*.abdb"));
         File.Delete(backup);
     }
 

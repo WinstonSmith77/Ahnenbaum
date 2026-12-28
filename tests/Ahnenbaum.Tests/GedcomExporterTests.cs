@@ -145,6 +145,16 @@ public class GedcomExporterTests
     }
 
     [Fact]
+    public void Marriage_joins_the_family_also_in_the_other_order()
+    {
+        var output = GedcomExporter.Export([P(1), P(2), P(3, father: 2, mother: 1)], [new Marriage { Id = 1, Person1Id = 1, Person2Id = 2, Date = "1900" }]);
+
+        var lines = output.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Single(lines, l => l.EndsWith(" FAM", StringComparison.Ordinal));
+        Assert.Equal(["1 HUSB @I2@", "1 WIFE @I1@", "1 CHIL @I3@", "1 MARR", "2 DATE 1900"], Record(lines, "0 @F1@ FAM"));
+    }
+
+    [Fact]
     public void Childless_and_divorced_marriages_get_their_own_family()
     {
         var john = new Person { Id = 1, FirstName = "John", Sex = Sex.Male };

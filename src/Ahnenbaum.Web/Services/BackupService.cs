@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Web.Services;
 
-/// <summary>What a backup contains.</summary>
-public record BackupInfo(string Path, DateTime SavedAt, int People, int Marriages, int Photos);
+/// <summary>What a backup contains, and the names of the people of whom a photo is missing in it (and next to the database of now).</summary>
+public record BackupInfo(string Path, DateTime SavedAt, int People, int Marriages, int Photos, IReadOnlyList<string> WithMissingPhotos);
 
 /// <summary>
 /// Backs up the database as a zip file, for a folder picked in the browser and for the OneDrive folder of this computer,
@@ -65,6 +65,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                     }
                     else
                     {
+                        // The start page and a restore say so too.
                         logger.LogWarning("The photo file {Name} is missing and is not in the backup.", name);
                     }
                 }
@@ -204,12 +205,13 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
 
                 // Backups from before the photos became files have them in the database: the migration writes them out.
                 DatabaseMigrator.Migrate(backup);
-                if (PhotoFileNames(copy).Any(name => !File.Exists(Path.Combine(folder.FullName, PhotoFiles.FolderName, name))))
-                {
-                    return (null, "The backup is damaged or not from Ahnenbaum.");
-                }
+                await using var current = await factory.CreateDbContextAsync();
+                string[] folders = [PhotoFiles.FolderOf(backup)!, .. PhotoFiles.FolderOf(current) is { } own ? [own] : Array.Empty<string>()];
+                // A missing photo is no reason to refuse everything else.
+                var missing = await PhotoFiles.FindPeopleWithMissingAsync(backup, folders);
                 info = new BackupInfo(path, File.GetLastWriteTime(path),
-                    await backup.People.CountAsync(), await backup.Marriages.CountAsync(), await backup.Photos.CountAsync());
+                    await backup.People.CountAsync(), await backup.Marriages.CountAsync(), await backup.Photos.CountAsync(),
+                    missing.ConvertAll(p => p.FullName));
             }
             catch (Exception e) when (e is InvalidDataException or SqliteException)
             {

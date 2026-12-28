@@ -69,6 +69,8 @@
     private ElementReference element;
     private DotNetObjectReference<FamilyMap>? self;
     private readonly CancellationTokenSource closed = new();
+    // Taken at the start, as the source refuses to give it once the map is closed.
+    private CancellationToken stop;
     private List<MapPlace> places = [];
     private int withoutPlace;
     private Dictionary<string, PlacePosition> positions = [];
@@ -78,6 +80,8 @@
     private string? searching;
     private bool failed;
     private string? placing;
+
+    protected override void OnInitialized() => stop = closed.Token;
 
     protected override void OnParametersSet()
     {
@@ -116,7 +120,8 @@
             {
                 searching = next.Name;
                 StateHasChanged();
-                positions[next.Name] = await Finder.FindAsync(next.Name, Localization.Current, closed.Token);
+                var found = await Finder.FindAsync(next.Name, Localization.Current, stop);
+                positions[next.Name] = found;
                 await DrawAsync(fit: placing is null);
             }
         }
@@ -145,6 +150,11 @@
 
     private async Task DrawAsync(bool fit)
     {
+        if (stop.IsCancellationRequested)
+        {
+            return;
+        }
+
         var known = places.Where(p => positions.GetValueOrDefault(p.Name)?.Latitude is not null).ToList();
         var names = known.Select(p => p.Name).ToHashSet();
         self ??= DotNetObjectReference.Create(this);
@@ -207,7 +217,7 @@
         {
             await JS.InvokeVoidAsync(function, arguments);
         }
-        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException or ObjectDisposedException)
         {
             // The page is closing.
         }

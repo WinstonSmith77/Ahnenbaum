@@ -69,7 +69,7 @@ public static class DatabaseMigrator
     /// <summary>
     /// Converts dates typed before the format was enforced to the stored form, e.g. "about 1850" to "ABT 1850".
     /// Unclear dates are left as they are; the start page lists them. Runs at every start, but only changes
-    /// something (after a backup, "ahnenbaum.before-NormalizeDates.abdb") when there are dates to convert.
+    /// something (after a backup, e.g. "ahnenbaum.before-NormalizeDates-2026-12-21-153000.abdb") when there are dates to convert.
     /// </summary>
     public static int NormalizeDates(FamilyTreeDbContext db)
     {
@@ -89,7 +89,8 @@ public static class DatabaseMigrator
 
         if (changes > 0)
         {
-            BackUp(db, "NormalizeDates");
+            // With the time, as this can happen again: an older copy would not have the dates of now.
+            BackUp(db, $"NormalizeDates-{DateTime.Now:yyyy-MM-dd-HHmmss}");
             db.SaveChanges();
         }
         db.ChangeTracker.Clear();

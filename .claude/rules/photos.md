@@ -20,7 +20,8 @@ paths:
   `PersonService.SetPhotosAsync` gives each new photo its own time. The photo with the lowest `Position` is the main one, shown in the family view.
   Files are never changed: a new photo gets a new file,
   and a removed one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
-  that neither the database nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
+  that neither the database (whatever its extension) nor its safety copies nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
+  People with a photo whose file is missing are listed on the start page (`PhotoFiles.FindPeopleWithMissingAsync`).
   Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files;
   up to 0.0.87 a person had at most one photo (key `PersonId`, migration `AllowSeveralPhotos`).
   Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (checked by the JPEG signature; above 5 MB with a warning, `PersonService.LargePhotoBytes`; above 20 MB refused, `MaxPhotoBytes`),

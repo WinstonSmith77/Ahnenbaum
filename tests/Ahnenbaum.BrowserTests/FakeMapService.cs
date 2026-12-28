@@ -49,9 +49,16 @@ public sealed class FakeMapService : IDisposable
                     "Rosenau" => """[{"lat":"50.90","lon":"11.60"}]""",
                     _ => "[]",
                 });
-                context.Response.ContentType = search ? "application/json" : "image/png";
-                await context.Response.OutputStream.WriteAsync(answer);
-                context.Response.Close();
+                try
+                {
+                    context.Response.ContentType = search ? "application/json" : "image/png";
+                    await context.Response.OutputStream.WriteAsync(answer);
+                    context.Response.Close();
+                }
+                catch (Exception e) when (e is HttpListenerException or ObjectDisposedException or InvalidOperationException or IOException)
+                {
+                    // The browser left the page before this part of the map arrived; the next request still needs an answer.
+                }
             }
         }
         catch (Exception e) when (e is HttpListenerException or ObjectDisposedException or InvalidOperationException)

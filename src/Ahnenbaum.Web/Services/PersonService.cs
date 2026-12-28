@@ -188,6 +188,13 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         return await InfoAsync(db, photos);
     }
 
+    /// <summary>Everyone with a photo whose file is missing.</summary>
+    public async Task<List<Person>> GetPeopleWithMissingPhotosAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return PhotoFiles.FolderOf(db) is { } folder ? await PhotoFiles.FindPeopleWithMissingAsync(db, folder) : [];
+    }
+
     /// <summary>
     /// What the files of the person's photos say about themselves (size, camera, when and where taken), by photo id.
     /// Reads the beginning of each file; a photo whose file is missing is left out.

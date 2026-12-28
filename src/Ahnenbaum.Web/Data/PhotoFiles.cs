@@ -87,9 +87,7 @@ public static class PhotoFiles
         }
 
         var used = new HashSet<string>(StringComparer.Ordinal);
-        var databases = Directory.EnumerateFiles(Path.GetDirectoryName(Path.GetFullPath(databasePath))!)
-            .Where(f => f.EndsWith(".abdb", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".db", StringComparison.OrdinalIgnoreCase));
-        foreach (var database in databases)
+        foreach (var database in DatabasesNextTo(Path.GetFullPath(databasePath)))
         {
             if (!TryAddUsed(database, used))
             {
@@ -110,6 +108,30 @@ public static class PhotoFiles
         }
 
         return deleted;
+    }
+
+    /// <summary>The database itself, whatever its extension, its safety copies, and all others that look like one.</summary>
+    private static IEnumerable<string> DatabasesNextTo(string databasePath)
+    {
+        string[] extensions = [Path.GetExtension(DatabaseFile.Name), Path.GetExtension(DatabaseFile.OldName), Path.GetExtension(databasePath)];
+        var copies = Path.GetFileNameWithoutExtension(databasePath) + ".before-";
+        return Directory.EnumerateFiles(Path.GetDirectoryName(databasePath)!)
+            .Where(f => extensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase)
+                || Path.GetFileName(f).StartsWith(copies, StringComparison.OrdinalIgnoreCase)
+                    && !f.EndsWith("-wal", StringComparison.Ordinal) && !f.EndsWith("-shm", StringComparison.Ordinal) && !f.EndsWith("-journal", StringComparison.Ordinal))
+            .Append(databasePath)
+            .Distinct();
+    }
+
+    /// <summary>The people (with their names) who have a photo whose file is in none of the <paramref name="folders"/>.</summary>
+    public static async Task<List<Person>> FindPeopleWithMissingAsync(FamilyTreeDbContext db, params string[] folders)
+    {
+        var photos = await db.Photos.AsNoTracking().Include(p => p.Person).ThenInclude(p => p!.LastName).OrderBy(p => p.PersonId).ToListAsync();
+        return photos
+            .Where(p => !folders.Any(folder => File.Exists(PathOf(folder, p.PersonId, p.UpdatedAt))))
+            .Select(p => p.Person!)
+            .DistinctBy(p => p.Id)
+            .ToList();
     }
 
     private static bool TryAddUsed(string database, HashSet<string> used)
