@@ -74,7 +74,10 @@ public static class Pedigree
         return found;
     }
 
-    /// <summary>Describes the relationship of an ancestor number to the subject, e.g. "Great-grandmother".</summary>
+    /// <summary>
+    /// Describes the relationship of an ancestor number to the subject, e.g. "Great-grandmother". The grandparents are the
+    /// father's and the mother's parents, as Danish has words of its own for them.
+    /// </summary>
     public static string Relationship(long number)
     {
         if (number == 1)
@@ -88,7 +91,7 @@ public static class Pedigree
         return generation switch
         {
             1 => male ? "Father" : "Mother",
-            2 => $"Grand{parent}",
+            2 => number < 6 ? $"Father's {parent}" : $"Mother's {parent}",
             3 => $"Great-grand{parent}",
             4 => $"Great-great-grand{parent}",
             _ => $"{generation - 2}× great-grand{parent}",

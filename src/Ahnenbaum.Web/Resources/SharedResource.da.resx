@@ -90,6 +90,8 @@
   <data name="Family of {0}" xml:space="preserve"><value>Familien til {0}</value></data>
   <data name="Father" xml:space="preserve"><value>Far</value></data>
   <data name="Father and mother cannot be the same person." xml:space="preserve"><value>Far og mor kan ikke være den samme person.</value></data>
+  <data name="Father's father" xml:space="preserve"><value>Farfar</value></data>
+  <data name="Father's mother" xml:space="preserve"><value>Farmor</value></data>
   <data name="Father-in-law" xml:space="preserve"><value>Svigerfar</value></data>
   <data name="First name {0}" xml:space="preserve"><value>Fornavn {0}</value></data>
   <data name="First names" xml:space="preserve"><value>Fornavne</value></data>
@@ -147,6 +149,8 @@
   <data name="Media" xml:space="preserve"><value>Medier</value></data>
   <data name="Missing places" xml:space="preserve"><value>Manglende steder</value></data>
   <data name="Mother" xml:space="preserve"><value>Mor</value></data>
+  <data name="Mother's father" xml:space="preserve"><value>Morfar</value></data>
+  <data name="Mother's mother" xml:space="preserve"><value>Mormor</value></data>
   <data name="Mother-in-law" xml:space="preserve"><value>Svigermor</value></data>
   <data name="Move down" xml:space="preserve"><value>Flyt ned</value></data>
   <data name="Move left" xml:space="preserve"><value>Flyt til venstre</value></data>

@@ -36,7 +36,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 - Code is in English. The UI is translated: English (default), German and Danish.
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,
   German and Danish live in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx` and `SharedResource.da.resx`. `SharedResource.en.resx` only has the few keys that say more than the English text
-  (e.g. "Cousin (female)", which is "Cousine" in German). Every new UI text needs an entry in both
+  (e.g. "Cousin (female)", which is "Cousine" in German, or "Mother's mother", which is "Mormor" in Danish). Every new UI text needs an entry in both
   (`LocalizationTests` fails otherwise). Error messages from `PersonService` are keys too.
   The language picker in the title bar sets the culture cookie via `GET /culture/set`; without it the browser language is used.
   A new language needs its resource file, an entry and flag in `Localization.cs`, its month names and date words in `Services/GedcomDate.cs`

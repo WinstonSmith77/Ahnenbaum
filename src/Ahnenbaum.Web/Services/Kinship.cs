@@ -31,8 +31,11 @@ public record Relation(string Key, int? Degree = null, int? Number = null, Relat
 /// <summary>Names the relationship of everyone in a family to one person.</summary>
 public static class Kinship
 {
-    /// <summary>The way to a blood relative: so many generations up to the closest common ancestor, and down again.</summary>
-    private readonly record struct Path(int Up, int Down);
+    /// <summary>
+    /// The way to a blood relative: so many generations up to the closest common ancestor, and down again.
+    /// <paramref name="ViaFather"/> tells whether the first step up is the father or the mother; null without a step up.
+    /// </summary>
+    private readonly record struct Path(int Up, int Down, bool? ViaFather = null);
 
     /// <summary>The relationship of all others to the person. People without any connection are missing.</summary>
     public static Dictionary<int, Relation> Of(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId)
@@ -61,7 +64,7 @@ public static class Kinship
         var blood = BloodRelatives(rootId);
         foreach (var (id, path) in blood.Where(b => b.Key != rootId))
         {
-            result.TryAdd(id, Blood(path.Up, path.Down, byId[id].Sex, IsHalfSibling(byId[id])));
+            result.TryAdd(id, Blood(path.Up, path.Down, byId[id].Sex, IsHalfSibling(byId[id]), path.ViaFather));
         }
 
         // By marriage: the spouses of blood relatives, and the blood relatives of the spouse. The closest one counts.
@@ -74,7 +77,7 @@ public static class Kinship
         foreach (var spouse in couples[rootId].Select(c => c.Id).Distinct())
         {
             byMarriage.AddRange(BloodRelatives(spouse).Where(b => b.Key != spouse)
-                .Select(b => (b.Key, RelativeOfSpouse(b.Value.Up, b.Value.Down, byId[b.Key].Sex))));
+                .Select(b => (b.Key, RelativeOfSpouse(b.Value.Up, b.Value.Down, byId[b.Key].Sex, b.Value.ViaFather))));
         }
 
         foreach (var (id, relation) in byMarriage.Where(r => r.Id != rootId).OrderBy(r => r.Relation.Degree))
@@ -117,7 +120,7 @@ public static class Kinship
                 {
                     foreach (var parent in Parents(byId[id]).Where(p => seen.Add((p, false))))
                     {
-                        queue.Enqueue((parent, path with { Up = path.Up + 1 }));
+                        queue.Enqueue((parent, path with { Up = path.Up + 1, ViaFather = path.ViaFather ?? byId[id].FatherId == parent }));
                     }
                 }
 
@@ -136,13 +139,19 @@ public static class Kinship
             (p.FatherId == root.FatherId) != (p.MotherId == root.MotherId);
     }
 
-    /// <summary>The name of a blood relative, e.g. (1, 0) is a parent, (1, 1) a sibling, (2, 1) an uncle or aunt.</summary>
-    public static Relation Blood(int up, int down, Sex sex, bool half = false)
+    /// <summary>
+    /// The name of a blood relative, e.g. (1, 0) is a parent, (1, 1) a sibling, (2, 1) an uncle or aunt.
+    /// <paramref name="viaFather"/> tells the parents of the father and of the mother apart, if it is known.
+    /// </summary>
+    public static Relation Blood(int up, int down, Sex sex, bool half = false, bool? viaFather = null)
     {
         var degree = up + down;
         return (up, down) switch
         {
             (1, 0) => By("Father", "Mother", "Parent"),
+            // Danish has words of its own for them (farfar, mormor …); the other languages call them grandfather and grandmother.
+            (2, 0) when viaFather == true => By("Father's father", "Father's mother", "Grandparent"),
+            (2, 0) when viaFather == false => By("Mother's father", "Mother's mother", "Grandparent"),
             (2, 0) => By("Grandfather", "Grandmother", "Grandparent"),
             (3, 0) => By("Great-grandfather", "Great-grandmother", "Great-grandparent"),
             (4, 0) => By("Great-great-grandfather", "Great-great-grandmother", "Great-great-grandparent"),
@@ -188,17 +197,18 @@ public static class Kinship
         _ => ByMarriage(up, down, sex),
     };
 
-    private static Relation RelativeOfSpouse(int up, int down, Sex sex) => (up, down) switch
+    private static Relation RelativeOfSpouse(int up, int down, Sex sex, bool? viaFather) => (up, down) switch
     {
         (1, 0) => new(Choose(sex, "Father-in-law", "Mother-in-law", "Parent-in-law"), 1),
         (0, 1) => new(Choose(sex, "Stepson", "Stepdaughter", "Stepchild"), 1),
         (1, 1) => SiblingInLaw(sex),
-        _ => ByMarriage(up, down, sex),
+        _ => ByMarriage(up, down, sex, viaFather),
     };
 
     private static Relation SiblingInLaw(Sex sex) => new(Choose(sex, "Brother-in-law", "Sister-in-law", "Sibling-in-law"), 2);
 
-    private static Relation ByMarriage(int up, int down, Sex sex) => new("{0} (by marriage)", up + down, Inner: Blood(up, down, sex));
+    private static Relation ByMarriage(int up, int down, Sex sex, bool? viaFather = null) =>
+        new("{0} (by marriage)", up + down, Inner: Blood(up, down, sex, viaFather: viaFather));
 
     private static string Choose(Sex sex, string male, string female, string unknown) => sex switch
     {

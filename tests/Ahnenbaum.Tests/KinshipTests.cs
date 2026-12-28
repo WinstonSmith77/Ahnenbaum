@@ -40,7 +40,8 @@ public class KinshipTests
     [Theory]
     [InlineData(2, "Father", 1)]
     [InlineData(3, "Mother", 1)]
-    [InlineData(4, "Grandfather", 2)]
+    [InlineData(4, "Father's father", 2)]
+    [InlineData(5, "Father's mother", 2)]
     [InlineData(6, "Sister", 2)]
     [InlineData(7, "Wife", null)]
     [InlineData(8, "Ex-wife", null)]
@@ -69,6 +70,22 @@ public class KinshipTests
 
         Assert.Equal(expected, Describe(relation));
         Assert.Equal(degree, relation.Degree);
+    }
+
+    // 1 is selected: father 2 and mother 3, whose parents are 4 to 7; 8 is the second wife of 6; 9 is the wife, 10 her mother, 11 the mother of that one.
+    [Theory]
+    [InlineData(4, "Father's father")]
+    [InlineData(5, "Father's mother")]
+    [InlineData(6, "Mother's father")]
+    [InlineData(7, "Mother's mother")]
+    [InlineData(8, "Grandmother (by marriage)")]
+    [InlineData(11, "Mother's mother (by marriage)")]
+    [InlineData(12, "Great-grandmother")]
+    public void Tells_the_grandparents_of_both_sides_apart(int id, string expected)
+    {
+        Person[] people = [P(1, M, 2, 3), P(2, M, 4, 5), P(3, F, 6, 7), P(4, M), P(5, F), P(6, M), P(7, F, null, 12), P(8, F), P(9, F, null, 10), P(10, F, null, 11), P(11, F), P(12, F)];
+
+        Assert.Equal(expected, Describe(Kinship.Of(people, [Couple(6, 8), Couple(1, 9)], 1)[id]));
     }
 
     [Fact]

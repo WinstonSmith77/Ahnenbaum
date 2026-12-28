@@ -90,6 +90,8 @@
   <data name="Family of {0}" xml:space="preserve"><value>Familie von {0}</value></data>
   <data name="Father" xml:space="preserve"><value>Vater</value></data>
   <data name="Father and mother cannot be the same person." xml:space="preserve"><value>Vater und Mutter können nicht dieselbe Person sein.</value></data>
+  <data name="Father's father" xml:space="preserve"><value>Großvater</value></data>
+  <data name="Father's mother" xml:space="preserve"><value>Großmutter</value></data>
   <data name="Father-in-law" xml:space="preserve"><value>Schwiegervater</value></data>
   <data name="First name {0}" xml:space="preserve"><value>Vorname {0}</value></data>
   <data name="First names" xml:space="preserve"><value>Vornamen</value></data>
@@ -147,6 +149,8 @@
   <data name="Media" xml:space="preserve"><value>Medien</value></data>
   <data name="Missing places" xml:space="preserve"><value>Fehlende Orte</value></data>
   <data name="Mother" xml:space="preserve"><value>Mutter</value></data>
+  <data name="Mother's father" xml:space="preserve"><value>Großvater</value></data>
+  <data name="Mother's mother" xml:space="preserve"><value>Großmutter</value></data>
   <data name="Mother-in-law" xml:space="preserve"><value>Schwiegermutter</value></data>
   <data name="Move down" xml:space="preserve"><value>Nach unten</value></data>
   <data name="Move left" xml:space="preserve"><value>Nach links</value></data>

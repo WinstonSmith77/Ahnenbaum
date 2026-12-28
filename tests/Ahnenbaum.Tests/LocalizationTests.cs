@@ -121,6 +121,7 @@ public partial class LocalizationTests
             Assert.Equal("Cousine", Cousin(Sex.Female));
             Assert.Equal("Cousine 2. Grades", Kinship.Blood(3, 3, Sex.Female).Text(localizer));
             Assert.Equal("Großcousin", ChildOfGreatUncle(Sex.Male));
+            Assert.Equal(["Großvater", "Großmutter", "Großvater", "Großmutter"], Grandparents());
             Assert.Equal("Großcousine", ChildOfGreatUncle(Sex.Female));
 
             CultureInfo.CurrentUICulture = new CultureInfo("da-DK");
@@ -128,12 +129,14 @@ public partial class LocalizationTests
             Assert.Equal("Fætter", Cousin(Sex.Male));
             Assert.Equal("Kusine", Cousin(Sex.Female));
             Assert.Equal("Forælders kusine", ChildOfGreatUncle(Sex.Female));
+            Assert.Equal(["Farfar", "Farmor", "Morfar", "Mormor"], Grandparents());
 
             CultureInfo.CurrentUICulture = new CultureInfo("en");
             Assert.Equal("Save", localizer["Save"]);
             Assert.Equal("Cousin", Cousin(Sex.Male));
             Assert.Equal("Cousin", Cousin(Sex.Female));
             Assert.Equal("Cousin, 1× removed", ChildOfGreatUncle(Sex.Female));
+            Assert.Equal(["Grandfather", "Grandmother", "Grandfather", "Grandmother"], Grandparents());
         }
         finally
         {
@@ -141,6 +144,8 @@ public partial class LocalizationTests
         }
 
         string Cousin(Sex sex) => Kinship.Blood(2, 2, sex).Text(localizer);
+        // As in the list of ancestors, whose numbers 4 to 7 they are.
+        string[] Grandparents() => [.. Enumerable.Range(4, 4).Select(n => localizer[Pedigree.Relationship(n)].Value)];
         string ChildOfGreatUncle(Sex sex) => Kinship.Blood(3, 2, sex).Text(localizer);
     }
 }
