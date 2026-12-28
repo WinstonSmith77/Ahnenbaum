@@ -326,6 +326,44 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await part.SelectOptionAsync("Whole family");
         await SettleAsync();
         await CheckAsync(async () => await inLaws.IsEnabledAsync(), "'Whole family' turns 'In-laws' on again");
+
+        var line = page.Locator(".child-line").First;
+        var slider = page.GetByLabel("Line Sharpness", new() { Exact = true });
+        await CheckAsync(async () => (await line.GetAttributeAsync("d"))!.Contains('C', StringComparison.Ordinal), "the lines of the family tree are curves");
+        var menu = page.Locator(".look-menu summary");
+        await CheckAsync(async () => !await slider.IsVisibleAsync(), "the slider 'Line Sharpness' is in the closed menu 'Look'");
+        await menu.ClickAsync();
+        await slider.FillAsync("200");
+        await SettleAsync();
+        await CheckAsync(async () => !(await line.GetAttributeAsync("d"))!.Contains('C', StringComparison.Ordinal), "the slider 'Line Sharpness' on the right gives right angles");
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(async () => await slider.InputValueAsync() == "200" && !(await line.GetAttributeAsync("d"))!.Contains('C', StringComparison.Ordinal),
+            "the right angles stay when the page is loaded again");
+        await menu.ClickAsync();
+        await slider.FillAsync("100");
+        await SettleAsync();
+        var (size, usual) = (await page.Locator(".graph").GetAttributeAsync("style"), await line.GetAttributeAsync("d"));
+        await slider.FillAsync("0");
+        await SettleAsync();
+        await CheckAsync(async () => await line.GetAttributeAsync("d") != usual && await page.Locator(".graph").GetAttributeAsync("style") == size && await slider.IsVisibleAsync(),
+            "on the left the curves get softer, the tree keeps its size and the menu stays open");
+        await slider.FillAsync("100");
+        await SettleAsync();
+
+        var width = page.GetByLabel("Line Width", new() { Exact = true });
+        Task<string> DrawnAsync() => line.EvaluateAsync<string>("e => getComputedStyle(e).strokeWidth");
+        await CheckAsync(async () => await DrawnAsync() == "5px", "the lines are 5 pixels wide");
+        await width.FillAsync("2");
+        await SettleAsync();
+        await CheckAsync(async () => await DrawnAsync() == "2px", "the slider 'Line Width' makes them thinner");
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(async () => await DrawnAsync() == "2px", "the width stays when the page is loaded again");
+        await menu.ClickAsync();
+        await width.FillAsync("5");
+        await SettleAsync();
+        await page.Keyboard.PressAsync("Escape");
     }
 
     private async Task NewParentAsync(int ben)

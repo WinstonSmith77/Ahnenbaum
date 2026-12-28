@@ -23,6 +23,59 @@ public class FamilyViewOptionsTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(35)]
+    [InlineData(100)]
+    [InlineData(200)]
+    public void Keeps_the_roundness_of_the_lines(int roundness)
+    {
+        var loaded = new FamilyViewOptions();
+        loaded.Load(new FamilyViewOptions { Roundness = roundness, ShowRelations = true }.Save());
+
+        Assert.Equal(roundness, loaded.Roundness);
+        Assert.True(loaded.ShowRelations);
+    }
+
+    [Theory]
+    [InlineData("roundness-")]
+    [InlineData("roundness--5")]
+    [InlineData("relations")]
+    public void Lines_are_curves_without_a_valid_roundness(string cookie)
+    {
+        var options = new FamilyViewOptions();
+        options.Load(cookie);
+
+        Assert.Equal(FamilyViewOptions.DefaultRoundness, options.Roundness);
+    }
+
+    [Theory]
+    [InlineData(null, 5)]
+    [InlineData("line-width-", 5)]
+    [InlineData("roundness-50.line-width-3", 3)]
+    [InlineData("line-width-0", 1)]
+    [InlineData("line-width-99", 10)]
+    public void Reads_the_width_of_the_lines(string? cookie, int expected)
+    {
+        var options = new FamilyViewOptions();
+        options.Load(cookie);
+
+        Assert.Equal(expected, options.LineWidth);
+        // Saved and loaded again it stays the same.
+        var again = new FamilyViewOptions();
+        again.Load(options.Save());
+        Assert.Equal((options.LineWidth, options.Roundness), (again.LineWidth, again.Roundness));
+    }
+
+    [Fact]
+    public void Lines_get_no_rounder_than_the_maximum()
+    {
+        var options = new FamilyViewOptions();
+        options.Load("roundness-999");
+
+        Assert.Equal(FamilyViewOptions.MaxRoundness, options.Roundness);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("something else")]

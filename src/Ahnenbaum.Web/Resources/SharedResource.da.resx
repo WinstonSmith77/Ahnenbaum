@@ -122,6 +122,7 @@
   <data name="Half-brother" xml:space="preserve"><value>Halvbror</value></data>
   <data name="Half-sibling" xml:space="preserve"><value>Halvsøskende</value></data>
   <data name="Half-sister" xml:space="preserve"><value>Halvsøster</value></data>
+  <data name="How sharp the lines are: soft curves on the left, right angles on the right" xml:space="preserve"><value>Hvor skarpe linjerne er: bløde kurver til venstre, rette vinkler til højre</value></data>
   <data name="Husband" xml:space="preserve"><value>Ægtemand</value></data>
   <data name="Import" xml:space="preserve"><value>Importér</value></data>
   <data name="Import / Export" xml:space="preserve"><value>Import / eksport</value></data>
@@ -133,8 +134,11 @@
   <data name="Language" xml:space="preserve"><value>Sprog</value></data>
   <data name="Last name" xml:space="preserve"><value>Efternavn</value></data>
   <data name="Life dates" xml:space="preserve"><value>Levetid</value></data>
+  <data name="Line Sharpness" xml:space="preserve"><value>Linjeskarphed</value></data>
+  <data name="Line Width" xml:space="preserve"><value>Linjebredde</value></data>
   <data name="List of ancestors" xml:space="preserve"><value>Aneliste</value></data>
   <data name="Loading …" xml:space="preserve"><value>Indlæser …</value></data>
+  <data name="Look" xml:space="preserve"><value>Udseende</value></data>
   <data name="Main name, shown in the family tree" xml:space="preserve"><value>Kaldenavn, vises i stamtræet</value></data>
   <data name="Main photo, shown in the family tree" xml:space="preserve"><value>Hovedfoto, vises i stamtræet</value></data>
   <data name="Marriage" xml:space="preserve"><value>Ægteskab</value></data>

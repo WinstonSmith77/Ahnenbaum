@@ -64,7 +64,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 
 - Talk to the user in English.
 - `README.md` has a German and a Danish translation, `README.de.md` and `README.da.md`: change all three together. Their pictures are in `docs/pictures`, in each language, and show only made-up people.
-- Before every commit that may change how the app looks, take these pictures again (command above) and commit them with it. `ReadmePictures.cs` imports the made-up family
+- Take and check these pictures only as a step of `/push_commit` (follow its steps also when the user agrees to a commit in other words), not after each change: that takes too long. `ReadmePictures.cs` imports the made-up family
   `tests/Ahnenbaum.BrowserTests/Pictures/family.json` and hides the version number, so a file only changes if the look did. Look at the changed ones before committing.
 - Always work directly on `main`, see `.claude/rules/develop-on-main.md` (always loaded).
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.

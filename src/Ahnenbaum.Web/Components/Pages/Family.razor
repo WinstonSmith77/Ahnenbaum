@@ -39,6 +39,21 @@ else
                 </label>
             </div>
             <ZoomControls PersonId="root.Id" Filter="@Filter" />
+            @* What only changes the look, not who or what is shown. *@
+            <details class="menu look-menu">
+                <summary class="button" title="@L["Look"]" aria-label="@L["Look"]">⚙︎</summary>
+                <div class="menu-items">
+                    @* The lines follow while it is moved; saved once it is let go. *@
+                    <label title="@L["How sharp the lines are: soft curves on the left, right angles on the right"]">
+                        @L["Line Sharpness"]
+                        <input type="range" min="0" max="@FamilyViewOptions.MaxRoundness" step="5" value="@(FamilyViewOptions.MaxRoundness - Options.Roundness)" @oninput="SharpnessMoved" @onchange="SaveOptionsAsync" />
+                    </label>
+                    <label>
+                        @L["Line Width"]
+                        <input type="range" min="@FamilyViewOptions.MinLineWidth" max="@FamilyViewOptions.MaxLineWidth" @bind="Options.LineWidth" @bind:event="oninput" @onchange="SaveOptionsAsync" />
+                    </label>
+                </div>
+            </details>
             @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
             <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
             <a class="button" href="person/@root.Id">@L["Back to {0}", root.CallName]</a>
@@ -73,7 +88,7 @@ else
     </p>
 
     <div class="graph-scroll">
-        <div class="graph" style="width: @Px(layout.Width); height: @Px(layout.Height)">
+        <div class="graph" style="width: @Px(layout.Width); height: @Px(layout.Height); --line-width: @Px(Options.LineWidth)">
             @* Lines and rings are drawn anew after each change of the layout and fade in once the cards have moved (app.css). *@
             <svg @key="@($"lines-{layoutVersion}")" class="@FadeIn" width="@Px(layout.Width)" height="@Px(layout.Height)" aria-hidden="true">
                 @foreach (var line in layout.Lines)
@@ -204,6 +219,15 @@ else
         await FilterChangedAsync();
     }
 
+    // The slider shows the opposite of the roundness: the further right, the sharper.
+    private void SharpnessMoved(ChangeEventArgs e)
+    {
+        Options.Roundness = FamilyViewOptions.MaxRoundness - int.Parse(e.Value!.ToString()!, System.Globalization.CultureInfo.InvariantCulture);
+        // The cards stay: the lines change their shape at once instead of fading in again.
+        layoutVersion--;
+        BuildLayout();
+    }
+
     private async Task FilterChangedAsync()
     {
         BuildLayout();
@@ -241,7 +265,7 @@ else
         var width = FamilyGraph.CardWidthFor(
             shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))),
             shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t.Text, photos.ContainsKey(p.Id)))));
-        layout = FamilyGraph.Build(shown, marriages, root.Id, width);
+        layout = FamilyGraph.Build(shown, marriages, root.Id, width, (double)Options.Roundness / FamilyViewOptions.DefaultRoundness);
     }
 
     private string CardName(Person p) => p.ShortNameWith(nicknames.GetValueOrDefault(p.Id));

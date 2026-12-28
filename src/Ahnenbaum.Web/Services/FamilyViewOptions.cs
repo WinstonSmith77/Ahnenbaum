@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Ahnenbaum.Web.Services;
 
 /// <summary>Which people the family view shows.</summary>
@@ -25,6 +27,18 @@ public class FamilyViewOptions
     private const string RelationsShown = "relations";
     private const string AncestorsOnly = "ancestors-only";
     private const string ChildrenOnly = "children-only";
+    private const string RoundnessIs = "roundness-";
+    private const string LineWidthIs = "line-width-";
+
+    /// <summary>The usual lines: curves with short straight ends.</summary>
+    public const int DefaultRoundness = 100;
+
+    /// <summary>The softest curves.</summary>
+    public const int MaxRoundness = 200;
+
+    public const int MinLineWidth = 1;
+    public const int DefaultLineWidth = 5;
+    public const int MaxLineWidth = 10;
 
     public bool HideInLaws { get; set; }
 
@@ -34,12 +48,20 @@ public class FamilyViewOptions
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
 
+    /// <summary>How round the lines between the cards are, from 0 (right angles) to <see cref="MaxRoundness"/> (the softest curves).</summary>
+    public int Roundness { get; set; } = DefaultRoundness;
+
+    /// <summary>The width of the lines to the children in pixels; those between spouses are wider in proportion (app.css).</summary>
+    public int LineWidth { get; set; } = DefaultLineWidth;
+
     /// <summary>The choices as the value of the cookie.</summary>
     public string Save() => string.Join('.', new[]
     {
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
         Part switch { FamilyPart.Ancestors => AncestorsOnly, FamilyPart.Children => ChildrenOnly, _ => null },
+        Roundness != DefaultRoundness ? string.Create(CultureInfo.InvariantCulture, $"{RoundnessIs}{Roundness}") : null,
+        LineWidth != DefaultLineWidth ? string.Create(CultureInfo.InvariantCulture, $"{LineWidthIs}{LineWidth}") : null,
     }.OfType<string>());
 
     /// <summary>Takes over the value of the cookie. Without one, or for unknown words in it, nothing is switched on.</summary>
@@ -51,5 +73,13 @@ public class FamilyViewOptions
         Part = words.Contains(AncestorsOnly) ? FamilyPart.Ancestors
             : words.Contains(ChildrenOnly) ? FamilyPart.Children
             : FamilyPart.Everyone;
+        Roundness = Math.Min(Number(words, RoundnessIs) ?? DefaultRoundness, MaxRoundness);
+        LineWidth = Math.Clamp(Number(words, LineWidthIs) ?? DefaultLineWidth, MinLineWidth, MaxLineWidth);
     }
+
+    /// <summary>The number after <paramref name="name"/> in one of the words; null if there is none.</summary>
+    private static int? Number(string[] words, string name) =>
+        int.TryParse(Array.Find(words, w => w.StartsWith(name, StringComparison.Ordinal))?[name.Length..], NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : null;
 }

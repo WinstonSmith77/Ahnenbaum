@@ -122,6 +122,7 @@
   <data name="Half-brother" xml:space="preserve"><value>Halbbruder</value></data>
   <data name="Half-sibling" xml:space="preserve"><value>Halbgeschwister</value></data>
   <data name="Half-sister" xml:space="preserve"><value>Halbschwester</value></data>
+  <data name="How sharp the lines are: soft curves on the left, right angles on the right" xml:space="preserve"><value>Wie scharf die Linien sind: links weiche Kurven, rechts rechte Winkel</value></data>
   <data name="Husband" xml:space="preserve"><value>Ehemann</value></data>
   <data name="Import" xml:space="preserve"><value>Importieren</value></data>
   <data name="Import / Export" xml:space="preserve"><value>Import / Export</value></data>
@@ -133,8 +134,11 @@
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Last name" xml:space="preserve"><value>Nachname</value></data>
   <data name="Life dates" xml:space="preserve"><value>Lebensdaten</value></data>
+  <data name="Line Sharpness" xml:space="preserve"><value>Linienschärfe</value></data>
+  <data name="Line Width" xml:space="preserve"><value>Linienbreite</value></data>
   <data name="List of ancestors" xml:space="preserve"><value>Ahnenliste</value></data>
   <data name="Loading …" xml:space="preserve"><value>Lade …</value></data>
+  <data name="Look" xml:space="preserve"><value>Darstellung</value></data>
   <data name="Main name, shown in the family tree" xml:space="preserve"><value>Rufname, wird im Familienbaum angezeigt</value></data>
   <data name="Main photo, shown in the family tree" xml:space="preserve"><value>Hauptfoto, im Stammbaum gezeigt</value></data>
   <data name="Marriage" xml:space="preserve"><value>Ehe</value></data>

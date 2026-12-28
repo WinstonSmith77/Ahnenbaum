@@ -195,6 +195,9 @@ input, select, textarea {
 .actions label.checkbox { display: inline-flex; align-items: center; gap: .4rem; }
 .view-options { display: flex; flex-direction: column; gap: .15rem; margin-right: .5rem; }
 .view-options select { margin-bottom: .2rem; }
+.look-menu summary { cursor: pointer; }
+.look-menu label { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .45rem .7rem; white-space: nowrap; }
+.look-menu input { width: 12rem; padding: 0; accent-color: var(--accent); }
 .actions label.checkbox:has(input:disabled) { color: var(--muted); }
 .form label.checkbox { flex-direction: row; align-items: center; gap: .4rem; color: var(--text); }
 
@@ -202,9 +205,9 @@ input, select, textarea {
 .graph-scroll { overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; max-height: 75vh; }
 .graph { position: relative; }
 .graph svg { position: absolute; left: 0; top: 0; }
-.graph path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
-.graph path.spouse-line { stroke: var(--accent); stroke-width: 2; }
-.graph path.dashed { stroke-dasharray: 5 4; }
+.graph path { fill: none; stroke: var(--muted); stroke-width: var(--line-width); }
+.graph path.spouse-line { stroke: var(--accent); stroke-width: calc(var(--line-width) * 1.4); }
+.graph path.dashed { stroke-dasharray: calc(var(--line-width) * 2.4) calc(var(--line-width) * 1.6); }
 /* Two golden rings on each marriage line, grey and struck through after a divorce. */
 .graph svg.rings { pointer-events: none; }
 .graph .ring { pointer-events: auto; cursor: default; }

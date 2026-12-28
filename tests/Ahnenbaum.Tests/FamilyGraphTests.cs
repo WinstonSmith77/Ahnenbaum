@@ -83,6 +83,118 @@ public class FamilyGraphTests
         Assert.Equal([1, 2], FamilyGraph.OnlyChildren([P(1, 2), P(2, 1, 3), P(3)], 1).Select(p => p.Id).Order());
 
     [Fact]
+    public void Lines_to_children_are_curves_between_the_rows()
+    {
+        var layout = FamilyGraph.Build(People, Marriages, 1);
+        var child = layout.Cards.Single(c => c.Person.Id == 6);
+
+        var lines = layout.Lines.Where(l => !l.IsSpouse).ToList();
+        Assert.Equal(3, lines.Count);
+        Assert.All(lines, l => Assert.Contains(" C ", l.Path, StringComparison.Ordinal));
+        var end = FormattableString.Invariant($" {child.X + layout.CardWidth / 2:0.#####} {child.Y - 8:0.#####} V {child.Y:0.#####}");
+        var toChild = Assert.Single(lines, l => l.Path.EndsWith(end, StringComparison.Ordinal));
+        Assert.Contains(FormattableString.Invariant($" V {child.Y - FamilyGraph.VerticalGap + 8:0.#####} C "), toChild.Path, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Lines_to_children_have_right_angles_without_roundness()
+    {
+        var layout = FamilyGraph.Build(People, Marriages, 1, roundness: 0);
+        var child = layout.Cards.Single(c => c.Person.Id == 6);
+
+        Assert.All(layout.Lines, l => Assert.DoesNotContain(" C ", l.Path, StringComparison.Ordinal));
+        var end = FormattableString.Invariant($" V {child.Y - FamilyGraph.VerticalGap / 2:0.#####} H {child.X + layout.CardWidth / 2:0.#####} V {child.Y:0.#####}");
+        Assert.Single(layout.Lines, l => l.Path.EndsWith(end, StringComparison.Ordinal));
+    }
+
+    // 1 has children with 2 and with 3, but 2 and 3 are partners too, so that one couple is not side by side; 7 is a child of people of two generations.
+    [Theory]
+    [InlineData(.05)]
+    [InlineData(.35)]
+    [InlineData(.6)]
+    [InlineData(.8)]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public void Round_lines_have_no_kinks(double roundness)
+    {
+        Person[] people = [P(1), P(2), P(3), P(4, 1, 2), P(5, 1, 3), P(6, 2, 3), P(7, 1, 4), P(8, 1, 2)];
+        var layout = FamilyGraph.Build(people, [M(1, 1, 2), M(2, 1, 3), M(3, 2, 3), M(4, 1, 4)], 1, roundness: roundness);
+
+        Assert.Contains(layout.Lines, l => l.Path.Contains(" H ", StringComparison.Ordinal) && !l.IsSpouse);
+        Assert.Contains(layout.Lines, l => !l.Path.Contains(" H ", StringComparison.Ordinal) && !l.IsSpouse);
+        Assert.All(layout.Lines, l =>
+        {
+            var (turn, bend) = LargestJumps(l.Path);
+            Assert.InRange(turn, 0, .1);
+            Assert.InRange(bend, 0, .005);
+        });
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(.5)]
+    [InlineData(2)]
+    public void Roundness_changes_only_the_lines(double roundness)
+    {
+        var usual = FamilyGraph.Build(People, Marriages, 1);
+        var other = FamilyGraph.Build(People, Marriages, 1, roundness: roundness);
+
+        Assert.Equal(usual.Cards, other.Cards);
+        Assert.Equal((usual.Width, usual.Height), (other.Width, other.Height));
+        Assert.NotEqual(usual.Lines, other.Lines);
+    }
+
+    /// <summary>
+    /// The largest jumps where two parts of an SVG path meet (M, V, H, L and C only): of the direction in degrees, and of the curvature (1 / radius in pixels),
+    /// which stand for the first and the second derivative.
+    /// </summary>
+    private static (double Turn, double Bend) LargestJumps(string path)
+    {
+        var words = path.Split(' ');
+        var next = 0;
+        double Number() => double.Parse(words[next++], System.Globalization.CultureInfo.InvariantCulture);
+        var (x, y, turn, bend) = (0.0, 0.0, 0.0, 0.0);
+        (double Angle, double Curvature)? before = null;
+        while (next < words.Length)
+        {
+            var command = words[next++];
+            var points = new List<(double X, double Y)> { (x, y) };
+            for (var i = 0; i < (command == "C" ? 3 : 1); i++)
+            {
+                points.Add(command switch { "V" => (x, Number()), "H" => (Number(), y), _ => (Number(), Number()) });
+            }
+
+            (x, y) = points[^1];
+            // Without length a part has no direction.
+            if (command == "M" || points.TrueForAll(p => Math.Abs(p.X - points[0].X) + Math.Abs(p.Y - points[0].Y) < .001))
+            {
+                continue;
+            }
+
+            var (starts, ends) = (At(points[0], points[1], points[command == "C" ? 2 : 1]), At(points[^1], points[^2], points[command == "C" ? ^3 : ^2]));
+            if (before is var (angle, curvature))
+            {
+                turn = Math.Max(turn, Math.Abs(Math.IEEERemainder(starts.Angle - angle, 360)));
+                bend = Math.Max(bend, Math.Abs(starts.Curvature - curvature));
+            }
+
+            // Seen backwards from its end, the direction is the opposite and the curve bends to the other side.
+            before = (ends.Angle + 180, -ends.Curvature);
+        }
+
+        return (turn, bend);
+
+        // At the end a of a Bézier curve whose next control points are b and c.
+        static (double Angle, double Curvature) At((double X, double Y) a, (double X, double Y) b, (double X, double Y) c)
+        {
+            var (first, second) = ((X: b.X - a.X, Y: b.Y - a.Y), (X: c.X - b.X, Y: c.Y - b.Y));
+            var length = Math.Sqrt(first.X * first.X + first.Y * first.Y);
+            return (Math.Atan2(first.Y, first.X) * 180 / Math.PI, 2.0 / 3 * (first.X * second.Y - first.Y * second.X) / (length * length * length));
+        }
+    }
+
+    [Fact]
     public void Unknown_root_gives_empty_layout() =>
         Assert.Empty(FamilyGraph.Build(People, Marriages, 99).Cards);
 
