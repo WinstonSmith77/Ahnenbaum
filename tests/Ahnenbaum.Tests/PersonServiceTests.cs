@@ -133,6 +133,19 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Places_of_births_deaths_and_marriages_are_listed_once()
+    {
+        Assert.Empty(await service.GetPlacesAsync());
+        var max = new Person { FirstName = "Max", BirthPlace = "Springfield", DeathPlace = " Ogdenville " };
+        var mary = new Person { FirstName = "Mary", BirthPlace = "Springfield", DeathPlace = " " };
+        Assert.Null(await service.SaveAsync(max));
+        Assert.Null(await service.SaveAsync(mary));
+        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = max.Id, Person2Id = mary.Id, Place = "Shelbyville" }));
+
+        Assert.Equal(["Ogdenville", "Shelbyville", "Springfield"], await service.GetPlacesAsync());
+    }
+
+    [Fact]
     public async Task People_are_loaded_with_their_names()
     {
         var mary = new Person

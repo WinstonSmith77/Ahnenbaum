@@ -36,6 +36,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 - Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und Fotos (ausgewählt oder aus einem Ordner in das Formular gezogen).
 - Eine Stufe der Sicherheit für jeden Vornamen und jede andere Angabe: sicher, Schreibweise unsicher oder zweifelhaft.
 - Eltern, Ehepartner (mit Heirat und Scheidung) und Kinder.
+- Ein Assistent über der Personenliste fragt fehlende Orte nacheinander ab.
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
 - Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren oder nur die Kinder und Enkel zeigen,
   Verwandtschaftsbeziehungen beschriften („Onkel · 3“), Hochzeitsjubiläen markieren, zoomen und drucken.

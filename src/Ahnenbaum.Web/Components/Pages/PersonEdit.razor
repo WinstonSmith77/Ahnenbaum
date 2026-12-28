@@ -95,7 +95,7 @@ else
                         <CertaintySelect @bind-Value="person.Certainty.BirthDate" Field="@L["Date of birth"]" />
                     </div>
                     <div class="with-certainty">
-                        <label>@L["Place of birth"] <InputText @bind-Value="person.BirthPlace" /></label>
+                        <label>@L["Place of birth"] <PlaceSelect Places="places" @bind-Value="person.BirthPlace" Label="@L["Place of birth"]" /></label>
                         <CertaintySelect @bind-Value="person.Certainty.BirthPlace" Field="@L["Place of birth"]" />
                     </div>
                     <div class="with-certainty">
@@ -103,7 +103,7 @@ else
                         <CertaintySelect @bind-Value="person.Certainty.DeathDate" Field="@L["Date of death"]" />
                     </div>
                     <div class="with-certainty">
-                        <label>@L["Place of death"] <InputText @bind-Value="person.DeathPlace" /></label>
+                        <label>@L["Place of death"] <PlaceSelect Places="places" @bind-Value="person.DeathPlace" Label="@L["Place of death"]" /></label>
                         <CertaintySelect @bind-Value="person.Certainty.DeathPlace" Field="@L["Place of death"]" />
                     </div>
                 </div>
@@ -180,6 +180,7 @@ else
     private List<Person> spouses = [];
     private List<Person> children = [];
     private List<LastName> lastNames = [];
+    private List<string> places = [];
     private List<GroupInfo> groups = [];
 
     // The nickname of the person in each group, by group id; null or empty for none.
@@ -252,6 +253,7 @@ else
         spouses = Id is int pid ? (await People.GetSpousesAsync(pid)).Select(s => s.Person).ToList() : [];
         children = Id is int cid ? await People.GetChildrenAsync(cid) : [];
         lastNames = await People.GetLastNamesAsync();
+        places = await People.GetPlacesAsync();
         groups = await Groups.GetAllAsync();
         var stored = Id is int nid ? await Groups.GetNicknamesOfPersonAsync(nid) : [];
         nicknames = groups.ToDictionary(g => g.Group.Id, g => stored.GetValueOrDefault(g.Group.Id));

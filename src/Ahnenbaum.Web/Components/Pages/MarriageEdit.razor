@@ -40,7 +40,7 @@ else
             <legend>@L["Marriage"]</legend>
             <div class="two-columns">
                 <label>@L["Date of marriage"] <InputText @bind-Value="marriage.Date" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
-                <label>@L["Place of marriage"] <InputText @bind-Value="marriage.Place" /></label>
+                <label>@L["Place of marriage"] <PlaceSelect Places="places" @bind-Value="marriage.Place" Label="@L["Place of marriage"]" /></label>
             </div>
             <label class="checkbox"><InputCheckbox @bind-Value="marriage.Divorced" /> @L["Divorced"]</label>
             @if (marriage.Divorced)
@@ -86,6 +86,7 @@ else
     private Person? person;
     private int spouseId;
     private List<Person> possibleSpouses = [];
+    private List<string> places = [];
     private bool notFound;
     private bool confirmDelete;
     private string? error;
@@ -129,6 +130,7 @@ else
 
         spouseId = marriage!.Id == 0 ? 0 : marriage.SpouseOf(person!.Id);
         possibleSpouses = await People.GetPossibleSpousesAsync(person!.Id, marriage.Id);
+        places = await People.GetPlacesAsync();
         leaving = false;
         savedState = State();
     }

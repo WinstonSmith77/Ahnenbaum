@@ -74,6 +74,14 @@ public sealed class PersonHoverTextTests : IDisposable
             text);
     }
 
+    [Theory]
+    [InlineData("12 MAR 1850", "Springfield", "* 12 March 1850 in Springfield")]
+    [InlineData("1850", null, "* 1850")]
+    [InlineData(null, "Springfield", "* Springfield")]
+    [InlineData(null, " ", null)]
+    public void Tells_date_and_place_of_birth(string? date, string? place, string? expected) =>
+        Assert.Equal(expected, PersonHoverText.BirthText(new() { BirthDate = date, BirthPlace = place }, localizer));
+
     [Fact]
     public void Says_what_is_not_sure()
     {

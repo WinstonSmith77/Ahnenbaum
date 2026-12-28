@@ -1,0 +1,153 @@
+@* Asks for the missing places one after the other, above the list of people. Each answer is saved at once and can be undone. *@
+@inject PersonService People
+@inject ChangeHistory History
+
+<form class="form missing-places" @onsubmit="SaveAsync">
+    <fieldset>
+        <legend>@L["Missing places"]</legend>
+        @if (Current is { } question)
+        {
+            <p class="muted">@L["Question {0} of {1}", index + 1, questions.Count]</p>
+            <p class="question">@Text(question)</p>
+            @if (Hint(question) is { Length: > 0 } hint)
+            {
+                <p class="muted">@hint</p>
+            }
+            <label @key="question">@Label(question)
+                <PlaceSelect Places="places" @bind-Value="place" Label="@Label(question)" Autofocus="true" />
+            </label>
+            @if (error is not null)
+            {
+                <p class="error">@L[error]</p>
+            }
+            <div class="actions">
+                <button type="submit" class="button primary" disabled="@(busy || string.IsNullOrWhiteSpace(place))">@L["Save"]</button>
+                <button type="button" class="button" disabled="@busy" @onclick="Next">@L["Skip"]</button>
+                <button type="button" class="button" data-cancel @onclick="() => OnClose.InvokeAsync()">@L["Close"]</button>
+            </div>
+        }
+        else
+        {
+            <p>@L["That was the last question."]</p>
+            <div class="actions">
+                <button type="button" class="button primary" data-cancel @onclick="() => OnClose.InvokeAsync()">@L["Close"]</button>
+            </div>
+        }
+    </fieldset>
+</form>
+
+@code {
+    /// <summary>What to ask for; only looked at when the assistant opens, so that skipped questions do not come again.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<MissingPlace> Missing { get; set; } = [];
+
+    /// <summary>Called after each saved answer.</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private IReadOnlyList<MissingPlace> questions = [];
+    private List<string> places = [];
+    private int index;
+    private string? place;
+    private string? error;
+    private bool busy;
+
+    private MissingPlace? Current => index < questions.Count ? questions[index] : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        questions = Missing;
+        places = await People.GetPlacesAsync();
+    }
+
+    private string Text(MissingPlace q) => q.Kind switch
+    {
+        MissingPlaceKind.Birth => L["Where was {0} born?", q.Person.FullName],
+        MissingPlaceKind.Death => L["Where did {0} die?", q.Person.FullName],
+        _ => L["Where did {0} and {1} marry?", q.Person.FullName, q.Spouse!.FullName],
+    };
+
+    private string Label(MissingPlace q) => q.Kind switch
+    {
+        MissingPlaceKind.Birth => L["Place of birth"],
+        MissingPlaceKind.Death => L["Place of death"],
+        _ => L["Place of marriage"],
+    };
+
+    /// <summary>The dates, to tell people of the same name apart.</summary>
+    private static string? Hint(MissingPlace q) => q.Marriage is { } m ? GenealogyDate.Format(m.Date) : q.Person.LifeDates;
+
+    private void Next()
+    {
+        index++;
+        place = null;
+        error = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (busy || Current is not { } question || string.IsNullOrWhiteSpace(place))
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            if (question.Kind == MissingPlaceKind.Marriage)
+            {
+                await History.RecordAsync(ChangeHistory.EditMarriage, () => Task.FromResult($"{question.Person.FullName} & {question.Spouse!.FullName}"),
+                    async () => error = await SaveMarriageAsync(question.Marriage!.Id));
+            }
+            else
+            {
+                await History.RecordAsync(ChangeHistory.EditPerson, () => Task.FromResult(question.Person.FullName),
+                    async () => error = await SavePersonAsync(question));
+            }
+
+            if (error is null)
+            {
+                places = await People.GetPlacesAsync();
+                Next();
+                await OnSaved.InvokeAsync();
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    // Both read the row again, so that changes made in another tab since then are kept; what is gone or answered by now is passed over.
+    private async Task<string?> SavePersonAsync(MissingPlace question)
+    {
+        var person = await People.FindAsync(question.Person.Id);
+        var birth = question.Kind == MissingPlaceKind.Birth;
+        if (person is null || !string.IsNullOrWhiteSpace(birth ? person.BirthPlace : person.DeathPlace))
+        {
+            return null;
+        }
+
+        if (birth)
+        {
+            person.BirthPlace = place;
+        }
+        else
+        {
+            person.DeathPlace = place;
+        }
+
+        return await People.SaveAsync(person);
+    }
+
+    private async Task<string?> SaveMarriageAsync(int id)
+    {
+        var marriage = await People.FindMarriageAsync(id);
+        if (marriage is null || !string.IsNullOrWhiteSpace(marriage.Place))
+        {
+            return null;
+        }
+
+        marriage.Place = place;
+        return await People.SaveMarriageAsync(marriage);
+    }
+}

@@ -397,6 +397,17 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         return await db.LastNames.AsNoTracking().OrderBy(n => n.Name).ToListAsync();
     }
 
+    /// <summary>All places recorded for a birth, a death or a marriage, each spelling once, in alphabetical order.</summary>
+    public async Task<List<string>> GetPlacesAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var places = await db.People.Select(p => p.BirthPlace)
+            .Union(db.People.Select(p => p.DeathPlace))
+            .Union(db.Marriages.Select(m => m.Place))
+            .ToListAsync();
+        return places.OfType<string>().Where(p => p.Length > 0).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
     /// <summary>Returns the id of the last name, adding it if it is new. Spelling is matched ignoring case.</summary>
     public async Task<int?> GetOrAddLastNameAsync(string? name)
     {

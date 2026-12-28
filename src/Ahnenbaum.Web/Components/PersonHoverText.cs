@@ -24,10 +24,9 @@ public static class PersonHoverText
             p.BirthName is null ? p.FullName : $"{p.FullName} {L["née {0}", p.BirthName.Name]}",
         };
 
-        var birth = Home.DateAndPlace(p.BirthDate, p.BirthPlace, L);
-        if (birth.Length > 0)
+        if (BirthText(p, L) is { } birth)
         {
-            lines.Add($"* {birth}");
+            lines.Add(birth);
         }
 
         var death = Home.DateAndPlace(p.DeathDate, p.DeathPlace, L);
@@ -65,6 +64,10 @@ public static class PersonHoverText
         }
         return string.Join('\n', lines);
     }
+
+    /// <summary>E.g. "* 12 March 1850 in Springfield", only the date or the place if the other one is missing, or null without both.</summary>
+    public static string? BirthText(Person p, IStringLocalizer L) =>
+        Home.DateAndPlace(p.BirthDate, p.BirthPlace, L) is { Length: > 0 } birth ? $"* {birth}" : null;
 
     /// <summary>
     /// What is shown when hovering over the picture itself, e.g. "Photo of Max Doe, created 14 July 1985",

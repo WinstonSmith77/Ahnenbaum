@@ -1,0 +1,83 @@
+@* Picks a place already used for someone, or switches to a text field for a new one. *@
+
+<select @ref="list" value="@Selected" @onchange="ChosenAsync" aria-label="@Label">
+    <option value="">@L["– none –"]</option>
+    @if (!typing && !string.IsNullOrEmpty(Value) && !Places.Contains(Value))
+    {
+        <option value="@(Prefix + Value)">@Value</option>
+    }
+    @foreach (var place in Places)
+    {
+        <option value="@(Prefix + place)">@place</option>
+    }
+    <option value="new">@L["+ New place…"]</option>
+</select>
+@if (typing)
+{
+    <input @ref="field" class="new-name" value="@Value" @oninput="e => SetAsync(e.Value?.ToString())" maxlength="200"
+           placeholder="@L["Type the new place"]" aria-label="@L["New: {0}", Label]" />
+}
+
+@code {
+    /// <summary>Before each place in the values of the options, so that a place called "new" is still a place.</summary>
+    private const string Prefix = "=";
+
+    [Parameter, EditorRequired] public IReadOnlyList<string> Places { get; set; } = [];
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>Puts the focus on the dropdown when it appears.</summary>
+    [Parameter] public bool Autofocus { get; set; }
+
+    private ElementReference list;
+    private ElementReference field;
+    private bool focusField;
+    private bool typing;
+    private string? known;
+
+    private string Selected => typing ? "new" : string.IsNullOrEmpty(Value) ? "" : Prefix + Value;
+
+    protected override void OnParametersSet()
+    {
+        // Another value from outside, e.g. of another person: back to the list.
+        if (Value != known)
+        {
+            typing = false;
+            known = Value;
+        }
+    }
+
+    private Task ChosenAsync(ChangeEventArgs e)
+    {
+        var chosen = e.Value?.ToString() ?? "";
+        focusField = typing = chosen == "new";
+        return SetAsync(chosen.StartsWith(Prefix, StringComparison.Ordinal) ? chosen[Prefix.Length..] : null);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var target = focusField ? field : list;
+        if (!focusField && !(firstRender && Autofocus))
+        {
+            return;
+        }
+
+        focusField = false;
+        try
+        {
+            await target.FocusAsync();
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // The page is closing or the field is gone already.
+        }
+    }
+
+    private Task SetAsync(string? value)
+    {
+        known = value;
+        return ValueChanged.InvokeAsync(value);
+    }
+}

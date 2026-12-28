@@ -41,6 +41,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.PhotoDropAsync(ben);
                 await test.LargePhotoAsync(ben);
             }),
+            RunGroupAsync(browser, "Missing places", (test, _, _) => test.MissingPlacesAsync()),
             RunGroupAsync(browser, "Parents, nicknames, export and import", async (test, anna, ben) =>
             {
                 await test.NewParentAsync(ben);
@@ -162,7 +163,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await CheckAsync(async () => await AskedAsync() == 0, "Escape leaves an unchanged form without asking");
 
         await GoAsync($"person/{ben}/edit");
-        await Field("Place of birth").FillAsync("Springfield");
+        await Field("Date of birth").FillAsync("1850");
         await page.Keyboard.PressAsync("Escape");
         await SettleAsync();
         await CheckAsync(async () => await AskedAsync() == 1 && IsEditPage(), "Escape right after typing asks first, and No stays");
@@ -254,9 +255,9 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
 
         await GoAsync($"person/{ben}/edit");
         await CheckAsync(() => IsAsync("Modern"), "the usual style comes first");
-        await Field("Place of death").FillAsync("Shelbyville");
+        await TypeNewPlaceAsync("Place of death", "Shelbyville");
         await ChooseAsync("Gothic");
-        await CheckAsync(async () => await IsAsync("Gothic") && await Field("Place of death").InputValueAsync() == "Shelbyville",
+        await CheckAsync(async () => await IsAsync("Gothic") && await NewPlace("Place of death").InputValueAsync() == "Shelbyville",
             "the style 'Gothic' applies at once and keeps what was typed");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("""
             [...document.querySelectorAll('.form label, .form select, .form textarea, .form input:not([type=file])')]
@@ -271,7 +272,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 return urls.length > 5 && (await Promise.all(urls.map(async u => (await fetch(u)).ok))).every(ok => ok);
             }
             """), "all its ornaments are there");
-        await Field("Place of death").FillAsync("");
+        await Place("Place of death").SelectOptionAsync("");
+        await SettleAsync();
         await GoAsync($"family/{ben}");
         await CheckAsync(() => IsAsync("Gothic"), "the style stays when the page is loaded again");
         await page.SetViewportSizeAsync(1210, 720);
@@ -499,6 +501,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         var all = page.Locator(".hover-photos img");
         await CheckAsync(async () => await all.CountAsync() == 2 && await all.Nth(0).GetAttributeAsync("src") == main && await all.Nth(1).GetAttributeAsync("src") == first
             && (await all.Nth(0).BoundingBoxAsync())!.X < (await all.Nth(1).BoundingBoxAsync())!.X, "hovering over it shows all photos of the person, the main one at the left");
+        await CheckAsync(async () => (await page.Locator(".hover-photos p").InnerTextAsync()).EndsWith("\n* Ogdenville", StringComparison.Ordinal),
+            "with the place of birth on a line of its own below the name");
         await CheckAsync(async () => await all.EvaluateAllAsync<bool>("l => l.every(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 60"
             + " && i.getBoundingClientRect().bottom <= innerHeight && i.getBoundingClientRect().right <= innerWidth)"), "all of them fit into the window");
         await page.Mouse.MoveAsync(0, 0);
@@ -700,20 +704,20 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     {
         var details = page.GetByRole(AriaRole.Tab, new() { Name = "Details" });
         var notes = page.GetByRole(AriaRole.Group, new() { Name = "Notes" }).Locator("textarea");
-        var place = Field("Place of birth");
+        var place = Place("Place of birth");
 
         await GoAsync($"person/{ben}/edit");
         await CheckAsync(async () => await details.GetAttributeAsync("aria-selected") == "true" && await place.IsVisibleAsync() && !await notes.IsVisibleAsync(),
             "opens on the Details tab, without photos and notes");
 
-        await place.FillAsync("Ogdenville");
+        await TypeNewPlaceAsync("Place of birth", "Ogdenville");
         await MediaTabAsync();
         await CheckAsync(async () => await notes.IsVisibleAsync() && await page.Locator("input[type=file]").IsVisibleAsync() && !await place.IsVisibleAsync(),
             "the Media tab shows photos and notes instead");
         await notes.FillAsync("Made-up note");
         await details.ClickAsync();
         await SettleAsync();
-        await CheckAsync(async () => await place.InputValueAsync() == "Ogdenville", "switching tabs keeps what was typed");
+        await CheckAsync(async () => await NewPlace("Place of birth").InputValueAsync() == "Ogdenville", "switching tabs keeps what was typed");
 
         await Field("First name 1").FillAsync("");
         await MediaTabAsync();
@@ -727,6 +731,72 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await GoAsync($"person/{ben}/edit");
         await MediaTabAsync();
         await CheckAsync(async () => await notes.InputValueAsync() == "Made-up note", "saves the notes typed on the Media tab");
+
+        await details.ClickAsync();
+        await SettleAsync();
+        await CheckAsync(async () => await place.InputValueAsync() == "=Ogdenville" && await NewPlace("Place of birth").CountAsync() == 0,
+            "a new place is saved and then chosen in the dropdown");
+        await Place("Place of death").SelectOptionAsync(new SelectOptionValue { Label = "Ogdenville" });
+        await SettleAsync();
+        await SaveAsync(ben);
+        await GoAsync($"person/{ben}/edit");
+        await CheckAsync(async () => await Place("Place of death").InputValueAsync() == "=Ogdenville", "a place used before can be chosen for another field");
+    }
+
+    /// <summary>The assistant of the list of people, which asks where Anna and Ben were born.</summary>
+    private async Task MissingPlacesAsync()
+    {
+        var ask = page.GetByRole(AriaRole.Button, new() { Name = "Ask for missing places" });
+        var question = page.Locator(".missing-places .question");
+        var save = page.Locator(".missing-places button[type=submit]");
+        async Task<bool> AsksAsync(string text) => await question.CountAsync() == 1 && await question.TextContentAsync() == text;
+        Task<bool> FocusedAsync(string tag) => page.EvaluateAsync<bool>("tag => document.activeElement?.closest('.missing-places') !== null && document.activeElement.tagName === tag", tag);
+
+        await GoAsync("");
+        await CheckAsync(async () => await ask.TextContentAsync() == "Ask for missing places (2)", "the list of people offers to ask for the 2 missing places");
+        await ask.ClickAsync();
+        await CheckAsync(async () => await AsksAsync("Where was Anna born?") && await save.IsDisabledAsync() && await FocusedAsync("SELECT"),
+            "the assistant asks for the first one, with the focus on the dropdown");
+        await page.Keyboard.PressAsync("Escape");
+        await CheckAsync(async () => await question.CountAsync() == 0 && await ask.IsVisibleAsync(), "Escape closes the assistant");
+
+        await ask.ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Skip" }).ClickAsync();
+        await CheckAsync(() => AsksAsync("Where was Ben born?"), "'Skip' goes on with the next question");
+        await Place("Place of birth").SelectOptionAsync("new");
+        await CheckAsync(() => FocusedAsync("INPUT"), "'+ New place…' puts the focus on its text field");
+        await NewPlace("Place of birth").FillAsync("Springfield");
+        await SettleAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await CheckAsync(async () => await page.GetByText("That was the last question.").IsVisibleAsync()
+            && await page.Locator("tr", new() { HasTextString = "Ben" }).GetByText("Springfield").CountAsync() == 1,
+            "Enter saves the answer, and the list shows it at once");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
+
+        await CheckAsync(async () => await ask.TextContentAsync() == "Ask for missing places (1)", "the skipped question is still open");
+        await ask.ClickAsync();
+        await Place("Place of birth").SelectOptionAsync(new SelectOptionValue { Label = "Springfield" });
+        await SettleAsync();
+        await save.ClickAsync();
+        await CheckAsync(async () => await page.Locator("td", new() { HasTextString = "Springfield" }).CountAsync() == 2, "the place typed before can be chosen for the next one");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
+        await CheckAsync(async () => await ask.CountAsync() == 0, "nothing is offered once no place is missing");
+
+        await page.Locator(".undo-buttons .undo").ClickAsync();
+        await CheckAsync(async () => await ask.CountAsync() == 1 && await ask.TextContentAsync() == "Ask for missing places (1)", "undo takes back an answer");
+    }
+
+    /// <summary>The dropdown with the places used before.</summary>
+    private ILocator Place(string label) => page.GetByLabel(label, new() { Exact = true }).And(page.Locator("select:not(.certainty)"));
+
+    /// <summary>The text field that "+ New place…" opens.</summary>
+    private ILocator NewPlace(string label) => page.GetByLabel($"New: {label}", new() { Exact = true });
+
+    private async Task TypeNewPlaceAsync(string label, string place)
+    {
+        await Place(label).SelectOptionAsync("new");
+        await NewPlace(label).FillAsync(place);
+        await SettleAsync();
     }
 
     private async Task MediaTabAsync()

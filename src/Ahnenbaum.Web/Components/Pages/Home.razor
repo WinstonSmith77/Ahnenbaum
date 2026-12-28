@@ -5,7 +5,13 @@
 
 <div class="title-row">
     <h1>@L["People"]</h1>
-    <a class="button primary" href="person/new">@L["+ New person"]</a>
+    <div class="actions">
+        @if (missing.Count > 0 && !asking)
+        {
+            <button type="button" class="button" @onclick="() => asking = true">@L["Ask for missing places ({0})", missing.Count]</button>
+        }
+        <a class="button primary" href="person/new">@L["+ New person"]</a>
+    </div>
 </div>
 
 @if (all is null)
@@ -36,6 +42,11 @@ else
         </div>
     }
 
+    @if (asking)
+    {
+        <MissingPlacesAssistant Missing="missing" OnSaved="LoadAsync" OnClose="() => asking = false" />
+    }
+
     <input class="search" type="search" placeholder="@L["Search by name or place …"]" @bind="search" @bind:event="oninput" />
 
     <table class="table">
@@ -63,12 +74,17 @@ else
     private Dictionary<int, Person> byId = [];
     private string search = "";
     private List<UnclearDate> unclear = [];
+    private List<MissingPlace> missing = [];
+    private bool asking;
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
     {
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
         unclear = await People.GetUnclearDatesAsync(all);
+        missing = MissingPlace.Find(all, await People.GetAllMarriagesAsync());
     }
 
     private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)

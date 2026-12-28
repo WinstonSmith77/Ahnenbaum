@@ -271,7 +271,7 @@ span.jubilee {
 .graph-card:has(.thumb-box:hover) .relation { visibility: hidden; }
 .graph-card.root { box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 4px var(--accent); }
 
-/* Last name picker */
+/* Last name and place picker */
 .form label .new-name { margin-top: .3rem; }
 
 /* The texts of data-hover (hover-text.js), twice as large as the browser's own tooltips. */
@@ -285,7 +285,7 @@ span.jubilee {
     position: fixed; z-index: 40; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: .5rem; width: max-content; max-width: calc(100vw - 16px); padding: .5rem; pointer-events: none;
     border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); box-shadow: 0 2px 10px rgb(0 0 0 / .25);
 }
-.hover-photos p { flex: 0 0 100%; width: 0; margin: 0; font-size: 1.44rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hover-photos p { flex: 0 0 100%; width: 0; margin: 0; font-size: 1.44rem; line-height: 1.2; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 .hover-photos figure { width: var(--photo-width); margin: 0; }
 .hover-photos img { display: block; box-sizing: border-box; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
 .hover-photos figcaption { overflow: hidden; font-size: .95rem; line-height: 1.4; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
@@ -332,6 +332,10 @@ span.jubilee {
 }
 .new-person-title { font-weight: 600; margin-bottom: .5rem; }
 .new-person .actions { margin-top: .5rem; }
+
+/* Asks for missing places above the list of people */
+.missing-places p { margin: 0 0 .5rem; }
+.missing-places .question { font-size: 1.1rem; font-weight: 600; }
 
 /* Dates that could not be read */
 .unclear-dates {

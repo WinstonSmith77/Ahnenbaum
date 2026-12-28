@@ -147,7 +147,7 @@ else
                     {
                         @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
                         <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below data-hover-photos="@SeveralPhotos(ofPerson!)"
-                              data-hover="@PhotoText(ofPerson!, card.Person.FullNameWith(nicknames.GetValueOrDefault(card.Person.Id)))">
+                              data-hover="@PhotoText(ofPerson!, card.Person)">
                             <img class="thumb" src="@ofPerson![0].Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                         </span>
                     }
@@ -333,10 +333,17 @@ else
         _ => "",
     };
 
-    /// <summary>The caption of the only photo, or the title above several.</summary>
-    private string PhotoText(List<PhotoInfo> ofPerson, string name) => ofPerson.Count > 1
-        ? L["Photos of {0}", name]
-        : L["Photo of {0}", name] + (ofPerson[0].Created is { } created ? "\n" + PersonHoverText.PhotoCreatedText(created, L) : "");
+    /// <summary>The caption of the only photo, or the title above several: whose they are, their birth, and when the only one was taken.</summary>
+    private string PhotoText(List<PhotoInfo> ofPerson, Person p)
+    {
+        var name = p.FullNameWith(nicknames.GetValueOrDefault(p.Id));
+        return string.Join('\n', new[]
+        {
+            ofPerson.Count > 1 ? L["Photos of {0}", name] : L["Photo of {0}", name],
+            PersonHoverText.BirthText(p, L),
+            ofPerson is [{ Created: { } created }] ? PersonHoverText.PhotoCreatedText(created, L) : null,
+        }.OfType<string>());
+    }
 
     /// <summary>All photos in their order with their dates, for hover-text.js; null if there is only one.</summary>
     private string? SeveralPhotos(List<PhotoInfo> ofPerson) => ofPerson.Count == 1 ? null : JsonSerializer.Serialize(

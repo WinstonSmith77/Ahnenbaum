@@ -10,6 +10,7 @@
   <data name="+ Add spouse…" xml:space="preserve"><value>+ Tilføj ægtefælle …</value></data>
   <data name="+ New last name…" xml:space="preserve"><value>+ Nyt efternavn …</value></data>
   <data name="+ New person" xml:space="preserve"><value>+ Ny person</value></data>
+  <data name="+ New place…" xml:space="preserve"><value>+ Nyt sted …</value></data>
   <data name="+ New person…" xml:space="preserve"><value>+ Ny person …</value></data>
   <data name="A person cannot be a child of themselves or of their descendants." xml:space="preserve"><value>En person kan ikke være barn af sig selv eller af sine efterkommere.</value></data>
   <data name="A person cannot be a parent of themselves or of their descendants." xml:space="preserve"><value>En person kan ikke være forælder til sig selv eller til sine forfædre.</value></data>
@@ -33,6 +34,7 @@
   <data name="Aunt" xml:space="preserve"><value>Tante</value></data>
   <data name="Back to the list of people" xml:space="preserve"><value>Tilbage til personlisten</value></data>
   <data name="Back to {0}" xml:space="preserve"><value>Tilbage til {0}</value></data>
+  <data name="Ask for missing places ({0})" xml:space="preserve"><value>Spørg om manglende steder ({0})</value></data>
   <data name="Birth name" xml:space="preserve"><value>Fødenavn</value></data>
   <data name="Born" xml:space="preserve"><value>Født</value></data>
   <data name="Brother" xml:space="preserve"><value>Bror</value></data>
@@ -144,6 +146,7 @@
   <data name="Marriage" xml:space="preserve"><value>Ægteskab</value></data>
   <data name="Married" xml:space="preserve"><value>Gift</value></data>
   <data name="Media" xml:space="preserve"><value>Medier</value></data>
+  <data name="Missing places" xml:space="preserve"><value>Manglende steder</value></data>
   <data name="Mother" xml:space="preserve"><value>Mor</value></data>
   <data name="Mother-in-law" xml:space="preserve"><value>Svigermor</value></data>
   <data name="Move down" xml:space="preserve"><value>Flyt ned</value></data>
@@ -211,6 +214,7 @@
   <data name="Please type the new last name, or choose one from the list." xml:space="preserve"><value>Skriv det nye efternavn, eller vælg et fra listen.</value></data>
   <data name="Print" xml:space="preserve"><value>Udskriv</value></data>
   <data name="Print the family tree on one page width" xml:space="preserve"><value>Udskriv stamtræet i én sides bredde</value></data>
+  <data name="Question {0} of {1}" xml:space="preserve"><value>Spørgsmål {0} af {1}</value></data>
   <data name="Printed on {0}" xml:space="preserve"><value>Udskrevet {0}</value></data>
   <data name="Really delete? Children will lose their link to this person." xml:space="preserve"><value>Vil du virkelig slette? Børn mister forbindelsen til denne person.</value></data>
   <data name="Really remove this marriage? Both people are kept." xml:space="preserve"><value>Vil du virkelig fjerne dette ægteskab? Begge personer bevares.</value></data>
@@ -250,6 +254,7 @@
   <data name="Sibling-in-law" xml:space="preserve"><value>Svoger eller svigerinde</value></data>
   <data name="Sister" xml:space="preserve"><value>Søster</value></data>
   <data name="Sister-in-law" xml:space="preserve"><value>Svigerinde</value></data>
+  <data name="Skip" xml:space="preserve"><value>Spring over</value></data>
   <data name="Software: {0}" xml:space="preserve"><value>Software: {0}</value></data>
   <data name="Son" xml:space="preserve"><value>Søn</value></data>
   <data name="Son-in-law" xml:space="preserve"><value>Svigersøn</value></data>
@@ -302,12 +307,17 @@
   <data name="This person does not exist." xml:space="preserve"><value>Denne person findes ikke.</value></data>
   <data name="This replaces the database with its {0} people. The database of now is kept under a new name." xml:space="preserve"><value>Dette erstatter databasen med dens {0} personer. Den nuværende database bevares under et nyt navn.</value></data>
   <data name="This replaces the {0} people in the database now. A copy of the database is saved first." xml:space="preserve"><value>Dette erstatter de {0} personer, der er i databasen nu. Først gemmes en kopi af databasen.</value></data>
+  <data name="Type the new place" xml:space="preserve"><value>Skriv det nye sted</value></data>
+  <data name="That was the last question." xml:space="preserve"><value>Det var det sidste spørgsmål.</value></data>
   <data name="Type the new last name" xml:space="preserve"><value>Skriv det nye efternavn</value></data>
   <data name="Uncertain" xml:space="preserve"><value>Usikkert</value></data>
   <data name="Uncle" xml:space="preserve"><value>Onkel</value></data>
   <data name="Uncle or aunt" xml:space="preserve"><value>Onkel eller tante</value></data>
   <data name="Undo" xml:space="preserve"><value>Fortryd</value></data>
   <data name="Undone: {0}" xml:space="preserve"><value>Fortrudt: {0}</value></data>
+  <data name="Where did {0} and {1} marry?" xml:space="preserve"><value>Hvor blev {0} og {1} gift?</value></data>
+  <data name="Where did {0} die?" xml:space="preserve"><value>Hvor døde {0}?</value></data>
+  <data name="Where was {0} born?" xml:space="preserve"><value>Hvor blev {0} født?</value></data>
   <data name="Which people are shown" xml:space="preserve"><value>Hvilke personer der vises</value></data>
   <data name="Whole family" xml:space="preserve"><value>Hele familien</value></data>
   <data name="Wife" xml:space="preserve"><value>Hustru</value></data>

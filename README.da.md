@@ -36,6 +36,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 - Personer med flere fornavne, efternavn og fødenavn, datoer (også omtrentlige som “omkring 1850”), steder, noter og fotos (valgt eller trukket fra en mappe ind i formularen).
 - Et niveau af sikkerhed for hvert fornavn og alle andre oplysninger: sikker, stavemåde usikker eller tvivlsom.
 - Forældre, ægtefæller (med vielse og skilsmisse) og børn.
+- En assistent over personlisten spørger om manglende steder ét ad gangen.
 - Personsiden viser alle aner i en liste, nummereret efter Kekulés system.
 - Familievisningen tegner alle, der er forbundet med personen, som et træ. Den kan skjule svigerfamilier, vise kun forfædrene eller kun børn og børnebørn,
   angive slægtskab (“Onkel · 3”), markere bryllupsjubilæer, zoome og udskrive.
