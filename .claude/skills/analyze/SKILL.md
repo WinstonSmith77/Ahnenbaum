@@ -1,0 +1,43 @@
+---
+name: analyze
+description: Analyze the whole code of Ahnenbaum thoroughly (bugs, data safety, tests, structure, texts, documentation) and fix what is found. Use when the user types /analyze or asks to analyze or review all of the code.
+argument-hint: "[area, e.g. photos; everything without it]"
+---
+
+Analyze the code and fix what you find. Take your time: being thorough matters more than being quick. Do not commit before the user agrees.
+Area to look at: "$ARGUMENTS". If that is empty, cover everything.
+
+1. Get an overview:
+   - `git status -sb` and `git log --oneline -15`. Changes that are not committed yet belong to the user: keep them, and tell them apart from yours in the report.
+   - Read `CLAUDE.md` and all files in `.claude/rules/`. They say what is intended: something described there is not a bug, but code that differs from it is a finding.
+   - List all files with `git ls-files` and make a list of the areas below with their files. Tick off each file once it is read, so that none is left out.
+2. Make sure that the code is sound before the first change: a build without warnings, and unit tests and browser tests that pass.
+   What already passed in this session for the same code is not repeated.
+3. Read every file of each area completely, not only parts found by searching. For generated and foreign files (`Data/Migrations/*.Designer.cs`, the model snapshot, `wwwroot/leaflet`, `package-lock.json`) a glance is enough.
+   - **Data** (`Data`, migrations, `DatabaseDescription.md`): loss of data, migrations of old files, dates, certainty, what `CleanCopy` forgets.
+   - **Services**: people, marriages, names, groups, photos, undo, family graph, kinship, contradictions, missing places, map.
+   - **Import, export, backup and restore**: does everything survive a round trip; damaged or foreign files; nothing outside the intended folders is written.
+   - **Pages and components**: forms and their unsaved input, a refused or failed save, double clicks, two tabs at once, state kept too long, missing `await`, exceptions that end the circuit.
+   - **JavaScript and CSS** (`wwwroot`): listeners that stay, the order of the handlers, keyboard, both styles, printing, narrow windows.
+   - **Start, endpoints and desktop** (`Program.cs`, `Endpoints.cs`, `electron`, `.github/workflows`): what can be reached from outside, paths, headers, an app that is already running.
+   - **Texts**: English, German and Danish mean the same and fit the place where they are shown; the three READMEs say the same, and it is true.
+   - **Tests** (`tests`): do they check what their name says; would they fail without the code they are for; do they depend on time, language, order or speed; which important behavior has no test.
+   - **Structure**: code that is there twice, is no longer used, stands in the wrong place or is hard to follow; classes that do too much; needless queries or work with many people.
+   - **Documentation**: `CLAUDE.md`, the rules, the skills and the comments still match the code.
+4. Check each suspicion before it counts: follow the code to the callers, or show it with a failing test or a small trial. Drop what cannot really happen.
+   Use made-up data and a database of your own (`--Database:Path=…`, and `Backup:OneDrivePath` set to a test folder), never the real one.
+5. Fix what is confirmed, the most serious first:
+   - For each bug first a test that fails because of it, then the fix. Keep each change small and in the style of the code around it.
+   - Clean up the structure only where it clearly helps, without changing the behavior.
+   - Do not fix, but ask or suggest: what changes how the app is used, the format of stored data, a new dependency, a large rebuild, or a matter of taste.
+   - Update the rules, `DatabaseDescription.md`, the texts in all languages and the READMEs where a fix makes that necessary.
+6. When all fixes are in, build once (no warnings) and run the unit tests and the browser tests. Find out why something fails, also if it only fails sometimes; do not just run it again.
+   Leave no test app or headless browser behind. If the app on port 5096 was running, restart it with the new code.
+7. Report, the most important first:
+   - What was fixed: what went wrong for the user, and where (`file:line`).
+   - What was found but not fixed, and why, with a recommendation.
+   - What is good as it is, in one or two sentences.
+   - Which areas were covered, and honestly which were not or only briefly.
+   - The results of the build and the tests.
+
+   Then ask whether to commit and push.
