@@ -151,7 +151,7 @@ else
                         var jubilee = Jubilee(ring.Marriage);
                         var ringText = RingText(ring.Marriage, jubilee);
                         <g class="ring @(ring.Marriage.Divorced ? "divorced" : "")" transform="translate(@Num(ring.X) @Num(ring.Y))"
-                           role="img" aria-label="@ringText" data-hover="@ringText">
+                           role="img" aria-label="@ringText" data-hover="@($"{ringText}\n\n{L["Double-click to edit."]}")" data-edit-url="@EditUrl(ring.Marriage)">
                             @* 36 px wide with their background: they have to fit into FamilyGraph.HorizontalGap. *@
                             <g transform="scale(1.8)">
                                 <rect class="ring-background" x="-10" y="-7" width="20" height="14" rx="7" />

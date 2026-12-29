@@ -206,7 +206,7 @@ input, select, textarea {
 .graph path.dashed { stroke-dasharray: calc(var(--line-width) * 2.4) calc(var(--line-width) * 1.6); }
 /* Two golden rings on each marriage line, grey and struck through after a divorce. */
 .graph svg.rings { pointer-events: none; }
-.graph .ring { pointer-events: auto; cursor: default; }
+.graph .ring { pointer-events: auto; cursor: pointer; }
 .graph .ring circle, .graph .ring line { fill: none; stroke: url(#ring-gold) var(--gold); stroke-width: 2.2; }
 .graph .gold { stop-color: var(--gold); }
 .graph .gold-light { stop-color: var(--gold-light); }

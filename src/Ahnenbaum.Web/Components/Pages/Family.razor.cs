@@ -167,6 +167,9 @@ public partial class Family
         return text.Length > 0 ? text : L["Married"];
     }
 
+    /// <summary>The form of the marriage, opened by a double click on the rings (tree-clicks.js): from the side of the selected person, if it is theirs.</summary>
+    private string EditUrl(Marriage m) => $"marriage/{m.Id}/edit?personId={(m.Person2Id == root!.Id ? m.Person2Id : m.Person1Id)}";
+
     private static string Px(double value) => value.ToString("0.#", CultureInfo.InvariantCulture) + "px";
 
     private static string CssClass(Person p) => p.Sex switch

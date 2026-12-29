@@ -1,5 +1,5 @@
-// Person cards in the trees carry data-edit-url: a double click opens that page (the edit form),
-// a single click follows the link as before, but only once it is clear that no second click follows.
+// Person cards and marriage rings in the tree carry data-edit-url: a double click opens that page (the edit form),
+// a single click on a card follows the link as before, but only once it is clear that no second click follows.
 (() => {
     const delay = 250;
     let pending = null;
@@ -21,11 +21,11 @@
     }, true);
 
     document.addEventListener("dblclick", e => {
-        const card = e.target.closest?.("a[data-edit-url]");
-        if (!card)
+        const target = e.target.closest?.("[data-edit-url]");
+        if (!target)
             return;
         e.preventDefault();
         cancel();
-        go(new URL(card.dataset.editUrl, document.baseURI).href);
+        go(new URL(target.dataset.editUrl, document.baseURI).href);
     }, true);
 })();

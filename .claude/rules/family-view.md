@@ -60,7 +60,7 @@ paths:
 - In the family view hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`).
   These texts, those of the rings and of the pictures are in `data-hover`, shown large by `wwwroot/hover-text.js`: the size of a `title` tooltip cannot be changed.
 - In the family view a double click on a person opens their edit form: cards carry `data-edit-url`,
-  handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.
+  handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart. A double click on the rings opens the form of the marriage in the same way.
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce
   or today, as a colored badge ("50", or "50+" if the marriage lasted longer) at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
   (`GenealogyDate.Range`); with an unknown end (undated divorce, or without a divorce a spouse who must be dead without a date) none is shown.

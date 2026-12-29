@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Ahnenbaum.BrowserTests;
@@ -35,6 +36,15 @@ public sealed partial class BrowserTest
                     .every(c => c.right <= ring.left || c.left >= ring.right);
             }
             """), "the rings are large and fit between the cards of the couple");
+
+        // Twice in the middle of the rings, where they overlap.
+        await page.Locator(".ring").DblClickAsync();
+        await page.WaitForURLAsync(new Regex($"/marriage/[0-9]+/edit\\?personId={ben}$"));
+        await ReadyAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await page.WaitForURLAsync(new Uri(baseUrl, $"family/{ben}").ToString());
+        Check(true, "a double click on the rings opens the form of the marriage, and Escape leads back to the tree");
+        await SettleAsync();
 
         await card.ClickAsync();
         await page.WaitForURLAsync(new Uri(baseUrl, $"family/{anna}").ToString());
