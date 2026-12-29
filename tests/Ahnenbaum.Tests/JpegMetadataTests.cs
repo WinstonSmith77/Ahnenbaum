@@ -96,8 +96,9 @@ public sealed class JpegMetadataTests
                         Put(tiff, dataStart + data.Count, 4);
                         foreach (var part in parts)
                         {
-                            Put(data, (long)Math.Round(part * 1000), 4);
-                            Put(data, 1000, 4);
+                            // NaN stands for 0/0.
+                            Put(data, double.IsNaN(part) ? 0 : (long)Math.Round(part * 1000), 4);
+                            Put(data, double.IsNaN(part) ? 0 : 1000, 4);
                         }
 
                         break;
@@ -200,6 +201,16 @@ public sealed class JpegMetadataTests
 
         Assert.Null(m.Latitude);
         Assert.Null(m.Longitude);
+    }
+
+    [Fact]
+    public void Empty_coordinates_are_no_place()
+    {
+        double[] empty = [double.NaN, double.NaN, double.NaN];
+        var m = JpegMetadata.Read(Jpeg(true, null, [], gps: new() { [1] = "N", [2] = empty, [3] = "E", [4] = empty }));
+
+        Assert.Null(m.Latitude);
+        Assert.False(m.HasExif);
     }
 
     [Theory]

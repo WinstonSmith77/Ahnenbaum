@@ -53,6 +53,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.ExportAndImportAsync();
             }),
             RunGroupAsync(browser, "Nothing lost on Save", (test, anna, ben) => test.NothingLostAsync(anna, ben)),
+            RunGroupAsync(browser, "Unreadable files and both parents", (test, _, ben) => test.KeepsFormAsync(ben)),
             RunGroupAsync(browser, "Refused save and addresses", (test, anna, ben) => test.RefusedSaveAsync(anna, ben)));
 
         var failed = results.Sum(r => r.Failures);
@@ -1038,6 +1039,70 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         var names = page.GetByLabel("Last name", new() { Exact = true }).Locator("option");
         await CheckAsync(async () => await names.GetByText("Doe", new() { Exact = true }).CountAsync() == 1 && await names.GetByText("Deo", new() { Exact = true }).CountAsync() == 0,
             "a last name nobody has any more is no longer offered");
+    }
+
+    /// <summary>A file the browser cannot read, a second new parent and a parent whose sex does not fit leave the form usable, with everything typed.</summary>
+    private async Task KeepsFormAsync(int ben)
+    {
+        // As for a file that is only in the cloud, or was deleted after it was chosen.
+        const string Unreadable = "window.__read = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = () => Promise.reject(new DOMException('gone', 'NotReadableError')); void 0";
+        await GoAsync($"person/{ben}/edit");
+        await Field("Date of birth").FillAsync("1850");
+        await MediaTabAsync();
+        await page.EvaluateAsync(Unreadable);
+        await page.Locator("#panel-media input[type=file]").SetInputFilesAsync(Photo("dated.jpg"));
+        await CheckAsync(async () => await page.Locator("#panel-media .validation-message").GetByText("The file could not be read.").CountAsync() == 1,
+            "says when a photo could not be read");
+        await page.EvaluateAsync("Blob.prototype.arrayBuffer = window.__read; void 0");
+        await page.Locator("#panel-media input[type=file]").SetInputFilesAsync(Photo("dated.jpg"));
+        await CheckAsync(async () => await page.Locator("#panel-media .photo-item").CountAsync() == 1 && await Field("Date of birth").InputValueAsync() == "1850",
+            "the form goes on afterwards, with what was typed before");
+
+        foreach (var url in new[] { "import", "restore" })
+        {
+            await GoAsync(url);
+            await page.EvaluateAsync(Unreadable);
+            await page.Locator("input[type=file]").SetInputFilesAsync(Photo("dated.jpg"));
+            await CheckAsync(async () => await page.Locator("p.error").GetByText("could not be read.").CountAsync() == 1, $"/{url} says when the file could not be read");
+        }
+
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Father").SelectOptionAsync("new");
+        var father = page.Locator(".new-person", new() { HasText = "New father" });
+        await father.GetByLabel("First name 1").And(page.Locator("input")).FillAsync("Otto");
+        await page.GetByLabel("Mother").SelectOptionAsync("new");
+        var mother = page.Locator(".new-person", new() { HasText = "New mother" });
+        await mother.GetByLabel("First name 1").And(page.Locator("input")).FillAsync("Ida");
+        await SettleAsync();
+        await CheckAsync(async () => await father.CountAsync() == 1 && await father.GetByLabel("First name 1").And(page.Locator("input")).InputValueAsync() == "Otto",
+            "typing in a new mother keeps the new father typed in before");
+        await mother.GetByRole(AriaRole.Button, new() { Name = "Add", Exact = true }).ClickAsync();
+        await mother.WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await CheckAsync(async () => await page.GetByLabel("Father").InputValueAsync() == "new", "the father is still shown as a new person after adding the mother");
+        await father.GetByRole(AriaRole.Button, new() { Name = "Add", Exact = true }).ClickAsync();
+        await father.WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await SaveAsync(ben);
+        await CheckAsync(async () => await page.Locator("table tbody").GetByText("Otto").CountAsync() == 1 && await page.Locator("table tbody").GetByText("Ida").CountAsync() == 1,
+            "both new parents are saved");
+
+        // Only an import can bring a father recorded as female; the form has to show him, so that he can be removed.
+        var file = Path.Combine(directory, "female-father.json");
+        await File.WriteAllTextAsync(file, """{"format":"ahnenbaum","version":8,"exportedAt":"2026-01-01T00:00:00Z","people":[{"firstNames":["Kim"],"father":{"firstNames":["Fay"],"sex":"Female"}}]}""");
+        await GoAsync("import");
+        await page.Locator("input[type=file]").SetInputFilesAsync(file);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Replace all data" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Show people" }).WaitForAsync();
+        await GoAsync("");
+        await page.Locator(".contradictions a").First.ClickAsync();
+        await page.WaitForURLAsync(new Regex("/edit$"));
+        await ReadyAsync();
+        await CheckAsync(async () => (await page.GetByLabel("Father").Locator("option:checked").InnerTextAsync()).Contains("Fay", StringComparison.Ordinal),
+            "a father recorded as female is shown in the form");
+        await page.GetByLabel("Father").SelectOptionAsync("");
+        await SettleAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await GoAsync("");
+        await CheckAsync(async () => await page.Locator(".contradictions").CountAsync() == 0, "and can be removed there");
     }
 
     private async Task TwoGroupFormsAsync(int anna, int ben)

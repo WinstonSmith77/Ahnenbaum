@@ -172,6 +172,12 @@ public sealed record JpegMetadata(
                 return null;
             }
 
+            if (i == 0 && denominator == 0)
+            {
+                // Phones that are not to tell the place write 0/0, which is not the place at 0 degrees.
+                return null;
+            }
+
             value += denominator == 0 ? 0 : (double)numerator / denominator / Math.Pow(60, i);
         }
 

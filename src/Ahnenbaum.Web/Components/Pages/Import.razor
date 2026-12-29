@@ -94,7 +94,7 @@ else
             buffer.Position = 0;
             (dump, error) = await JsonDumpService.ReadAsync(buffer);
         }
-        catch (IOException x)
+        catch (Exception x) when (ChosenFile.IsUnreadable(x))
         {
             Logger.LogError(x, "The chosen JSON export could not be read.");
             error = "The file could not be read.";

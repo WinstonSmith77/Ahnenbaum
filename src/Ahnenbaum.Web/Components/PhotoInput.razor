@@ -1,5 +1,6 @@
 @* The photos of the person and marriage forms: previews in their order (the first is the main one, shown in the family view),
    adding several files at once (chosen, or dropped on the box: photo-drop.js), removing and reordering, and the question about each photo without a date. *@
+@inject ILogger<PhotoInput> Logger
 
 <fieldset class="photo-drop">
     <legend>@L["Photos"]</legend>
@@ -95,6 +96,12 @@
             // The input is recreated only after all files are read: the browser reads them through it.
             foreach (var file in e.GetMultipleFiles(MaxFilesAtOnce))
             {
+                if (file.Size > PersonService.MaxPhotoBytes)
+                {
+                    choice.Error = "The photo is too large (at most 20 MB).";
+                    continue;
+                }
+
                 try
                 {
                     using var stream = file.OpenReadStream(PersonService.MaxPhotoBytes);
@@ -114,10 +121,10 @@
                         choice.Add(data);
                     }
                 }
-                catch (IOException)
+                catch (Exception x) when (ChosenFile.IsUnreadable(x))
                 {
-                    // OpenReadStream refuses files above the limit.
-                    choice.Error = "The photo is too large (at most 20 MB).";
+                    Logger.LogWarning(x, "A chosen photo could not be read.");
+                    choice.Error = "The file could not be read.";
                 }
             }
         }

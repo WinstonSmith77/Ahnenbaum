@@ -1,12 +1,13 @@
 @* Father and mother in the person form: a dropdown each, with "+ New person…" opening a small form for a new parent.
    A new parent is a draft with a negative id until the person form saves it. *@
+@using System.Globalization
 
 <fieldset>
     <legend>@L["Parents"]</legend>
     <div class="two-columns">
         <div>
             <label>@L["Father"]
-                <select @key="version" value="@Person.FatherId" @onchange="e => ChosenAsync(e, father: true)">
+                <select @key="fatherVersion" value="@(addingFather ? "new" : Person.FatherId?.ToString(CultureInfo.InvariantCulture))" @onchange="e => ChosenAsync(e, father: true)">
                     <option value="">@L["– unknown –"]</option>
                     <option value="new">@L["+ New person…"]</option>
                     @foreach (var p in Options(father: true))
@@ -15,16 +16,16 @@
                     }
                 </select>
             </label>
-            @if (adding == "father")
+            @if (addingFather)
             {
                 <NewPersonForm Title="@L["New father"]" LastNames="LastNames" FixedSex="Sex.Male"
                                DefaultLastNameId="Person.LastNameId"
-                               OnAdd="d => AddedAsync(d, father: true)" OnCancel="CancelNew" />
+                               OnAdd="d => AddedAsync(d, father: true)" OnCancel="() => CloseNew(father: true)" />
             }
         </div>
         <div>
             <label>@L["Mother"]
-                <select @key="version" value="@Person.MotherId" @onchange="e => ChosenAsync(e, father: false)">
+                <select @key="motherVersion" value="@(addingMother ? "new" : Person.MotherId?.ToString(CultureInfo.InvariantCulture))" @onchange="e => ChosenAsync(e, father: false)">
                     <option value="">@L["– unknown –"]</option>
                     <option value="new">@L["+ New person…"]</option>
                     @foreach (var p in Options(father: false))
@@ -33,10 +34,10 @@
                     }
                 </select>
             </label>
-            @if (adding == "mother")
+            @if (addingMother)
             {
                 <NewPersonForm Title="@L["New mother"]" LastNames="LastNames" FixedSex="Sex.Female"
-                               OnAdd="d => AddedAsync(d, father: false)" OnCancel="CancelNew" />
+                               OnAdd="d => AddedAsync(d, father: false)" OnCancel="() => CloseNew(father: false)" />
             }
         </div>
     </div>
@@ -47,7 +48,7 @@
     /// <summary>The person whose <see cref="Person.FatherId"/> and <see cref="Person.MotherId"/> are set here.</summary>
     [Parameter, EditorRequired] public Person Person { get; set; } = new();
 
-    /// <summary>The saved people who can be a parent; each dropdown offers those whose sex fits.</summary>
+    /// <summary>The saved people who can be a parent; each dropdown offers those whose sex fits, and the one recorded already.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<Person> Candidates { get; set; } = [];
 
     [Parameter] public IReadOnlyList<LastName> LastNames { get; set; } = [];
@@ -61,16 +62,18 @@
     /// <summary>Called after the father or mother changed.</summary>
     [Parameter] public EventCallback Changed { get; set; }
 
-    // "father" or "mother" while its small form for a new parent is open.
-    private string? adding;
+    // Whether the small form for a new father or mother is open; both can be, so that opening one keeps what was typed into the other.
+    private bool addingFather;
+    private bool addingMother;
 
-    // Bumped to rebuild the dropdowns, so that they show the chosen parent again after "+ New person…".
-    private int version;
+    // Bumped to rebuild a dropdown, so that it shows the chosen parent again after "+ New person…".
+    private int fatherVersion;
+    private int motherVersion;
 
     private IEnumerable<Person> Options(bool father)
     {
         var chosen = father ? Person.FatherId : Person.MotherId;
-        var saved = Candidates.Where(p => father ? p.Sex != Sex.Female : p.Sex != Sex.Male);
+        var saved = Candidates.Where(p => p.Id == chosen || (father ? p.Sex != Sex.Female : p.Sex != Sex.Male));
         return chosen is int id && FindDraft(id) is { } draft ? saved.Append(draft) : saved;
     }
 
@@ -79,24 +82,41 @@
         var value = e.Value?.ToString();
         if (value == "new")
         {
-            adding = father ? "father" : "mother";
+            if (father)
+            {
+                addingFather = true;
+            }
+            else
+            {
+                addingMother = true;
+            }
+
             return Task.CompletedTask;
         }
 
+        // Someone else, or nobody, instead of the new person.
+        CloseNew(father);
         return SetAsync(father, int.TryParse(value, out var parsed) ? parsed : null);
     }
 
     private Task AddedAsync(NewPersonDraft d, bool father)
     {
-        adding = null;
-        version++;
+        CloseNew(father);
         return SetAsync(father, CreateDraft(d).Id);
     }
 
-    private void CancelNew()
+    private void CloseNew(bool father)
     {
-        adding = null;
-        version++;
+        if (father && addingFather)
+        {
+            addingFather = false;
+            fatherVersion++;
+        }
+        else if (!father && addingMother)
+        {
+            addingMother = false;
+            motherVersion++;
+        }
     }
 
     private Task SetAsync(bool father, int? id)

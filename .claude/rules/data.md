@@ -26,7 +26,7 @@ paths:
   unclear ones are kept and listed on the start page. A date that means no day ("between 1860 and 1850", "after 9999") counts as unclear.
 - Details that do not fit together (`Services/Contradiction.cs`: death before birth, a child older than its mother, a wedding after a death …) are never refused,
   only listed on the start page. Only certain contradictions count: it compares the earliest and latest possible days, with 5 years of leeway for "about" and "estimated".
-  `PersonService.SaveAsync` refuses a woman as new father and a man as new mother; an old link of that kind stays and is listed too.
+  `PersonService.SaveAsync` refuses a woman as new father and a man as new mother; an old link of that kind (only an import brings a new one) stays and is listed too.
 - First names are a list per person (`Person.FirstNames`, a JSON array in the column), edited one field each in `Components/FirstNamesInput.razor`.
   `Person.FirstName` is all of them in one text (not stored; not usable in database queries).
   One of them is the main one, chosen with the star (`Person.MainFirstName`, null for the first one). The family view shows that one and the last name in bold

@@ -35,7 +35,7 @@ paths:
   part of `PhotoInfo.Created`, and shown when hovering over the picture,
   apart from the text of the person: in the family view as a caption right below the enlarged picture (with date and place of birth, also in the title above several photos), on the person page at the mouse.
   On the Media tab hovering over a photo shows what its file says about itself (`Components/PhotoMetadataText.cs`, in `data-hover`): when taken (with time) or scanned, camera,
-  software, GPS position, size in pixels (turned by the EXIF orientation) and bytes; read by `Services/JpegMetadata.cs`
+  software, GPS position (0/0 means none), size in pixels (turned by the EXIF orientation) and bytes; read by `Services/JpegMetadata.cs`
   (which `JpegDate` also uses) from new photos directly and from saved ones by `PersonService.GetPhotoDetailsAsync`.
   Each chosen photo without such a date shows a warning in the person form and is only added after "Use it anyway"; Save refuses until each is decided.
 - Marriages have photos too (wedding, common gravestone …): table `MarriagePhotos` (`MarriagePhoto`, deleted with the marriage), files `m<marriageId>-<UpdatedAt ticks>.jpg`, `GET /photos/marriage/{photoId}`,

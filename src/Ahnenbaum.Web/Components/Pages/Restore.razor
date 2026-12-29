@@ -127,14 +127,14 @@ else
             // The name and time on the user's side, not those of the copy.
             found = found is null ? null : found with { Path = e.File.Name, SavedAt = e.File.LastModified.LocalDateTime };
         }
-        catch (Exception x) when (x is IOException or UnauthorizedAccessException)
-        {
-            Logger.LogError(x, "The chosen backup could not be read.");
-            error = "The backup could not be read.";
-        }
         catch (Exception) when (stop.IsCancellationRequested)
         {
             // The page was left while the file was being sent.
+        }
+        catch (Exception x) when (x is UnauthorizedAccessException || ChosenFile.IsUnreadable(x))
+        {
+            Logger.LogError(x, "The chosen backup could not be read.");
+            error = "The backup could not be read.";
         }
         finally
         {
