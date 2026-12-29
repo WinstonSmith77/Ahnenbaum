@@ -2,11 +2,11 @@
 
 <select value="@Selected" @onchange="ChangedAsync" aria-label="@Label" form="@Form">
     <option value="">@EmptyText</option>
+    <option value="new">@L["+ New last name…"]</option>
     @foreach (var name in Names)
     {
         <option value="@name.Id">@name.Name</option>
     }
-    <option value="new">@L["+ New last name…"]</option>
 </select>
 @if (NewName is not null)
 {

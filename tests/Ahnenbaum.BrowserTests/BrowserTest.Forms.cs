@@ -153,6 +153,13 @@ public sealed partial class BrowserTest
         await CheckAsync(() => Task.FromResult(AnyPersonPage().IsMatch(page.Url)), "an inline form without any input does not keep Save from working after the sex was chosen");
 
         await GoAsync($"person/{AnyPersonPage().Match(page.Url).Groups[1].Value}/edit");
+        foreach (var label in new[] { "Last name", "Birth name" })
+        {
+            await CheckAsync(async () => await page.GetByLabel(label, new() { Exact = true }).EvaluateAsync<string>(
+                    "list => list.options.length > 3 ? list.options[0].value + '|' + list.options[1].value : 'too few'") == "|new",
+                $"'+ New last name…' is the second entry of '{label}', before all names");
+        }
+
         await page.GetByLabel("Father").SelectOptionAsync("new");
         await CheckAsync(async () => await inline.GetByLabel("Last name", new() { Exact = true }).Locator("option:checked").InnerTextAsync() == "Baker", "a new father is offered the birth name");
         await inline.Locator("[data-cancel]").ClickAsync();

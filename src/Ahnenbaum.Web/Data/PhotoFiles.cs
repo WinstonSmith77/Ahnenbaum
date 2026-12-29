@@ -165,7 +165,7 @@ public static class PhotoFiles
     /// </summary>
     public static List<string> NamesUsedBy(string databasePath)
     {
-        using var connection = new SqliteConnection($"Data Source={databasePath};Mode=ReadOnly;Pooling=False");
+        using var connection = new SqliteConnection(ReadOnly(databasePath));
         connection.Open();
         return
         [
@@ -194,6 +194,25 @@ public static class PhotoFiles
 
             return names;
         }
+    }
+
+    /// <summary>
+    /// How to open a database only to read it. SQLite would leave two files next to it ("-shm" and "-wal"), which a connection that only reads cannot delete again.
+    /// "immutable" prevents that, but ignores changes that a crash left in a file ending in "-wal" or "-journal", so it is only for databases without any.
+    /// </summary>
+    private static string ReadOnly(string databasePath)
+    {
+        var path = Path.GetFullPath(databasePath);
+        var source = path;
+        if (new FileInfo(path + "-wal") is not { Exists: true, Length: > 0 } && !File.Exists(path + "-journal"))
+        {
+            // As an address: with slashes only, and without the signs that have a meaning there.
+            var address = path.Replace("%", "%25", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal).Replace("?", "%3F", StringComparison.Ordinal);
+            address = OperatingSystem.IsWindows() ? address.Replace('\\', '/') : address;
+            source = $"file://{(address.StartsWith('/') ? "" : "/")}{address}?immutable=1";
+        }
+
+        return new SqliteConnectionStringBuilder { DataSource = source, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString();
     }
 
     private static bool TryAddUsed(string database, HashSet<string> used)

@@ -137,14 +137,16 @@ public sealed partial class BrowserTest
         var inLaws = page.GetByLabel("In-laws");
 
         await GoAsync($"family/{ben}");
-        await CheckAsync(async () => await part.InputValueAsync() == "Everyone" && await cards.CountAsync() == 2, "the family view starts with the whole family");
+        await CheckAsync(async () => await part.InputValueAsync() == "Everyone" && await cards.CountAsync() == 2 && !await side.IsVisibleAsync(), "the family view starts with the whole family, without a choice of the side");
+        var place = await inLaws.BoundingBoxAsync();
         await part.SelectOptionAsync("Offspring only");
         await SettleAsync();
-        await CheckAsync(async () => await cards.CountAsync() == 1 && await inLaws.IsDisabledAsync() && await side.IsDisabledAsync(), "'Offspring only' hides the father, and 'In-laws' and the side are off");
+        await CheckAsync(async () => await cards.CountAsync() == 1 && await inLaws.IsDisabledAsync() && !await side.IsVisibleAsync(), "'Offspring only' hides the father, 'In-laws' is off, and there is no side to choose");
         await part.SelectOptionAsync("Ancestors only");
         await SettleAsync();
         await CheckAsync(async () => await cards.CountAsync() == 2, "'Ancestors only' shows the father");
-        await CheckAsync(async () => await side.IsEnabledAsync() && await side.InputValueAsync() == "Both", "and lets choose the side, at first both");
+        await CheckAsync(async () => await side.IsVisibleAsync() && await side.InputValueAsync() == "Both", "and lets choose the side, at first both");
+        await CheckAsync(async () => await inLaws.BoundingBoxAsync() is { } now && (now.X, now.Y) == (place!.X, place.Y), "which moves nothing below it");
         await side.SelectOptionAsync("Maternal only");
         await SettleAsync();
         await CheckAsync(async () => await cards.CountAsync() == 1 && await page.GetByText("No mother is recorded").IsVisibleAsync(), "'Maternal only' hides the father");

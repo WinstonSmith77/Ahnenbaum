@@ -1,5 +1,6 @@
 using Ahnenbaum.Web.Data;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
@@ -123,6 +124,52 @@ public sealed class PhotoFilesTests : IDisposable
 
         Assert.Equal(1, PhotoFiles.DeleteUnused(path));
         Assert.Equal([PhotoFiles.MarriageFileName(1, used)], Directory.GetFiles(folder).Select(f => Path.GetFileName(f)));
+    }
+
+    [Fact]
+    public void Leaves_no_files_next_to_the_copies_but_reads_changes_still_in_theirs()
+    {
+        // The signs have a meaning in the address of a file.
+        var parent = Directory.CreateDirectory(Path.Combine(directory, "100 % #1")).FullName;
+        var path = Path.Combine(parent, "family.abdb");
+        var folder = Path.Combine(parent, PhotoFiles.FolderName);
+        var (inCopy, inWal, unused) = (new DateTime(2026, 1, 1), new DateTime(2026, 1, 2), new DateTime(2026, 1, 3));
+        foreach (var time in new[] { inCopy, inWal, unused })
+        {
+            PhotoFiles.Write(folder, 1, time, [0xFF, 0xD8, 0xFF, 0xE0]);
+        }
+
+        TestFactory.Migrated(Path.Combine(directory, "family.abdb"));
+        File.Copy(Path.Combine(directory, "family.abdb"), path);
+        Copy("family.before-Test.abdb", inCopy, crashed: false);
+        Copy("family.before-Crash.abdb", inWal, crashed: true);
+
+        Assert.Equal(1, PhotoFiles.DeleteUnused(path));
+        Assert.Equal(new[] { inCopy, inWal }.Select(t => PhotoFiles.FileName(1, t)), Directory.GetFiles(folder).Select(f => Path.GetFileName(f)).Order());
+        Assert.Empty(Directory.GetFiles(parent, "family.before-Test.abdb-*"));
+
+        // A crash leaves the last changes in the file ending in -wal.
+        void Copy(string name, DateTime photo, bool crashed)
+        {
+            var source = Path.Combine(directory, name);
+            File.Copy(Path.Combine(directory, "family.abdb"), source);
+            using (var db = new TestFactory(source).CreateDbContext())
+            {
+                db.Database.OpenConnection();
+                db.Database.ExecuteSqlRaw("PRAGMA journal_mode = 'wal'");
+                db.People.Add(new Person { Id = 1, FirstName = "Max" });
+                db.Photos.Add(new PersonPhoto { PersonId = 1, UpdatedAt = photo });
+                db.SaveChanges();
+                if (crashed)
+                {
+                    File.Copy(source, Path.Combine(parent, name));
+                    File.Copy(source + "-wal", Path.Combine(parent, name + "-wal"));
+                    return;
+                }
+            }
+
+            File.Copy(source, Path.Combine(parent, name));
+        }
     }
 
     [Theory]

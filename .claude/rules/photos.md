@@ -22,6 +22,7 @@ paths:
   Files are never changed: a new photo gets a new file,
   and a removed one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
   that neither the database (whatever its extension) nor its safety copies nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
+  It opens them as `immutable`, as SQLite would otherwise leave a `-shm` and a `-wal` file next to each copy; only one with changes in a `-wal` or `-journal` file is opened as usual.
   People and couples with a photo whose file is missing are listed on the start page (`PhotoFiles.FindMissingAsync`).
   Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files;
   up to 0.0.87 a person had at most one photo (key `PersonId`, migration `AllowSeveralPhotos`).

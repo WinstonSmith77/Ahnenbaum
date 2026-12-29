@@ -58,8 +58,9 @@ else
                         <option value="@FamilyPart.Ancestors">@L["Ancestors only"]</option>
                         <option value="@FamilyPart.Children">@L["Offspring only"]</option>
                     </select>
-                    <select class="side" @bind="Options.Side" @bind:after="FilterChangedAsync" disabled="@(Part != FamilyPart.Ancestors)" aria-label="@L["Which ancestors are shown"]"
-                            title="@(root is null ? SelectFirst : L["With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both"])">
+                    @* Only hidden, so that what is below it stays in its place. *@
+                    <select class="@(Part == FamilyPart.Ancestors ? null : "not-now")" @bind="Options.Side" @bind:after="FilterChangedAsync" aria-label="@L["Which ancestors are shown"]"
+                            title="@L["With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both"]">
                         <option value="@AncestorSide.Maternal">@L["Maternal only"]</option>
                         <option value="@AncestorSide.Paternal">@L["Paternal only"]</option>
                         <option value="@AncestorSide.Both">@L["Both sides"]</option>
