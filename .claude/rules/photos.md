@@ -5,7 +5,7 @@ paths:
   - "src/Ahnenbaum.Web/Data/DatabaseMigrator.cs"
   - "src/Ahnenbaum.Web/Services/BackupService.cs"
   - "src/Ahnenbaum.Web/Components/Pages/PersonDetails.razor"
-  - "src/Ahnenbaum.Web/Components/Pages/PersonEdit.razor"
+  - "src/Ahnenbaum.Web/Components/Pages/PersonEdit*"
   - "src/Ahnenbaum.Web/Components/Pages/MarriageEdit.razor"
   - "src/Ahnenbaum.Web/Components/Pages/Family.razor"
   - "src/Ahnenbaum.Web/wwwroot/hover-text.js"

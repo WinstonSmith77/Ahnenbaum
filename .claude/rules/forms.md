@@ -5,7 +5,7 @@ paths:
   - "src/Ahnenbaum.Web/Components/PeoplePicker.razor"
   - "src/Ahnenbaum.Web/Components/LastNameSelect.razor"
   - "src/Ahnenbaum.Web/Components/UnsavedChangesGuard.razor"
-  - "src/Ahnenbaum.Web/Components/Pages/*Edit.razor"
+  - "src/Ahnenbaum.Web/Components/Pages/*Edit*"
   - "src/Ahnenbaum.Web/Components/Layout/MainLayout.razor"
   - "src/Ahnenbaum.Web/Services/LastView.cs"
   - "src/Ahnenbaum.Web/wwwroot/cancel.js"
@@ -14,6 +14,7 @@ paths:
 
 # Forms for people, marriages and groups
 
+- The person form is in three files: `Pages/PersonEdit.razor` (the page itself), `PersonEdit.razor.cs` (what it loads and holds) and `PersonEdit.Saving.cs` (Save and Delete).
 - The person form has Spouses and Children boxes (`Components/PeoplePicker.razor`), applied on save by
   `PersonService.SetSpousesAsync` / `SetChildrenAsync`; the Spouse box takes only one (`Max="1"`; people who already have several keep them), a new child gets the person as father or mother by their sex,
   and when that sex is changed the children follow (refused if they already have such a parent).

@@ -25,6 +25,11 @@ public partial class LocalizationTests
         return Path.Combine(dir?.FullName ?? throw new InvalidOperationException("Repository not found."), "src", "Ahnenbaum.Web");
     }
 
+    /// <summary>The components and pages, also their code in files of its own.</summary>
+    private static IEnumerable<string> ComponentFiles() =>
+        Directory.EnumerateFiles(Path.Combine(WebProject, "Components"), "*", SearchOption.AllDirectories)
+            .Where(f => Path.GetExtension(f) is ".razor" or ".cs");
+
     /// <summary>The languages with a full translation: all but English, whose texts are the keys.</summary>
     public static TheoryData<string> Translations => [.. Localization.Cultures.Where(c => c != "en")];
 
@@ -45,7 +50,7 @@ public partial class LocalizationTests
     public void Every_text_of_the_pages_is_translated(string culture)
     {
         var translated = Keys(culture);
-        var used = Directory.EnumerateFiles(Path.Combine(WebProject, "Components"), "*.razor", SearchOption.AllDirectories)
+        var used = ComponentFiles()
             .SelectMany(f => LocalizerKey().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
             .ToHashSet();
 
@@ -58,13 +63,14 @@ public partial class LocalizationTests
     public void Messages_from_the_services_are_translated(string culture)
     {
         var translated = Keys(culture);
-        var messages = new[] { "PersonService.cs", "GroupService.cs" }
-            .SelectMany(f => Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", f)), "return \"([^\"]+)\";"))
+        var messages = new[] { "PersonService*.cs", "GroupService.cs" }
+            .SelectMany(pattern => Directory.EnumerateFiles(Path.Combine(WebProject, "Services"), pattern))
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), "return \"([^\"]+)\";"))
             .Select(m => m.Groups[1].Value)
             .Concat(new[] { "JsonDump.cs", "JsonTree.cs", "BackupService.cs" }
                 .SelectMany(f => Regex.Matches(File.ReadAllText(Path.Combine(WebProject, "Services", f)), "\\(null, \"([^\"]+)\"\\)"))
                 .Select(m => m.Groups[1].Value))
-            .Concat(Directory.EnumerateFiles(Path.Combine(WebProject, "Components"), "*.razor", SearchOption.AllDirectories)
+            .Concat(ComponentFiles()
                 .SelectMany(f => Regex.Matches(File.ReadAllText(f), "[eE]rror = \"([^\"]+)\";").Select(m => m.Groups[1].Value)))
             .Concat(Enumerable.Range(1, 30).Select(n => Ahnenbaum.Web.Services.Pedigree.Relationship(n)).Where(r => !r.Contains('×')))
             .Concat(["Please enter a first name.", "The first names are too long (at most 200 characters)."])

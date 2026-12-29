@@ -1,7 +1,7 @@
 ---
 paths:
   - "src/Ahnenbaum.Web/Data/**"
-  - "src/Ahnenbaum.Web/Services/PersonService.cs"
+  - "src/Ahnenbaum.Web/Services/PersonService*.cs"
   - "src/Ahnenbaum.Web/Services/GroupService.cs"
   - "src/Ahnenbaum.Web/Services/ChangeHistory.cs"
   - "src/Ahnenbaum.Web/Services/GedcomDate.cs"
@@ -18,6 +18,7 @@ paths:
 - `Data/DatabaseDescription.md` describes the format for people and AI assistants who read the database without the app. It is embedded in the app, written next to the database at startup
   (`ahnenbaum.abdb.md`, replaced when it differs) and put into every backup. Change it with every migration, and also when only the meaning of stored values changes (e.g. the form of dates, a new enum value, the names of photo files).
   `DatabaseDescriptionTests` compares its tables and columns with the real ones, runs its SQL examples, and fails after a new migration until the version in it is changed too.
+- `PersonService` is one class in several files: people and their children (`PersonService.cs`), `.Marriages.cs`, `.Photos.cs`, and `.Names.cs` for last names and places.
 - Data model: `Person` with `FatherId`/`MotherId`.
 - Dates are stored as GEDCOM date values ("12 MAR 1850", "ABT 1850", "BET 1850 AND 1860"), see `Data/GenealogyDate.cs`:
   `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged);
