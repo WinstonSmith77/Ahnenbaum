@@ -19,8 +19,16 @@
             const { lat, lng } = e.latlng.wrap();
             state.dotnet.invokeMethodAsync('PlacedAsync', lat, lng);
         });
-        // The space for the map changes with the window and the texts below it.
-        state.observer = new ResizeObserver(() => map.invalidateSize());
+        // The space for the map changes with the window and the texts below it. Without its page it is gone, and the map listens no more.
+        state.observer = new ResizeObserver(() => {
+            if (box.isConnected) {
+                map.invalidateSize();
+                return;
+            }
+            state.observer.disconnect();
+            maps.delete(box);
+            map.remove();
+        });
         state.observer.observe(box);
         maps.set(box, state);
         return state;

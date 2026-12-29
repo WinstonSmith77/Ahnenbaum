@@ -12,7 +12,7 @@
                     <option value="new">@L["+ New person…"]</option>
                     @foreach (var p in Options(father: true))
                     {
-                        <option value="@p.Id">@PersonEditDisplay.Format(p, L)</option>
+                        <option value="@p.Id">@PersonText.WithDates(p, L)</option>
                     }
                 </select>
             </label>
@@ -30,7 +30,7 @@
                     <option value="new">@L["+ New person…"]</option>
                     @foreach (var p in Options(father: false))
                     {
-                        <option value="@p.Id">@PersonEditDisplay.Format(p, L)</option>
+                        <option value="@p.Id">@PersonText.WithDates(p, L)</option>
                     }
                 </select>
             </label>

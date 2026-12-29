@@ -198,7 +198,13 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await markers.CountAsync() == 2, "the map still shows everyone");
         await CheckAsync(async () => await page.Locator("h1").InnerTextAsync() == "Map" && await page.Locator("main a[href^='person/'], .view-options select").CountAsync() == 0,
             "the map names no selected person and has no filter that depends on one");
+        await page.EvaluateAsync("""
+            const remove = L.Map.prototype.remove;
+            window.__removed = 0;
+            L.Map.prototype.remove = function () { window.__removed++; return remove.call(this); }; void 0
+            """);
         await view.ClickAsync();
+        await CheckAsync(async () => await page.EvaluateAsync<int>("window.__removed") == 1, "the map ends when the tree comes back");
         await page.Locator(".view-options select").SelectOptionAsync("Everyone");
         await view.ClickAsync();
         await OptionsSavedAsync("map");

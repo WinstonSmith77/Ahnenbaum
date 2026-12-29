@@ -2,8 +2,6 @@ using Ahnenbaum.Web;
 using Ahnenbaum.Web.Components;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
 var desktopSettings = new ConfigurationBuilder().AddCommandLine(args).Build();
@@ -104,47 +102,9 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.MapStaticAssets();
-// A photo by its id. Pages add "?v=<time it was added>" (PhotoInfo.Url), so another picture under the same id gets a new address.
-app.MapGet("/photos/{photoId:int}", async (int photoId, PersonService people, HttpContext context) => Photo(await people.GetPhotoAsync(photoId), context));
-app.MapGet("/photos/marriage/{photoId:int}", async (int photoId, PersonService people, HttpContext context) => Photo(await people.GetMarriagePhotoAsync(photoId), context));
-
-static IResult Photo(PhotoContent? photo, HttpContext context)
-{
-    if (photo is null)
-    {
-        return Results.NotFound();
-    }
-
-    context.Response.Headers.CacheControl = "private, max-age=31536000";
-    return Results.File(photo.Data, "image/jpeg", lastModified: DateTime.SpecifyKind(photo.UpdatedAt, DateTimeKind.Utc));
-}
-
-app.MapGet("/export/gedcom", async (PersonService people) => Results.File(
-    GedcomExporter.ExportFile(await people.GetAllAsync(), await people.GetAllMarriagesAsync()),
-    "application/x-gedcom",
-    $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.ged"));
-// All data with photos, for backups or moving to another computer; imported again on the page /import.
-app.MapGet("/export/json", async (JsonDumpService dump) => Results.File(
-    await dump.ExportAsync(),
-    "application/json",
-    $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.json"));
-// The database itself with its photos as a zip file; restored again on the page /restore.
-app.MapGet("/export/database", async (BackupService backup) => Results.File(
-    await backup.CreateZipAsync(),
-    "application/zip",
-    $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.zip"));
-// Called by the language picker; the page is then reloaded in the new language.
-app.MapGet("/culture/set", (string culture, string? redirectUri, HttpContext context) =>
-{
-    if (Localization.Cultures.Contains(culture))
-    {
-        context.Response.Cookies.Append(
-            CookieRequestCultureProvider.DefaultCookieName,
-            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
-            new CookieOptions { MaxAge = TimeSpan.FromDays(365), IsEssential = true, SameSite = SameSiteMode.Lax });
-    }
-    return Results.LocalRedirect(RedirectHttpResult.IsLocalUrl(redirectUri) ? redirectUri : "/");
-});
+app.MapPhotos();
+app.MapExports();
+app.MapLanguagePicker();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

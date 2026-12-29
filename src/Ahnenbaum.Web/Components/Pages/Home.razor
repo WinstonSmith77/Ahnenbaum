@@ -83,10 +83,10 @@ else
             @foreach (var p in Filtered)
             {
                 <tr>
-                    <td><a href="person/@p.Id"><span class="symbol">@Symbol(p)</span> @p.FullName</a>
+                    <td><a href="person/@p.Id"><span class="symbol">@PersonText.Symbol(p)</span> @p.FullName</a>
                         @if (p.BirthName is not null) { <span class="muted">@(" " + L["née {0}", p.BirthName.Name])</span> }</td>
-                    <td>@DateAndPlace(p.BirthDate, p.BirthPlace, L)</td>
-                    <td>@DateAndPlace(p.DeathDate, p.DeathPlace, L)</td>
+                    <td>@PersonText.DateAndPlace(p.BirthDate, p.BirthPlace, L)</td>
+                    <td>@PersonText.DateAndPlace(p.DeathDate, p.DeathPlace, L)</td>
                     <td class="muted">@ParentsText(p)</td>
                 </tr>
             }
@@ -127,21 +127,5 @@ else
     {
         var names = p.ParentIds.Where(byId.ContainsKey).Select(id => byId[id].FullName);
         return string.Join(" & ", names);
-    }
-
-    internal static string Symbol(Person p) => p.Sex switch
-    {
-        Sex.Male => "♂",
-        Sex.Female => "♀",
-        _ => "○",
-    };
-
-    /// <summary>E.g. "12 March 1850 in Springfield"; only the date or the place if the other one is missing.</summary>
-    internal static string DateAndPlace(string? date, string? place, IStringLocalizer L)
-    {
-        var shown = GenealogyDate.Format(date);
-        return string.IsNullOrWhiteSpace(place) ? shown ?? ""
-            : string.IsNullOrWhiteSpace(shown) ? place
-            : L["{0} in {1}", shown, place];
     }
 }

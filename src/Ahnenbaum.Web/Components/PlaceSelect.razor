@@ -65,14 +65,7 @@
         }
 
         focusField = false;
-        try
-        {
-            await target.FocusAsync();
-        }
-        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
-        {
-            // The page is closing or the field is gone already.
-        }
+        await target.TryFocusAsync();
     }
 
     private Task SetAsync(string? value)

@@ -55,7 +55,6 @@ public class PedigreeTests
     }
 
     [Theory]
-    [InlineData(1, "Subject")]
     [InlineData(2, "Father")]
     [InlineData(3, "Mother")]
     [InlineData(4, "Father's father")]
@@ -64,7 +63,7 @@ public class PedigreeTests
     [InlineData(7, "Mother's mother")]
     [InlineData(8, "Great-grandfather")]
     [InlineData(17, "Great-great-grandmother")]
-    [InlineData(32, "3× great-grandfather")]
+    [InlineData(31, "Great-great-grandmother")]
     public void Describes_relationship(long number, string expected) =>
         Assert.Equal(expected, Pedigree.Relationship(number));
 }

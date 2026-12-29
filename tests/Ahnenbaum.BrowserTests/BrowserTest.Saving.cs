@@ -121,6 +121,21 @@ public sealed partial class BrowserTest
 
         await TwoGroupFormsAsync(anna, ben);
 
+        // Save pressed twice at once, while the photo is being stored: once more would be a second step for undo.
+        await GoAsync("person/new");
+        await Field("First name 1").FillAsync("Twice");
+        await MediaTabAsync();
+        await page.Locator("#panel-media input[type=file]").SetInputFilesAsync(large);
+        await page.Locator("#panel-media .photo-item").WaitForAsync();
+        await page.EvaluateAsync("(() => { const save = document.querySelector('button[type=submit]'); save.click(); save.click(); })()");
+        await page.WaitForURLAsync(AnyPersonPage());
+        await SettleAsync();
+        await GoAsync("");
+        var twice = page.Locator("table tbody tr td:first-child", new() { HasTextString = "Twice" });
+        await CheckAsync(async () => await twice.CountAsync() == 1, "a double click on Save adds a person once");
+        await page.Locator(".undo-buttons .undo").ClickAsync();
+        await CheckAsync(async () => await twice.CountAsync() == 0, "and one undo takes them back");
+
         // A misspelled last name, corrected later.
         foreach (var name in new[] { "Deo", "Doe" })
         {

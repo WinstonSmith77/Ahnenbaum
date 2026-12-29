@@ -81,12 +81,6 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     }
 
     /// <summary>
-    /// Writes the zip file to the OneDrive folder, replacing an existing one.
-    /// Returns its path, or null when this computer has no OneDrive folder.
-    /// </summary>
-    public Task<string?> CopyToOneDriveAsync() => WriteToOneDriveAsync(OneDriveFileName, CreateZipAsync);
-
-    /// <summary>
     /// Writes a file to the OneDrive folder, replacing an existing one of that name.
     /// Returns its path, or null (without creating the contents) when this computer has no OneDrive folder.
     /// </summary>

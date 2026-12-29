@@ -56,9 +56,7 @@ public sealed class PhotoFilesTests : IDisposable
         {
             other.Open();
             using var command = other.CreateCommand();
-#pragma warning disable CA2100 // Only the texts above.
             command.CommandText = $"CREATE TABLE Photos (PersonId, UpdatedAt); INSERT INTO Photos VALUES ({values})";
-#pragma warning restore CA2100
             command.ExecuteNonQuery();
         }
 

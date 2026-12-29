@@ -45,7 +45,7 @@ public partial class PersonService
     /// <summary>Returns the id of the last name, adding it if it is new. Spelling is matched ignoring case.</summary>
     public async Task<int?> GetOrAddLastNameAsync(string? name)
     {
-        name = NullIfBlank(name);
+        name = name.NullIfBlank();
         if (name is null)
         {
             return null;

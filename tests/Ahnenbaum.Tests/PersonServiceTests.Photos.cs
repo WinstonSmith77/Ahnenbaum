@@ -125,7 +125,7 @@ public sealed partial class PersonServiceTests
         var john = await Add("John");
         var jane = await Add("Jane");
         // Larger than the part that is read.
-        byte[] dated = [.. JpegDateTests.Jpeg(true, (0x9003, "1985:07:14 12:30:00")), .. new byte[JpegDate.HeadBytes]];
+        byte[] dated = [.. TestJpeg.WithDates(true, (0x9003, "1985:07:14 12:30:00")), .. new byte[JpegDate.HeadBytes]];
         Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, dated), new(null, Jpeg)]));
         Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
 
@@ -139,7 +139,7 @@ public sealed partial class PersonServiceTests
     public async Task Reads_what_the_photo_files_say_about_themselves()
     {
         var john = await Add("John");
-        var camera = JpegMetadataTests.Jpeg(true, (640, 480), new() { [0x0110] = "Made-up Cam" }, new() { [0x9003] = "1985:07:14 12:30:00" });
+        var camera = TestJpeg.Create(true, (640, 480), new() { [0x0110] = "Made-up Cam" }, new() { [0x9003] = "1985:07:14 12:30:00" });
         Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, camera), new(null, Jpeg)]));
         var photos = await service.GetPhotosAsync(john.Id);
 
@@ -157,7 +157,7 @@ public sealed partial class PersonServiceTests
         var (john, jane) = (await Add("John"), await Add("Jane"));
         Assert.Null(await service.SetSpousesAsync(john.Id, [jane.Id]));
         var marriage = Assert.Single(await service.GetAllMarriagesAsync()).Id;
-        Assert.Null(await service.SetMarriagePhotosAsync(marriage, [new(null, JpegMetadataTests.Jpeg(true, (640, 480), []))]));
+        Assert.Null(await service.SetMarriagePhotosAsync(marriage, [new(null, TestJpeg.Create(true, (640, 480), []))]));
 
         var photo = Assert.Single(await service.GetMarriagePhotosAsync(marriage));
 
@@ -170,10 +170,10 @@ public sealed partial class PersonServiceTests
     public async Task Reads_the_date_again_when_the_photo_is_replaced()
     {
         var john = await Add("John");
-        Assert.Null(await service.SetPhotoAsync(john.Id, JpegDateTests.Jpeg(true, (0x9003, "1985:07:14 12:30:00"))));
+        Assert.Null(await service.SetPhotoAsync(john.Id, TestJpeg.WithDates(true, (0x9003, "1985:07:14 12:30:00"))));
         Assert.Equal(new DateOnly(1985, 7, 14), (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
 
-        Assert.Null(await service.SetPhotoAsync(john.Id, JpegDateTests.Jpeg(true, (0x9003, "1990:01:02 08:00:00"))));
+        Assert.Null(await service.SetPhotoAsync(john.Id, TestJpeg.WithDates(true, (0x9003, "1990:01:02 08:00:00"))));
         Assert.Equal(new DateOnly(1990, 1, 2), (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
 
         Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));

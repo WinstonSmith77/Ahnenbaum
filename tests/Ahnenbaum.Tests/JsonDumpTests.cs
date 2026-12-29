@@ -345,6 +345,28 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
+    public async Task Imported_texts_are_stored_like_typed_ones()
+    {
+        var dump = await Read("""
+            {"format":"ahnenbaum","version":7,"people":[
+              {"firstNames":["Jane"],"birthDate":" spring 1850 ","birthPlace":" ","deathPlace":" Springfield ","notes":" ","certainty":{"birthPlace":"Doubts","deathPlace":"Doubts"},
+               "marriages":[{"spouse":1,"place":" ","divorced":false,"divorceDate":"in winter"}]},
+              {"key":1,"firstNames":["John"]}]}
+            """u8.ToArray());
+        await target.Dumps.ImportAsync(dump!);
+
+        var jane = (await target.People.GetAllAsync()).Single(p => p.FirstName == "Jane");
+        Assert.Equal((null, "Springfield", null), (jane.BirthPlace, jane.DeathPlace, jane.Notes));
+        Assert.Equal(new FieldCertainties { DeathPlace = Certainty.Doubts }, jane.Certainty);
+        Assert.Equal(["Springfield"], await target.People.GetPlacesAsync());
+        var marriage = Assert.Single(await target.People.GetAllMarriagesAsync());
+        Assert.Equal((null, null), (marriage.Place, marriage.DivorceDate));
+        // Listed once, and the form can be saved with it.
+        Assert.Equal("spring 1850", Assert.Single(await target.People.GetUnclearDatesAsync()).Value);
+        Assert.Null(await target.People.SaveAsync(jane));
+    }
+
+    [Fact]
     public async Task Refuses_photos_that_are_no_jpeg() =>
         Assert.Equal("The file contains invalid data and was not imported.", await ReadError(
             """{"format":"ahnenbaum","version":2,"people":[{"firstName":"Jane","sex":"Female","photo":{"updatedAt":"2026-01-01T00:00:00Z","data":"iVBORw0KGgo="}}]}"""));

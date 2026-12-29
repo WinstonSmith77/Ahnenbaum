@@ -17,7 +17,7 @@ else
 
     <UnsavedChangesGuard HasChanges="HasChanges" />
 
-    <EditForm Model="marriage" OnValidSubmit="SaveAsync" FormName="marriage" class="form">
+    <EditForm Model="marriage" OnValidSubmit="() => saving.RunAsync(SaveAsync)" FormName="marriage" class="form">
         <fieldset>
             <legend>@L["Spouses"]</legend>
             <p><strong>@person.FullName</strong> @(string.IsNullOrEmpty(person.LifeDates) ? "" : $"({person.LifeDates})")</p>
@@ -26,7 +26,7 @@ else
                     <option value="0">@L["– please choose –"]</option>
                     @foreach (var p in possibleSpouses)
                     {
-                        <option value="@p.Id">@Display(p)</option>
+                        <option value="@p.Id">@PersonText.WithDates(p, L)</option>
                     }
                 </InputSelect>
             </label>
@@ -162,6 +162,8 @@ else
         Navigation.NavigateTo(url);
     }
 
+    private readonly OneAtATime saving = new();
+
     private async Task SaveAsync()
     {
         if (spouseId == 0)
@@ -217,7 +219,4 @@ else
         (await People.FindAsync(marriage!.Person1Id))?.FullName,
         (await People.FindAsync(marriage.Person2Id))?.FullName,
     });
-
-    private static string Display(Person p) =>
-        string.IsNullOrEmpty(p.LifeDates) ? p.FullName : $"{p.FullName} ({p.LifeDates})";
 }

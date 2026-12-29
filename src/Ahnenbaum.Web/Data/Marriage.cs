@@ -25,6 +25,18 @@ public class Marriage
     [MaxLength(100)]
     public string? DivorceDate { get; set; }
 
+    /// <summary>The marriage as it is stored: texts trimmed, null instead of empty ones, and a date of divorce only with a divorce. Without the spouses themselves, only their ids.</summary>
+    public Marriage CleanCopy() => new()
+    {
+        Id = Id,
+        Person1Id = Person1Id,
+        Person2Id = Person2Id,
+        Date = Date.NullIfBlank(),
+        Place = Place.NullIfBlank(),
+        Divorced = Divorced,
+        DivorceDate = Divorced ? DivorceDate.NullIfBlank() : null,
+    };
+
     public int SpouseOf(int personId) => Person1Id == personId ? Person2Id : Person1Id;
 
     public bool Involves(int personId) => Person1Id == personId || Person2Id == personId;

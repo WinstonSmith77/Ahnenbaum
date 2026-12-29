@@ -13,6 +13,8 @@ public partial class PersonEdit
         Navigation.NavigateTo(url);
     }
 
+    private readonly OneAtATime saving = new();
+
     private async Task SaveAsync()
     {
         string? next = null;

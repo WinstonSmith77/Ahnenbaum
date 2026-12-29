@@ -277,7 +277,6 @@
   <data name="Stepfather" xml:space="preserve"><value>Stiefvater</value></data>
   <data name="Stepmother" xml:space="preserve"><value>Stiefmutter</value></data>
   <data name="Stepson" xml:space="preserve"><value>Stiefsohn</value></data>
-  <data name="Subject" xml:space="preserve"><value>Proband</value></data>
   <data name="Sure" xml:space="preserve"><value>Sicher</value></data>
   <data name="Taken at {0}" xml:space="preserve"><value>Aufgenommen bei {0}</value></data>
   <data name="Taken {0}" xml:space="preserve"><value>Aufgenommen {0}</value></data>

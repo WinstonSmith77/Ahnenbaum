@@ -107,5 +107,5 @@ else
         await SelectedChanged.InvokeAsync();
     }
 
-    private string Display(Person p) => PersonEditDisplay.Format(p, L);
+    private string Display(Person p) => PersonText.WithDates(p, L);
 }

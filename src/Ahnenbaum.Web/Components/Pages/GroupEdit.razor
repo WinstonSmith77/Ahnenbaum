@@ -17,7 +17,7 @@ else
 
     <UnsavedChangesGuard HasChanges="HasChanges" />
 
-    <EditForm Model="group" OnValidSubmit="SaveAsync" FormName="group" class="form">
+    <EditForm Model="group" OnValidSubmit="() => saving.RunAsync(SaveAsync)" FormName="group" class="form">
         <fieldset>
             <legend>@L["Group"]</legend>
             <label>@L["Name"]
@@ -109,6 +109,8 @@ else
         leaving = true;
         Navigation.NavigateTo("groups");
     }
+
+    private readonly OneAtATime saving = new();
 
     private async Task SaveAsync()
     {

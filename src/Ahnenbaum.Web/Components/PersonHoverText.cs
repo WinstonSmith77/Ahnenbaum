@@ -1,5 +1,4 @@
 using System.Globalization;
-using Ahnenbaum.Web.Components.Pages;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
 using Microsoft.Extensions.Localization;
@@ -29,7 +28,7 @@ public static class PersonHoverText
             lines.Add(birth);
         }
 
-        var death = Home.DateAndPlace(p.DeathDate, p.DeathPlace, L);
+        var death = PersonText.DateAndPlace(p.DeathDate, p.DeathPlace, L);
         if (death.Length > 0)
         {
             lines.Add($"† {death}");
@@ -69,7 +68,7 @@ public static class PersonHoverText
 
     /// <summary>E.g. "* 12 March 1850 in Springfield", only the date or the place if the other one is missing, or null without both.</summary>
     public static string? BirthText(Person p, IStringLocalizer L) =>
-        Home.DateAndPlace(p.BirthDate, p.BirthPlace, L) is { Length: > 0 } birth ? $"* {birth}" : null;
+        PersonText.DateAndPlace(p.BirthDate, p.BirthPlace, L) is { Length: > 0 } birth ? $"* {birth}" : null;
 
     /// <summary>
     /// What is shown when hovering over the picture itself, e.g. "Photo of Max Doe, created 14 July 1985",
@@ -81,11 +80,8 @@ public static class PersonHoverText
 
     /// <summary>The same for a photo of a couple, e.g. "Photo of Max Doe &amp; Jane Roe, created 14 July 1985".</summary>
     public static string PhotoText(Person spouse1, Person spouse2, DateOnly? created, IStringLocalizer L) => created is { } date
-        ? L["Photo of {0}, created {1}", Couple(spouse1, spouse2), Day(date)]
-        : L["Photo of {0}", Couple(spouse1, spouse2)];
-
-    /// <summary>The names of both spouses.</summary>
-    public static string Couple(Person spouse1, Person spouse2) => $"{spouse1.FullName} & {spouse2.FullName}";
+        ? L["Photo of {0}, created {1}", PersonText.Couple(spouse1, spouse2), Day(date)]
+        : L["Photo of {0}", PersonText.Couple(spouse1, spouse2)];
 
     /// <summary>E.g. "created 14 July 1985", the second line below the enlarged picture in the family view.</summary>
     public static string PhotoCreatedText(DateOnly created, IStringLocalizer L) => L["created {0}", Day(created)];
@@ -101,7 +97,7 @@ public static class PersonHoverText
     /// <summary>E.g. "married 12 March 1850 in Springfield, silver wedding after 25 years, divorced 1880".</summary>
     public static string MarriageText(Marriage m, IStringLocalizer L, WeddingJubilee? jubilee = null)
     {
-        var married = Home.DateAndPlace(m.Date, m.Place, L);
+        var married = PersonText.DateAndPlace(m.Date, m.Place, L);
         var parts = new List<string>();
         if (married.Length > 0)
         {

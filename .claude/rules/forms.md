@@ -25,6 +25,9 @@ paths:
 - Save refuses, with everything typed kept, what would lose input or data: while chosen photos are still being read or undated ones are undecided (`PhotoChoice.Unfinished`), while an inline
   `NewPersonForm` holds input that was not added (`PendingInput`), and when the person, marriage or group was changed in another tab since the form was opened (`PersonService.GetPersonStateAsync` / `GetMarriageStateAsync`, `GroupService.GetStateAsync`:
   all that the form writes, compared inside `RecordOrRevertAsync`). What a form newly writes must be added there.
+- Save runs only once at a time (`Components/OneAtATime.cs`): a double click would add a second step for undo.
+  The question about unsaved changes (`UnsavedChangesGuard`) has no time limit: Blazor ends other calls to the browser after a minute, and the form would be lost with them.
+- Calls to JavaScript that the page can do without go through `JS.TryInvokeAsync` (`Components/BrowserCalls.cs`).
 - The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
   so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (undecided photo → Media, first name → Details).
 - Beside each field with a level of certainty is a `Components/CertaintySelect.razor`, closed only its sign (green check mark, letter on a wavy line, question mark); it stands outside the `<label>` of the field.

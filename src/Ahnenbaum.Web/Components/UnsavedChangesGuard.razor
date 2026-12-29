@@ -17,14 +17,15 @@
 
         try
         {
-            if (!await JS.InvokeAsync<bool>("confirm", L["You have unsaved changes. Leave this page without saving?"].Value))
+            // With a token of its own the call has no time limit: usually it ends after a minute, and the form would be lost while the question is still open.
+            if (!await JS.InvokeAsync<bool>("confirm", context.CancellationToken, L["You have unsaved changes. Leave this page without saving?"].Value))
             {
                 context.PreventNavigation();
             }
         }
-        catch (JSException)
+        catch (Exception e) when (e is JSException or OperationCanceledException)
         {
-            // Without an answer the changes must not be lost.
+            // Without an answer, or when it was asked again meanwhile, the changes must not be lost.
             context.PreventNavigation();
         }
         catch (JSDisconnectedException)

@@ -6,7 +6,7 @@ paths:
   - "src/Ahnenbaum.Web/Services/BackupService.cs"
   - "src/Ahnenbaum.Web/Services/Json*.cs"
   - "src/Ahnenbaum.Web/Services/Gedcom*.cs"
-  - "src/Ahnenbaum.Web/Program.cs"
+  - "src/Ahnenbaum.Web/Endpoints.cs"
   - "src/Ahnenbaum.Web/wwwroot/save-as.js"
   - "src/Ahnenbaum.Web/wwwroot/menus.js"
   - "tests/Ahnenbaum.Tests/BackupServiceTests.cs"
@@ -22,12 +22,12 @@ paths:
   Chrome and Edge only; elsewhere the link is an ordinary download) and reports back to the menu. "OneDrive" writes `ahnenbaum.ged`/`.json`/`.zip` to the OneDrive folder, replacing the last one
   (`BackupService.WriteToOneDriveAsync`). Only without such a folder, or when that fails, the file is downloaded instead.
   The pages `/import` and `/restore` each take a file from a folder (sent by the browser) or the one in OneDrive.
-- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs`, format version 8):
+- JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs` with `.Writing.cs` and `.Reading.cs`, format version 8):
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.
   Last names are text; marriages (in the first spouse, with their own `photos`), the `photos` (base64, the main one first), the person's `groups` and `nicknames` (by group name) sit inside the person,
   `groups` at the top lists all group names. An import numbers everyone anew.
-  The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name), 4 (no groups), 5 (at most one `photo`), 6 (no levels of certainty) and 7 (no photos of marriages), flattens it, checks it completely (`Services/JsonDump.cs`) and then replaces
+  The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name), 4 (no groups), 5 (at most one `photo`), 6 (no levels of certainty) and 7 (no photos of marriages), flattens it, checks it completely (`Services/JsonDumpCheck.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes. The app must not store what the import refuses (lengths, names that differ only in case).
 - The app answers only to `localhost`, `127.0.0.1` and `[::1]` (`AllowedHosts` in `appsettings.json`), so that no website can read the exports by DNS rebinding.
@@ -35,4 +35,4 @@ paths:
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
 - "Restore database" (page `/restore`) checks such a zip (integrity, known migrations; people whose photo file is missing are named, but do not stop it) and brings it up to the current schema in a temporary folder
   (older zips with the photos inside the database get them written out there), copies the photo files that are new into `images`, then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.
-- GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Services/GedcomDate.cs`; a level of certainty becomes a `NOTE` below its name or event. There is no import yet.
+- GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Data/GedcomDate.cs`; a level of certainty becomes a `NOTE` below its name or event. There is no import yet.

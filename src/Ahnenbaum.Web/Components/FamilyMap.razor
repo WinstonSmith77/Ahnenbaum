@@ -158,7 +158,7 @@
         var known = places.Where(p => positions.GetValueOrDefault(p.Name)?.Latitude is not null).ToList();
         var names = known.Select(p => p.Name).ToHashSet();
         self ??= DotNetObjectReference.Create(this);
-        await CallAsync("ahnenbaumShowMap", element, self, new
+        await JS.TryInvokeAsync("ahnenbaumShowMap", element, self, new
         {
             Tiles = Configuration["Map:TileUrl"] ?? DefaultTiles,
             ZoomIn = L["Zoom in"].Value,
@@ -186,13 +186,13 @@
     private async Task StartPlacingAsync(string name)
     {
         placing = name;
-        await CallAsync("ahnenbaumPlaceOnMap", element, true);
+        await JS.TryInvokeAsync("ahnenbaumPlaceOnMap", element, true);
     }
 
     private async Task StopPlacingAsync()
     {
         placing = null;
-        await CallAsync("ahnenbaumPlaceOnMap", element, false);
+        await JS.TryInvokeAsync("ahnenbaumPlaceOnMap", element, false);
     }
 
     /// <summary>Called by family-map.js: the click on the map while a place is being put there.</summary>
@@ -209,18 +209,6 @@
         positions = await Finder.GetAllAsync();
         await DrawAsync(fit: false);
         StateHasChanged();
-    }
-
-    private async Task CallAsync(string function, params object?[] arguments)
-    {
-        try
-        {
-            await JS.InvokeVoidAsync(function, arguments);
-        }
-        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException or ObjectDisposedException)
-        {
-            // The page is closing.
-        }
     }
 
     public void Dispose()

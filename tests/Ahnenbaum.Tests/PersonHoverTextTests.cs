@@ -141,7 +141,7 @@ public sealed class PersonHoverTextTests : IDisposable
     public void Tells_what_a_photo_file_says_about_itself(string culture, string expected)
     {
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(culture);
-        var jpeg = JpegMetadataTests.Jpeg(true, (3000, 2000), new() { [0x0110] = "Canon EOS 5D", [0x0131] = "GIMP" }, new() { [0x9003] = "1985:07:14 12:30:45" },
+        var jpeg = TestJpeg.Create(true, (3000, 2000), new() { [0x0110] = "Canon EOS 5D", [0x0131] = "GIMP" }, new() { [0x9003] = "1985:07:14 12:30:45" },
             new() { [1] = "N", [2] = new[] { 52.0, 31.0, 12.0 }, [3] = "W", [4] = new[] { 13.0, 24.0, 18.0 } });
 
         Assert.Equal(expected, PhotoMetadataText.Build(PhotoDetails.Of([.. jpeg, .. new byte[1536 * 1024 - jpeg.Length]]), localizer));
@@ -150,7 +150,7 @@ public sealed class PersonHoverTextTests : IDisposable
     [Fact]
     public void Tells_a_scan_and_a_photo_without_data_apart()
     {
-        var scan = JpegMetadataTests.Jpeg(true, null, [], new() { [0x9004] = "2001:03:03 10:00:00" });
+        var scan = TestJpeg.Create(true, null, [], new() { [0x9004] = "2001:03:03 10:00:00" });
 
         Assert.Equal("Scanned 3 March 2001\n1 KB", PhotoMetadataText.Build(PhotoDetails.Of(scan), localizer));
         Assert.Equal("2 KB\nNo camera data", PhotoMetadataText.Build(PhotoDetails.Of([0xFF, 0xD8, 0xFF, 0xE0, .. new byte[2048]]), localizer));

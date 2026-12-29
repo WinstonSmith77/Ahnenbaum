@@ -32,9 +32,7 @@ public sealed partial class DatabaseDescriptionTests : IDisposable
         using var connection = new SqliteConnection($"Data Source={path};Pooling=False");
         connection.Open();
         using var command = connection.CreateCommand();
-#pragma warning disable CA2100 // Only the examples of the description and the texts of this test.
         command.CommandText = sql;
-#pragma warning restore CA2100
         using var reader = command.ExecuteReader();
         var rows = new List<List<object>>();
         while (reader.Read())

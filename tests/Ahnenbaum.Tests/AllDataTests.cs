@@ -78,9 +78,7 @@ public sealed class AllDataTests : IDisposable
         List<Dictionary<string, object>> Read(string sql)
         {
             using var command = connection.CreateCommand();
-#pragma warning disable CA2100 // Only the texts above with the names of the tables.
             command.CommandText = sql;
-#pragma warning restore CA2100
             using var reader = command.ExecuteReader();
             var rows = new List<Dictionary<string, object>>();
             while (reader.Read())
@@ -146,9 +144,7 @@ public sealed class AllDataTests : IDisposable
             foreach (var table in tables)
             {
                 await using var command = connection.CreateCommand();
-#pragma warning disable CA2100 // Only the names of the tables.
                 command.CommandText = $"DELETE FROM \"{table}\"";
-#pragma warning restore CA2100
                 await command.ExecuteNonQueryAsync();
             }
         });

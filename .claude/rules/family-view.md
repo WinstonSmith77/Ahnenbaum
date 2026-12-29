@@ -1,9 +1,10 @@
 ---
 paths:
   - "src/Ahnenbaum.Web/Components/FamilyMap.razor"
-  - "src/Ahnenbaum.Web/Components/Pages/Family.razor"
+  - "src/Ahnenbaum.Web/Components/Pages/Family.razor*"
   - "src/Ahnenbaum.Web/Components/Pages/PersonDetails.razor"
   - "src/Ahnenbaum.Web/Components/PersonHoverText.cs"
+  - "src/Ahnenbaum.Web/Components/PersonText.cs"
   - "src/Ahnenbaum.Web/Components/ZoomControls.razor"
   - "src/Ahnenbaum.Web/Services/MapPlaces.cs"
   - "src/Ahnenbaum.Web/Services/Family*.cs"
@@ -28,7 +29,7 @@ paths:
 # Family view, ancestors and wedding jubilees
 
 - Family view `/family/{id}` (`/family` = first person entered, linked in the title bar): everyone connected via parents, children and marriages,
-  laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side).
+  laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side), with parts for who is shown (`.Members.cs`), the order of the cards (`.Rows.cs`) and the lines (`.Lines.cs`).
   It tries several starting orders, always the same ones, and takes the one with the shortest lines and the least width; in the end each family settles between its parents and its children,
   so that no needless gaps make the tree wide (`FamilyGraphTests.Large_families_stay_close_together`).
   All cards share one width, wide enough for the longest bold name with its nickname and the smaller lines (170 to 352 px, estimated from the letters by `FamilyGraph.CardWidthFor`).

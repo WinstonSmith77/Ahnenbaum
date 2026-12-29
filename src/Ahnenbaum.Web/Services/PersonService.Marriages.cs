@@ -107,16 +107,7 @@ public partial class PersonService
             return "These two people are already recorded as spouses.";
         }
 
-        var data = new Marriage
-        {
-            Id = marriage.Id,
-            Person1Id = marriage.Person1Id,
-            Person2Id = marriage.Person2Id,
-            Date = NullIfBlank(marriage.Date),
-            Place = NullIfBlank(marriage.Place),
-            Divorced = marriage.Divorced,
-            DivorceDate = marriage.Divorced ? NullIfBlank(marriage.DivorceDate) : null,
-        };
+        var data = marriage.CleanCopy();
         var stored = data.Id == 0 ? null : await db.Marriages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == data.Id);
         if (data.Id != 0 && stored is null)
         {

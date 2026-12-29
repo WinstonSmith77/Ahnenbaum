@@ -1,0 +1,200 @@
+using System.Globalization;
+using System.Text.Json;
+using Ahnenbaum.Web.Data;
+using Ahnenbaum.Web.Services;
+using Microsoft.AspNetCore.Components;
+
+namespace Ahnenbaum.Web.Components.Pages;
+
+/// <summary>What the family view shows, and the choices in its toolbar.</summary>
+public partial class Family
+{
+    /// <summary>The person in the middle; without it, the first person entered.</summary>
+    [Parameter] public int? Id { get; set; }
+
+    private Person? root;
+    private FamilyGraphLayout layout = FamilyGraphLayout.Empty;
+    private int connected;
+    private int notConnected;
+    private List<Person> people = [];
+    // How many only came in with the family of someone who married in.
+    private int inLaws;
+    private Dictionary<int, Relation> relations = [];
+    // The photos of each person who has some, the main one first.
+    private Dictionary<int, List<PhotoInfo>> photos = [];
+    // The photos of each marriage that has some.
+    private Dictionary<int, List<PhotoInfo>> marriagePhotos = [];
+    private List<Marriage> marriages = [];
+    private Dictionary<int, Person> byId = [];
+    private bool loaded;
+    // What the person in the middle calls the others, by the groups they belong to; by person id.
+    private Dictionary<int, string> nicknames = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        people = await People.GetAllAsync();
+        marriages = await People.GetAllMarriagesAsync();
+        byId = people.ToDictionary(p => p.Id);
+
+        var rootId = Id ?? (people.Count == 0 ? 0 : people.Min(p => p.Id));
+        root = people.FirstOrDefault(p => p.Id == rootId);
+        connected = FamilyGraph.Connected(people, marriages, rootId).Count;
+        notConnected = people.Count - connected;
+        inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, rootId).Count;
+        relations = Kinship.Of(people, marriages, rootId);
+        photos = await People.GetPhotosOfAllAsync();
+        marriagePhotos = await People.GetPhotosOfAllMarriagesAsync();
+        nicknames = root is null ? [] : await Groups.GetNicknamesUsedByAsync(root.Id);
+        BuildLayout();
+        loaded = true;
+    }
+
+    private async Task SwitchViewAsync()
+    {
+        Options.ShowMap = !Options.ShowMap;
+        // The tree is new when it comes back, so nothing has to fade in.
+        layoutVersion = 0;
+        await FilterChangedAsync();
+    }
+
+    private Task ChooseKindAsync(Action choose)
+    {
+        choose();
+        return SaveOptionsAsync();
+    }
+
+    /// <summary>E.g. "Uncle · 3"; null if the relationships are not shown.</summary>
+    private string? RelationText(Person p) => !Options.ShowRelations || !relations.TryGetValue(p.Id, out var relation) ? null
+        : relation.Degree is int degree ? $"{relation.Text(L)} · {degree}" : relation.Text(L);
+
+    private async Task ToggleInLaws(ChangeEventArgs e)
+    {
+        Options.HideInLaws = e.Value is false;
+        await FilterChangedAsync();
+    }
+
+    // The slider shows the opposite of the roundness: the further right, the sharper.
+    private void SharpnessMoved(ChangeEventArgs e)
+    {
+        Options.Roundness = FamilyViewOptions.MaxRoundness - int.Parse(e.Value!.ToString()!, CultureInfo.InvariantCulture);
+        // The cards stay: the lines change their shape at once instead of fading in again.
+        layoutVersion--;
+        BuildLayout();
+    }
+
+    private async Task FilterChangedAsync()
+    {
+        BuildLayout();
+        await SaveOptionsAsync();
+    }
+
+    /// <summary>If it fails, they still apply until the page is loaded again.</summary>
+    private Task SaveOptionsAsync() => JS.TryInvokeAsync("ahnenbaumSaveFamilyOptions", FamilyViewOptions.CookieName, Options.Save());
+
+    // Counts the layouts built; the first one is shown at once, later ones are animated.
+    private int layoutVersion;
+
+    private string FadeIn => layoutVersion > 1 ? "fade-in" : "";
+
+    private void BuildLayout()
+    {
+        layoutVersion++;
+        if (root is null)
+        {
+            layout = FamilyGraphLayout.Empty;
+            return;
+        }
+
+        // As wide as the longest name with its nickname or the longest small text needs, the same for all cards.
+        var shown = ShownPeople(root.Id);
+        var width = FamilyGraph.CardWidthFor(
+            shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))),
+            shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t.Text, photos.ContainsKey(p.Id)))));
+        layout = FamilyGraph.Build(shown, marriages, root.Id, width, (double)Options.Roundness / FamilyViewOptions.DefaultRoundness);
+    }
+
+    private string CardName(Person p) => p.ShortNameWith(nicknames.GetValueOrDefault(p.Id));
+
+    /// <summary>The least certain part of the name on the card: the main first name or the last name.</summary>
+    private static Certainty CardNameLevel(Person p) => CertaintyText.Lowest(p.CertaintyOfFirstName(p.FirstNames.IndexOf(p.CallName)), p.Certainty.LastName);
+
+    /// <summary>All first names, if there are several, and the last name at birth, if it was another one.</summary>
+    private IEnumerable<(string Text, Certainty Level)> SmallNames(Person p)
+    {
+        if (p.FirstNames.Count > 1)
+        {
+            yield return (p.FirstName, CertaintyText.Lowest(p.FirstNameCertainties));
+        }
+
+        if (p.BirthName is not null && p.BirthNameId != p.LastNameId)
+        {
+            yield return (L["née {0}", p.BirthName.Name], p.Certainty.BirthName);
+        }
+    }
+
+    /// <summary>Birth and death on a line each: a full date takes most of the width.</summary>
+    private static IEnumerable<(string Text, Certainty Level)> Dates(Person p)
+    {
+        if (!string.IsNullOrWhiteSpace(p.BirthDate))
+        {
+            yield return ($"* {GenealogyDate.Format(p.BirthDate)}", p.Certainty.BirthDate);
+        }
+
+        if (!string.IsNullOrWhiteSpace(p.DeathDate))
+        {
+            yield return ($"† {GenealogyDate.Format(p.DeathDate)}", p.Certainty.DeathDate);
+        }
+    }
+
+    private List<Person> ShownPeople(int rootId) =>
+        Options.Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId)
+        : Options.Part == FamilyPart.Children ? FamilyGraph.OnlyChildren(people, rootId)
+        : Options.HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
+        : people;
+
+    /// <summary>Tells the zoom which part of the family is shown, so that it is fitted again when that changes.</summary>
+    private string Filter => Options.Part == FamilyPart.Ancestors ? "ancestors" : Options.Part == FamilyPart.Children ? "children" : Options.HideInLaws ? "without in-laws" : "";
+
+    private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+
+    private WeddingJubilee? Jubilee(Marriage m) =>
+        byId.TryGetValue(m.Person1Id, out var a) && byId.TryGetValue(m.Person2Id, out var b) ? PersonHoverText.Jubilee(m, a, b) : null;
+
+    /// <summary>The tooltip of the rings: e.g. "married 1878 in Springfield", the jubilee and the divorce.</summary>
+    private string RingText(Marriage m, WeddingJubilee? jubilee)
+    {
+        var text = PersonHoverText.MarriageText(m, L, jubilee);
+        return text.Length > 0 ? text : L["Married"];
+    }
+
+    private static string Px(double value) => value.ToString("0.#", CultureInfo.InvariantCulture) + "px";
+
+    private static string CssClass(Person p) => p.Sex switch
+    {
+        Sex.Male => "male",
+        Sex.Female => "female",
+        _ => "",
+    };
+
+    /// <summary>The caption of the only photo, or the title above several: whose they are, their birth, and when the only one was taken.</summary>
+    private string PhotoText(List<PhotoInfo> ofPerson, Person p)
+    {
+        var name = p.FullNameWith(nicknames.GetValueOrDefault(p.Id));
+        return string.Join('\n', new[]
+        {
+            ofPerson.Count > 1 ? L["Photos of {0}", name] : L["Photo of {0}", name],
+            PersonHoverText.BirthText(p, L),
+            ofPerson is [{ Created: { } created }] ? PersonHoverText.PhotoCreatedText(created, L) : null,
+        }.OfType<string>());
+    }
+
+    /// <summary>All photos in their order with their dates, for hover-text.js; null if there is only one.</summary>
+    private static string? SeveralPhotos(List<PhotoInfo> ofPerson) => ofPerson.Count == 1 ? null : PhotoList(ofPerson);
+
+    /// <summary>The title above the photos of a couple.</summary>
+    private string CoupleText(List<PhotoInfo> ofCouple, Marriage m) =>
+        L[ofCouple.Count > 1 ? "Photos of {0}" : "Photo of {0}", PersonText.Couple(byId[m.Person1Id], byId[m.Person2Id])];
+
+    private static string PhotoList(List<PhotoInfo> list) => JsonSerializer.Serialize(
+        list.Select(p => new { url = p.Url, text = p.Created is { } created ? PersonHoverText.Day(created) : "" }));
+}

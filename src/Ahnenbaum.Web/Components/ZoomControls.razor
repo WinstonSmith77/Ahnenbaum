@@ -27,13 +27,7 @@
         }
 
         fittedFor = (PersonId, Filter);
-        try
-        {
-            await JS.InvokeVoidAsync("ahnenbaumFitTree");
-        }
-        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
-        {
-            // The tree is only not fitted; the zoom buttons still work.
-        }
+        // If it fails, the tree is only not fitted; the zoom buttons still work.
+        await JS.TryInvokeAsync("ahnenbaumFitTree");
     }
 }

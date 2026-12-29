@@ -74,14 +74,7 @@
         }
 
         self = DotNetObjectReference.Create(this);
-        try
-        {
-            await JS.InvokeVoidAsync("saveAs.connect", self);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The page was closed at once.
-        }
+        await JS.TryInvokeAsync("saveAs.connect", self);
     }
 
     public async ValueTask DisposeAsync()
@@ -89,14 +82,7 @@
         Navigation.LocationChanged -= OnLocationChanged;
         if (self is not null)
         {
-            try
-            {
-                await JS.InvokeVoidAsync("saveAs.disconnect");
-            }
-            catch (JSDisconnectedException)
-            {
-                // The page is gone already.
-            }
+            await JS.TryInvokeAsync("saveAs.disconnect");
 
             self.Dispose();
         }

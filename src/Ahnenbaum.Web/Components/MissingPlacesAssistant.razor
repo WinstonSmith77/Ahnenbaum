@@ -95,7 +95,7 @@
         {
             if (question.Kind == PlaceKind.Marriage)
             {
-                await History.RecordAsync(ChangeHistory.EditMarriage, () => Task.FromResult($"{question.Person.FullName} & {question.Spouse!.FullName}"),
+                await History.RecordAsync(ChangeHistory.EditMarriage, () => Task.FromResult(PersonText.Couple(question.Person, question.Spouse!)),
                     async () => error = await SaveMarriageAsync(question.Marriage!.Id));
             }
             else

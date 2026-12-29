@@ -17,6 +17,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     /// <summary>At most one group for each processor at a time: on a small computer, such as those of GitHub, they would run into their timeouts.</summary>
     private static readonly SemaphoreSlim Slots = new(Math.Max(2, Environment.ProcessorCount));
 
+    private static string? onlyGroups;
+
     private readonly StringBuilder output = new();
 
     /// <summary>Parts of the errors that the checks cause on purpose. Any other error in the log of the app or in the browser fails the group.</summary>
@@ -28,8 +30,10 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     /// Runs the groups at the same time, each with an app and a database of its own. Within a group the order matters:
     /// Escape needs the marriage of the spouse check, and the export has the father and the nickname in it.
     /// </summary>
-    public static async Task<int> RunAsync()
+    /// <param name="only">Part of the name of the groups to run, to try out a change quickly; all without it.</param>
+    public static async Task<int> RunAsync(string? only = null)
     {
+        onlyGroups = only;
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Channel = "chrome", Headless = true });
         var results = await Task.WhenAll(
@@ -73,12 +77,23 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
 
         var failed = results.Sum(r => r.Failures);
         var total = results.Sum(r => r.Checks);
+        if (total == 0)
+        {
+            Console.WriteLine($"There is no group with '{only}' in its name.");
+            return 1;
+        }
+
         Console.WriteLine(failed == 0 ? $"All {total} checks passed." : $"{failed} of {total} checks failed.");
         return failed;
     }
 
     private static async Task<(int Checks, int Failures)> RunGroupAsync(IBrowser browser, string name, Func<BrowserTest, int, int, Task> run)
     {
+        if (onlyGroups is not null && !name.Contains(onlyGroups, StringComparison.OrdinalIgnoreCase))
+        {
+            return (0, 0);
+        }
+
         await Slots.WaitAsync();
         try
         {

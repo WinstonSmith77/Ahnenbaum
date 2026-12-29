@@ -28,7 +28,7 @@ else
 
     <CascadingValue Value="pendingInput" IsFixed="true">
     @* The messages of the checked fields (the first names) are on the Details tab. *@
-    <EditForm Model="person" OnValidSubmit="SaveAsync" OnInvalidSubmit="() => tab = Tab.Details" FormName="person" class="form" Context="form">
+    <EditForm Model="person" OnValidSubmit="() => saving.RunAsync(SaveAsync)" OnInvalidSubmit="() => tab = Tab.Details" FormName="person" class="form" Context="form">
         <DataAnnotationsValidator />
 
         @Buttons("top")

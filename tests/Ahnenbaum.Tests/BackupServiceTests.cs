@@ -35,6 +35,9 @@ public sealed class BackupServiceTests : IDisposable
         .AddInMemoryCollection(new Dictionary<string, string?> { ["Backup:OneDrivePath"] = oneDrive }).Build(),
         NullLogger<BackupService>.Instance);
 
+    /// <summary>What the menu does for "Database backup" with "OneDrive".</summary>
+    private Task<string?> BackUpToOneDriveAsync() => Service().WriteToOneDriveAsync(BackupService.OneDriveFileName, Service().CreateZipAsync);
+
     private async Task<(BackupInfo? Backup, string? Error)> InspectOneDriveAsync()
     {
         var (path, error) = Service().FindOneDriveBackup();
@@ -71,11 +74,11 @@ public sealed class BackupServiceTests : IDisposable
     public async Task Replaces_the_last_copy_in_OneDrive()
     {
         Directory.CreateDirectory(oneDrive);
-        var path = await Service().CopyToOneDriveAsync();
+        var path = await BackUpToOneDriveAsync();
         Assert.Equal(Path.Combine(oneDrive, "ahnenbaum.zip"), path);
 
         Add("Ann");
-        await Service().CopyToOneDriveAsync();
+        await BackUpToOneDriveAsync();
 
         Assert.Equal([path!], Directory.GetFiles(oneDrive));
         using var file = File.OpenRead(path!);
@@ -85,7 +88,7 @@ public sealed class BackupServiceTests : IDisposable
     [Fact]
     public async Task Without_a_OneDrive_folder_nothing_is_copied()
     {
-        Assert.Null(await Service().CopyToOneDriveAsync());
+        Assert.Null(await BackUpToOneDriveAsync());
         Assert.False(Directory.Exists(oneDrive));
     }
 
@@ -113,7 +116,7 @@ public sealed class BackupServiceTests : IDisposable
     public async Task A_failed_export_keeps_the_last_file_in_OneDrive()
     {
         Directory.CreateDirectory(oneDrive);
-        var path = await Service().CopyToOneDriveAsync();
+        var path = await BackUpToOneDriveAsync();
         var before = await File.ReadAllBytesAsync(path!);
 
         await Assert.ThrowsAsync<IOException>(() =>
@@ -148,7 +151,7 @@ public sealed class BackupServiceTests : IDisposable
     public async Task Restores_the_copy_and_keeps_the_database_of_now_under_a_new_name()
     {
         Directory.CreateDirectory(oneDrive);
-        await Service().CopyToOneDriveAsync();
+        await BackUpToOneDriveAsync();
         Add("Ann");
 
         var (found, inspectError) = await InspectOneDriveAsync();
@@ -179,7 +182,7 @@ public sealed class BackupServiceTests : IDisposable
     public async Task Says_so_and_changes_nothing_while_another_program_uses_the_database()
     {
         Directory.CreateDirectory(oneDrive);
-        await Service().CopyToOneDriveAsync();
+        await BackUpToOneDriveAsync();
         Add("Ann");
         using (var other = factory.CreateDbContext())
         {
@@ -256,7 +259,7 @@ public sealed class BackupServiceTests : IDisposable
         Directory.CreateDirectory(oneDrive);
         var people = new PersonService(factory);
         Assert.Null(await people.SetPhotoAsync(1, Jpeg));
-        await Service().CopyToOneDriveAsync();
+        await BackUpToOneDriveAsync();
 
         using (var archive = await ZipFile.OpenReadAsync(Path.Combine(oneDrive, BackupService.OneDriveFileName)))
         {
@@ -284,7 +287,7 @@ public sealed class BackupServiceTests : IDisposable
         Assert.Null(await people.SetSpousesAsync(1, [ann]));
         var marriage = Assert.Single(await people.GetAllMarriagesAsync()).Id;
         Assert.Null(await people.SetMarriagePhotosAsync(marriage, [new(null, Jpeg)]));
-        await Service().CopyToOneDriveAsync();
+        await BackUpToOneDriveAsync();
 
         var file = Assert.Single(Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName)));
         File.Delete(file);
@@ -338,7 +341,7 @@ public sealed class BackupServiceTests : IDisposable
         File.Move(file, file + ".away");
 
         Assert.Equal(["Max"], (await people.GetMissingPhotosAsync()).Select(m => m.Who));
-        await Service().CopyToOneDriveAsync();
+        await BackUpToOneDriveAsync();
         Add("Ann");
 
         var (found, inspectError) = await InspectOneDriveAsync();

@@ -2,9 +2,8 @@
 paths:
   - "src/Ahnenbaum.Web/Data/**"
   - "src/Ahnenbaum.Web/Services/PersonService*.cs"
-  - "src/Ahnenbaum.Web/Services/GroupService.cs"
+  - "src/Ahnenbaum.Web/Services/GroupService*.cs"
   - "src/Ahnenbaum.Web/Services/ChangeHistory.cs"
-  - "src/Ahnenbaum.Web/Services/GedcomDate.cs"
   - "src/Ahnenbaum.Web/Components/**/*.razor"
   - "tests/Ahnenbaum.Tests/**"
 ---
@@ -19,6 +18,7 @@ paths:
   (`ahnenbaum.abdb.md`, replaced when it differs) and put into every backup. Change it with every migration, and also when only the meaning of stored values changes (e.g. the form of dates, a new enum value, the names of photo files).
   `DatabaseDescriptionTests` compares its tables and columns with the real ones, runs its SQL examples, and fails after a new migration until the version in it is changed too.
 - `PersonService` is one class in several files: people and their children (`PersonService.cs`), `.Marriages.cs`, `.Photos.cs`, and `.Names.cs` for last names and places.
+- What is stored is cleaned first by `Person.CleanCopy` and `Marriage.CleanCopy` (texts trimmed, null instead of empty ones, no doubts about empty fields): both by the forms and by the import. A new column has to be copied there.
 - Data model: `Person` with `FatherId`/`MotherId`.
 - Dates are stored as GEDCOM date values ("12 MAR 1850", "ABT 1850", "BET 1850 AND 1860"), see `Data/GenealogyDate.cs`:
   `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged);
@@ -47,7 +47,7 @@ paths:
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce, and photos, see `photos.md`); it is deleted together with either spouse.
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
 - Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,
-  e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`). The page `/groups` lists them,
+  e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`, nicknames in `GroupService.Nicknames.cs`). The page `/groups` lists them,
   `/groups/new` and `/groups/{id}/edit` edit name and members; the nicknames are entered in the person form, one field per group (`Components/NicknamesInput.razor`).
   The family view uses the nicknames of the groups the selected person belongs to (`GroupService.GetNicknamesUsedByAsync`, joined by " / " if they differ),
   between main first name and last name on the cards: Sven „Opa“ Meyer (`Person.ShortNameWith`).

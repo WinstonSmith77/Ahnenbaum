@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Ahnenbaum.Web.Data;
 
-namespace Ahnenbaum.Web.Services;
+namespace Ahnenbaum.Web.Data;
 
 /// <summary>Converts the free-text dates of the app to GEDCOM 5.5.1 date values.</summary>
 public static partial class GedcomDate

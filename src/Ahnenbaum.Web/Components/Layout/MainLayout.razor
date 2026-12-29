@@ -65,14 +65,7 @@
     private async Task ChangeStyleAsync(string style)
     {
         Style.Current = style;
-        try
-        {
-            await JS.InvokeVoidAsync("ahnenbaumSetStyle", UiStyle.CookieName, style);
-        }
-        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
-        {
-            // The page is closing or lost its connection; it keeps the look it has.
-        }
+        await JS.TryInvokeAsync("ahnenbaumSetStyle", UiStyle.CookieName, style);
     }
 
     /// <summary>Stores the choice in a cookie and reloads, as the language of a running page cannot change.</summary>

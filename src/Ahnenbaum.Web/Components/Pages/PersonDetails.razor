@@ -12,7 +12,7 @@
 else
 {
     <div class="title-row">
-        <h1><span class="symbol">@Home.Symbol(person)</span>@(" ")@for (var i = 0; i < person.FirstNames.Count; i++) { <span class="@CertaintyText.CssClass(person.CertaintyOfFirstName(i))">@person.FirstNames[i]</span>@(" ") }<span class="@CertaintyText.CssClass(person.Certainty.LastName)">@person.LastName?.Name</span></h1>
+        <h1><span class="symbol">@PersonText.Symbol(person)</span>@(" ")@for (var i = 0; i < person.FirstNames.Count; i++) { <span class="@CertaintyText.CssClass(person.CertaintyOfFirstName(i))">@person.FirstNames[i]</span>@(" ") }<span class="@CertaintyText.CssClass(person.Certainty.LastName)">@person.LastName?.Name</span></h1>
         <div class="actions">
             <a class="button" href="person/@person.Id/edit">@L["Edit"]</a>
         </div>
@@ -21,8 +21,8 @@ else
     <div class="person-head">
         <dl class="facts">
             @if (person.BirthName is not null) { <dt>@L["Birth name"]</dt><dd><span class="@CertaintyText.CssClass(person.Certainty.BirthName)">@person.BirthName.Name</span></dd> }
-            @if (Home.DateAndPlace(person.BirthDate, person.BirthPlace, L) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd><span class="@CertaintyText.CssClass(CertaintyText.Lowest(person.Certainty.BirthDate, person.Certainty.BirthPlace))">@birth</span></dd> }
-            @if (Home.DateAndPlace(person.DeathDate, person.DeathPlace, L) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd><span class="@CertaintyText.CssClass(CertaintyText.Lowest(person.Certainty.DeathDate, person.Certainty.DeathPlace))">@death</span></dd> }
+            @if (PersonText.DateAndPlace(person.BirthDate, person.BirthPlace, L) is { Length: > 0 } birth) { <dt>@L["Born"]</dt><dd><span class="@CertaintyText.CssClass(CertaintyText.Lowest(person.Certainty.BirthDate, person.Certainty.BirthPlace))">@birth</span></dd> }
+            @if (PersonText.DateAndPlace(person.DeathDate, person.DeathPlace, L) is { Length: > 0 } death) { <dt>@L["Died"]</dt><dd><span class="@CertaintyText.CssClass(CertaintyText.Lowest(person.Certainty.DeathDate, person.Certainty.DeathPlace))">@death</span></dd> }
             @if (CertaintyText.Uncertain(person, L) is { Count: > 0 } uncertain)
             {
                 <dt>@L["Uncertain"]</dt>
@@ -110,7 +110,7 @@ else
         }
         else
         {
-            <p class="muted">@L["{0} across {1}, numbered by the Ahnentafel system (father = 2·n, mother = 2·n+1).", Count(ancestors.Count - 1, "{0} entry", "{0} entries"), Count(ancestors.Max(a => a.Generation), "{0} generation", "{0} generations")]</p>
+            <p class="muted">@L["{0} across {1}, numbered by the Ahnentafel system (father = 2·n, mother = 2·n+1).", L.Count(ancestors.Count - 1, "{0} entry", "{0} entries"), L.Count(ancestors.Max(a => a.Generation), "{0} generation", "{0} generations")]</p>
             <table class="table">
                 <thead><tr><th>@L["No."]</th><th>@L["Relationship"]</th><th>@L["Name"]</th><th>@L["Life dates"]</th></tr></thead>
                 <tbody>
@@ -186,6 +186,4 @@ else
 
         return L[number % 2 == 0 ? "{0}× great-grandfather" : "{0}× great-grandmother", generation - 2];
     }
-
-    private string Count(int n, string singular, string plural) => L[n == 1 ? singular : plural, n];
 }

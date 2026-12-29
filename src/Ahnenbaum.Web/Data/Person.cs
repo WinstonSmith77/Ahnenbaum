@@ -52,6 +52,30 @@ public class Person
         DeathPlace = string.IsNullOrWhiteSpace(DeathPlace) ? default : Certainty.DeathPlace,
     };
 
+    /// <summary>The person as they are stored: names and texts trimmed, null instead of empty ones, and no doubts about what is empty. Without the relatives themselves, only their ids.</summary>
+    public Person CleanCopy()
+    {
+        var firstNames = CleanFirstNames(FirstNames);
+        return new()
+        {
+            Id = Id,
+            FirstNames = firstNames,
+            MainFirstName = CleanMainFirstName(firstNames, MainFirstName),
+            FirstNameCertainties = CleanFirstNameCertainties(FirstNames, FirstNameCertainties),
+            Certainty = CleanCertainty(),
+            LastNameId = LastNameId,
+            BirthNameId = BirthNameId,
+            Sex = Sex,
+            BirthDate = BirthDate.NullIfBlank(),
+            BirthPlace = BirthPlace.NullIfBlank(),
+            DeathDate = DeathDate.NullIfBlank(),
+            DeathPlace = DeathPlace.NullIfBlank(),
+            Notes = Notes.NullIfBlank(),
+            FatherId = FatherId,
+            MotherId = MotherId,
+        };
+    }
+
     /// <summary>All first names in one text, e.g. "Johann Georg". Setting it splits the text at the spaces.</summary>
     [NotMapped]
     [Required(ErrorMessage = "Please enter a first name.")]

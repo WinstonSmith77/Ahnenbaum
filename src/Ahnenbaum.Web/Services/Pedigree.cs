@@ -75,16 +75,11 @@ public static class Pedigree
     }
 
     /// <summary>
-    /// Describes the relationship of an ancestor number to the subject, e.g. "Great-grandmother". The grandparents are the
+    /// Describes the relationship of an ancestor number (2 to 31) to the subject, e.g. "Great-grandmother". The grandparents are the
     /// father's and the mother's parents, as Danish has words of its own for them.
     /// </summary>
     public static string Relationship(long number)
     {
-        if (number == 1)
-        {
-            return "Subject";
-        }
-
         var generation = (int)(63 - long.LeadingZeroCount(number));
         var male = number % 2 == 0;
         var parent = male ? "father" : "mother";
@@ -94,7 +89,7 @@ public static class Pedigree
             2 => number < 6 ? $"Father's {parent}" : $"Mother's {parent}",
             3 => $"Great-grand{parent}",
             4 => $"Great-great-grand{parent}",
-            _ => $"{generation - 2}× great-grand{parent}",
+            _ => throw new ArgumentOutOfRangeException(nameof(number), number, "Only the first four generations have names."),
         };
     }
 }

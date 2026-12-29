@@ -80,7 +80,7 @@ public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFact
         }
 
         await using var db = await dbFactory.CreateDbContextAsync();
-        var data = Copy(person);
+        var data = person.CleanCopy();
         var stored = person.Id == 0 ? null : await db.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == person.Id);
         if (person.Id != 0 && stored is null)
         {
@@ -353,31 +353,6 @@ public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFact
         return result;
     }
 
-    private static Person Copy(Person p)
-    {
-        var firstNames = Person.CleanFirstNames(p.FirstNames);
-        return new()
-        {
-            Id = p.Id,
-            FirstNames = firstNames,
-            MainFirstName = Person.CleanMainFirstName(firstNames, p.MainFirstName),
-            FirstNameCertainties = Person.CleanFirstNameCertainties(p.FirstNames, p.FirstNameCertainties),
-            Certainty = p.CleanCertainty(),
-            LastNameId = p.LastNameId,
-            BirthNameId = p.BirthNameId,
-            Sex = p.Sex,
-            BirthDate = NullIfBlank(p.BirthDate),
-            BirthPlace = NullIfBlank(p.BirthPlace),
-            DeathDate = NullIfBlank(p.DeathDate),
-            DeathPlace = NullIfBlank(p.DeathPlace),
-            Notes = NullIfBlank(p.Notes),
-            FatherId = p.FatherId,
-            MotherId = p.MotherId,
-        };
-    }
-
     private static IQueryable<Person> WithNames(IQueryable<Person> people) =>
         people.AsNoTracking().Include(p => p.LastName).Include(p => p.BirthName);
-
-    private static string? NullIfBlank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }
