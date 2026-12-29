@@ -123,7 +123,7 @@ public sealed partial class PersonServiceTests
         var john = await Add("John");
         var jane = await Add("Jane");
         // Larger than the part that is read.
-        byte[] dated = [.. TestJpeg.WithDates(true, (0x9003, "1985:07:14 12:30:00")), .. new byte[JpegDate.HeadBytes]];
+        byte[] dated = [.. TestJpeg.WithDates(true, (0x9003, "1985:07:14 12:30:00")), .. new byte[JpegMetadata.HeadBytes]];
         Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, dated), new(null, TestJpeg.Small)]));
         Assert.Null(await service.SetPhotoAsync(jane.Id, TestJpeg.Small));
 
@@ -131,6 +131,20 @@ public sealed partial class PersonServiceTests
         Assert.Equal([date, null], (await service.GetPhotosAsync(john.Id)).Select(p => p.Created));
         Assert.Equal(date, (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
         Assert.Null((await service.GetPhotosOfAllAsync())[jane.Id][0].Created);
+    }
+
+    [Fact]
+    public async Task Finds_the_date_of_a_saved_photo_behind_other_large_segments()
+    {
+        var john = await Add("John");
+        var jpeg = TestJpeg.WithDates(true, (0x9003, "1985:07:14 12:30:00"));
+        byte[] segment = [0xFF, 0xE2, 0xFF, 0xFF, .. new byte[0xFFFF - 2]];
+        byte[] photo = [.. jpeg[..2], .. segment, .. segment, .. jpeg[2..]];
+        Assert.Null(await service.SetPhotoAsync(john.Id, photo));
+
+        // The form reads the whole file, the family view only its beginning.
+        Assert.Equal(new DateOnly(1985, 7, 14), JpegDate.Read(photo));
+        Assert.Equal(new DateOnly(1985, 7, 14), Assert.Single(await service.GetPhotosAsync(john.Id)).Created);
     }
 
     [Fact]

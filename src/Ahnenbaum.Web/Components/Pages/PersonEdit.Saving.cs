@@ -98,6 +98,7 @@ public partial class PersonEdit
             string.IsNullOrWhiteSpace(newBirthName) && newBirthName is not null)
         {
             error = "Please type the new last name, or choose one from the list.";
+            tab = Tab.Details;
             return null;
         }
 
@@ -105,6 +106,7 @@ public partial class PersonEdit
         {
             error = L["“{0}” and “{1}” call this person by different nicknames, but {2} belongs to both groups. Give both groups the same nickname, or leave one empty.",
                 conflict.Group1, conflict.Group2, conflict.Member];
+            tab = Tab.Details;
             return null;
         }
 
@@ -129,10 +131,9 @@ public partial class PersonEdit
         var ofSpouses = spouses.ConvertAll(s => (Spouse: s, Details: DetailsOf(s.Id)));
 
         // Each step runs only if the ones before it succeeded.
-        error = await SaveDraftsAsync()
-            ?? await People.SaveAsync(person!)
-            ?? await photo.SaveAsync(People, person!.Id)
-            ?? await Groups.SetNicknamesAsync(person!.Id, nicknames);
+        error = On(Tab.Details, await SaveDraftsAsync() ?? await People.SaveAsync(person!))
+            ?? On(Tab.Media, await photo.SaveAsync(People, person!.Id))
+            ?? On(Tab.Details, await Groups.SetNicknamesAsync(person!.Id, nicknames));
         if (error is not null)
         {
             return null;
@@ -179,9 +180,9 @@ public partial class PersonEdit
             return $"marriage/{marriage.Id}/edit?personId={spouseOf.Id}";
         }
 
-        error = await People.SetChildrenAsync(person!.Id, person.Sex, children.Select(c => c.Id).ToList())
+        error = On(Tab.Details, await People.SetChildrenAsync(person!.Id, person.Sex, children.Select(c => c.Id).ToList())
             ?? await People.SetSpousesAsync(person.Id, spouses.Select(s => s.Id).ToList())
-            ?? await SaveMarriagesAsync(ofSpouses);
+            ?? await SaveMarriagesAsync(ofSpouses));
         if (error is not null)
         {
             return null;
@@ -189,6 +190,17 @@ public partial class PersonEdit
 
         // A new person is shown; after editing it goes on where the form was opened.
         return Id is null ? $"person/{person!.Id}" : BackUrl;
+    }
+
+    /// <summary>Switches to the tab where the problem is, if there is one, and returns it.</summary>
+    private string? On(Tab where, string? problem)
+    {
+        if (problem is not null)
+        {
+            tab = where;
+        }
+
+        return problem;
     }
 
     /// <summary>Saves the details entered below each spouse; the marriages themselves exist by now.</summary>
@@ -200,7 +212,6 @@ public partial class PersonEdit
             (marriage.Date, marriage.Place, marriage.Divorced, marriage.DivorceDate) = (entered.Date, entered.Place, entered.Divorced, entered.DivorceDate);
             if ((await People.SaveMarriageAsync(marriage) ?? await photos.SaveOfMarriageAsync(People, marriage.Id)) is { } problem)
             {
-                tab = Tab.Details;
                 return problem;
             }
         }

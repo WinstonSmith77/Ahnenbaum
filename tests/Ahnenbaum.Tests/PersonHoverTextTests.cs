@@ -83,6 +83,14 @@ public sealed class PersonHoverTextTests : IDisposable
             text);
     }
 
+    [Fact]
+    public void Leaves_out_a_birth_name_that_is_the_last_name()
+    {
+        var max = P(1, "Max", "Doe");
+        max.BirthName = max.LastName;
+        Assert.Equal("Max Doe", PersonHoverText.Build(max, [], new Dictionary<int, Person>(), localizer));
+    }
+
     [Theory]
     [InlineData("12 MAR 1850", "Springfield", "* 12 March 1850 in Springfield")]
     [InlineData("1850", null, "* 1850")]

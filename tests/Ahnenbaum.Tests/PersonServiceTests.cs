@@ -268,4 +268,34 @@ public sealed partial class PersonServiceTests : IDisposable
             ],
             await service.GetUnclearDatesAsync());
     }
+
+    [Theory]
+    [InlineData("31 FEB 1850")] // The forms show it as "31 February 1850".
+    [InlineData("BET 1860 AND 1850")]
+    [InlineData("spring  of 1850")] // Two spaces, which typed text never has.
+    public async Task Keeps_an_old_unclear_date_as_the_forms_show_it(string old)
+    {
+        var john = await Add("John");
+        var mary = await Add("Mary");
+        var marriage = new Marriage { Person1Id = john.Id, Person2Id = mary.Id };
+        Assert.Null(await service.SaveMarriageAsync(marriage));
+        await using (var db = factory.CreateDbContext())
+        {
+            await db.People.Where(p => p.Id == john.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.BirthDate, old));
+            await db.Marriages.ExecuteUpdateAsync(s => s.SetProperty(m => m.Date, old));
+        }
+
+        // Neither as it is stored nor as it is shown is it a new value.
+        foreach (var shown in new[] { old, GenealogyDate.Format(old) })
+        {
+            john.BirthDate = marriage.Date = shown;
+            Assert.Null(await service.SaveAsync(john));
+            Assert.Null(await service.SaveMarriageAsync(marriage));
+            Assert.Equal(old, (await service.FindAsync(john.Id))!.BirthDate);
+            Assert.Equal(old, (await service.FindMarriageAsync(marriage.Id))!.Date);
+        }
+
+        john.BirthDate = "30 Feb 1850";
+        Assert.StartsWith("Please check the date of birth.", await service.SaveAsync(john), StringComparison.Ordinal);
+    }
 }

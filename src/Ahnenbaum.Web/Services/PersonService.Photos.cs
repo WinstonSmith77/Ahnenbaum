@@ -139,7 +139,7 @@ public partial class PersonService
         foreach (var photo in photos.OrderBy(p => p.Position).ThenBy(p => p.Id))
         {
             if (!photoDates.TryGet(photo.FileName, out var created)
-                && folder is not null && await PhotoFiles.ReadHeadAsync(folder, photo.FileName, JpegDate.HeadBytes) is { } head)
+                && folder is not null && await PhotoFiles.ReadHeadAsync(folder, photo.FileName, JpegMetadata.HeadBytes) is { } head)
             {
                 created = JpegDate.Read(head);
                 photoDates.Set(photo.FileName, created);

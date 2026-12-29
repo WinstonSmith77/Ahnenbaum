@@ -124,8 +124,8 @@ public sealed record JpegMetadata(
         double? latitude = null, longitude = null;
         if (Find(tiff, main, GpsTag, little) is { } g && Number(tiff, g + 8, little) is { } gps)
         {
-            latitude = Coordinate(tiff, gps, LatitudeTag, LatitudeRefTag, "S", little);
-            longitude = Coordinate(tiff, gps, LongitudeTag, LongitudeRefTag, "W", little);
+            latitude = Coordinate(tiff, gps, LatitudeTag, LatitudeRefTag, "S", 90, little);
+            longitude = Coordinate(tiff, gps, LongitudeTag, LongitudeRefTag, "W", 180, little);
             if (latitude is null || longitude is null)
             {
                 latitude = longitude = null;
@@ -163,8 +163,8 @@ public sealed record JpegMetadata(
             : (date, null);
     }
 
-    /// <summary>Degrees, minutes and seconds as three fractions, negative to the south or west.</summary>
-    private static double? Coordinate(ReadOnlySpan<byte> tiff, long gps, int tag, int refTag, string negative, bool little)
+    /// <summary>Degrees, minutes and seconds as three fractions, negative to the south or west; null above <paramref name="max"/> degrees.</summary>
+    private static double? Coordinate(ReadOnlySpan<byte> tiff, long gps, int tag, int refTag, string negative, int max, bool little)
     {
         if (Find(tiff, gps, tag, little) is not { } entry || Number(tiff, entry + 8, little) is not { } at)
         {
@@ -189,7 +189,7 @@ public sealed record JpegMetadata(
         }
 
         var direction = Text(tiff, Find(tiff, gps, refTag, little), little);
-        return value is >= 0 and <= 180 ? (direction == negative ? -value : value) : null;
+        return value >= 0 && value <= max ? (direction == negative ? -value : value) : null;
     }
 
     /// <summary>The position of the entry with the tag in the directory, or null.</summary>

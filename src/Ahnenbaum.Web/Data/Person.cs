@@ -104,6 +104,10 @@ public class Person
     public int? BirthNameId { get; set; }
     public LastName? BirthName { get; set; }
 
+    /// <summary>The birth name if it is another one than the last name, for "née …". Someone can have the same name recorded as both.</summary>
+    [NotMapped]
+    public LastName? OtherBirthName => BirthName?.Name == LastName?.Name ? null : BirthName;
+
     public Sex Sex { get; set; }
 
     /// <summary>Free text, so that vague dates like "about 1850" are possible.</summary>

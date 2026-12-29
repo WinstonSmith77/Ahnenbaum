@@ -302,7 +302,7 @@ public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFact
 
     /// <summary>
     /// Converts a typed date to the stored form. An unclear date is refused, unless it is the unchanged old
-    /// value: dates from before the format was enforced stay until someone corrects them.
+    /// value, as it is stored or as the forms show it: dates from before the format was enforced and imported ones stay until someone corrects them.
     /// </summary>
     private static bool CheckDate(string? text, string? stored, out string? value)
     {
@@ -311,7 +311,21 @@ public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFact
             return true;
         }
 
-        return value == stored;
+        var typed = value;
+        if (stored is null || !IsTyped(stored) && !IsTyped(GenealogyDate.Format(stored)))
+        {
+            return false;
+        }
+
+        value = stored;
+        return true;
+
+        // Both without needless spaces.
+        bool IsTyped(string? old)
+        {
+            GenealogyDate.TryNormalize(old, out var text);
+            return text == typed;
+        }
     }
 
     /// <summary>

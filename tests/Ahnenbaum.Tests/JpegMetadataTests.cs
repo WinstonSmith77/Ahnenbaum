@@ -87,6 +87,19 @@ public sealed class JpegMetadataTests
         Assert.Null(m.Longitude);
     }
 
+    [Theory]
+    [InlineData(90, 180, true)]
+    [InlineData(91, 0, false)]
+    [InlineData(0, 181, false)]
+    public void A_place_has_to_be_on_the_earth(double latitude, double longitude, bool expected)
+    {
+        var m = JpegMetadata.Read(TestJpeg.Create(true, null, [],
+            gps: new() { [1] = "N", [2] = new[] { latitude, 0, 0 }, [3] = "E", [4] = new[] { longitude, 0, 0 } }));
+
+        Assert.Equal(expected, m.Latitude is not null);
+        Assert.Equal(expected, m.Longitude is not null);
+    }
+
     [Fact]
     public void Empty_coordinates_are_no_place()
     {

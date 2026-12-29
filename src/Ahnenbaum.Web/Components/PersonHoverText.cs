@@ -20,7 +20,7 @@ public static class PersonHoverText
     {
         var lines = new List<string>
         {
-            p.BirthName is null ? p.FullName : $"{p.FullName} {L["née {0}", p.BirthName.Name]}",
+            p.OtherBirthName is { } birthName ? $"{p.FullName} {L["née {0}", birthName.Name]}" : p.FullName,
         };
 
         if (BirthText(p, L) is { } birth)

@@ -40,9 +40,7 @@ public static class PhotoFiles
     /// <summary>Writes a photo, first to a temporary file, so that a failure never leaves half a picture.</summary>
     public static async Task WriteAsync(string folder, string name, byte[] jpeg)
     {
-        Directory.CreateDirectory(folder);
-        var path = Path.Combine(folder, name);
-        var temporary = path + ".tmp";
+        var (path, temporary) = Prepare(folder, name);
         await File.WriteAllBytesAsync(temporary, jpeg);
         File.Move(temporary, path, overwrite: true);
     }
@@ -50,11 +48,16 @@ public static class PhotoFiles
     /// <summary>Like <see cref="WriteAsync"/>, for the migration at startup.</summary>
     public static void Write(string folder, int personId, DateTime updatedAt, byte[] jpeg)
     {
-        Directory.CreateDirectory(folder);
-        var path = PathOf(folder, personId, updatedAt);
-        var temporary = path + ".tmp";
+        var (path, temporary) = Prepare(folder, FileName(personId, updatedAt));
         File.WriteAllBytes(temporary, jpeg);
         File.Move(temporary, path, overwrite: true);
+    }
+
+    private static (string Path, string Temporary) Prepare(string folder, string name)
+    {
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, name);
+        return (path, path + ".tmp");
     }
 
     /// <summary>The photo, or null if its file is missing.</summary>

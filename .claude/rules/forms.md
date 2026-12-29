@@ -31,7 +31,7 @@ paths:
 - The inline form for a new relative (`NewPersonForm`) is filled with defaults from the person around it (a new father gets the birth name, if there is one).
   Only what differs from the defaults it opened with counts as input, and it stays open when adding becomes impossible, so that nothing typed is lost.
 - The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
-  so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (undecided photo → Media, first name → Details).
+  so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (photos → Media, everything else → Details).
 - Beside each field with a level of certainty is a `Components/CertaintySelect.razor`, closed only its sign (green check mark, letter on a wavy line, question mark); it stands outside the `<label>` of the field.
 - "+ New person…" in the Father/Mother dropdowns (`Components/ParentsInput.razor`) and both boxes opens `Components/NewPersonForm.razor` inline
   (that of the father and that of the mother can be open at the same time; choosing someone else in the dropdown closes it).

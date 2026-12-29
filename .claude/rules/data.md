@@ -21,7 +21,7 @@ paths:
 - What is stored is cleaned first by `Person.CleanCopy` and `Marriage.CleanCopy` (texts trimmed, null instead of empty ones, no doubts about empty fields): both by the forms and by the import. A new column has to be copied there.
 - Data model: `Person` with `FatherId`/`MotherId`.
 - Dates are stored as GEDCOM date values ("12 MAR 1850", "ABT 1850", "BET 1850 AND 1860"), see `Data/GenealogyDate.cs`:
-  `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged);
+  `PersonService` converts typed text on save and refuses unclear dates (an old unclear value may stay unchanged, as it is stored or as the forms show it: "31 FEB 1850" is "31 February 1850" there);
   the UI shows them translated (`GenealogyDate.Format`, words like "about {0}" are resource keys).
   At startup `DatabaseMigrator.NormalizeDates` converts older dates (backup like `ahnenbaum.before-NormalizeDates-2026-12-21-153000.abdb` first); the import converts them itself;
   unclear ones are kept and listed on the start page. A date that means no day ("between 1860 and 1850", "after 9999") counts as unclear.
@@ -31,7 +31,7 @@ paths:
 - First names are a list per person (`Person.FirstNames`, a JSON array in the column), edited one field each in `Components/FirstNamesInput.razor`.
   `Person.FirstName` is all of them in one text (not stored; not usable in database queries).
   One of them is the main one, chosen with the star (`Person.MainFirstName`, null for the first one). The family view shows that one and the last name in bold
-  (`Person.ShortName`), below it in small text all first names if there are several and on a line of its own the birth name ("née Doe"), and the complete name in the hover text.
+  (`Person.ShortName`), below it in small text all first names if there are several and on a line of its own the birth name ("née Doe", only if it differs: `Person.OtherBirthName`), and the complete name in the hover text.
 - Levels of certainty (`Data/Certainty.cs`: Sure, Spelling doubts, Doubts): one for each first name (`Person.FirstNameCertainties`, in the order of the names, empty if all are sure)
   and one for each other field (`Person.Certainty`, columns `Certainty_…`), but none for relatives, marriages, nicknames, notes and photos. An empty field is always saved as sure (`CleanCertainty`).
   Names and dates stay without extra signs; `Components/CertaintyText.cs` underlines them (wavy for the spelling, dotted for doubts) on the person page and the cards and says it in words there and in the hover text;

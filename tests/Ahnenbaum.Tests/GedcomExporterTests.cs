@@ -58,6 +58,14 @@ public class GedcomExporterTests
     }
 
     [Fact]
+    public void Writes_a_birth_name_that_is_the_last_name_once()
+    {
+        var person = P(1);
+        person.BirthName = person.LastName;
+        Assert.Equal(["1 NAME Person1 /Doe/"], Record(Export(person), "0 @I1@ INDI").Where(l => l.Contains("NAME") || l.Contains("TYPE")));
+    }
+
+    [Fact]
     public void Siblings_share_a_family_and_half_siblings_do_not()
     {
         var lines = Export(P(1, 3, 4), P(2, 3, 4), P(3), P(4), P(5, 3));

@@ -170,7 +170,7 @@ public static class GedcomExporter
     private static void WriteNames(StringBuilder output, Person person)
     {
         var lastName = person.LastName?.Name ?? "";
-        var birthName = person.BirthName?.Name;
+        var birthName = person.OtherBirthName?.Name;
         if (string.IsNullOrWhiteSpace(birthName))
         {
             WriteName(lastName, person.Certainty.LastName);

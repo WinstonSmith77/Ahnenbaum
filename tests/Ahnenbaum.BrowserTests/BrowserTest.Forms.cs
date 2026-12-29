@@ -156,6 +156,8 @@ public sealed partial class BrowserTest
         await page.GetByLabel("Father").SelectOptionAsync("new");
         await CheckAsync(async () => await inline.GetByLabel("Last name", new() { Exact = true }).Locator("option:checked").InnerTextAsync() == "Baker", "a new father is offered the birth name");
         await inline.Locator("[data-cancel]").ClickAsync();
+        // Otherwise the name below could be typed into this form while it closes.
+        await inline.WaitForAsync(new() { State = WaitForSelectorState.Detached });
 
         await page.Locator(".boxes select").Last.SelectOptionAsync("new");
         await inline.GetByLabel("First name 1").And(page.Locator("input")).FillAsync("Eva");
@@ -306,6 +308,13 @@ public sealed partial class BrowserTest
             "a missing first name switches back to the Details tab");
 
         await Field("First name 1").FillAsync("Ben");
+        await Field("Date of birth").FillAsync("gibberish");
+        await MediaTabAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await CheckAsync(async () => await page.Locator("p.error").GetByText("Please check the date of birth.").CountAsync() > 0
+            && await details.GetAttributeAsync("aria-selected") == "true" && IsEditPage(), "so does an unclear date");
+
+        await Field("Date of birth").FillAsync("");
         await SaveAsync(ben);
         await GoAsync($"person/{ben}/edit");
         await MediaTabAsync();

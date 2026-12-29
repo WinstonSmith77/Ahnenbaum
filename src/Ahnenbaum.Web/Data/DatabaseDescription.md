@@ -25,7 +25,7 @@ One row per person.
 | `FirstNames` | all first names in their order, as a JSON array: `["Anna","Maria"]` |
 | `MainFirstName` | the first name the person goes by; `NULL` means the first one of `FirstNames` |
 | `LastNameId` | the last name → `LastNames` |
-| `BirthNameId` | the last name at birth, only if it differs → `LastNames` |
+| `BirthNameId` | the last name at birth, if recorded; usually only if it differs → `LastNames` |
 | `Sex` | 0 = unknown, 1 = male, 2 = female |
 | `FatherId`, `MotherId` | the parents → `People`; `NULL` if not recorded |
 | `BirthDate`, `DeathDate` | dates, see below |

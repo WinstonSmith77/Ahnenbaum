@@ -84,7 +84,7 @@ else
             {
                 <tr>
                     <td><a href="person/@p.Id"><span class="symbol">@PersonText.Symbol(p)</span> @p.FullName</a>
-                        @if (p.BirthName is not null) { <span class="muted">@(" " + L["née {0}", p.BirthName.Name])</span> }</td>
+                        @if (p.OtherBirthName is { } birthName) { <span class="muted">@(" " + L["née {0}", birthName.Name])</span> }</td>
                     <td>@PersonText.DateAndPlace(p.BirthDate, p.BirthPlace, L)</td>
                     <td>@PersonText.DateAndPlace(p.DeathDate, p.DeathPlace, L)</td>
                     <td class="muted">@ParentsText(p)</td>

@@ -126,9 +126,9 @@ public partial class Family
             yield return (p.FirstName, CertaintyText.Lowest(p.FirstNameCertainties));
         }
 
-        if (p.BirthName is not null && p.BirthNameId != p.LastNameId)
+        if (p.OtherBirthName is { } birthName)
         {
-            yield return (L["née {0}", p.BirthName.Name], p.Certainty.BirthName);
+            yield return (L["née {0}", birthName.Name], p.Certainty.BirthName);
         }
     }
 
