@@ -2,6 +2,7 @@
 
 <select @ref="list" value="@Selected" @onchange="ChosenAsync" aria-label="@Label">
     <option value="">@L["– none –"]</option>
+    <option value="new">@L["+ New place…"]</option>
     @if (!typing && !string.IsNullOrEmpty(Value) && !Places.Contains(Value))
     {
         <option value="@(Prefix + Value)">@Value</option>
@@ -10,7 +11,6 @@
     {
         <option value="@(Prefix + place)">@place</option>
     }
-    <option value="new">@L["+ New place…"]</option>
 </select>
 @if (typing)
 {

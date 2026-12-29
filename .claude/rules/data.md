@@ -41,7 +41,7 @@ paths:
   Names nobody has any more are deleted with every save or deletion of a person (`PersonService.DeleteUnusedLastNamesAsync`, last, as part of that change, so undo brings them back).
   Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.
 - Places are plain text (`Person.BirthPlace`, `Person.DeathPlace`, `Marriage.Place`), without a table of their own. The forms offer all places used so far, the most frequent first, in a dropdown
-  (`Components/PlaceSelect.razor`, `PersonService.GetPlacesAsync`) with "+ New place…" for new ones; a place no longer used by anyone disappears from it.
+  (`Components/PlaceSelect.razor`, `PersonService.GetPlacesAsync`) with "+ New place…" for new ones, right below "– none –"; a place no longer used by anyone disappears from it.
   "Ask for missing places" above the list of people (`Components/MissingPlacesAssistant.razor`) asks for them one by one (`Services/MissingPlace.cs`): births, deaths with a date, then marriages.
   Each answer is saved and can be undone on its own; the questions are those of when it was opened, so skipped ones come again only after opening it anew.
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce, and photos, see `photos.md`); it is deleted together with either spouse.

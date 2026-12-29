@@ -345,6 +345,8 @@ public sealed partial class BrowserTest
         await ask.ClickAsync();
         await CheckAsync(async () => await AsksAsync("Where was Anna born?") && await save.IsDisabledAsync() && await FocusedAsync("SELECT"),
             "the assistant asks for the first one, with the focus on the dropdown");
+        Check(await Place("Place of birth").EvaluateAsync<string>("list => list.selectedOptions[0].text + '|' + list.options[0].value + '|' + list.options[1].value") == "– none –||new",
+            "'none' is chosen at first, and '+ New place…' comes right below it, before all places");
         await page.Keyboard.PressAsync("Escape");
         await CheckAsync(async () => await question.CountAsync() == 0 && await ask.IsVisibleAsync(), "Escape closes the assistant");
 
