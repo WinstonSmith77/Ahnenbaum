@@ -63,8 +63,11 @@ public sealed partial class BrowserTest
         await save.ClickAsync();
         await error.WaitForAsync();
         await CheckAsync(async () => (await error.InnerTextAsync()).StartsWith("Please wait until the photos are loaded", StringComparison.Ordinal) && IsEditPage(), "Save waits for a photo that is still loading");
+        // A second choice would make the browser forget the files of the first one that are not read yet.
+        Check(await page.Locator("#panel-media input[type=file]").IsDisabledAsync(), "until then no other photos can be chosen");
         await page.EvaluateAsync("window.__release()");
         await page.Locator("#panel-media .photo-item").WaitForAsync();
+        await CheckAsync(async () => await page.Locator("#panel-media input[type=file]").IsEnabledAsync(), "afterwards they can");
         await SaveAsync(ben);
         await CheckAsync(async () => await page.Locator("img.portrait").CountAsync() == 1, "and stores it afterwards");
 

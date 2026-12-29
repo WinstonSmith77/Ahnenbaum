@@ -36,7 +36,7 @@
         e.preventDefault();
         highlight(null);
         const input = e.target.closest?.('.photo-drop')?.querySelector('input[type=file]');
-        // Disabled: the photos dropped before are still being read.
+        // Disabled: the photos chosen or dropped before are still being read.
         if (!input || input.disabled)
             return;
         const files = new DataTransfer();

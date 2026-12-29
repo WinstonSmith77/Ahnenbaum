@@ -18,7 +18,7 @@ Update the packages directly named in the project files. Do not commit before th
      and the move to a successor with another name (e.g. `xunit` → `xunit.v3`). Mention these instead.
    - For a new major version read its release notes for breaking changes that concern this project.
 3. Check:
-   - Do what the skill `check` says (`.claude/skills/check/SKILL.md`): build without warnings, unit tests, browser tests.
+   - Do "Build and test" of the skill `check` (`.claude/skills/check/SKILL.md`), without the rest of that skill: build without warnings, unit tests, browser tests.
      If new analyzers bring warnings, fix them or ask; do not just switch the rule off.
    - After an update of Entity Framework also `dotnet ef migrations has-pending-model-changes --project src/Ahnenbaum.Web` (`dotnet tool restore` first): there must be none.
    - After an update of a Node package, or of a NuGet package of `Ahnenbaum.Web`, on macOS on Apple Silicon also

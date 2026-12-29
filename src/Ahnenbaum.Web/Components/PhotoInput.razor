@@ -55,8 +55,8 @@
         <p class="muted photo-reading" role="status">@L["Loading …"]</p>
     }
     <p class="drop-hint">@L["Drag photos here or choose them:"]</p>
-    @* Recreated after each choice, so that the same file can be chosen again. *@
-    <InputFile @key="inputVersion" OnChange="ChosenAsync" accept=".jpg,.jpeg,image/jpeg" multiple aria-label="@L["Add photos"]" />
+    @* Recreated after each choice, so that the same file can be chosen again. Until then no other files: the browser would forget those not read yet. *@
+    <InputFile @key="inputVersion" OnChange="ChosenAsync" accept=".jpg,.jpeg,image/jpeg" multiple disabled="@Choice.IsReading" aria-label="@L["Add photos"]" />
     @if (Choice.Error is not null)
     {
         <div class="validation-message">@L[Choice.Error]</div>

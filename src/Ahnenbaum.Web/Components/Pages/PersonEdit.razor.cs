@@ -9,17 +9,10 @@ public partial class PersonEdit
 {
     [Parameter] public int? Id { get; set; }
 
-    /// <summary>When adding a parent: the id of the child.</summary>
-    [SupplyParameterFromQuery] public int? ChildOf { get; set; }
-
-    /// <summary>"father" or "mother", together with <see cref="ChildOf"/>.</summary>
-    [SupplyParameterFromQuery] public string? Role { get; set; }
-
     /// <summary>When adding a spouse: the id of the person they are married to.</summary>
     [SupplyParameterFromQuery] public int? SpouseOf { get; set; }
 
     private Person? person;
-    private Person? child;
     private Person? spouseOf;
     private List<Person> possibleParents = [];
     private List<Person> possibleSpouses = [];
@@ -41,7 +34,7 @@ public partial class PersonEdit
     private string? error;
 
     private string Heading => Id is null ? L["New person"] : L["Edit {0}", person?.FullName ?? ""];
-    private string BackUrl => Id is not null ? LastView.Or($"person/{Id}") : child is not null ? $"person/{child.Id}" : spouseOf is not null ? $"person/{spouseOf.Id}" : "";
+    private string BackUrl => Id is not null ? LastView.Or($"person/{Id}") : spouseOf is not null ? $"person/{spouseOf.Id}" : "";
 
     // Whether everything is loaded. The form must not be shown before: a dropdown whose options change
     // after it appeared loses its selection in the browser and shows "none".
@@ -52,8 +45,7 @@ public partial class PersonEdit
         ready = false;
         error = null;
         confirmDeleteAt = null;
-        child = ChildOf is int childId ? await People.FindAsync(childId) : null;
-        spouseOf = child is null && SpouseOf is int spouseId ? await People.FindAsync(spouseId) : null;
+        spouseOf = SpouseOf is int spouseId ? await People.FindAsync(spouseId) : null;
 
         if (Id is int id)
         {
@@ -69,11 +61,7 @@ public partial class PersonEdit
         }
         else
         {
-            person = new Person
-            {
-                Sex = Role == "mother" ? Sex.Female : Role == "father" ? Sex.Male : Sex.Unknown,
-                LastNameId = Role == "father" ? child?.BirthNameId ?? child?.LastNameId : null,
-            };
+            person = new Person();
         }
 
         // Loaded once: parents, spouses and children are all chosen from everyone.

@@ -139,34 +139,6 @@ public partial class PersonEdit
             return null;
         }
 
-        if (Id is null && child is not null)
-        {
-            // Read again, so that changes made in another tab since then are kept.
-            var storedChild = await People.FindAsync(child.Id) ?? child;
-            if (Role == "mother" ? storedChild.MotherId != child.MotherId : storedChild.FatherId != child.FatherId)
-            {
-                error = PersonService.Outdated;
-                return null;
-            }
-
-            if (Role == "mother")
-            {
-                storedChild.MotherId = person!.Id;
-            }
-            else
-            {
-                storedChild.FatherId = person!.Id;
-            }
-
-            error = await People.SaveAsync(storedChild);
-            if (error is not null)
-            {
-                return null;
-            }
-
-            return $"person/{child.Id}";
-        }
-
         if (Id is null && spouseOf is not null)
         {
             // Continue with the marriage, so that its date and place can be entered right away.

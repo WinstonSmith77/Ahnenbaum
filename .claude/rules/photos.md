@@ -27,7 +27,7 @@ paths:
   Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files;
   up to 0.0.87 a person had at most one photo (key `PersonId`, migration `AllowSeveralPhotos`).
   Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (checked by the JPEG signature; above 5 MB with a warning, `PersonService.LargePhotoBytes`; above 20 MB refused, `MaxPhotoBytes`),
-  chosen or dropped on the photo box (`wwwroot/photo-drop.js` hands them to the file input; holding them over the Media tab opens it),
+  chosen or dropped on the photo box (`wwwroot/photo-drop.js` hands them to the file input; holding them over the Media tab opens it; while files are read the input is disabled, as another choice would lose those not read yet),
   removed with ×, reordered with ← →, the star moves one to the front as main photo. Served by `GET /photos/{photoId}?v=<ticks>` (`PhotoInfo.Url`).
   The person page shows the main photo large and, if there are several, miniatures of all below it; a click on one shows it large.
   The family view cards show the main photo as a miniature (64 × 80 px, almost as high as the card), which grows on hover (`PersonService.GetPhotosOfAllAsync`);

@@ -15,11 +15,7 @@
 else
 {
     <h1>@Heading</h1>
-    @if (child is not null)
-    {
-        <p class="note">@(Role == "mother" ? L["Will be added as the mother of"] : L["Will be added as the father of"]) <strong>@child.FullName</strong>.</p>
-    }
-    else if (spouseOf is not null)
+    @if (spouseOf is not null)
     {
         <p class="note">@L["Will be added as the spouse of"] <strong>@spouseOf.FullName</strong>.</p>
     }
@@ -109,13 +105,10 @@ else
                 </div>
             </fieldset>
 
-            @if (child is null)
-            {
-                <ParentsInput Person="person" Candidates="possibleParents" LastNames="lastNames"
-                              CreateDraft="CreateDraft" FindDraft="FindDraft" Changed="StateHasChanged" />
-            }
+            <ParentsInput Person="person" Candidates="possibleParents" LastNames="lastNames"
+                          CreateDraft="CreateDraft" FindDraft="FindDraft" Changed="StateHasChanged" />
 
-            @if (child is null && spouseOf is null)
+            @if (spouseOf is null)
             {
                 <div class="two-columns boxes">
                     <fieldset>

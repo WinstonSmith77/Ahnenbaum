@@ -14,8 +14,8 @@ Run git as plain commands, one per call (see `CLAUDE.md`).
    - Real family data, databases (`.abdb`, `.db`), exports, backups or secrets among the changes: do not commit, name the files and ask.
    - Changes that were not made in this session: commit them too, but name them in the report.
 2. The tests that the changes affect must have passed for the code as it is now, in a build without warnings. Run only what is missing; what already passed in this session for the same code is not repeated.
-   Do not build if the code as it is now was already built in this session without warnings: skip each `dotnet build` below, and take the unit tests and browser tests with `--no-build` instead of the full check, which rebuilds everything.
-   - `src`, or a build file (`*.props`, `*.csproj`, `*.slnx`, `.editorconfig`): unit tests and browser tests. If neither has run yet, take the full check as in `.claude/skills/check/SKILL.md`.
+   Do not build if the code as it is now was already built in this session without warnings: skip each `dotnet build` below, and take the unit tests and browser tests with `--no-build` instead of "Build and test", which rebuilds everything.
+   - `src`, or a build file (`*.props`, `*.csproj`, `*.slnx`, `.editorconfig`): unit tests and browser tests. If neither has run yet, do "Build and test" of `.claude/skills/check/SKILL.md`, without the rest of that skill.
    - only `tests/Ahnenbaum.Tests`: `dotnet build`, then `dotnet test --no-build`.
    - only `tests/Ahnenbaum.BrowserTests`: `dotnet build`, then `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build`.
    - `.claude/skills/vs/*.ps1`: `pwsh -NoProfile -File .claude/skills/vs/vs.tests.ps1`.
@@ -24,7 +24,7 @@ Run git as plain commands, one per call (see `CLAUDE.md`).
    - only other texts (`*.md`) or the workflow: nothing.
 
    Do not commit if a step fails or the build has warnings: report it and offer to fix it.
-   Do not take the pictures of the READMEs here: `/analyze` does that.
+   Do not take the pictures of the READMEs here: `/check` does that.
 3. `git add -A`, then `git commit`. The message is the argument if one was given: "$ARGUMENTS". Otherwise write one in English like those in `git log --oneline -5`:
    one line that says what changes for the user, with a second paragraph (`-m` again) only if needed. Add the usual attribution line at the end.
 4. `git push`. If it is refused because `origin` has newer commits: `git pull --rebase`, then push again. On a conflict stop, name the files and ask. Never force a push.
