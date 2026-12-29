@@ -240,6 +240,8 @@ else
 
         if (Id is int id)
         {
+            // Read first: a change while the rest is loading is noticed too.
+            storedState = await People.GetPersonStateAsync(id);
             person = await People.FindAsync(id);
             notFound = person is null;
             if (person is not null)
@@ -287,6 +289,9 @@ else
         savedState = person is null ? null : State();
         ready = true;
     }
+
+    // What was stored when the form was opened, to tell whether it was changed in another tab since.
+    private string? storedState;
 
     // What the form showed when it was opened, to tell whether anything was changed since.
     private string? savedState;
@@ -342,17 +347,11 @@ else
         var p = person!;
         var (id, lastName, birthName, father, mother) = (p.Id, p.LastNameId, p.BirthNameId, p.FatherId, p.MotherId);
         var (typedLastName, typedBirthName, names, parents) = (newLastName, newBirthName, lastNames, possibleParents);
-        var (childsFather, childsMother) = (child?.FatherId, child?.MotherId);
         var open = drafts.Select(d => (d.Key, d.Value, d.Value.Person.LastNameId)).ToList();
         return () =>
         {
             (p.Id, p.LastNameId, p.BirthNameId, p.FatherId, p.MotherId) = (id, lastName, birthName, father, mother);
             (newLastName, newBirthName, lastNames, possibleParents) = (typedLastName, typedBirthName, names, parents);
-            if (child is not null)
-            {
-                (child.FatherId, child.MotherId) = (childsFather, childsMother);
-            }
-
             foreach (var (key, draft, draftLastName) in open)
             {
                 (draft.Person.Id, draft.Person.LastNameId) = (key, draftLastName);
@@ -364,17 +363,31 @@ else
     /// <summary>Returns the page to go on with, or null after an error.</summary>
     private async Task<string?> SaveAllAsync()
     {
-        if (photo.Undated.Count > 0)
+        if (photo.Unfinished is { } unfinished)
         {
-            error = "Please decide first whether to use the photos without a date.";
+            error = unfinished;
             tab = Tab.Media;
             return null;
         }
 
-        if (spouses.Any(s => DetailsOf(s.Id).Photo.Undated.Count > 0))
+        if (spouses.Select(s => DetailsOf(s.Id).Photo.Unfinished).FirstOrDefault(u => u is not null) is { } unfinishedOfCouple)
         {
-            error = "Please decide first whether to use the photos without a date.";
+            error = unfinishedOfCouple;
             tab = Tab.Details;
+            return null;
+        }
+
+        if (pendingInput.Any)
+        {
+            error = "You have typed in a new person, but not added them yet. Please choose “Add” or “Cancel” there first.";
+            tab = Tab.Details;
+            return null;
+        }
+
+        // Nothing else is saved meanwhile, as this runs inside History.RecordOrRevertAsync. Someone deleted is reported by SaveAsync.
+        if (Id is int id && await People.GetPersonStateAsync(id) is { } storedNow && storedNow != storedState)
+        {
+            error = PersonService.Outdated;
             return null;
         }
 
@@ -424,16 +437,24 @@ else
 
         if (Id is null && child is not null)
         {
+            // Read again, so that changes made in another tab since then are kept.
+            var storedChild = await People.FindAsync(child.Id) ?? child;
+            if (Role == "mother" ? storedChild.MotherId != child.MotherId : storedChild.FatherId != child.FatherId)
+            {
+                error = PersonService.Outdated;
+                return null;
+            }
+
             if (Role == "mother")
             {
-                child.MotherId = person!.Id;
+                storedChild.MotherId = person!.Id;
             }
             else
             {
-                child.FatherId = person!.Id;
+                storedChild.FatherId = person!.Id;
             }
 
-            error = await People.SaveAsync(child);
+            error = await People.SaveAsync(storedChild);
             if (error is not null)
             {
                 return null;

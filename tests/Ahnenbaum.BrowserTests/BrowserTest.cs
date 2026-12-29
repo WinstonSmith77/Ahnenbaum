@@ -52,6 +52,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.NicknameAsync(anna, ben);
                 await test.ExportAndImportAsync();
             }),
+            RunGroupAsync(browser, "Nothing lost on Save", (test, anna, ben) => test.NothingLostAsync(anna, ben)),
             RunGroupAsync(browser, "Refused save and addresses", (test, anna, ben) => test.RefusedSaveAsync(anna, ben)));
 
         var failed = results.Sum(r => r.Failures);
@@ -949,6 +950,77 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         Check(refused.Status == 400, "another host name is refused");
         var redirect = await page.APIRequest.GetAsync(new Uri(baseUrl, "culture/set?culture=en&redirectUri=//example.org").ToString(), new() { MaxRedirects = 0 });
         Check(redirect.Status == 302 && redirect.Headers["location"] == "/", "the language picker leads to pages of the app only");
+    }
+
+    /// <summary>Save refuses while photos are read or a new person is typed in but not added, and never overwrites what was changed in another tab.</summary>
+    private async Task NothingLostAsync(int anna, int ben)
+    {
+        var save = page.Locator("button[type=submit]").First;
+        var error = page.Locator("p.error").First;
+
+        // Large, so that it is still being read when Save is clicked.
+        var large = Path.Combine(directory, "slow.jpg");
+        await File.WriteAllBytesAsync(large, [.. await File.ReadAllBytesAsync(Photo("dated.jpg")), .. new byte[18 * 1024 * 1024]]);
+        await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
+        await page.Locator("#panel-media input[type=file]").SetInputFilesAsync(large);
+        await save.ClickAsync();
+        await error.WaitForAsync();
+        await CheckAsync(async () => (await error.InnerTextAsync()).StartsWith("Please wait until the photos are loaded", StringComparison.Ordinal) && IsEditPage(), "Save waits for a photo that is still loading");
+        await page.Locator("#panel-media .photo-item").WaitForAsync();
+        await SaveAsync(ben);
+        await CheckAsync(async () => await page.Locator("img.portrait").CountAsync() == 1, "and stores it afterwards");
+
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Father").SelectOptionAsync("new");
+        var inline = page.Locator(".new-person");
+        await inline.GetByLabel("First name 1").And(page.Locator("input")).FillAsync("Otto");
+        await SettleAsync();
+        await save.ClickAsync();
+        await error.WaitForAsync();
+        await CheckAsync(async () => (await error.InnerTextAsync()).StartsWith("You have typed in a new person", StringComparison.Ordinal)
+            && await inline.GetByLabel("First name 1").And(page.Locator("input")).InputValueAsync() == "Otto", "Save refuses while a new person is typed in but not added, and keeps the input");
+        await inline.GetByRole(AriaRole.Button, new() { Name = "Add", Exact = true }).ClickAsync();
+        await inline.WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await page.Locator("select[aria-label='+ Add spouse…']").SelectOptionAsync(Id(anna));
+        await SettleAsync();
+        await SaveAsync(ben);
+
+        // Two forms open at the same time: Ben's here, that of his marriage and Anna's in another tab.
+        await GoAsync($"person/{ben}/edit");
+        var tab = await page.Context.NewPageAsync();
+        tab.SetDefaultTimeout(10000);
+        var other = new BrowserTest(tab, baseUrl, directory);
+        await other.GoAsync($"person/{anna}");
+        await tab.Locator("a[href^='marriage/']").First.ClickAsync();
+        await tab.WaitForURLAsync(new Regex("/marriage/"));
+        await other.ReadyAsync();
+        var third = await page.Context.NewPageAsync();
+        third.SetDefaultTimeout(10000);
+        var anotherTab = new BrowserTest(third, baseUrl, directory);
+        await anotherTab.GoAsync($"person/{anna}/edit");
+        await third.GetByLabel("Date of marriage").FillAsync("12 May 1875");
+        await anotherTab.SaveAsync(anna);
+
+        await Field("Date of birth").FillAsync("1850");
+        await save.ClickAsync();
+        await error.WaitForAsync();
+        await CheckAsync(async () => (await error.InnerTextAsync()).StartsWith("The data was changed in another window or tab", StringComparison.Ordinal)
+            && await Field("Date of birth").InputValueAsync() == "1850" && IsEditPage(), "the person form does not overwrite what was changed in another tab");
+        await tab.GetByLabel("Date of marriage").FillAsync("1890");
+        await tab.Locator("button[type=submit]").First.ClickAsync();
+        await tab.Locator("p.error").WaitForAsync();
+        await CheckAsync(async () => (await tab.Locator("p.error").InnerTextAsync()).StartsWith("The data was changed in another window or tab", StringComparison.Ordinal), "neither does the marriage form");
+        await anotherTab.GoAsync($"person/{anna}");
+        await CheckAsync(async () => (await third.Locator(".spouse").InnerTextAsync()).Contains("married 12 May 1875", StringComparison.Ordinal), "the newer date of marriage is kept");
+
+        await tab.CloseAsync();
+        await third.CloseAsync();
+        await GoAsync($"person/{ben}/edit");
+        await Field("Date of birth").FillAsync("1850");
+        await SaveAsync(ben);
+        await CheckAsync(async () => await page.GetByText("1850").CountAsync() > 0 && (await page.Locator(".spouse").InnerTextAsync()).Contains("married 12 May 1875", StringComparison.Ordinal),
+            "opened again, the form saves both");
     }
 
     /// <summary>The map of the family view, with Ben and his mother Anna. The places come from <see cref="FakeMapService"/>.</summary>

@@ -212,6 +212,9 @@
   <data name="Please choose at most 50 photos at once." xml:space="preserve"><value>Vælg højst 50 fotos ad gangen.</value></data>
   <data name="Please choose both spouses." xml:space="preserve"><value>Vælg begge ægtefæller.</value></data>
   <data name="Please decide first whether to use the photos without a date." xml:space="preserve"><value>Beslut først, om fotoene uden dato skal bruges.</value></data>
+  <data name="Please wait until the photos are loaded, then save again." xml:space="preserve"><value>Vent, til fotoene er indlæst, og gem så igen.</value></data>
+  <data name="You have typed in a new person, but not added them yet. Please choose “Add” or “Cancel” there first." xml:space="preserve"><value>Du har indtastet en ny person, men ikke tilføjet personen endnu. Vælg først “Tilføj” eller “Annuller” der.</value></data>
+  <data name="The data was changed in another window or tab since you opened this form. Please open the form again and repeat your changes." xml:space="preserve"><value>Dataene er ændret i et andet vindue eller en anden fane, siden du åbnede denne formular. Åbn den igen, og gentag dine ændringer.</value></data>
   <data name="Please enter a first name." xml:space="preserve"><value>Angiv et fornavn.</value></data>
   <data name="Please retry or reload the page." xml:space="preserve"><value>Prøv igen, eller genindlæs siden.</value></data>
   <data name="Please set the sex to male or female before adding children." xml:space="preserve"><value>Angiv kønnet som mand eller kvinde, før du tilføjer børn.</value></data>

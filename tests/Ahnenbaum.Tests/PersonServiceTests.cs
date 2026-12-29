@@ -53,6 +53,47 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_state_of_a_person_changes_with_everything_their_form_writes()
+    {
+        var john = await Add("John");
+        var jane = await Add("Jane");
+        var other = await Add("Otto");
+        var state = await service.GetPersonStateAsync(john.Id);
+        Assert.NotNull(state);
+        Assert.Null(await service.GetPersonStateAsync(999));
+
+        other.Notes = "Someone else";
+        Assert.Null(await service.SaveAsync(other));
+        Assert.Equal(state, await service.GetPersonStateAsync(john.Id));
+
+        john.Notes = "Changed";
+        await ChangesAsync(() => service.SaveAsync(john));
+        await ChangesAsync(() => service.SetPhotosAsync(john.Id, [new(null, Jpeg)]));
+        john.Sex = Sex.Male;
+        await ChangesAsync(() => service.SaveAsync(john));
+        await ChangesAsync(() => service.SetChildrenAsync(john.Id, Sex.Male, [other.Id]));
+        await ChangesAsync(() => service.SetSpousesAsync(john.Id, [jane.Id]));
+
+        // Also what is changed from the side of the spouse.
+        var marriage = Assert.Single(await service.GetSpousesAsync(jane.Id)).Marriage;
+        var ofMarriage = await service.GetMarriageStateAsync(marriage.Id);
+        marriage.Date = "1875";
+        await ChangesAsync(() => service.SaveMarriageAsync(marriage));
+        Assert.NotEqual(ofMarriage, ofMarriage = await service.GetMarriageStateAsync(marriage.Id));
+        await ChangesAsync(() => service.SetMarriagePhotosAsync(marriage.Id, [new(null, Jpeg)]));
+        Assert.NotEqual(ofMarriage, await service.GetMarriageStateAsync(marriage.Id));
+        Assert.Null(await service.GetMarriageStateAsync(999));
+
+        async Task ChangesAsync(Func<Task<string?>> change)
+        {
+            Assert.Null(await change());
+            var now = await service.GetPersonStateAsync(john.Id);
+            Assert.NotEqual(state, now);
+            state = now;
+        }
+    }
+
+    [Fact]
     public async Task Prevents_descendant_as_parent()
     {
         var father = await Add("John");

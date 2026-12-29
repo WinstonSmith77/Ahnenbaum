@@ -24,6 +24,27 @@ public sealed class PhotoChoiceTests
     }
 
     [Fact]
+    public void Is_unfinished_while_files_are_read_or_photos_undecided()
+    {
+        var choice = WithSaved(7);
+        var before = choice.State;
+        Assert.Null(choice.Unfinished);
+
+        choice.StartReading();
+        choice.StartReading();
+        choice.StopReading();
+        Assert.Equal("Please wait until the photos are loaded, then save again.", choice.Unfinished);
+        Assert.NotEqual(before, choice.State);
+
+        choice.StopReading();
+        Assert.Null(choice.Unfinished);
+        Assert.Equal(before, choice.State);
+
+        choice.Hold(Jpeg);
+        Assert.Equal("Please decide first whether to use the photos without a date.", choice.Unfinished);
+    }
+
+    [Fact]
     public void Removes_reorders_and_makes_a_photo_the_main_one()
     {
         var choice = WithSaved(7, 8, 9);

@@ -212,6 +212,9 @@
   <data name="Please choose at most 50 photos at once." xml:space="preserve"><value>Bitte höchstens 50 Fotos auf einmal auswählen.</value></data>
   <data name="Please choose both spouses." xml:space="preserve"><value>Bitte beide Ehepartner auswählen.</value></data>
   <data name="Please decide first whether to use the photos without a date." xml:space="preserve"><value>Bitte entscheide zuerst, ob die Fotos ohne Datum verwendet werden sollen.</value></data>
+  <data name="Please wait until the photos are loaded, then save again." xml:space="preserve"><value>Bitte warte, bis die Fotos geladen sind, und speichere dann noch einmal.</value></data>
+  <data name="You have typed in a new person, but not added them yet. Please choose “Add” or “Cancel” there first." xml:space="preserve"><value>Du hast eine neue Person eingegeben, aber noch nicht hinzugefügt. Bitte wähle dort zuerst „Hinzufügen“ oder „Abbrechen“.</value></data>
+  <data name="The data was changed in another window or tab since you opened this form. Please open the form again and repeat your changes." xml:space="preserve"><value>Die Daten wurden in einem anderen Fenster oder Tab geändert, seit du dieses Formular geöffnet hast. Bitte öffne es erneut und wiederhole deine Änderungen.</value></data>
   <data name="Please enter a first name." xml:space="preserve"><value>Bitte einen Vornamen angeben.</value></data>
   <data name="Please retry or reload the page." xml:space="preserve"><value>Bitte erneut versuchen oder die Seite neu laden.</value></data>
   <data name="Please set the sex to male or female before adding children." xml:space="preserve"><value>Bitte vor dem Hinzufügen von Kindern das Geschlecht auf männlich oder weiblich setzen.</value></data>

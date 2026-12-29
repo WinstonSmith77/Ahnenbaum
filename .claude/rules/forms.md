@@ -21,6 +21,9 @@ paths:
   `PersonEdit` keeps them per spouse (`SpouseDetails`) and writes them on Save after `SetSpousesAsync` (`SaveMarriagesAsync`). The marriage form stays for the links from the person page and the start page.
 - Save of the person form is all or nothing: after an error `History.RecordOrRevertAsync` takes back what was written, and `PersonEdit.Remember` puts the form back,
   so that it does not refer to people or names no longer stored.
+- Save refuses, with everything typed kept, what would lose input or data: while chosen photos are still being read or undated ones are undecided (`PhotoChoice.Unfinished`), while an inline
+  `NewPersonForm` holds input that was not added (`PendingInput`), and when the person or marriage was changed in another tab since the form was opened (`PersonService.GetPersonStateAsync` / `GetMarriageStateAsync`:
+  all that the form writes, compared inside `RecordOrRevertAsync`). What a form newly writes must be added there. The group form does not check this.
 - The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
   so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (undecided photo → Media, first name → Details).
 - Beside each field with a level of certainty is a `Components/CertaintySelect.razor`, closed only its sign (green check mark, letter on a wavy line, question mark); it stands outside the `<label>` of the field.

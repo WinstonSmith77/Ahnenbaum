@@ -49,6 +49,10 @@
             <button type="button" class="button" @onclick="() => ChangedAsync(() => Choice.DropUndated(pending))">@L["Don't use it"]</button>
         </div>
     }
+    @if (Choice.IsReading)
+    {
+        <p class="muted photo-reading" role="status">@L["Loading …"]</p>
+    }
     <p class="drop-hint">@L["Drag photos here or choose them:"]</p>
     @* Recreated after each choice, so that the same file can be chosen again. *@
     <InputFile @key="inputVersion" OnChange="ChosenAsync" accept=".jpg,.jpeg,image/jpeg" multiple aria-label="@L["Add photos"]" />
@@ -81,33 +85,45 @@
             return;
         }
 
-        // The input is recreated only after all files are read: the browser reads them through it.
-        foreach (var file in e.GetMultipleFiles(MaxFilesAtOnce))
+        // Kept, as the form can hand over another choice while this one is read.
+        var choice = Choice;
+        choice.StartReading();
+        try
         {
-            try
+            await Changed.InvokeAsync();
+
+            // The input is recreated only after all files are read: the browser reads them through it.
+            foreach (var file in e.GetMultipleFiles(MaxFilesAtOnce))
             {
-                using var stream = file.OpenReadStream(PersonService.MaxPhotoBytes);
-                using var buffer = new MemoryStream();
-                await stream.CopyToAsync(buffer);
-                var data = buffer.ToArray();
-                if (!PersonService.IsJpeg(data))
+                try
                 {
-                    Choice.Error = "Please choose a JPEG image.";
+                    using var stream = file.OpenReadStream(PersonService.MaxPhotoBytes);
+                    using var buffer = new MemoryStream();
+                    await stream.CopyToAsync(buffer);
+                    var data = buffer.ToArray();
+                    if (!PersonService.IsJpeg(data))
+                    {
+                        choice.Error = "Please choose a JPEG image.";
+                    }
+                    else if (JpegDate.Read(data) is null)
+                    {
+                        choice.Hold(data);
+                    }
+                    else
+                    {
+                        choice.Add(data);
+                    }
                 }
-                else if (JpegDate.Read(data) is null)
+                catch (IOException)
                 {
-                    Choice.Hold(data);
-                }
-                else
-                {
-                    Choice.Add(data);
+                    // OpenReadStream refuses files above the limit.
+                    choice.Error = "The photo is too large (at most 20 MB).";
                 }
             }
-            catch (IOException)
-            {
-                // OpenReadStream refuses files above the limit.
-                Choice.Error = "The photo is too large (at most 20 MB).";
-            }
+        }
+        finally
+        {
+            choice.StopReading();
         }
 
         inputVersion++;

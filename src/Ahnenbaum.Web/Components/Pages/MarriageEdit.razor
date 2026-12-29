@@ -104,6 +104,8 @@ else
 
         if (Id is int id)
         {
+            // Read first: a change while the rest is loading is noticed too.
+            storedState = await People.GetMarriageStateAsync(id);
             marriage = await People.FindMarriageAsync(id);
             if (marriage is not null && PersonId is int pid && !marriage.Involves(pid))
             {
@@ -139,6 +141,9 @@ else
         ready = true;
     }
 
+    // What was stored when the form was opened, to tell whether it was changed in another tab since.
+    private string? storedState;
+
     // What the form showed when it was opened, to tell whether anything was changed since.
     private string? savedState;
     private bool leaving;
@@ -165,9 +170,9 @@ else
             return;
         }
 
-        if (photo.Undated.Count > 0)
+        if (photo.Unfinished is { } unfinished)
         {
-            error = "Please decide first whether to use the photos without a date.";
+            error = unfinished;
             return;
         }
 
@@ -182,7 +187,7 @@ else
         }
 
         await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddMarriage : ChangeHistory.EditMarriage, CoupleAsync,
-            async () => (error = await People.SaveMarriageAsync(marriage) ?? await photo.SaveOfMarriageAsync(People, marriage.Id)) is null);
+            async () => (error = await CheckStoredAsync() ?? await People.SaveMarriageAsync(marriage) ?? await photo.SaveOfMarriageAsync(People, marriage.Id)) is null);
         if (error is not null && Id is null)
         {
             // Taken back, so the next Save has to add it again.
@@ -194,6 +199,10 @@ else
             Leave(BackUrl);
         }
     }
+
+    /// <summary>Returns an error message if the marriage was changed in another tab. One removed there is reported by SaveMarriageAsync.</summary>
+    private async Task<string?> CheckStoredAsync() =>
+        Id is int id && await People.GetMarriageStateAsync(id) is { } storedNow && storedNow != storedState ? PersonService.Outdated : null;
 
     private async Task DeleteAsync()
     {

@@ -33,11 +33,27 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionar
 
     public List<Pending> Undated { get; } = [];
 
+    /// <summary>How many choices of files are still being read: Save has to wait for them, or their photos would be lost.</summary>
+    private int reading;
+
+    /// <summary>What still keeps the photos from being saved: a UI text, or null.</summary>
+    public string? Unfinished =>
+        reading > 0 ? "Please wait until the photos are loaded, then save again."
+        : Undated.Count > 0 ? "Please decide first whether to use the photos without a date."
+        : null;
+
+    /// <summary>Call this before reading chosen files, and <see cref="StopReading"/> afterwards, whatever became of them.</summary>
+    public void StartReading() => reading++;
+
+    public bool IsReading => reading > 0;
+
+    public void StopReading() => reading--;
+
     /// <summary>Why the last chosen file was refused: a UI text, or null.</summary>
     public string? Error { get; set; }
 
     /// <summary>For telling whether the form was changed.</summary>
-    public string State => string.Join(",", Items.Select(i => i.Key)) + $";{Undated.Count}";
+    public string State => string.Join(",", Items.Select(i => i.Key)) + $";{Undated.Count};{reading}";
 
     private bool Changed => !Items.Select(i => i.Key).SequenceEqual(savedIds);
 

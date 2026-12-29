@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Ahnenbaum.Web.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -141,6 +142,46 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         await db.SaveChangesAsync();
         person.Id = data.Id;
         return null;
+    }
+
+    /// <summary>The error message when what a form shows is no longer what is stored.</summary>
+    public const string Outdated = "The data was changed in another window or tab since you opened this form. Please open the form again and repeat your changes.";
+
+    /// <summary>
+    /// Everything stored that the person form writes: the person with their photos, marriages (with photos), children and nicknames, as one text.
+    /// A form compares it with the one from when it was opened, so that saving never overwrites newer data with what it showed then.
+    /// Null if there is no such person.
+    /// </summary>
+    public async Task<string?> GetPersonStateAsync(int id)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        if (await db.People.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id) is not { } person)
+        {
+            return null;
+        }
+
+        var marriages = await db.Marriages.AsNoTracking().Where(m => m.Person1Id == id || m.Person2Id == id).OrderBy(m => m.Id).ToListAsync();
+        return JsonSerializer.Serialize(new
+        {
+            person,
+            Photos = await db.Photos.Where(p => p.PersonId == id).OrderBy(p => p.Id).Select(p => new { p.Id, p.Position }).ToListAsync(),
+            Marriages = marriages,
+            MarriagePhotos = await db.MarriagePhotos.Where(p => p.Marriage!.Person1Id == id || p.Marriage.Person2Id == id)
+                .OrderBy(p => p.Id).Select(p => new { p.Id, p.MarriageId, p.Position }).ToListAsync(),
+            Children = await db.People.Where(p => p.FatherId == id || p.MotherId == id).OrderBy(p => p.Id).Select(p => new { p.Id, p.FatherId, p.MotherId }).ToListAsync(),
+            Nicknames = await db.Nicknames.Where(n => n.PersonId == id).OrderBy(n => n.Id).Select(n => new { n.GroupId, n.Name }).ToListAsync(),
+        });
+    }
+
+    /// <summary>Like <see cref="GetPersonStateAsync"/>, for the marriage form: the marriage and its photos.</summary>
+    public async Task<string?> GetMarriageStateAsync(int id)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await db.Marriages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id) is not { } marriage ? null : JsonSerializer.Serialize(new
+        {
+            marriage,
+            Photos = await db.MarriagePhotos.Where(p => p.MarriageId == id).OrderBy(p => p.Id).Select(p => new { p.Id, p.Position }).ToListAsync(),
+        });
     }
 
     public async Task DeleteAsync(int id)
