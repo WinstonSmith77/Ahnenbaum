@@ -14,6 +14,7 @@ paths:
   It also adopts databases created by the old `EnsureCreated` (no history table) by marking the migrations their tables already match.
   Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.abdb`
   (an older copy of that name is kept, the new one gets `-2`). It refuses to start with a database that has migrations it does not know, i.e. from a newer version.
+- Open the database only with `DatabaseFile.ConnectionString`, never with a path put into a text: a `;` in the name of a folder would break it.
 - `Data/DatabaseDescription.md` describes the format for people and AI assistants who read the database without the app. It is embedded in the app, written next to the database at startup
   (`ahnenbaum.abdb.md`, replaced when it differs) and put into every backup. Change it with every migration, and also when only the meaning of stored values changes (e.g. the form of dates, a new enum value, the names of photo files).
   `DatabaseDescriptionTests` compares its tables and columns with the real ones, runs its SQL examples, and fails after a new migration until the version in it is changed too.

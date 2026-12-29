@@ -163,7 +163,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             var copy = Path.Combine(folder.FullName, DatabaseFile.Name);
             BackupInfo info;
             await using var backup = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>()
-                .UseSqlite($"Data Source={copy};Pooling=False").Options);
+                .UseSqlite(DatabaseFile.ConnectionString(copy)).Options);
             try
             {
                 await using (var archive = await ZipFile.OpenReadAsync(path))

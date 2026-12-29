@@ -2,13 +2,20 @@ using Microsoft.Data.Sqlite;
 
 namespace Ahnenbaum.Web.Data;
 
-/// <summary>The name of the database file, and taking over files with the extension used before.</summary>
+/// <summary>The name of the database file, how it is opened, and taking over files with the extension used before.</summary>
 public static class DatabaseFile
 {
     public const string Name = "ahnenbaum.abdb";
 
     /// <summary>What the file was called in versions before 1.0.43, also inside their backups.</summary>
     public const string OldName = "ahnenbaum.db";
+
+    /// <summary>
+    /// How to open the database file. Always use this instead of putting the path into a text:
+    /// the name of a folder may contain signs with a meaning there, such as a semicolon.
+    /// </summary>
+    public static string ConnectionString(string path, SqliteOpenMode mode = SqliteOpenMode.ReadWriteCreate, bool pooling = false, int timeout = 30) =>
+        new SqliteConnectionStringBuilder { DataSource = path, Mode = mode, Pooling = pooling, DefaultTimeout = timeout }.ToString();
 
     /// <summary>
     /// Renames e.g. "ahnenbaum.db" to "ahnenbaum.abdb" when only the old file exists. Returns whether it did.
@@ -31,7 +38,7 @@ public static class DatabaseFile
 
     private static void SetJournalMode(string path, string mode)
     {
-        using var connection = new SqliteConnection($"Data Source={path};Mode=ReadWrite;Pooling=False;Default Timeout=5");
+        using var connection = new SqliteConnection(ConnectionString(path, SqliteOpenMode.ReadWrite, timeout: 5));
         connection.Open();
         using var command = connection.CreateCommand();
 #pragma warning disable CA2100 // Only the two constants above are passed.

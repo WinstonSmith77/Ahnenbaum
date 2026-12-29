@@ -1,5 +1,6 @@
 using Ahnenbaum.Web.Data;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
@@ -19,7 +20,7 @@ public sealed class DatabaseFileTests : IDisposable
 
     private static SqliteConnection Open(string file)
     {
-        var connection = new SqliteConnection($"Data Source={file};Pooling=False");
+        var connection = new SqliteConnection(DatabaseFile.ConnectionString(file));
         connection.Open();
         return connection;
     }
@@ -96,6 +97,31 @@ public sealed class DatabaseFileTests : IDisposable
 
         Assert.False(File.Exists(path));
         Assert.Equal("in use", Value(oldPath));
+    }
+
+    [Fact]
+    public void Works_in_a_folder_whose_name_has_signs_with_a_meaning_in_connection_strings()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(directory, "Smith; Jones = 'us'")).FullName;
+        var file = Path.Combine(folder, DatabaseFile.Name);
+        TestFactory.Migrated(Path.Combine(folder, DatabaseFile.OldName));
+
+        Assert.True(DatabaseFile.AdoptOldExtension(file));
+
+        using var db = TestFactory.Migrated(file).CreateDbContext();
+        db.People.Add(new Person { FirstName = "Max" });
+        db.SaveChanges();
+        var copy = DatabaseMigrator.BackUp(db, "Test")!;
+        db.People.RemoveRange(db.People);
+        db.SaveChanges();
+        using (var source = new TestFactory(copy).CreateDbContext())
+        {
+            DatabaseMigrator.CopyInto(source, db);
+        }
+
+        Assert.Equal(folder, Path.GetDirectoryName(copy));
+        Assert.Equal("Max", db.People.AsNoTracking().Single().FirstName);
+        Assert.Equal(0, PhotoFiles.DeleteUnused(file));
     }
 
     [Fact]

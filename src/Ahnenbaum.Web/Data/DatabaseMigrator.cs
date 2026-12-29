@@ -171,8 +171,8 @@ public static class DatabaseMigrator
             return false;
         }
 
-        using var source = new SqliteConnection($"Data Source={path};Mode=ReadOnly;Pooling=False");
-        using var target = new SqliteConnection($"Data Source={targetPath};Pooling=False");
+        using var source = new SqliteConnection(DatabaseFile.ConnectionString(path, SqliteOpenMode.ReadOnly));
+        using var target = new SqliteConnection(DatabaseFile.ConnectionString(targetPath));
         source.Open();
         source.BackupDatabase(target);
         return true;
@@ -187,8 +187,8 @@ public static class DatabaseMigrator
             throw new InvalidOperationException("Only databases stored in files can be copied.");
         }
 
-        using var source = new SqliteConnection($"Data Source={sourcePath};Mode=ReadOnly;Pooling=False");
-        using var target = new SqliteConnection($"Data Source={targetPath};Pooling=False");
+        using var source = new SqliteConnection(DatabaseFile.ConnectionString(sourcePath, SqliteOpenMode.ReadOnly));
+        using var target = new SqliteConnection(DatabaseFile.ConnectionString(targetPath));
         source.Open();
         target.Open();
         source.BackupDatabase(target);

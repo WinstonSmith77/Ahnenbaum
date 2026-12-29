@@ -42,7 +42,7 @@ var dbPath = builder.Configuration["Database:Path"]
 dbPath = Path.Combine(builder.Environment.ContentRootPath, dbPath);
 Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 DatabaseFile.AdoptOldExtension(dbPath);
-builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
+builder.Services.AddDbContextFactory<FamilyTreeDbContext>(o => o.UseSqlite(DatabaseFile.ConnectionString(dbPath, pooling: true)));
 builder.Services.AddSingleton<ChangeHistory>();
 builder.Services.AddSingleton<PhotoDateCache>();
 builder.Services.AddHttpClient(nameof(PlaceFinder), c => c.Timeout = TimeSpan.FromSeconds(15));

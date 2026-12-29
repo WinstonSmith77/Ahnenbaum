@@ -212,7 +212,7 @@ public static class PhotoFiles
             source = $"file://{(address.StartsWith('/') ? "" : "/")}{address}?immutable=1";
         }
 
-        return new SqliteConnectionStringBuilder { DataSource = source, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString();
+        return DatabaseFile.ConnectionString(source, SqliteOpenMode.ReadOnly);
     }
 
     private static bool TryAddUsed(string database, HashSet<string> used)

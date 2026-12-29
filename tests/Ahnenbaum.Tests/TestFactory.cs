@@ -10,7 +10,7 @@ namespace Ahnenbaum.Tests;
 internal sealed class TestFactory(string path, int timeout = 30) : IDbContextFactory<FamilyTreeDbContext>
 {
     private readonly DbContextOptions<FamilyTreeDbContext> options =
-        new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False;Default Timeout={timeout}").Options;
+        new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite(DatabaseFile.ConnectionString(path, timeout: timeout)).Options;
 
     /// <summary>The same, after creating the file or bringing it to the current format.</summary>
     public static TestFactory Migrated(string path)
