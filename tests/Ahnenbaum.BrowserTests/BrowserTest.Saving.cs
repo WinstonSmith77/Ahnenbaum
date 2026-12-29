@@ -50,15 +50,20 @@ public sealed partial class BrowserTest
         var save = page.Locator("button[type=submit]").First;
         var error = page.Locator("p.error").First;
 
-        // Large, so that it is still being read when Save is clicked.
+        // The browser holds the photo back until Save was clicked: even a large one can be faster than the click.
         var large = Path.Combine(directory, "slow.jpg");
         await File.WriteAllBytesAsync(large, [.. await File.ReadAllBytesAsync(Photo("dated.jpg")), .. new byte[18 * 1024 * 1024]]);
         await GoAsync($"person/{ben}/edit");
         await MediaTabAsync();
+        await page.EvaluateAsync("""
+            const read = Blob.prototype.arrayBuffer, released = new Promise(resolve => window.__release = resolve);
+            Blob.prototype.arrayBuffer = async function () { await released; return read.call(this); }; void 0
+            """);
         await page.Locator("#panel-media input[type=file]").SetInputFilesAsync(large);
         await save.ClickAsync();
         await error.WaitForAsync();
         await CheckAsync(async () => (await error.InnerTextAsync()).StartsWith("Please wait until the photos are loaded", StringComparison.Ordinal) && IsEditPage(), "Save waits for a photo that is still loading");
+        await page.EvaluateAsync("window.__release()");
         await page.Locator("#panel-media .photo-item").WaitForAsync();
         await SaveAsync(ben);
         await CheckAsync(async () => await page.Locator("img.portrait").CountAsync() == 1, "and stores it afterwards");

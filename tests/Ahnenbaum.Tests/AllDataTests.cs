@@ -165,13 +165,27 @@ public sealed class AllDataTests : IDisposable
     public async Task A_damaged_export_never_ends_in_an_exception()
     {
         var export = await new JsonDumpService(factory).ExportAsync();
-        var target = new JsonDumpService(TestFactory.Migrated(Path.Combine(Directory.CreateDirectory(Path.Combine(directory, "damaged")).FullName, "target.abdb")));
         var paths = new List<string>();
         Collect(JsonNode.Parse(export)!);
         Assert.InRange(paths.Count, 50, 500);
 
-        var failures = new List<string>();
-        foreach (var path in paths)
+        // Hundreds of imports, each with a safety copy: several at a time, each into a database of its own, as writing to the disk is slow on some computers.
+        const int Workers = 4;
+        var failures = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        await Task.WhenAll(Enumerable.Range(0, Workers).Select(worker => Task.Run(() => TryAsync(worker))));
+        Assert.True(failures.IsEmpty, string.Join('\n', failures));
+
+        async Task TryAsync(int worker)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(directory, $"damaged-{worker}")).FullName;
+            var target = new JsonDumpService(TestFactory.Migrated(Path.Combine(folder, "target.abdb")));
+            foreach (var path in paths.Where((_, i) => i % Workers == worker))
+            {
+                await TryValuesAsync(path, folder, target);
+            }
+        }
+
+        async Task TryValuesAsync(string path, string folder, JsonDumpService target)
         {
             foreach (var value in new[] { "null", "[]", "{}", "[null]", "\"\"", "\" \"", "\"half an emoji\"", "-1", "0", "1", "99", "1e99", "true" })
             {
@@ -191,19 +205,18 @@ public sealed class AllDataTests : IDisposable
                     Assert.Equal(dump is null, error is not null);
                     if (dump is not null)
                     {
-                        await target.ImportAsync(dump);
+                        var copy = await target.ImportAsync(dump);
+                        File.Delete(Path.Combine(folder, copy!));
                     }
                 }
 #pragma warning disable CA1031 // All of them are listed together.
                 catch (Exception e)
 #pragma warning restore CA1031
                 {
-                    failures.Add($"{path} = {value}: {e.GetType().Name} {e.Message} {e.InnerException?.Message}");
+                    failures.Enqueue($"{path} = {value}: {e.GetType().Name} {e.Message} {e.InnerException?.Message}");
                 }
             }
         }
-
-        Assert.True(failures.Count == 0, string.Join('\n', failures));
 
         void Collect(JsonNode node, string path = "")
         {

@@ -30,16 +30,14 @@ public sealed class DesktopAppTests : IDisposable
     [Fact]
     public async Task A_second_start_waits_for_the_address_also_before_there_is_a_file()
     {
-        using var first = new DesktopFolder(directory);
-        using var second = new DesktopFolder(directory);
         // As if the first one had only just started: it holds the lock, but has not made the file yet.
-        var file = Path.Combine(directory, "running.txt");
-        File.Move(file, file + ".later");
+        using var first = new FileStream(Path.Combine(directory, "running.lock"), FileMode.Create, FileAccess.Write, FileShare.None);
+        using var second = new DesktopFolder(directory);
+        Assert.False(second.IsFirst);
         Assert.Null(await second.ReadUrlAsync(TimeSpan.Zero));
 
         var reading = second.ReadUrlAsync(TimeSpan.FromSeconds(20));
-        first.WriteUrl("http://127.0.0.1:1234");
-        File.Move(file + ".later", file);
+        await File.WriteAllTextAsync(Path.Combine(directory, "running.txt"), "http://127.0.0.1:1234");
         Assert.Equal("http://127.0.0.1:1234", await reading);
     }
 
