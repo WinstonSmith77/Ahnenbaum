@@ -197,7 +197,7 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Last_names_are_in_alphabetical_order_with_umlauts()
+    public async Task Equally_frequent_last_names_are_in_alphabetical_order_with_umlauts()
     {
         foreach (var name in new[] { "Zander", "Özil", "Adam", "Äcker" })
         {
@@ -206,6 +206,20 @@ public sealed class PersonServiceTests : IDisposable
 
         Assert.Equal(new[] { "Zander", "Özil", "Adam", "Äcker" }.Order(StringComparer.CurrentCultureIgnoreCase), (await service.GetLastNamesAsync()).Select(n => n.Name));
         Assert.NotEqual("Özil", (await service.GetLastNamesAsync())[^1].Name);
+    }
+
+    [Fact]
+    public async Task The_most_frequent_last_names_come_first()
+    {
+        var (adam, doe, roe) = (await service.GetOrAddLastNameAsync("Adam"), await service.GetOrAddLastNameAsync("Doe"), await service.GetOrAddLastNameAsync("Roe"));
+        Assert.Null(await service.SaveAsync(new Person { FirstName = "John", LastNameId = doe }));
+        Assert.Null(await service.SaveAsync(new Person { FirstName = "Jane", LastNameId = doe, BirthNameId = roe }));
+        Assert.Null(await service.SaveAsync(new Person { FirstName = "Mary", LastNameId = roe }));
+        Assert.Null(await service.SaveAsync(new Person { FirstName = "Richard", LastNameId = roe }));
+        Assert.Null(await service.SaveAsync(new Person { FirstName = "Anna", LastNameId = adam }));
+
+        // Birth names count too.
+        Assert.Equal(["Roe", "Doe", "Adam"], (await service.GetLastNamesAsync()).Select(n => n.Name));
     }
 
     [Fact]
@@ -221,7 +235,7 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Places_of_births_deaths_and_marriages_are_listed_once()
+    public async Task Places_of_births_deaths_and_marriages_are_listed_once_and_the_most_frequent_first()
     {
         Assert.Empty(await service.GetPlacesAsync());
         var max = new Person { FirstName = "Max", BirthPlace = "Springfield", DeathPlace = " Ogdenville " };
@@ -230,7 +244,8 @@ public sealed class PersonServiceTests : IDisposable
         Assert.Null(await service.SaveAsync(mary));
         Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = max.Id, Person2Id = mary.Id, Place = "Shelbyville" }));
 
-        Assert.Equal(["Ogdenville", "Shelbyville", "Springfield"], await service.GetPlacesAsync());
+        // Springfield twice, the others once.
+        Assert.Equal(["Springfield", "Ogdenville", "Shelbyville"], await service.GetPlacesAsync());
     }
 
     [Fact]

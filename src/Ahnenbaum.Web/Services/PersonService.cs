@@ -510,11 +510,15 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         return null;
     }
 
+    /// <summary>All last names, the most frequent ones (as last name or birth name) first, equally frequent ones in alphabetical order.</summary>
     public async Task<List<LastName>> GetLastNamesAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
+        var uses = (await db.People.Select(p => new { p.LastNameId, p.BirthNameId }).ToListAsync())
+            .SelectMany(p => new[] { p.LastNameId, p.BirthNameId }).OfType<int>().CountBy(id => id).ToDictionary();
         // Sorted here: the database puts letters like Ä behind Z.
-        return (await db.LastNames.AsNoTracking().ToListAsync()).OrderBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        return (await db.LastNames.AsNoTracking().ToListAsync())
+            .OrderByDescending(n => uses.GetValueOrDefault(n.Id)).ThenBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     /// <summary>
@@ -530,15 +534,16 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
     private static Task<int> DeleteUnusedLastNamesAsync(FamilyTreeDbContext db) =>
         db.LastNames.Where(n => !db.People.Any(p => p.LastNameId == n.Id || p.BirthNameId == n.Id)).ExecuteDeleteAsync();
 
-    /// <summary>All places recorded for a birth, a death or a marriage, each spelling once, in alphabetical order.</summary>
+    /// <summary>All places recorded for a birth, a death or a marriage, each spelling once, the most frequent ones first, equally frequent ones in alphabetical order.</summary>
     public async Task<List<string>> GetPlacesAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
         var places = await db.People.Select(p => p.BirthPlace)
-            .Union(db.People.Select(p => p.DeathPlace))
-            .Union(db.Marriages.Select(m => m.Place))
+            .Concat(db.People.Select(p => p.DeathPlace))
+            .Concat(db.Marriages.Select(m => m.Place))
             .ToListAsync();
-        return places.OfType<string>().Where(p => p.Length > 0).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        return places.OfType<string>().Where(p => p.Length > 0).CountBy(p => p)
+            .OrderByDescending(p => p.Value).ThenBy(p => p.Key, StringComparer.CurrentCultureIgnoreCase).Select(p => p.Key).ToList();
     }
 
     /// <summary>Returns the id of the last name, adding it if it is new. Spelling is matched ignoring case.</summary>
