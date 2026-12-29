@@ -14,8 +14,6 @@ public sealed class AllDataTests : IDisposable
     /// <summary>Positions on the map are not family data: they are not exported, and an import leaves them alone.</summary>
     private const string NotExported = "PlacePositions";
 
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
-
     private readonly string directory = Directory.CreateTempSubdirectory("ahnenbaum-all-").FullName;
     private readonly string source;
     private readonly TestFactory factory;
@@ -58,7 +56,7 @@ public sealed class AllDataTests : IDisposable
             foreach (var name in new[] { photo.FileName, ofCouple.FileName })
             {
                 Directory.CreateDirectory(Path.Combine(directory, PhotoFiles.FolderName));
-                File.WriteAllBytes(Path.Combine(directory, PhotoFiles.FolderName, name), [.. Jpeg, (byte)i]);
+                File.WriteAllBytes(Path.Combine(directory, PhotoFiles.FolderName, name), [.. TestJpeg.Small, (byte)i]);
             }
         }
 

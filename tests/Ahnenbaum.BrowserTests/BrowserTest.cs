@@ -59,6 +59,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
             RunGroupAsync(browser, "Parents, nicknames, export and import", async (test, anna, ben) =>
             {
                 await test.NewParentAsync(ben);
+                await test.UntouchedInlineFormAsync();
                 await test.FamilyPartAsync(ben);
                 await test.NicknameAsync(anna, ben);
                 await test.ExportAndImportAsync();

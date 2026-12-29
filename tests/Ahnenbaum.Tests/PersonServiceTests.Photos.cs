@@ -18,19 +18,17 @@ public sealed partial class PersonServiceTests
         Assert.False(cache.TryGet(PhotoFiles.FileName(2, time), out _));
     }
 
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0xFF, 0xD9];
-
     [Fact]
     public async Task Stores_replaces_and_removes_a_photo()
     {
         var john = await Add("John");
         Assert.Empty(await service.GetPhotosAsync(john.Id));
 
-        Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
-        Assert.Equal(Jpeg, (await service.GetMainPhotoAsync(john.Id))!.Data);
+        Assert.Null(await service.SetPhotoAsync(john.Id, TestJpeg.Small));
+        Assert.Equal(TestJpeg.Small, (await service.GetMainPhotoAsync(john.Id))!.Data);
         var first = Assert.Single(await service.GetPhotosAsync(john.Id));
 
-        byte[] other = [.. Jpeg, 0x00];
+        byte[] other = [.. TestJpeg.Small, 0x00];
         Assert.Null(await service.SetPhotoAsync(john.Id, other));
         Assert.Equal(other, (await service.GetMainPhotoAsync(john.Id))!.Data);
         Assert.True(Assert.Single(await service.GetPhotosAsync(john.Id)).UpdatedAt >= first.UpdatedAt);
@@ -43,7 +41,7 @@ public sealed partial class PersonServiceTests
     public async Task Keeps_several_photos_in_their_order()
     {
         var john = await Add("John");
-        byte[] a = [.. Jpeg, 1], b = [.. Jpeg, 2], c = [.. Jpeg, 3];
+        byte[] a = [.. TestJpeg.Small, 1], b = [.. TestJpeg.Small, 2], c = [.. TestJpeg.Small, 3];
         Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, a), new(null, b), new(null, a)]));
 
         var saved = await service.GetPhotosAsync(john.Id);
@@ -67,7 +65,7 @@ public sealed partial class PersonServiceTests
     {
         var john = await Add("John");
         var jane = await Add("Jane");
-        Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
+        Assert.Null(await service.SetPhotoAsync(jane.Id, TestJpeg.Small));
         var janes = Assert.Single(await service.GetPhotosAsync(jane.Id));
 
         Assert.Null(await service.SetPhotosAsync(john.Id, [new(janes.Id, null)]));
@@ -83,11 +81,11 @@ public sealed partial class PersonServiceTests
 
         Assert.Equal("Please choose a JPEG image.", await service.SetPhotoAsync(john.Id, "\x89PNG\r\n"u8.ToArray()));
         var large = new byte[PersonService.MaxPhotoBytes + 1];
-        Jpeg.CopyTo(large, 0);
+        TestJpeg.Small.CopyTo(large, 0);
         Assert.Equal("The photo is too large (at most 20 MB).", await service.SetPhotoAsync(john.Id, large));
-        Assert.Equal("The photo is too large (at most 20 MB).", await service.SetPhotosAsync(john.Id, [new(null, Jpeg), new(null, large)]));
-        Assert.Equal("This person does not exist.", await service.SetPhotoAsync(999, Jpeg));
-        Assert.Equal("This marriage or person does not exist.", await service.SetMarriagePhotosAsync(999, [new(null, Jpeg)]));
+        Assert.Equal("The photo is too large (at most 20 MB).", await service.SetPhotosAsync(john.Id, [new(null, TestJpeg.Small), new(null, large)]));
+        Assert.Equal("This person does not exist.", await service.SetPhotoAsync(999, TestJpeg.Small));
+        Assert.Equal("This marriage or person does not exist.", await service.SetMarriagePhotosAsync(999, [new(null, TestJpeg.Small)]));
         Assert.Empty(await service.GetPhotosAsync(john.Id));
     }
 
@@ -96,7 +94,7 @@ public sealed partial class PersonServiceTests
     {
         var john = await Add("John");
         var jane = await Add("Jane");
-        Assert.Null(await service.SetPhotosAsync(jane.Id, [new(null, Jpeg), new(null, [.. Jpeg, 1])]));
+        Assert.Null(await service.SetPhotosAsync(jane.Id, [new(null, TestJpeg.Small), new(null, [.. TestJpeg.Small, 1])]));
 
         var all = await service.GetPhotosOfAllAsync();
 
@@ -110,7 +108,7 @@ public sealed partial class PersonServiceTests
     public async Task Deleting_a_person_deletes_their_photos()
     {
         var john = await Add("John");
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, Jpeg), new(null, Jpeg)]));
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, TestJpeg.Small), new(null, TestJpeg.Small)]));
         var ids = (await service.GetPhotosAsync(john.Id)).Select(p => p.Id).ToList();
 
         await service.DeleteAsync(john.Id);
@@ -126,8 +124,8 @@ public sealed partial class PersonServiceTests
         var jane = await Add("Jane");
         // Larger than the part that is read.
         byte[] dated = [.. TestJpeg.WithDates(true, (0x9003, "1985:07:14 12:30:00")), .. new byte[JpegDate.HeadBytes]];
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, dated), new(null, Jpeg)]));
-        Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, dated), new(null, TestJpeg.Small)]));
+        Assert.Null(await service.SetPhotoAsync(jane.Id, TestJpeg.Small));
 
         var date = new DateOnly(1985, 7, 14);
         Assert.Equal([date, null], (await service.GetPhotosAsync(john.Id)).Select(p => p.Created));
@@ -140,7 +138,7 @@ public sealed partial class PersonServiceTests
     {
         var john = await Add("John");
         var camera = TestJpeg.Create(true, (640, 480), new() { [0x0110] = "Made-up Cam" }, new() { [0x9003] = "1985:07:14 12:30:00" });
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, camera), new(null, Jpeg)]));
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, camera), new(null, TestJpeg.Small)]));
         var photos = await service.GetPhotosAsync(john.Id);
 
         var details = await service.GetPhotoDetailsAsync(john.Id);
@@ -176,7 +174,7 @@ public sealed partial class PersonServiceTests
         Assert.Null(await service.SetPhotoAsync(john.Id, TestJpeg.WithDates(true, (0x9003, "1990:01:02 08:00:00"))));
         Assert.Equal(new DateOnly(1990, 1, 2), (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
 
-        Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
+        Assert.Null(await service.SetPhotoAsync(john.Id, TestJpeg.Small));
         Assert.Null((await service.GetPhotosOfAllAsync())[john.Id][0].Created);
     }
 }

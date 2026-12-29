@@ -6,6 +6,9 @@ namespace Ahnenbaum.Tests;
 /// <summary>Makes made-up JPEG files with EXIF data.</summary>
 internal static class TestJpeg
 {
+    /// <summary>The smallest thing the app takes for a photo; add bytes to get another one: <c>[.. TestJpeg.Small, 9]</c>.</summary>
+    public static readonly byte[] Small = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
+
     /// <summary>A file whose EXIF data has only the given dates, e.g. (0x9003, "1985:07:14 12:30:00").</summary>
     public static byte[] WithDates(bool little, params (int Tag, string Text)[] dates) =>
         Create(little, null, [], dates.ToDictionary(d => d.Tag, d => (object)d.Text));

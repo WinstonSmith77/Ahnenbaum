@@ -19,7 +19,7 @@
             @if (addingFather)
             {
                 <NewPersonForm Title="@L["New father"]" LastNames="LastNames" FixedSex="Sex.Male"
-                               DefaultLastNameId="Person.LastNameId"
+                               DefaultLastNameId="Person.BirthNameId ?? Person.LastNameId"
                                OnAdd="d => AddedAsync(d, father: true)" OnCancel="() => CloseNew(father: true)" />
             }
         </div>

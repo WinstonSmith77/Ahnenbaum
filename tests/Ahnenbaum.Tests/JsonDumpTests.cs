@@ -9,8 +9,6 @@ namespace Ahnenbaum.Tests;
 
 public sealed class JsonDumpTests : IDisposable
 {
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
-
     private readonly string directory = Directory.CreateTempSubdirectory("ahnenbaum-dump-").FullName;
     private readonly (PersonService People, JsonDumpService Dumps) source;
     private readonly (PersonService People, JsonDumpService Dumps) target;
@@ -64,7 +62,7 @@ public sealed class JsonDumpTests : IDisposable
         child.Notes = "Made-up person";
         Assert.Null(await source.People.SaveAsync(child));
         Assert.Null(await source.People.SetSpousesAsync(father.Id, [mother.Id]));
-        Assert.Null(await source.People.SetPhotoAsync(child.Id, Jpeg));
+        Assert.Null(await source.People.SetPhotoAsync(child.Id, TestJpeg.Small));
 
         var dump = await Read(await source.Dumps.ExportAsync());
         await Add(target.People, "Someone else", "Other");
@@ -82,7 +80,7 @@ public sealed class JsonDumpTests : IDisposable
         Assert.Equal(Sex.Female, people.Single(p => p.FirstName == "Mary").Sex);
         Assert.Equal(["Doe", "Miller", "Smith"], (await target.People.GetLastNamesAsync()).Select(n => n.Name).Order());
         Assert.Equal(mary.Id, Assert.Single(await target.People.GetSpousesAsync(john.Id)).Person.Id);
-        Assert.Equal(Jpeg, (await target.People.GetMainPhotoAsync(jane.Id))?.Data);
+        Assert.Equal(TestJpeg.Small, (await target.People.GetMainPhotoAsync(jane.Id))?.Data);
         var photo = Assert.Single(dump!.Photos);
         Assert.Equal(DateTimeKind.Utc, photo.UpdatedAt.Kind);
         Assert.Equal(photo.UpdatedAt, Assert.Single((await target.Dumps.CreateAsync()).Photos).UpdatedAt);
@@ -96,7 +94,7 @@ public sealed class JsonDumpTests : IDisposable
     public async Task Several_photos_keep_their_order_through_export_and_import()
     {
         var jane = await Add(source.People, "Jane");
-        byte[] a = [.. Jpeg, 1], b = [.. Jpeg, 2], c = [.. Jpeg, 3];
+        byte[] a = [.. TestJpeg.Small, 1], b = [.. TestJpeg.Small, 2], c = [.. TestJpeg.Small, 3];
         Assert.Null(await source.People.SetPhotosAsync(jane.Id, [new(null, a), new(null, b), new(null, c)]));
         var saved = await source.People.GetPhotosAsync(jane.Id);
         // c becomes the main photo.
@@ -123,7 +121,7 @@ public sealed class JsonDumpTests : IDisposable
         var jane = await Add(source.People, "Jane");
         Assert.Null(await source.People.SetSpousesAsync(john.Id, [jane.Id, mary.Id]));
         var toMary = (await source.People.GetSpousesAsync(john.Id)).Single(s => s.Person.Id == mary.Id).Marriage;
-        byte[] a = [.. Jpeg, 1], b = [.. Jpeg, 2];
+        byte[] a = [.. TestJpeg.Small, 1], b = [.. TestJpeg.Small, 2];
         Assert.Null(await source.People.SetMarriagePhotosAsync(toMary.Id, [new(null, a), new(null, b)]));
 
         await target.Dumps.ImportAsync((await Read(await source.Dumps.ExportAsync()))!);
@@ -146,17 +144,17 @@ public sealed class JsonDumpTests : IDisposable
     public async Task Reads_the_single_photo_of_version_5()
     {
         var dump = await Read(Encoding.UTF8.GetBytes(
-            $$$"""{"format":"ahnenbaum","version":5,"people":[{"firstNames":["Jane"],"photo":{"updatedAt":"2026-12-20T10:30:00Z","data":"{{{Convert.ToBase64String(Jpeg)}}}"}}]}"""));
+            $$$"""{"format":"ahnenbaum","version":5,"people":[{"firstNames":["Jane"],"photo":{"updatedAt":"2026-12-20T10:30:00Z","data":"{{{Convert.ToBase64String(TestJpeg.Small)}}}"}}]}"""));
 
         var photo = Assert.Single(dump!.Photos);
         Assert.Equal(1, photo.PersonId);
-        Assert.Equal(Jpeg, photo.Data);
+        Assert.Equal(TestJpeg.Small, photo.Data);
     }
 
     [Fact]
     public async Task Refuses_two_photos_of_a_person_with_the_same_time()
     {
-        var photo = $$"""{"updatedAt":"2026-12-20T10:30:00Z","data":"{{Convert.ToBase64String(Jpeg)}}"}""";
+        var photo = $$"""{"updatedAt":"2026-12-20T10:30:00Z","data":"{{Convert.ToBase64String(TestJpeg.Small)}}"}""";
         Assert.Equal("The file contains invalid data and was not imported.",
             await ReadError($$"""{"format":"ahnenbaum","version":6,"people":[{"firstNames":["Jane"],"photos":[{{photo}},{{photo}}]}]}"""));
     }

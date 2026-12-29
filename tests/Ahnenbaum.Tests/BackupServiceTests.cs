@@ -251,14 +251,12 @@ public sealed class BackupServiceTests : IDisposable
         }
     }
 
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
-
     [Fact]
     public async Task The_zip_holds_the_photos_and_restoring_brings_them_back()
     {
         Directory.CreateDirectory(oneDrive);
         var people = new PersonService(factory);
-        Assert.Null(await people.SetPhotoAsync(1, Jpeg));
+        Assert.Null(await people.SetPhotoAsync(1, TestJpeg.Small));
         await BackUpToOneDriveAsync();
 
         using (var archive = await ZipFile.OpenReadAsync(Path.Combine(oneDrive, BackupService.OneDriveFileName)))
@@ -267,12 +265,12 @@ public sealed class BackupServiceTests : IDisposable
             Assert.True(PhotoFiles.IsPhotoFileName(photo.Name));
         }
 
-        Assert.Null(await people.SetPhotoAsync(1, [.. Jpeg, 9]));
+        Assert.Null(await people.SetPhotoAsync(1, [.. TestJpeg.Small, 9]));
         var (restored, _, error) = await RestoreFromOneDriveAsync();
 
         Assert.Null(error);
         Assert.Equal(1, restored!.Photos);
-        Assert.Equal(Jpeg, (await people.GetMainPhotoAsync(1))?.Data);
+        Assert.Equal(TestJpeg.Small, (await people.GetMainPhotoAsync(1))?.Data);
         // The photo of before the restore stays for the copy kept of that database.
         Assert.Equal(2, Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName), "*.jpg").Length);
     }
@@ -286,7 +284,7 @@ public sealed class BackupServiceTests : IDisposable
         var ann = (await people.GetAllAsync()).Single(p => p.FirstName == "Ann").Id;
         Assert.Null(await people.SetSpousesAsync(1, [ann]));
         var marriage = Assert.Single(await people.GetAllMarriagesAsync()).Id;
-        Assert.Null(await people.SetMarriagePhotosAsync(marriage, [new(null, Jpeg)]));
+        Assert.Null(await people.SetMarriagePhotosAsync(marriage, [new(null, TestJpeg.Small)]));
         await BackUpToOneDriveAsync();
 
         var file = Assert.Single(Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName)));
@@ -296,7 +294,7 @@ public sealed class BackupServiceTests : IDisposable
 
         Assert.Null(error);
         Assert.Equal(1, restored!.Photos);
-        Assert.Equal(Jpeg, (await people.GetMarriagePhotoAsync(Assert.Single(await people.GetMarriagePhotosAsync(marriage)).Id))?.Data);
+        Assert.Equal(TestJpeg.Small, (await people.GetMarriagePhotoAsync(Assert.Single(await people.GetMarriagePhotosAsync(marriage)).Id))?.Data);
     }
 
     [Fact]
@@ -327,7 +325,7 @@ public sealed class BackupServiceTests : IDisposable
         Assert.Null(error);
         Assert.Equal(1, restored!.Photos);
         Assert.Equal(["Old"], Names());
-        Assert.Equal(Jpeg, (await new PersonService(factory).GetMainPhotoAsync(1))?.Data);
+        Assert.Equal(TestJpeg.Small, (await new PersonService(factory).GetMainPhotoAsync(1))?.Data);
     }
 
     [Fact]
@@ -335,7 +333,7 @@ public sealed class BackupServiceTests : IDisposable
     {
         Directory.CreateDirectory(oneDrive);
         var people = new PersonService(factory);
-        Assert.Null(await people.SetPhotoAsync(1, Jpeg));
+        Assert.Null(await people.SetPhotoAsync(1, TestJpeg.Small));
         Assert.Empty(await people.GetMissingPhotosAsync());
         var file = Assert.Single(Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName)));
         File.Move(file, file + ".away");

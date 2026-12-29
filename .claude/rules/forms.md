@@ -28,6 +28,8 @@ paths:
 - Save runs only once at a time (`Components/OneAtATime.cs`): a double click would add a second step for undo.
   The question about unsaved changes (`UnsavedChangesGuard`) has no time limit: Blazor ends other calls to the browser after a minute, and the form would be lost with them.
 - Calls to JavaScript that the page can do without go through `JS.TryInvokeAsync` (`Components/BrowserCalls.cs`).
+- The inline form for a new relative (`NewPersonForm`) is filled with defaults from the person around it (a new father gets the birth name, if there is one).
+  Only what differs from the defaults it opened with counts as input, and it stays open when adding becomes impossible, so that nothing typed is lost.
 - The person form has two tabs: Details (names, dates, relatives, nicknames) and Media (photos and notes), both always in the page and only `hidden`,
   so that switching keeps all input. It opens on Details; a refused Save switches to the tab with the problem (undecided photo → Media, first name → Details).
 - Beside each field with a level of certainty is a `Components/CertaintySelect.razor`, closed only its sign (green check mark, letter on a wavy line, question mark); it stands outside the `<label>` of the field.

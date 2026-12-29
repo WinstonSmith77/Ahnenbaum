@@ -57,6 +57,13 @@ public sealed record JpegMetadata(
         while (position + 4 <= jpeg.Length && jpeg[position] == 0xFF && jpeg[position + 1] != 0xDA)
         {
             var kind = jpeg[position + 1];
+            if (kind == 0xFF)
+            {
+                // Any number of FF may stand before a segment as padding.
+                position++;
+                continue;
+            }
+
             var length = BinaryPrimitives.ReadUInt16BigEndian(jpeg[(position + 2)..]);
             if (length < 2)
             {

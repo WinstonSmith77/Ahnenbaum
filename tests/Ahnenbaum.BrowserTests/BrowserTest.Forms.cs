@@ -133,6 +133,45 @@ public sealed partial class BrowserTest
         await page.Locator(".new-person").WaitForAsync(new() { State = WaitForSelectorState.Detached });
     }
 
+    /// <summary>An inline form for a new relative follows changes of the person around it, without taking them for input or losing its own.</summary>
+    private async Task UntouchedInlineFormAsync()
+    {
+        var inline = page.Locator(".new-person");
+        await GoAsync("person/new");
+        await Field("First name 1").FillAsync("Dora");
+        foreach (var (label, name) in new[] { ("Last name", "Miller"), ("Birth name", "Baker") })
+        {
+            await page.GetByLabel(label, new() { Exact = true }).SelectOptionAsync("new");
+            await page.GetByLabel($"New: {label}", new() { Exact = true }).FillAsync(name);
+        }
+
+        await page.Locator(".boxes select").First.SelectOptionAsync("new");
+        await inline.WaitForAsync();
+        await Field("Sex").First.SelectOptionAsync("Female");
+        await SettleAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await CheckAsync(() => Task.FromResult(AnyPersonPage().IsMatch(page.Url)), "an inline form without any input does not keep Save from working after the sex was chosen");
+
+        await GoAsync($"person/{AnyPersonPage().Match(page.Url).Groups[1].Value}/edit");
+        await page.GetByLabel("Father").SelectOptionAsync("new");
+        await CheckAsync(async () => await inline.GetByLabel("Last name", new() { Exact = true }).Locator("option:checked").InnerTextAsync() == "Baker", "a new father is offered the birth name");
+        await inline.Locator("[data-cancel]").ClickAsync();
+
+        await page.Locator(".boxes select").Last.SelectOptionAsync("new");
+        await inline.GetByLabel("First name 1").And(page.Locator("input")).FillAsync("Eva");
+        await Field("Sex").First.SelectOptionAsync("Unknown");
+        await SettleAsync();
+        Check(await inline.CountAsync() == 1 && await inline.GetByLabel("First name 1").And(page.Locator("input")).InputValueAsync() == "Eva",
+            "a new child that is being typed in stays when the sex is set to unknown");
+        await inline.Locator("[data-cancel]").ClickAsync();
+        await Field("Sex").First.SelectOptionAsync("Female");
+        await SettleAsync();
+        await page.Locator(".actions.top [data-cancel]").ClickAsync();
+        await page.WaitForURLAsync(url => !url.EndsWith("/edit", StringComparison.Ordinal));
+        await page.Locator(".undo-buttons .undo").ClickAsync();
+        await SettleAsync();
+    }
+
     private async Task NewParentAsync(int ben)
     {
         await GoAsync($"person/{ben}/edit");

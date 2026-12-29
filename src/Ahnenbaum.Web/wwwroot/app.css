@@ -239,8 +239,7 @@ span.jubilee {
     .graph-card { transition: none; }
     .graph > svg.fade-in { animation: none; }
 }
-.graph-card .text { display: flex; flex-direction: column; min-width: 0; }
-.graph-card .text { line-height: 1.25; }
+.graph-card .text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 /* All first names, and the last name at birth. */
 .graph-card .small-name { font-size: .75rem; color: var(--muted); }
 .graph-card .name, .graph-card .small-name, .graph-card .dates { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -374,7 +373,6 @@ span.jubilee {
 .portrait-preview { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 .photo-warning .portrait-preview { width: 60px; height: 75px; float: left; margin-right: .6rem; }
 .photo-warning::after { content: ""; display: block; clear: both; }
-.portrait-preview { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 @media (max-width: 600px) { .person-head { flex-direction: column-reverse; } }
 
 /* The family view uses the whole width of the window and the rest of its height,

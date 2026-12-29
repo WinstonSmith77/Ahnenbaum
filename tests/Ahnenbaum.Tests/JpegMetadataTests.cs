@@ -57,6 +57,17 @@ public sealed class JpegMetadataTests
     }
 
     [Fact]
+    public void Skips_the_padding_allowed_between_segments()
+    {
+        var jpeg = TestJpeg.Create(true, (300, 200), new() { [0x0110] = "D90" });
+        byte[] padded = [.. jpeg[..2], 0xFF, 0xFF, .. jpeg[2..]];
+
+        var m = JpegMetadata.Read(padded);
+        Assert.Equal((300, 200, "D90"), (m.Width, m.Height, m.Camera));
+        Assert.Null(JpegMetadata.Read([0xFF, 0xD8, 0xFF, 0xFF, 0xFF, 0xFF]).Width);
+    }
+
+    [Fact]
     public void Without_EXIF_knows_only_the_size()
     {
         byte[] jpeg = [0xFF, 0xD8, 0xFF, 0xC0, 0, 11, 8, 0, 100, 0, 200, 1, 1, 0x11, 0, 0xFF, 0xDA, 0, 2];

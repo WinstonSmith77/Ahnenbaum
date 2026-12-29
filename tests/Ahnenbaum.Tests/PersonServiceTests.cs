@@ -64,7 +64,7 @@ public sealed partial class PersonServiceTests : IDisposable
 
         john.Notes = "Changed";
         await ChangesAsync(() => service.SaveAsync(john));
-        await ChangesAsync(() => service.SetPhotosAsync(john.Id, [new(null, Jpeg)]));
+        await ChangesAsync(() => service.SetPhotosAsync(john.Id, [new(null, TestJpeg.Small)]));
         john.Sex = Sex.Male;
         await ChangesAsync(() => service.SaveAsync(john));
         await ChangesAsync(() => service.SetChildrenAsync(john.Id, Sex.Male, [other.Id]));
@@ -76,7 +76,7 @@ public sealed partial class PersonServiceTests : IDisposable
         marriage.Date = "1875";
         await ChangesAsync(() => service.SaveMarriageAsync(marriage));
         Assert.NotEqual(ofMarriage, ofMarriage = await service.GetMarriageStateAsync(marriage.Id));
-        await ChangesAsync(() => service.SetMarriagePhotosAsync(marriage.Id, [new(null, Jpeg)]));
+        await ChangesAsync(() => service.SetMarriagePhotosAsync(marriage.Id, [new(null, TestJpeg.Small)]));
         Assert.NotEqual(ofMarriage, await service.GetMarriageStateAsync(marriage.Id));
         Assert.Null(await service.GetMarriageStateAsync(999));
 
@@ -178,6 +178,9 @@ public sealed partial class PersonServiceTests : IDisposable
 
         Assert.Null(await service.SetChildrenAsync(parent.Id, Sex.Unknown, [anna.Id]));
         Assert.Equal(parent.Id, (await service.FindAsync(anna.Id))!.MotherId);
+
+        Assert.Null(await service.SetChildrenAsync(parent.Id, Sex.Female, []));
+        Assert.Null((await service.FindAsync(anna.Id))!.MotherId);
     }
 
     [Fact]

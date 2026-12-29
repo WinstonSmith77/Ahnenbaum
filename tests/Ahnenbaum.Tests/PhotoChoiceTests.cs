@@ -5,7 +5,6 @@ namespace Ahnenbaum.Tests;
 
 public sealed class PhotoChoiceTests
 {
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0];
     private static readonly DateTime SavedAt = new(2026, 12, 24, 10, 0, 0, DateTimeKind.Utc);
 
     private static PhotoChoice WithSaved(params int[] ids) => new(ids.Select(id => new PhotoInfo(id, 1, SavedAt.AddTicks(id), null)));
@@ -16,11 +15,11 @@ public sealed class PhotoChoiceTests
         var choice = WithSaved(7, 8);
         Assert.Equal([$"photos/7?v={SavedAt.Ticks + 7}", $"photos/8?v={SavedAt.Ticks + 8}"], choice.Items.Select(i => i.Source));
 
-        choice.Add(Jpeg);
+        choice.Add(TestJpeg.Small);
 
         Assert.Equal([7, 8, null], choice.Items.Select(i => i.SavedId));
         Assert.StartsWith("data:image/jpeg;base64,", choice.Items[2].Source, StringComparison.Ordinal);
-        Assert.Same(Jpeg, choice.Items[2].Data);
+        Assert.Same(TestJpeg.Small, choice.Items[2].Data);
     }
 
     [Fact]
@@ -40,7 +39,7 @@ public sealed class PhotoChoiceTests
         Assert.Null(choice.Unfinished);
         Assert.Equal(before, choice.State);
 
-        choice.Hold(Jpeg);
+        choice.Hold(TestJpeg.Small);
         Assert.Equal("Please decide first whether to use the photos without a date.", choice.Unfinished);
     }
 
@@ -72,7 +71,7 @@ public sealed class PhotoChoiceTests
         var choice = WithSaved(7);
         var before = choice.State;
 
-        choice.Hold(Jpeg);
+        choice.Hold(TestJpeg.Small);
         var pending = Assert.Single(choice.Undated);
         Assert.StartsWith("data:", pending.Source, StringComparison.Ordinal);
         Assert.Single(choice.Items);
@@ -82,19 +81,19 @@ public sealed class PhotoChoiceTests
         Assert.Empty(choice.Undated);
         Assert.Equal(before, choice.State);
 
-        choice.Hold(Jpeg);
-        choice.Hold(Jpeg);
+        choice.Hold(TestJpeg.Small);
+        choice.Hold(TestJpeg.Small);
         choice.UseUndated(choice.Undated[0]);
         Assert.Single(choice.Undated);
-        Assert.Same(Jpeg, choice.Items[1].Data);
+        Assert.Same(TestJpeg.Small, choice.Items[1].Data);
     }
 
     [Fact]
     public void Only_a_new_photo_above_the_limit_is_marked_as_large()
     {
         var choice = WithSaved(7);
-        choice.Add([.. Jpeg, .. new byte[PersonService.LargePhotoBytes - Jpeg.Length]]);
-        choice.Add([.. Jpeg, .. new byte[PersonService.LargePhotoBytes]]);
+        choice.Add([.. TestJpeg.Small, .. new byte[PersonService.LargePhotoBytes - TestJpeg.Small.Length]]);
+        choice.Add([.. TestJpeg.Small, .. new byte[PersonService.LargePhotoBytes]]);
 
         Assert.Equal([false, false, true], choice.Items.Select(i => i.IsLarge));
     }
@@ -103,10 +102,10 @@ public sealed class PhotoChoiceTests
     public void New_photos_are_told_apart_in_the_state()
     {
         var choice = WithSaved();
-        choice.Add(Jpeg);
+        choice.Add(TestJpeg.Small);
         var one = choice.State;
         choice.Remove(choice.Items[0]);
-        choice.Add(Jpeg);
+        choice.Add(TestJpeg.Small);
 
         Assert.NotEqual(one, choice.State);
     }

@@ -5,8 +5,6 @@ namespace Ahnenbaum.Tests;
 
 public sealed class ChangeHistoryTests : IDisposable
 {
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
-
     // In a folder of its own, as the photo files go next to the database.
     private readonly string path = Path.Combine(Directory.CreateTempSubdirectory("ahnenbaum-undo-").FullName, "test.abdb");
     private readonly PersonService people;
@@ -71,7 +69,7 @@ public sealed class ChangeHistoryTests : IDisposable
         Assert.Null(await people.SetSpousesAsync(john.Id, [jane.Id]));
         var marriage = Assert.Single(await people.GetAllMarriagesAsync()).Id;
 
-        await CheckBothWays(async () => Assert.Null(await people.SetMarriagePhotosAsync(marriage, [new(null, Jpeg)])));
+        await CheckBothWays(async () => Assert.Null(await people.SetMarriagePhotosAsync(marriage, [new(null, TestJpeg.Small)])));
         await CheckBothWays(() => people.DeleteMarriageAsync(marriage));
         await CheckBothWays(() => people.DeleteAsync(jane.Id));
     }
@@ -103,13 +101,13 @@ public sealed class ChangeHistoryTests : IDisposable
         var jane = await Add("Jane", Sex.Female);
         await Add("Jim", Sex.Male, john.Id, jane.Id);
         await people.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = jane.Id, Date = "1875" });
-        await people.SetPhotoAsync(john.Id, Jpeg);
-        await people.SetPhotoAsync(jane.Id, Jpeg);
+        await people.SetPhotoAsync(john.Id, TestJpeg.Small);
+        await people.SetPhotoAsync(jane.Id, TestJpeg.Small);
 
         await CheckBothWays(() => people.DeleteAsync(john.Id));
 
-        Assert.Equal(Jpeg, (await people.GetMainPhotoAsync(john.Id))?.Data);
-        Assert.Equal(Jpeg, (await people.GetMainPhotoAsync(jane.Id))?.Data);
+        Assert.Equal(TestJpeg.Small, (await people.GetMainPhotoAsync(john.Id))?.Data);
+        Assert.Equal(TestJpeg.Small, (await people.GetMainPhotoAsync(jane.Id))?.Data);
     }
 
     [Fact]
@@ -126,7 +124,7 @@ public sealed class ChangeHistoryTests : IDisposable
             var jim = await Add("Jim");
             john.FatherId = father.Id;
             await people.SaveAsync(john);
-            await people.SetPhotoAsync(john.Id, Jpeg);
+            await people.SetPhotoAsync(john.Id, TestJpeg.Small);
             await people.SetChildrenAsync(john.Id, Sex.Male, [jim.Id]);
             await people.SetSpousesAsync(john.Id, [jane.Id]);
         });
@@ -137,8 +135,8 @@ public sealed class ChangeHistoryTests : IDisposable
     public async Task A_replaced_and_a_removed_photo()
     {
         var john = await Add("John");
-        await people.SetPhotoAsync(john.Id, Jpeg);
-        await CheckBothWays(() => people.SetPhotoAsync(john.Id, [.. Jpeg, 9]));
+        await people.SetPhotoAsync(john.Id, TestJpeg.Small);
+        await CheckBothWays(() => people.SetPhotoAsync(john.Id, [.. TestJpeg.Small, 9]));
         await CheckBothWays(() => people.SetPhotoAsync(john.Id, null));
     }
 

@@ -82,7 +82,7 @@ public sealed record Contradiction(string Who, string Text, IReadOnlyList<object
         {
             Add("died before being born");
         }
-        else if (death.Earliest > Plus(birth.Latest, LongestLife + 1))
+        else if (death.Earliest >= Plus(birth.Latest, LongestLife + 1))
         {
             Add("lived longer than {0} years", LongestLife);
         }

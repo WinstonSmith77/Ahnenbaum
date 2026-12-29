@@ -24,6 +24,7 @@ public class ContradictionTests
     [InlineData("2026", null, null)]
     [InlineData("1990", "16 JUN 2026", "died in the future")]
     [InlineData("1 JAN 1850", "31 DEC 1970", null)]
+    [InlineData("1 JAN 1850", "1 JAN 1971", "lived longer than {0} years")]
     [InlineData("1850", "1972", "lived longer than {0} years")]
     [InlineData("1850", null, null)]
     [InlineData("spring 1850", "1700", null)]

@@ -72,7 +72,7 @@ public partial class PersonEdit
             person = new Person
             {
                 Sex = Role == "mother" ? Sex.Female : Role == "father" ? Sex.Male : Sex.Unknown,
-                LastNameId = Role == "father" ? child?.LastNameId : null,
+                LastNameId = Role == "father" ? child?.BirthNameId ?? child?.LastNameId : null,
             };
         }
 

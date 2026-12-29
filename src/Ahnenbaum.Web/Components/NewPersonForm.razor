@@ -70,15 +70,19 @@
     /// <summary>Told while something is typed or chosen here, so that the page asks before it is left.</summary>
     [CascadingParameter] public PendingInput? Pending { get; set; }
 
+    // What the fields were filled with at first: the defaults change with the person form around this one, which is no input here.
+    private int? offeredLastNameId;
+    private Sex offeredSex;
+
     protected override void OnInitialized()
     {
-        lastNameId = DefaultLastNameId;
-        sex = FixedSex ?? DefaultSex;
+        lastNameId = offeredLastNameId = DefaultLastNameId;
+        sex = offeredSex = FixedSex ?? DefaultSex;
     }
 
     private bool HasInput =>
         firstNames.Count > 0 || !string.IsNullOrWhiteSpace(birthDate) || !string.IsNullOrWhiteSpace(newLastName)
-        || lastNameId != DefaultLastNameId || sex != (FixedSex ?? DefaultSex) || certainty != new FieldCertainties();
+        || lastNameId != offeredLastNameId || sex != offeredSex || certainty != new FieldCertainties();
 
     // Every change of a field renders the form again.
     protected override void OnAfterRender(bool firstRender) => Pending?.Set(this, HasInput);

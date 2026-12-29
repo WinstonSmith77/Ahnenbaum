@@ -36,7 +36,6 @@
     <EmbeddedResource Include="Data/DatabaseDescription.md" LogicalName="DatabaseDescription.md" />
   </ItemGroup>
 
-
   <PropertyGroup>
     <!-- Made from icon.svg, like icon.icns (for macOS) and wwwroot/icon.png. -->
     <ApplicationIcon>icon.ico</ApplicationIcon>

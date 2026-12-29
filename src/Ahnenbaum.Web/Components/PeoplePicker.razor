@@ -22,18 +22,19 @@ else
     </ul>
 }
 
-@if (DisabledText is not null)
+@if (showNew)
+{
+    @* Also when adding is no longer possible: what was typed in would be lost, and Save says what is wrong. *@
+    <NewPersonForm Title="@NewTitle" LastNames="LastNames" DefaultSex="NewDefaultSex" DefaultLastNameId="NewDefaultLastNameId"
+                   OnAdd="AddNewAsync" OnCancel="() => showNew = false" />
+}
+else if (DisabledText is not null)
 {
     <p class="muted">@DisabledText</p>
 }
 else if (Max is int max && Selected.Count >= max)
 {
     @* Full: remove someone to choose another. *@
-}
-else if (showNew)
-{
-    <NewPersonForm Title="@NewTitle" LastNames="LastNames" DefaultSex="NewDefaultSex" DefaultLastNameId="NewDefaultLastNameId"
-                   OnAdd="AddNewAsync" OnCancel="() => showNew = false" />
 }
 else
 {
