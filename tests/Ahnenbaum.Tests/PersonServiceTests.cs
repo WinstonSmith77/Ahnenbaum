@@ -98,7 +98,7 @@ public sealed partial class PersonServiceTests : IDisposable
         father.FatherId = child.Id;
         var error = await service.SaveAsync(father);
 
-        Assert.Equal("A person cannot be a parent of themselves or of their descendants.", error);
+        Assert.Equal("A person cannot be a parent of themselves or of their ancestors.", error);
         Assert.Null((await service.FindAsync(father.Id))!.FatherId);
         Assert.DoesNotContain(await service.GetPossibleParentsAsync(father.Id), p => p.Id == child.Id || p.Id == father.Id);
     }

@@ -114,3 +114,8 @@
             radial-gradient(ellipse at center, transparent 55%, rgb(120 80 30 / .22)) fixed, #efe2c2;
     }
 }
+/* On paper the tree has no frame, and nothing hangs from a title bar above it. */
+@media print {
+    [data-style="gothic"] .content { padding-top: 0; }
+    [data-style="gothic"] .family-page .graph-scroll { border: none; }
+}

@@ -13,7 +13,7 @@
   <data name="+ New place…" xml:space="preserve"><value>+ Neuer Ort …</value></data>
   <data name="+ New person…" xml:space="preserve"><value>+ Neue Person …</value></data>
   <data name="A person cannot be a child of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Kind von sich selbst oder ihren Nachkommen sein.</value></data>
-  <data name="A person cannot be a parent of themselves or of their descendants." xml:space="preserve"><value>Eine Person kann nicht Elternteil von sich selbst oder ihren Nachkommen sein.</value></data>
+  <data name="A person cannot be a parent of themselves or of their ancestors." xml:space="preserve"><value>Eine Person kann nicht Elternteil von sich selbst oder ihren Vorfahren sein.</value></data>
   <data name="A person cannot marry themselves." xml:space="preserve"><value>Eine Person kann nicht mit sich selbst verheiratet sein.</value></data>
   <data name="A selected child already has a father." xml:space="preserve"><value>Ein gewähltes Kind hat bereits einen Vater.</value></data>
   <data name="A selected child already has a mother." xml:space="preserve"><value>Ein gewähltes Kind hat bereits eine Mutter.</value></data>
@@ -419,7 +419,7 @@
   <data name="This group does not exist." xml:space="preserve"><value>Diese Gruppe gibt es nicht.</value></data>
   <data name="Group" xml:space="preserve"><value>Gruppe</value></data>
   <data name="e.g. Grandchildren" xml:space="preserve"><value>z. B. Enkel</value></data>
-  <data name="+ Add member…" xml:space="preserve"><value>+ Mitglied hinzufügen…</value></data>
+  <data name="+ Add member…" xml:space="preserve"><value>+ Mitglied hinzufügen …</value></data>
   <data name="The nicknames this group uses are entered in the form of each person." xml:space="preserve"><value>Die Spitznamen, die diese Gruppe verwendet, werden im Formular der jeweiligen Person eingetragen.</value></data>
   <data name="Really delete this group? Its nicknames are deleted too; the people are kept." xml:space="preserve"><value>Diese Gruppe wirklich löschen? Ihre Spitznamen werden mitgelöscht, die Personen bleiben erhalten.</value></data>
   <data name="Delete group" xml:space="preserve"><value>Gruppe löschen</value></data>

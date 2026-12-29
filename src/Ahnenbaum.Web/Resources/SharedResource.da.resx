@@ -13,7 +13,7 @@
   <data name="+ New place…" xml:space="preserve"><value>+ Nyt sted …</value></data>
   <data name="+ New person…" xml:space="preserve"><value>+ Ny person …</value></data>
   <data name="A person cannot be a child of themselves or of their descendants." xml:space="preserve"><value>En person kan ikke være barn af sig selv eller af sine efterkommere.</value></data>
-  <data name="A person cannot be a parent of themselves or of their descendants." xml:space="preserve"><value>En person kan ikke være forælder til sig selv eller til sine forfædre.</value></data>
+  <data name="A person cannot be a parent of themselves or of their ancestors." xml:space="preserve"><value>En person kan ikke være forælder til sig selv eller til sine forfædre.</value></data>
   <data name="A person cannot marry themselves." xml:space="preserve"><value>En person kan ikke være gift med sig selv.</value></data>
   <data name="A selected child already has a father." xml:space="preserve"><value>Et valgt barn har allerede en far.</value></data>
   <data name="A selected child already has a mother." xml:space="preserve"><value>Et valgt barn har allerede en mor.</value></data>

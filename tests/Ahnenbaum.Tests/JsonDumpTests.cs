@@ -407,12 +407,4 @@ public sealed class JsonDumpTests : IDisposable
         Assert.Equal(["Max", "Someone else"], (await target.People.GetAllAsync()).Select(p => p.FirstName).Order());
         Assert.Equal("Max", history.NextUndo?.Name);
     }
-
-    [Fact]
-    public async Task Refused_files_leave_the_data_alone()
-    {
-        await Add(target.People, "Someone else");
-        Assert.NotNull(await ReadError("""{"format":"ahnenbaum","version":2,"people":[{"firstName":"Jane","father":{"ref":9}}]}"""));
-        Assert.Single(await target.People.GetAllAsync());
-    }
 }

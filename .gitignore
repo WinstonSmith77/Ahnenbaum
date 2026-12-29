@@ -56,7 +56,7 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 
-# Ahnenbaum: lokale Datenbank mit echten Familiendaten nie committen
+# Ahnenbaum: never commit a database, export or backup, as they hold real family data
 App_Data/
 *.db
 *.db-shm
@@ -65,6 +65,8 @@ App_Data/
 *.abdb-shm
 *.abdb-wal
 *.ged
+ahnenbaum*.json
+ahnenbaum*.zip
 
 # Electron
 node_modules/

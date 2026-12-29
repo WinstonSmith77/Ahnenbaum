@@ -127,6 +127,14 @@ public sealed partial class BrowserTest
         await page.EmulateMediaAsync(new() { Media = Media.Print });
         await CheckAsync(async () => await page.Locator(".graph-card").First.IsVisibleAsync() && !await page.Locator("header.header").IsVisibleAsync()
             && !await page.Locator(".zoom").IsVisibleAsync() && await page.GetByText("Printed on").IsVisibleAsync(), "the printed page has the tree and the date, but no buttons");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'gothic'; void 0");
+        await CheckAsync(() => page.EvaluateAsync<bool>("""
+            () => {
+                const [content, tree] = ['.content', '.graph-scroll'].map(s => getComputedStyle(document.querySelector(s)));
+                return content.paddingTop === '0px' && tree.borderTopWidth === '0px' && tree.backgroundImage === 'none';
+            }
+            """), "in the style 'Gothic' too it has no frame and no space around the tree");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'modern'; void 0");
         await page.EmulateMediaAsync(new() { Media = Media.Screen });
     }
 

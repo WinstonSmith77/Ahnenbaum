@@ -293,7 +293,7 @@ public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFact
             forbidden.Add(person.Id);
             if (person.FatherId is int father && forbidden.Contains(father) || person.MotherId is int mother && forbidden.Contains(mother))
             {
-                return "A person cannot be a parent of themselves or of their descendants.";
+                return "A person cannot be a parent of themselves or of their ancestors.";
             }
         }
 
