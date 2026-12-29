@@ -29,7 +29,7 @@ paths:
 
 # Family view, ancestors and wedding jubilees
 
-- Family view `/family/{id}` (`/family` = first person entered, linked in the title bar): everyone connected via parents, children and marriages,
+- Family view `/family/{id}` (`/family`, linked in the title bar = nobody selected, with the tree of the largest group of connected people, `FamilyGraph.LargestFamily`): everyone connected via parents, children and marriages,
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side), with parts for who is shown (`.Members.cs`), the order of the cards (`.Rows.cs`) and the lines (`.Lines.cs`).
   It tries several starting orders, always the same ones, and takes the one with the shortest lines and the least width; in the end each family settles between its parents and its children,
   so that no needless gaps make the tree wide (`FamilyGraphTests.Large_families_stay_close_together`).
@@ -48,6 +48,8 @@ paths:
   "Line Width" (`FamilyViewOptions.LineWidth`, the CSS variable `--line-width`) sets the width of all lines. Options that only change the look, like these sliders, belong into the menu "Look" (`.look-menu`).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.
+- A click on a card selects the person, a click on the selected one selects nobody (its link is `/family`). Without a selected person the choices that depend on one (part, side, "In-laws", "Relationship")
+  are disabled and do not apply, but `FamilyViewOptions` keeps them for the next person (`Family.Part`, `HideInLaws`, `ShowRelations` are what applies).
 - The button "Map" shows the places of the births, marriages and deaths of everyone on a map instead of the tree, whoever is selected there and whatever its filters hide (`FamilyViewOptions.ShowMap`, `Components/FamilyMap.razor`, drawn by `wwwroot/family-map.js`
   with Leaflet, whose files are in `wwwroot/leaflet`): a marker with their number per place, listed after a click (a name there opens the page of the person; `Services/MapPlaces.cs`). Nothing connects the places: the user wants no lines or arrows between them.
   The checkboxes "Births", "Marriages" and "Deaths" choose the places (`FamilyViewOptions.MapKinds`). Only places shown are looked up.

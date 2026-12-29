@@ -20,6 +20,15 @@ public class FamilyGraphTests
     private static readonly Marriage[] Marriages = [M(1, 1, 2), M(2, 3, 4)];
 
     [Fact]
+    public void The_largest_family_starts_with_its_first_person()
+    {
+        // 1 is alone, 2 and 3 are married, 4 to 6 are parents and child.
+        Assert.Equal(4, FamilyGraph.LargestFamily([P(6, 4, 5), P(5), P(4), P(3), P(2), P(1)], [M(1, 2, 3)]));
+        Assert.Equal(1, FamilyGraph.LargestFamily([P(4), P(3), P(2), P(1)], [M(1, 3, 4), M(2, 1, 2)]));
+        Assert.Null(FamilyGraph.LargestFamily([], []));
+    }
+
+    [Fact]
     public void Finds_everyone_connected_with_generations()
     {
         var connected = FamilyGraph.Connected(People, Marriages, 1);

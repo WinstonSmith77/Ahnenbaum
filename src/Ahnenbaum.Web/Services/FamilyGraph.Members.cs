@@ -55,6 +55,32 @@ public static partial class FamilyGraph
         }
     }
 
+    /// <summary>The first person entered of the largest group of connected people (of the older one, if two are equally large); null without people.</summary>
+    public static int? LargestFamily(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages)
+    {
+        var byId = people.ToDictionary(p => p.Id);
+        var children = ChildrenOf(people, byId);
+        var spouses = SpousesOf(marriages, byId);
+        var seen = new HashSet<int>();
+        var (first, size) = ((int?)null, 0);
+        foreach (var id in byId.Keys.Order())
+        {
+            if (seen.Contains(id))
+            {
+                continue;
+            }
+
+            var family = Reach([id], i => byId[i].ParentIds.Where(byId.ContainsKey).Concat(children[i]).Concat(spouses[i]));
+            seen.UnionWith(family);
+            if (family.Count > size)
+            {
+                (first, size) = (id, family.Count);
+            }
+        }
+
+        return first;
+    }
+
     /// <summary>The person and their ancestors: parents, grandparents and so on, without siblings, other spouses or descendants;
     /// or only those of one <paramref name="side"/>: the mother or the father with all their ancestors.</summary>
     public static List<Person> OnlyAncestors(IReadOnlyCollection<Person> people, int rootId, AncestorSide side = AncestorSide.Both)

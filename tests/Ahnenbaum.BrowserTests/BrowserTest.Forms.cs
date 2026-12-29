@@ -58,7 +58,7 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await page.Locator("h1 .spelling-doubts").InnerTextAsync() == "Karl", "and underlines only that first name");
 
         await GoAsync($"family/{ben}");
-        await CheckAsync(async () => await page.Locator($".graph-card[href='family/{ben}'] .dates.doubts").CountAsync() == 1, "so does the card with the date");
+        await CheckAsync(async () => await page.Locator($".graph-card[data-edit-url='person/{ben}/edit'] .dates.doubts").CountAsync() == 1, "so does the card with the date");
 
         await GoAsync($"person/{ben}/edit");
         await page.Locator(".first-name").Nth(0).GetByLabel("Remove").ClickAsync();

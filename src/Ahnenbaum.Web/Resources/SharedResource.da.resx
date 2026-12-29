@@ -58,6 +58,8 @@
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Vælg en mappe, og gem filen der</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Vælg “+ Ny person …” for at tilføje en, der ikke er registreret endnu.</value></data>
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klik på en person for at sætte vedkommendes familie i midten. Stiplede linjer markerer skilsmisser.</value></data>
+  <data name="Click a person in the tree first: this depends on who is selected." xml:space="preserve"><value>Klik først på en person i træet: Det afhænger af, hvem der er valgt.</value></data>
+  <data name="Click to select nobody, double-click to edit." xml:space="preserve"><value>Klik: ophæv valget, dobbeltklik: rediger.</value></data>
   <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klik: vis familien, dobbeltklik: rediger.</value></data>
   <data name="Close" xml:space="preserve"><value>Luk</value></data>
   <data name="Cousin" xml:space="preserve"><value>Fætter eller kusine</value></data>
@@ -87,6 +89,7 @@
   <data name="Edit the marriage of {0}" xml:space="preserve"><value>Rediger ægteskabet mellem {0}</value></data>
   <data name="Edit {0}" xml:space="preserve"><value>Rediger {0}</value></data>
   <data name="Error" xml:space="preserve"><value>Fejl</value></data>
+  <data name="Everyone connected through parents, children and marriages: {0}." xml:space="preserve"><value>Alle, der er forbundet gennem forældre, børn og ægteskaber: {0}.</value></data>
   <data name="Everyone connected to {0} through parents, children and marriages: {1}." xml:space="preserve"><value>Alle, der er forbundet med {0} gennem forældre, børn og ægteskaber: {1}.</value></data>
   <data name="Ex-husband" xml:space="preserve"><value>Eksmand</value></data>
   <data name="Ex-spouse" xml:space="preserve"><value>Tidligere ægtefælle</value></data>
@@ -96,6 +99,7 @@
   <data name="Failed to rejoin." xml:space="preserve"><value>Forbindelsen kunne ikke genoprettes.</value></data>
   <data name="Failed to resume the session." xml:space="preserve"><value>Sessionen kunne ikke genoptages.</value></data>
   <data name="Family" xml:space="preserve"><value>Familie</value></data>
+  <data name="Family tree" xml:space="preserve"><value>Stamtræ</value></data>
   <data name="Family of" xml:space="preserve"><value>Familien til</value></data>
   <data name="Family of {0}" xml:space="preserve"><value>Familien til {0}</value></data>
   <data name="Father" xml:space="preserve"><value>Far</value></data>
@@ -262,7 +266,7 @@
   <data name="Sections" xml:space="preserve"><value>Afsnit</value></data>
   <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Angiv kønnet som mand eller kvinde for at tilføje børn.</value></data>
   <data name="Sex" xml:space="preserve"><value>Køn</value></data>
-  <data name="Show everyone connected to the first person entered" xml:space="preserve"><value>Vis alle, der er forbundet med den først registrerede person</value></data>
+  <data name="Show the family tree, at first with nobody selected" xml:space="preserve"><value>Vis stamtræet, i første omgang uden en valgt person</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Vis stamtræ</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Vis, hvordan alle er beslægtet med {0}, med slægtskabsgrad</value></data>
   <data name="Show people" xml:space="preserve"><value>Vis personer</value></data>
@@ -280,7 +284,7 @@
   <data name="Spouse not recorded yet?" xml:space="preserve"><value>Er ægtefællen ikke registreret endnu?</value></data>
   <data name="Spouses" xml:space="preserve"><value>Ægtefæller</value></data>
   <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Begynd med dig selv (eller den person, hvis aner du vil se), og tilføj derefter forældre trin for trin.</value></data>
-  <data name="Starting from the first person entered." xml:space="preserve"><value>Med udgangspunkt i den først registrerede person.</value></data>
+  <data name="This is the largest family." xml:space="preserve"><value>Dette er den største familie.</value></data>
   <data name="Step-parent" xml:space="preserve"><value>Stedforælder</value></data>
   <data name="Stepchild" xml:space="preserve"><value>Stedbarn</value></data>
   <data name="Stepdaughter" xml:space="preserve"><value>Steddatter</value></data>

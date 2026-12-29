@@ -58,6 +58,8 @@
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Einen Ordner wählen und die Datei dort speichern</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
+  <data name="Click a person in the tree first: this depends on who is selected." xml:space="preserve"><value>Klicke zuerst auf eine Person im Baum: Das hängt davon ab, wer ausgewählt ist.</value></data>
+  <data name="Click to select nobody, double-click to edit." xml:space="preserve"><value>Klick: Auswahl aufheben, Doppelklick: bearbeiten.</value></data>
   <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klick: Familie anzeigen, Doppelklick: bearbeiten.</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="Cousin" xml:space="preserve"><value>Cousin oder Cousine</value></data>
@@ -87,6 +89,7 @@
   <data name="Edit the marriage of {0}" xml:space="preserve"><value>Ehe von {0} bearbeiten</value></data>
   <data name="Edit {0}" xml:space="preserve"><value>{0} bearbeiten</value></data>
   <data name="Error" xml:space="preserve"><value>Fehler</value></data>
+  <data name="Everyone connected through parents, children and marriages: {0}." xml:space="preserve"><value>Alle, die über Eltern, Kinder und Ehen verbunden sind: {0}.</value></data>
   <data name="Everyone connected to {0} through parents, children and marriages: {1}." xml:space="preserve"><value>Alle, die über Eltern, Kinder und Ehen mit {0} verbunden sind: {1}.</value></data>
   <data name="Ex-husband" xml:space="preserve"><value>Ex-Mann</value></data>
   <data name="Ex-spouse" xml:space="preserve"><value>Ex-Ehepartner</value></data>
@@ -96,6 +99,7 @@
   <data name="Failed to rejoin." xml:space="preserve"><value>Verbindung konnte nicht wiederhergestellt werden.</value></data>
   <data name="Failed to resume the session." xml:space="preserve"><value>Die Sitzung konnte nicht fortgesetzt werden.</value></data>
   <data name="Family" xml:space="preserve"><value>Familie</value></data>
+  <data name="Family tree" xml:space="preserve"><value>Familienbaum</value></data>
   <data name="Family of" xml:space="preserve"><value>Familie von</value></data>
   <data name="Family of {0}" xml:space="preserve"><value>Familie von {0}</value></data>
   <data name="Father" xml:space="preserve"><value>Vater</value></data>
@@ -262,7 +266,7 @@
   <data name="Sections" xml:space="preserve"><value>Bereiche</value></data>
   <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Wähle als Geschlecht männlich oder weiblich, um Kinder hinzuzufügen.</value></data>
   <data name="Sex" xml:space="preserve"><value>Geschlecht</value></data>
-  <data name="Show everyone connected to the first person entered" xml:space="preserve"><value>Alle anzeigen, die mit der zuerst erfassten Person verbunden sind</value></data>
+  <data name="Show the family tree, at first with nobody selected" xml:space="preserve"><value>Den Familienbaum anzeigen, zunächst ohne ausgewählte Person</value></data>
   <data name="Show family tree" xml:space="preserve"><value>Familienbaum anzeigen</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Zeigen, wie alle mit {0} verwandt sind, mit dem Verwandtschaftsgrad</value></data>
   <data name="Show people" xml:space="preserve"><value>Personen anzeigen</value></data>
@@ -280,7 +284,7 @@
   <data name="Spouse not recorded yet?" xml:space="preserve"><value>Ehepartner noch nicht erfasst?</value></data>
   <data name="Spouses" xml:space="preserve"><value>Ehepartner</value></data>
   <data name="Start with yourself (or the person whose ancestors you want to see), then add parents step by step." xml:space="preserve"><value>Beginne mit dir selbst (oder der Person, deren Ahnen du sehen willst) und füge dann Schritt für Schritt Eltern hinzu.</value></data>
-  <data name="Starting from the first person entered." xml:space="preserve"><value>Ausgehend von der zuerst erfassten Person.</value></data>
+  <data name="This is the largest family." xml:space="preserve"><value>Dies ist die größte Familie.</value></data>
   <data name="Step-parent" xml:space="preserve"><value>Stiefelternteil</value></data>
   <data name="Stepchild" xml:space="preserve"><value>Stiefkind</value></data>
   <data name="Stepdaughter" xml:space="preserve"><value>Stieftochter</value></data>

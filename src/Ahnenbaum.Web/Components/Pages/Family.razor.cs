@@ -9,10 +9,15 @@ namespace Ahnenbaum.Web.Components.Pages;
 /// <summary>What the family view shows, and the choices in its toolbar.</summary>
 public partial class Family
 {
-    /// <summary>The person in the middle; without it, the first person entered.</summary>
+    /// <summary>The selected person, in the middle of the tree; without it nobody is selected, and the tree is that of the largest family.</summary>
     [Parameter] public int? Id { get; set; }
 
+    // The selected person, if there is one.
     private Person? root;
+    // Whose tree is shown, selected or not.
+    private int treeOf;
+    // Whether there is anyone to show: not without people, or if the person in the address does not exist.
+    private bool found;
     private FamilyGraphLayout layout = FamilyGraphLayout.Empty;
     private int connected;
     private int notConnected;
@@ -36,17 +41,40 @@ public partial class Family
         marriages = await People.GetAllMarriagesAsync();
         byId = people.ToDictionary(p => p.Id);
 
-        var rootId = Id ?? (people.Count == 0 ? 0 : people.Min(p => p.Id));
-        root = people.FirstOrDefault(p => p.Id == rootId);
-        connected = FamilyGraph.Connected(people, marriages, rootId).Count;
+        root = people.FirstOrDefault(p => p.Id == Id);
+        treeOf = Id ?? FamilyGraph.LargestFamily(people, marriages) ?? 0;
+        found = byId.ContainsKey(treeOf);
+        connected = FamilyGraph.Connected(people, marriages, treeOf).Count;
         notConnected = people.Count - connected;
-        inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, rootId).Count;
-        relations = Kinship.Of(people, marriages, rootId);
+        inLaws = connected - FamilyGraph.WithoutInLaws(people, marriages, treeOf).Count;
+        relations = root is null ? [] : Kinship.Of(people, marriages, root.Id);
         photos = await People.GetPhotosOfAllAsync();
         marriagePhotos = await People.GetPhotosOfAllMarriagesAsync();
         nicknames = root is null ? [] : await Groups.GetNicknamesUsedByAsync(root.Id);
         BuildLayout();
         loaded = true;
+    }
+
+    // The choices that apply: those that depend on the selected person do not without one, but are kept for the next.
+    private FamilyPart Part => root is null ? FamilyPart.Everyone : Options.Part;
+
+    private bool HideInLaws => root is not null && Options.HideInLaws;
+
+    private bool ShowRelations => root is not null && Options.ShowRelations;
+
+    /// <summary>The tooltip of the choices that are off because nobody is selected.</summary>
+    private string SelectFirst => L["Click a person in the tree first: this depends on who is selected."];
+
+    private Task ChoosePartAsync(FamilyPart part)
+    {
+        Options.Part = part;
+        return FilterChangedAsync();
+    }
+
+    private Task ChooseRelationsAsync(bool show)
+    {
+        Options.ShowRelations = show;
+        return SaveOptionsAsync();
     }
 
     private async Task SwitchViewAsync()
@@ -64,7 +92,7 @@ public partial class Family
     }
 
     /// <summary>E.g. "Uncle · 3"; null if the relationships are not shown.</summary>
-    private string? RelationText(Person p) => !Options.ShowRelations || !relations.TryGetValue(p.Id, out var relation) ? null
+    private string? RelationText(Person p) => !ShowRelations || !relations.TryGetValue(p.Id, out var relation) ? null
         : relation.Degree is int degree ? $"{relation.Text(L)} · {degree}" : relation.Text(L);
 
     private async Task ToggleInLaws(ChangeEventArgs e)
@@ -99,18 +127,18 @@ public partial class Family
     private void BuildLayout()
     {
         layoutVersion++;
-        if (root is null)
+        if (!found)
         {
             layout = FamilyGraphLayout.Empty;
             return;
         }
 
         // As wide as the longest name with its nickname or the longest small text needs, the same for all cards.
-        var shown = ShownPeople(root.Id);
+        var shown = ShownPeople(treeOf);
         var width = FamilyGraph.CardWidthFor(
             shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))),
             shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t.Text, photos.ContainsKey(p.Id)))));
-        layout = FamilyGraph.Build(shown, marriages, root.Id, width, (double)Options.Roundness / FamilyViewOptions.DefaultRoundness);
+        layout = FamilyGraph.Build(shown, marriages, treeOf, width, (double)Options.Roundness / FamilyViewOptions.DefaultRoundness);
     }
 
     private string CardName(Person p) => p.ShortNameWith(nicknames.GetValueOrDefault(p.Id));
@@ -147,9 +175,9 @@ public partial class Family
     }
 
     private List<Person> ShownPeople(int rootId) =>
-        Options.Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId, Options.Side)
-        : Options.Part == FamilyPart.Children ? FamilyGraph.OnlyChildren(people, rootId)
-        : Options.HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
+        Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId, Options.Side)
+        : Part == FamilyPart.Children ? FamilyGraph.OnlyChildren(people, rootId)
+        : HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
         : people;
 
     /// <summary>How many ancestors are shown, or why there are none.</summary>
@@ -165,7 +193,7 @@ public partial class Family
     }
 
     /// <summary>Tells the zoom which part of the family is shown, so that it is fitted again when that changes.</summary>
-    private string Filter => Options.Part == FamilyPart.Ancestors ? $"ancestors {Options.Side}" : Options.Part == FamilyPart.Children ? "children" : Options.HideInLaws ? "without in-laws" : "";
+    private string Filter => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side}" : Part == FamilyPart.Children ? "children" : HideInLaws ? "without in-laws" : "";
 
     private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 
@@ -180,7 +208,7 @@ public partial class Family
     }
 
     /// <summary>The form of the marriage, opened by a double click on the rings (tree-clicks.js): from the side of the selected person, if it is theirs.</summary>
-    private string EditUrl(Marriage m) => $"marriage/{m.Id}/edit?personId={(m.Person2Id == root!.Id ? m.Person2Id : m.Person1Id)}";
+    private string EditUrl(Marriage m) => $"marriage/{m.Id}/edit?personId={(m.Person2Id == root?.Id ? m.Person2Id : m.Person1Id)}";
 
     private static string Px(double value) => value.ToString("0.#", CultureInfo.InvariantCulture) + "px";
 

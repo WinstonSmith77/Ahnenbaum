@@ -18,7 +18,7 @@ public sealed partial class BrowserTest
         await SaveAsync(anna);
 
         await GoAsync($"family/{ben}");
-        var card = page.Locator($".graph-card[href='family/{anna}']");
+        var card = page.Locator($".graph-card[data-edit-url='person/{anna}/edit']");
         await CheckAsync(async () => await card.EvaluateAsync<bool>("""
             card => {
                 const lines = [...card.querySelectorAll('.text > *')];
@@ -48,11 +48,41 @@ public sealed partial class BrowserTest
 
         await card.ClickAsync();
         await page.WaitForURLAsync(new Uri(baseUrl, $"family/{anna}").ToString());
-        await CheckAsync(async () => await page.Locator($".graph-card.root[href='family/{anna}']").CountAsync() == 1, "a click centres the family on the person");
+        await CheckAsync(async () => await page.Locator($".graph-card.root[data-edit-url='person/{anna}/edit']").CountAsync() == 1, "a click centres the family on the person");
         await SettleAsync();
         await card.DblClickAsync();
         await page.WaitForURLAsync(new Uri(baseUrl, $"person/{anna}/edit").ToString());
         Check(true, "a double click opens the edit form");
+    }
+
+    /// <summary>The tree without a selected person, with Ben and his father Carl.</summary>
+    private async Task NobodySelectedAsync(int ben)
+    {
+        var part = page.GetByLabel("Which people are shown");
+        var cards = page.Locator(".graph-card");
+        var selected = page.Locator(".graph-card.root");
+        var relationship = page.GetByLabel("Relationship", new() { Exact = true });
+
+        // A choice that needs a selected person, to be kept meanwhile.
+        await GoAsync($"family/{ben}");
+        await part.SelectOptionAsync("Offspring only");
+        await relationship.CheckAsync();
+        await CheckAsync(async () => await cards.CountAsync() == 1 && await relationship.IsCheckedAsync(), "with Ben selected, only he is shown");
+
+        await page.Locator("nav a[href='family']").ClickAsync();
+        await CheckAsync(async () => await cards.CountAsync() == 2 && await selected.CountAsync() == 0 && await page.Locator("h1").InnerTextAsync() == "Family tree",
+            "'Show family tree' shows the largest family, not Anna, who is not connected, and selects nobody");
+        await CheckAsync(async () => await part.IsDisabledAsync() && await part.InputValueAsync() == "Everyone" && await page.GetByLabel("In-laws").IsDisabledAsync()
+            && await relationship.IsDisabledAsync() && !await relationship.IsCheckedAsync() && await page.Locator(".relation").CountAsync() == 0,
+            "and what depends on a selected person is off");
+
+        await page.Locator($".graph-card[data-edit-url='person/{ben}/edit']").ClickAsync();
+        await CheckAsync(async () => await selected.CountAsync() == 1 && await part.InputValueAsync() == "Children" && await relationship.IsCheckedAsync(), "a click selects Ben, with the choices made before");
+        await part.SelectOptionAsync("Whole family");
+        await relationship.UncheckAsync();
+        await SettleAsync();
+        await selected.ClickAsync();
+        await CheckAsync(async () => await selected.CountAsync() == 0 && await cards.CountAsync() == 2 && new Uri(page.Url).AbsolutePath == "/family", "a click on the selected person selects nobody again");
     }
 
     private async Task StyleAsync(int ben)

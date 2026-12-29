@@ -61,8 +61,8 @@ public sealed partial class BrowserTest
 
         await GoAsync($"family/{ben}");
         await page.GetByLabel("Relationship", new() { Exact = true }).CheckAsync();
-        await CheckAsync(async () => await page.Locator($".graph-card[href='family/{anna}'] .relation").CountAsync() == 1
-            && (await page.Locator($".graph-card[href='family/{anna}'] .relation").InnerTextAsync()).Contains("Wife", StringComparison.Ordinal), "'Relationship' names it on the cards");
+        await CheckAsync(async () => await page.Locator($".graph-card[data-edit-url='person/{anna}/edit'] .relation").CountAsync() == 1
+            && (await page.Locator($".graph-card[data-edit-url='person/{anna}/edit'] .relation").InnerTextAsync()).Contains("Wife", StringComparison.Ordinal), "'Relationship' names it on the cards");
 
         async Task<double> ZoomAsync() => double.Parse(await page.EvaluateAsync<string>("document.documentElement.style.getPropertyValue('--zoom-family')"), CultureInfo.InvariantCulture);
         var fitted = await ZoomAsync();
@@ -165,7 +165,7 @@ public sealed partial class BrowserTest
         await page.Mouse.MoveAsync(x, y);
         Check(await ScrolledAsync() == scrolled, "it stays there afterwards");
 
-        await page.Locator($".graph-card[href='family/{anna}']").ClickAsync();
+        await page.Locator($".graph-card[data-edit-url='person/{anna}/edit']").ClickAsync();
         await CheckAsync(() => Task.FromResult(page.Url.EndsWith($"/family/{anna}", StringComparison.Ordinal)), "a click on a card still selects the person");
         await GoAsync($"family/{ben}");
     }

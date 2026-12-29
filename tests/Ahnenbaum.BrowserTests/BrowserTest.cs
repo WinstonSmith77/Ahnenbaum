@@ -61,6 +61,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.NewParentAsync(ben);
                 await test.UntouchedInlineFormAsync();
                 await test.FamilyPartAsync(ben);
+                await test.NobodySelectedAsync(ben);
                 await test.NicknameAsync(anna, ben);
                 await test.ExportAndImportAsync();
             }),

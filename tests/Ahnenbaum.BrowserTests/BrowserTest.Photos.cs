@@ -142,15 +142,15 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await page.Locator("img.portrait").GetAttributeAsync("src") == first, "a click on a miniature shows that photo large");
 
         await GoAsync($"family/{ben}");
-        await CheckAsync(async () => await page.Locator($".graph-card[href='family/{ben}'] img.thumb").GetAttributeAsync("src") == main,
+        await CheckAsync(async () => await page.Locator($".graph-card[data-edit-url='person/{ben}/edit'] img.thumb").GetAttributeAsync("src") == main,
             "the family view shows the main photo");
-        await CheckAsync(async () => await page.Locator($".graph-card[href='family/{ben}']").EvaluateAsync<bool>("""
+        await CheckAsync(async () => await page.Locator($".graph-card[data-edit-url='person/{ben}/edit']").EvaluateAsync<bool>("""
             card => {
                 const photo = card.querySelector('.thumb'), name = card.querySelector('.name');
                 return photo.offsetWidth === 64 && photo.offsetHeight === 80 && photo.offsetParent === card && photo.offsetLeft < 10 && card.scrollHeight <= card.clientHeight && name.scrollWidth <= name.clientWidth;
             }
             """), "large enough, and it fits into the card beside the name");
-        await page.Locator($".graph-card[href='family/{ben}'] .thumb-box").HoverAsync();
+        await page.Locator($".graph-card[data-edit-url='person/{ben}/edit'] .thumb-box").HoverAsync();
         await SettleAsync();
         var all = page.Locator(".hover-photos img");
         await CheckAsync(async () => await all.CountAsync() == 2 && await all.Nth(0).GetAttributeAsync("src") == main && await all.Nth(1).GetAttributeAsync("src") == first
