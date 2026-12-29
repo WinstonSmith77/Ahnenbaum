@@ -9,6 +9,7 @@ public sealed class SmallPartsTests
 {
     [Theory]
     [InlineData("gothic", "gothic")]
+    [InlineData("rainbow", "rainbow")]
     [InlineData("modern", "modern")]
     [InlineData("\"><script>", "modern")]
     [InlineData(null, "modern")]

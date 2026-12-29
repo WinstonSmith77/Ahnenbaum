@@ -18,7 +18,7 @@ Area to look at: "$ARGUMENTS". If that is empty, cover everything.
    - **Services**: people, marriages, names, groups, photos, undo, family graph, kinship, contradictions, missing places, map.
    - **Import, export, backup and restore**: does everything survive a round trip; damaged or foreign files; nothing outside the intended folders is written.
    - **Pages and components**: forms and their unsaved input, a refused or failed save, double clicks, two tabs at once, state kept too long, missing `await`, exceptions that end the circuit.
-   - **JavaScript and CSS** (`wwwroot`): listeners that stay, the order of the handlers, keyboard, both styles, printing, narrow windows.
+   - **JavaScript and CSS** (`wwwroot`): listeners that stay, the order of the handlers, keyboard, all styles, printing, narrow windows.
    - **Start, endpoints and desktop** (`Program.cs`, `Endpoints.cs`, `electron`, `.github/workflows`): what can be reached from outside, paths, headers, an app that is already running.
    - **Texts**: English, German and Danish mean the same and fit the place where they are shown; the three READMEs say the same, and it is true.
    - **Tests** (`tests`): do they check what their name says; would they fail without the code they are for; do they depend on time, language, order or speed; which important behavior has no test.

@@ -22,8 +22,8 @@ dotnet run --project src/Ahnenbaum.Web --launch-profile http
 ```
 
 Åbn derefter http://localhost:5096. Brugerfladen er på engelsk, tysk eller dansk (vælges i titellinjen).
-Menuen “Aa” ved siden af skifter til en anden stil, “Gotisk”, der ligner en gammel tysk bog
-(skrifttype: UnifrakturMaguntia, SIL Open Font License, se `src/Ahnenbaum.Web/wwwroot/fonts`).
+Menuen “Aa” ved siden af skifter til to andre stilarter: “Gotisk”, der ligner en gammel tysk bog
+(skrifttype: UnifrakturMaguntia, SIL Open Font License, se `src/Ahnenbaum.Web/wwwroot/fonts`), og den farverige “Regnbue”.
 
 ### Desktopversion
 

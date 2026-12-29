@@ -134,6 +134,13 @@ public sealed partial class BrowserTest
                 return content.paddingTop === '0px' && tree.borderTopWidth === '0px' && tree.backgroundImage === 'none';
             }
             """), "in the style 'Gothic' too it has no frame and no space around the tree");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'rainbow'; void 0");
+        await CheckAsync(() => page.EvaluateAsync<bool>("""
+            () => {
+                const [title, tree] = ['h1', '.graph-scroll'].map(s => getComputedStyle(document.querySelector(s)));
+                return title.color !== 'rgba(0, 0, 0, 0)' && tree.borderTopWidth === '0px' && tree.backgroundImage === 'none';
+            }
+            """), "in the style 'Rainbow' the title can be read on paper, and the tree has no frame");
         await page.EvaluateAsync("document.documentElement.dataset.style = 'modern'; void 0");
         await page.EmulateMediaAsync(new() { Media = Media.Screen });
     }

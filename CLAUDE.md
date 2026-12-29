@@ -44,8 +44,8 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
   A new language needs its resource file, an entry and flag in `Localization.cs`, its month names and date words in `Data/GedcomDate.cs`
   (the forms show dates in the UI language and read them back) and the question about unsaved changes in `electron/main.js`.
   Flags are pictures in `wwwroot/flags`: Windows has no flag emojis.
-- The UI has two styles, "Modern" (`wwwroot/app.css`) and "Gothic" (`wwwroot/gothic.css` on top of it, only with `<html data-style="gothic">`), chosen in the menu "Aa" and kept in a cookie
-  (`Services/UiStyle.cs`, `wwwroot/ui-style.js`). Its oak leaves and Gothic ornaments are backgrounds from `wwwroot/ornaments`, not shown when printing the tree. Use the color variables of `app.css` for new parts of the UI, and look at them in both styles.
+- The UI has three styles, "Modern" (`wwwroot/app.css`), "Gothic" and "Rainbow" (`wwwroot/gothic.css` and `rainbow.css` on top of it, each only with its `<html data-style="…">`), chosen in the menu "Aa" and kept in a cookie
+  (`Services/UiStyle.cs`, `wwwroot/ui-style.js`). The oak leaves and ornaments of "Gothic" are backgrounds from `wwwroot/ornaments`, not shown when printing the tree. Use the color variables of `app.css` for new parts of the UI, and look at them in all styles.
 - The unit tests open databases with `TestFactory`. `AllDataTests` fills every column of every table: after a new column it fails until the column is filled there,
   and then wherever saving, export, import or undo forget it.
 - All .NET analyzers and the code style rules run in every build (`Directory.Build.props`); `.editorconfig` lists the rules that are off, with the reason.

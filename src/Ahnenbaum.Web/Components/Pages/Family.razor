@@ -143,6 +143,18 @@ else
             <div class="graph" style="width: @Px(layout.Width); height: @Px(layout.Height); --line-width: @Px(Options.LineWidth)">
                 @* Lines and rings are drawn anew after each change of the layout and fade in once the cards have moved (app.css). *@
                 <svg @key="@($"lines-{layoutVersion}")" class="@FadeIn" width="@Px(layout.Width)" height="@Px(layout.Height)" aria-hidden="true">
+                    <defs>
+                        @* The lines in the style "Rainbow" (rainbow.css). *@
+                        <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="@Px(layout.Width)" y2="0">
+                            <stop stop-color="#e8365d" offset="0" />
+                            <stop stop-color="#f58220" offset=".17" />
+                            <stop stop-color="#d9ab00" offset=".33" />
+                            <stop stop-color="#35b44a" offset=".5" />
+                            <stop stop-color="#1e9be0" offset=".67" />
+                            <stop stop-color="#5a55d6" offset=".83" />
+                            <stop stop-color="#a63fc0" offset="1" />
+                        </linearGradient>
+                    </defs>
                     @foreach (var line in layout.Lines)
                     {
                         <path d="@line.Path" class="@(line.IsSpouse ? "spouse-line" : "child-line") @(line.Dashed ? "dashed" : "")" />

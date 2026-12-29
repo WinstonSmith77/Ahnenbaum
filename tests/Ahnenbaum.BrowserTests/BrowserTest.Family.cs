@@ -94,7 +94,7 @@ public sealed partial class BrowserTest
             await SettleAsync();
         }
 
-        async Task<bool> IsAsync(string style) => await page.Locator("html").GetAttributeAsync("data-style") == (style == "Gothic" ? "gothic" : "modern")
+        async Task<bool> IsAsync(string style) => await page.Locator("html").GetAttributeAsync("data-style") == style switch { "Gothic" => "gothic", "Rainbow" => "rainbow", _ => "modern" }
             && await page.Locator(".style-picker button[aria-current]").TextContentAsync() == style;
 
         await GoAsync($"person/{ben}/edit");
@@ -124,6 +124,12 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await page.EvaluateAsync<bool>("(h => h.scrollWidth <= h.clientWidth && h.querySelector('.brand').getClientRects().length === 1 && h.offsetHeight < 80)(document.querySelector('.header'))"),
             "the title bar fits on one line, also in a window of medium width");
         await page.SetViewportSizeAsync(1280, 720);
+        await ChooseAsync("Rainbow");
+        await CheckAsync(async () => await IsAsync("Rainbow") && await page.Locator(".header").EvaluateAsync<bool>("h => getComputedStyle(h).backgroundImage.includes('gradient')"),
+            "the style 'Rainbow' colors the title bar");
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(() => IsAsync("Rainbow"), "and stays when the page is loaded again");
         await ChooseAsync("Modern");
         await CheckAsync(() => IsAsync("Modern"), "'Modern' brings the usual style back");
     }
@@ -173,6 +179,10 @@ public sealed partial class BrowserTest
         var line = page.Locator(".child-line").First;
         var slider = page.GetByLabel("Line Sharpness", new() { Exact = true });
         await CheckAsync(async () => (await line.GetAttributeAsync("d"))!.Contains('C', StringComparison.Ordinal), "the lines of the family tree are curves");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'rainbow'; void 0");
+        await CheckAsync(() => line.EvaluateAsync<bool>("e => getComputedStyle(e).stroke.includes('#rainbow') && document.querySelectorAll('#rainbow stop').length === 7"),
+            "in the style 'Rainbow' they have its seven colors");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'modern'; void 0");
         var menu = page.Locator(".look-menu summary");
         await CheckAsync(async () => !await slider.IsVisibleAsync(), "the slider 'Line Sharpness' is in the closed menu 'Look'");
         await menu.ClickAsync();

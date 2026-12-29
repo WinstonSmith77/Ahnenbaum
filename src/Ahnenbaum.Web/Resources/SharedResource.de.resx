@@ -449,6 +449,7 @@
   <data name="Style" xml:space="preserve"><value>Stil</value></data>
   <data name="Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Gothic" xml:space="preserve"><value>Altdeutsch</value></data>
+  <data name="Rainbow" xml:space="preserve"><value>Regenbogen</value></data>
   <data name="{0} in {1}" xml:space="preserve"><value>{0} in {1}</value></data>
   <data name="Click on the map where {0} is." xml:space="preserve"><value>Klicke auf der Karte dorthin, wo {0} liegt.</value></data>
   <data name="Looking up {0} at OpenStreetMap …" xml:space="preserve"><value>{0} wird bei OpenStreetMap gesucht …</value></data>

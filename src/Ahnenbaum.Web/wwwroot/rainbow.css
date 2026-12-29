@@ -1,0 +1,47 @@
+/* The style "Rainbow": the colors of the rainbow, strong in the title bar, the headings and the lines of the tree, pale behind the page.
+   It only applies with <html data-style="rainbow"> (ui-style.js) and changes the colors, not the layout, of app.css.
+   White text stands on the --deep colors, so they are dark enough for it. The blue and red edges of the cards still mean men and women. */
+:root[data-style="rainbow"] {
+    --background: #fdfaff;
+    --text: #2a2438;
+    --muted: #635b75;
+    --line: #dcd3ea;
+    --accent: #7b2485;
+    --accent-light: #f3e6f7;
+    --deep: #a30f3a, #9a3f00, #6b5900, #176b2d, #0a5f93, #4338a5, #7b2485;
+    --bright: #e8365d, #f58220, #f2c200, #35b44a, #1e9be0, #5a55d6, #a63fc0;
+    --pale: #ffe9ee, #fff1e2, #fffbdc, #e8f9ea, #e4f4fd, #ebeafd, #f8e8fb;
+}
+
+/* White text, also on the lighter fields behind the entries. */
+[data-style="rainbow"] .header { background: linear-gradient(90deg, var(--deep)); }
+[data-style="rainbow"] .header nav a, [data-style="rainbow"] .header .menu summary, [data-style="rainbow"] .header .version { opacity: 1; }
+[data-style="rainbow"] .button.primary { background: linear-gradient(90deg, #0a5f93, #4338a5, #7b2485); border-color: #4338a5; }
+
+[data-style="rainbow"] h2 { color: var(--accent); }
+[data-style="rainbow"] .tab.active { background: var(--surface); border-bottom-color: var(--surface); }
+
+/* One color after the other for the boxes of the forms and the rows of the lists. */
+[data-style="rainbow"] :is(.form fieldset, .table tbody tr):nth-of-type(7n+1) { --own: #e8365d; }
+[data-style="rainbow"] :is(.form fieldset, .table tbody tr):nth-of-type(7n+2) { --own: #f58220; }
+[data-style="rainbow"] :is(.form fieldset, .table tbody tr):nth-of-type(7n+3) { --own: #f2c200; }
+[data-style="rainbow"] :is(.form fieldset, .table tbody tr):nth-of-type(7n+4) { --own: #35b44a; }
+[data-style="rainbow"] :is(.form fieldset, .table tbody tr):nth-of-type(7n+5) { --own: #1e9be0; }
+[data-style="rainbow"] :is(.form fieldset, .table tbody tr):nth-of-type(7n+6) { --own: #5a55d6; }
+[data-style="rainbow"] :is(.form fieldset, .table tbody tr):nth-of-type(7n) { --own: #a63fc0; }
+[data-style="rainbow"] .form fieldset { border-top: 4px solid var(--own); }
+[data-style="rainbow"] .table tbody td:first-child { box-shadow: inset 4px 0 var(--own); }
+
+/* The gradient is in Family.razor and goes across the whole tree, so that the lines of brothers and sisters fit together. */
+[data-style="rainbow"] .graph path.child-line { stroke: url(#rainbow) var(--muted); }
+
+/* Not on paper: browsers leave out backgrounds there, and the headings would be gone with them. */
+@media screen {
+    [data-style="rainbow"] body { background: linear-gradient(135deg, var(--pale)) fixed; }
+    [data-style="rainbow"] h1 { width: fit-content; max-width: 100%; background: linear-gradient(90deg, var(--deep)); background-clip: text; -webkit-background-clip: text; color: transparent; }
+    [data-style="rainbow"] h1 a { color: inherit; text-decoration-color: var(--accent); }
+    [data-style="rainbow"] :is(.graph-scroll, .family-map) {
+        border: 3px solid transparent;
+        background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(90deg, var(--bright)) border-box;
+    }
+}

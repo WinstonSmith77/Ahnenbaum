@@ -20,6 +20,7 @@
         <div class="menu-items">
             <button type="button" aria-current="@(Style.Current == UiStyle.Modern ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Modern)">@L["Modern"]</button>
             <button type="button" aria-current="@(Style.Current == UiStyle.Gothic ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Gothic)">@L["Gothic"]</button>
+            <button type="button" aria-current="@(Style.Current == UiStyle.Rainbow ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Rainbow)">@L["Rainbow"]</button>
         </div>
     </details>
     @* A menu, as the entries of a <select> cannot hold the pictures of the flags. *@
