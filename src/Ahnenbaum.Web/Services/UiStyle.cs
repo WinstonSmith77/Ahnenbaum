@@ -7,12 +7,12 @@ namespace Ahnenbaum.Web.Services;
 public class UiStyle
 {
     public const string CookieName = "ahnenbaum.style";
-    public const string Modern = "modern";
+    public const string Standard = "standard";
     public const string Gothic = "gothic";
     public const string Rainbow = "rainbow";
 
-    public string Current { get; set; } = Modern;
+    public string Current { get; set; } = Standard;
 
     /// <summary>The style named in the cookie; without one, or for an unknown name, the usual one.</summary>
-    public static string FromCookie(string? cookie) => cookie is Gothic or Rainbow ? cookie : Modern;
+    public static string FromCookie(string? cookie) => cookie is Gothic or Rainbow ? cookie : Standard;
 }

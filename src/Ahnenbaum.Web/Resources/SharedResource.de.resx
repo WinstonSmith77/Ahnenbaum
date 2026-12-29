@@ -445,7 +445,7 @@
   <data name="A new member would see two different nicknames for the same person." xml:space="preserve"><value>Ein neues Mitglied würde für dieselbe Person zwei verschiedene Spitznamen sehen.</value></data>
   <data name="{0} would call {1} both “{2}” (this group) and “{3}” (group “{4}”). Give both groups the same nickname in the person form of {1}, or leave one empty." xml:space="preserve"><value>{0} würde {1} sowohl „{2}“ (diese Gruppe) als auch „{3}“ (Gruppe „{4}“) nennen. Bitte im Formular von {1} beiden Gruppen denselben Spitznamen geben oder einen leer lassen.</value></data>
   <data name="Style" xml:space="preserve"><value>Stil</value></data>
-  <data name="Modern" xml:space="preserve"><value>Modern</value></data>
+  <data name="Standard" xml:space="preserve"><value>Standard</value></data>
   <data name="Gothic" xml:space="preserve"><value>Altdeutsch</value></data>
   <data name="Rainbow" xml:space="preserve"><value>Regenbogen</value></data>
   <data name="{0} in {1}" xml:space="preserve"><value>{0} in {1}</value></data>

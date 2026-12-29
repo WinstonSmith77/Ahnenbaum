@@ -16,9 +16,9 @@
     <UndoButtons Moved="() => dataVersion++" />
     <span class="version">v@(AppVersion.Current)</span>
     <details class="menu style-picker">
-        <summary aria-label="@L["Style"]" title="@L["Style"]">Aa</summary>
+        <summary>@L["Style"]</summary>
         <div class="menu-items">
-            <button type="button" aria-current="@(Style.Current == UiStyle.Modern ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Modern)">@L["Modern"]</button>
+            <button type="button" aria-current="@(Style.Current == UiStyle.Standard ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Standard)">@L["Standard"]</button>
             <button type="button" aria-current="@(Style.Current == UiStyle.Gothic ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Gothic)">@L["Gothic"]</button>
             <button type="button" aria-current="@(Style.Current == UiStyle.Rainbow ? "true" : null)" @onclick="() => ChangeStyleAsync(UiStyle.Rainbow)">@L["Rainbow"]</button>
         </div>

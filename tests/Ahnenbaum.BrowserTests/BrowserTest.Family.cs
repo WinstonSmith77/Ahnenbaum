@@ -37,6 +37,11 @@ public sealed partial class BrowserTest
             }
             """), "the rings are large and fit between the cards of the couple");
 
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'rainbow'; void 0");
+        await CheckAsync(() => page.Locator(".spouse-line").EvaluateAsync<bool>("e => getComputedStyle(e).stroke.includes('#rainbow')"),
+            "in the style 'Rainbow' the line between them has its colors too");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'standard'; void 0");
+
         // Twice in the middle of the rings, where they overlap.
         await page.Locator(".ring").DblClickAsync();
         await page.WaitForURLAsync(new Regex($"/marriage/[0-9]+/edit\\?personId={ben}$"));
@@ -94,11 +99,11 @@ public sealed partial class BrowserTest
             await SettleAsync();
         }
 
-        async Task<bool> IsAsync(string style) => await page.Locator("html").GetAttributeAsync("data-style") == style switch { "Gothic" => "gothic", "Rainbow" => "rainbow", _ => "modern" }
+        async Task<bool> IsAsync(string style) => await page.Locator("html").GetAttributeAsync("data-style") == style switch { "Gothic" => "gothic", "Rainbow" => "rainbow", _ => "standard" }
             && await page.Locator(".style-picker button[aria-current]").TextContentAsync() == style;
 
         await GoAsync($"person/{ben}/edit");
-        await CheckAsync(() => IsAsync("Modern"), "the usual style comes first");
+        await CheckAsync(() => IsAsync("Standard"), "the usual style comes first");
         await TypeNewPlaceAsync("Place of death", "Shelbyville");
         await ChooseAsync("Gothic");
         await CheckAsync(async () => await IsAsync("Gothic") && await NewPlace("Place of death").InputValueAsync() == "Shelbyville",
@@ -130,8 +135,8 @@ public sealed partial class BrowserTest
         await page.ReloadAsync();
         await ReadyAsync();
         await CheckAsync(() => IsAsync("Rainbow"), "and stays when the page is loaded again");
-        await ChooseAsync("Modern");
-        await CheckAsync(() => IsAsync("Modern"), "'Modern' brings the usual style back");
+        await ChooseAsync("Standard");
+        await CheckAsync(() => IsAsync("Standard"), "'Standard' brings the usual style back");
     }
 
     /// <summary>The dropdown of the family view, with Ben and his father Carl.</summary>
@@ -180,9 +185,11 @@ public sealed partial class BrowserTest
         var slider = page.GetByLabel("Line Sharpness", new() { Exact = true });
         await CheckAsync(async () => (await line.GetAttributeAsync("d"))!.Contains('C', StringComparison.Ordinal), "the lines of the family tree are curves");
         await page.EvaluateAsync("document.documentElement.dataset.style = 'rainbow'; void 0");
-        await CheckAsync(() => line.EvaluateAsync<bool>("e => getComputedStyle(e).stroke.includes('#rainbow') && document.querySelectorAll('#rainbow stop').length === 7"),
-            "in the style 'Rainbow' they have its seven colors");
-        await page.EvaluateAsync("document.documentElement.dataset.style = 'modern'; void 0");
+        await CheckAsync(() => line.EvaluateAsync<bool>("""
+            line => getComputedStyle(line).stroke.includes('#rainbow')
+                && new Set([...document.querySelectorAll('#rainbow stop')].map(s => s.getAttribute('stop-color'))).size === 7
+            """), "in the style 'Rainbow' they have its seven colors");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'standard'; void 0");
         var menu = page.Locator(".look-menu summary");
         await CheckAsync(async () => !await slider.IsVisibleAsync(), "the slider 'Line Sharpness' is in the closed menu 'Look'");
         await menu.ClickAsync();

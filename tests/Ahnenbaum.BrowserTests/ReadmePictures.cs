@@ -39,10 +39,10 @@ public static class ReadmePictures
         var id = await ImportAsync(browser, app, note);
         return
         [
-            await ShootAsync("tree", "modern", $"family/{id}", 900),
-            await ShootAsync("person", "modern", $"person/{id}", 900),
+            await ShootAsync("tree", "standard", $"family/{id}", 900),
+            await ShootAsync("person", "standard", $"person/{id}", 900),
             await ShootAsync("gothic", "gothic", $"family/{id}", 940),
-            await ShootAsync("map", "modern", $"family/{id}", 900, "map", OpenPlaceAsync),
+            await ShootAsync("map", "standard", $"family/{id}", 900, "map", OpenPlaceAsync),
         ];
 
         async Task<string> ShootAsync(string name, string style, string path, int height, string view = "relations", Func<IPage, Task>? prepare = null)

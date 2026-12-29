@@ -10,9 +10,10 @@ public sealed class SmallPartsTests
     [Theory]
     [InlineData("gothic", "gothic")]
     [InlineData("rainbow", "rainbow")]
-    [InlineData("modern", "modern")]
-    [InlineData("\"><script>", "modern")]
-    [InlineData(null, "modern")]
+    [InlineData("standard", "standard")]
+    [InlineData("modern", "standard")] // its name up to 0.0.166
+    [InlineData("\"><script>", "standard")]
+    [InlineData(null, "standard")]
     public void Only_a_known_style_comes_from_the_cookie(string? cookie, string expected) => Assert.Equal(expected, UiStyle.FromCookie(cookie));
 
     [Fact]

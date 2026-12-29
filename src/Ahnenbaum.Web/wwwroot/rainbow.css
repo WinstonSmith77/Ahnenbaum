@@ -32,8 +32,8 @@
 [data-style="rainbow"] .form fieldset { border-top: 4px solid var(--own); }
 [data-style="rainbow"] .table tbody td:first-child { box-shadow: inset 4px 0 var(--own); }
 
-/* The gradient is in Family.razor and goes across the whole tree, so that the lines of brothers and sisters fit together. */
-[data-style="rainbow"] .graph path.child-line { stroke: url(#rainbow) var(--muted); }
+/* The gradient is in Family.razor and lies behind the whole tree, so that the colors of lines that meet fit together. */
+[data-style="rainbow"] .graph path:is(.child-line, .spouse-line) { stroke: url(#rainbow) var(--muted); }
 
 /* Not on paper: browsers leave out backgrounds there, and the headings would be gone with them. */
 @media screen {

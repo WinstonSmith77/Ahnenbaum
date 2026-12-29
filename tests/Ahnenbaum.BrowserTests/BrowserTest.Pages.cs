@@ -141,7 +141,7 @@ public sealed partial class BrowserTest
                 return title.color !== 'rgba(0, 0, 0, 0)' && tree.borderTopWidth === '0px' && tree.backgroundImage === 'none';
             }
             """), "in the style 'Rainbow' the title can be read on paper, and the tree has no frame");
-        await page.EvaluateAsync("document.documentElement.dataset.style = 'modern'; void 0");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'standard'; void 0");
         await page.EmulateMediaAsync(new() { Media = Media.Screen });
     }
 
