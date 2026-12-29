@@ -32,12 +32,15 @@ Area to look at: "$ARGUMENTS". If that is empty, cover everything.
    - Do not fix, but ask or suggest: what changes how the app is used, the format of stored data, a new dependency, a large rebuild, or a matter of taste.
    - Update the rules, `DatabaseDescription.md`, the texts in all languages and the READMEs where a fix makes that necessary.
 6. When all fixes are in, build once (no warnings) and run the unit tests and the browser tests. Find out why something fails, also if it only fails sometimes; do not just run it again.
+   Then take the pictures of the READMEs again, also if nothing was fixed, as the look may have changed since the last time:
+   `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build -- pictures`. It names the files that changed. Compare each with the one before (`git show HEAD:docs/pictures/<file>`):
+   keep it if the look of the app did change, and put the old one back (`git restore`) if no difference can be seen.
    Leave no test app or headless browser behind. If the app on port 5096 was running, restart it with the new code.
 7. Report, the most important first:
    - What was fixed: what went wrong for the user, and where (`file:line`).
    - What was found but not fixed, and why, with a recommendation.
    - What is good as it is, in one or two sentences.
    - Which areas were covered, and honestly which were not or only briefly.
-   - The results of the build and the tests.
+   - The results of the build and the tests, and which pictures of the READMEs changed.
 
    Then ask whether to commit and push.

@@ -72,11 +72,11 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 
 - Talk to the user in English.
 - `README.md` has a German and a Danish translation, `README.de.md` and `README.da.md`: change all three together. Their pictures are in `docs/pictures`, in each language, and show only made-up people.
-- Take and check these pictures only as a step of `/push_commit` (follow its steps also when the user agrees to a commit in other words), not after each change: that takes too long. `ReadmePictures.cs` imports the made-up family
+- Take and check these pictures only as a step of `/analyze`, not after each change or before a commit: that takes too long. `ReadmePictures.cs` imports the made-up family
   `tests/Ahnenbaum.BrowserTests/Pictures/family.json` and hides the version number, so a file only changes if the look did. Look at the changed ones before committing.
 - Always work directly on `main`, see `.claude/rules/develop-on-main.md` (always loaded).
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
-  `/push_commit` does both, and typing it is the go-ahead.
+  `/push_commit` does both, and typing it is the go-ahead. Follow its steps also when the user agrees to a commit in other words.
 - After each change to the app, once it is built and tested, restart the running app (http://localhost:5096) without asking, so that the user sees it right away.
 - Run git as plain commands, one per call, the way the user would type them (`git status`, `git add -A`, `git commit -m "..."`, `git push`):
   no `cd ... &&` in front, no chaining, pipes, redirects or heredocs, no scripts around them.
