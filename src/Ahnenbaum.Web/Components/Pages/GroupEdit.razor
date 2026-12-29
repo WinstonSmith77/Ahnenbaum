@@ -70,6 +70,7 @@ else
 
     private string Heading => Id is null ? L["New group"] : L["Edit the group {0}", storedName];
     private string storedName = "";
+    private string? storedState;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -78,6 +79,7 @@ else
         everyone = await People.GetAllAsync();
         if (Id is int id)
         {
+            storedState = await Groups.GetStateAsync(id);
             var found = await Groups.FindAsync(id);
             notFound = found is null;
             group = found?.Group;
@@ -110,19 +112,29 @@ else
 
     private async Task SaveAsync()
     {
-        if (await Groups.FindMemberConflictAsync(Id ?? 0, members.Select(p => p.Id).ToList()) is { } conflict)
-        {
-            error = L["{0} would call {1} both “{2}” (this group) and “{3}” (group “{4}”). Give both groups the same nickname in the person form of {1}, or leave one empty.",
-                conflict.Member, conflict.Person, conflict.Nickname, conflict.OtherNickname, conflict.OtherGroup];
-            return;
-        }
-
-        await History.RecordAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()),
-            async () => error = await Groups.SaveAsync(group!, members.Select(p => p.Id).ToList()));
+        await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()),
+            async () => (error = await SaveAllAsync()) is null);
         if (error is null)
         {
             Leave();
         }
+    }
+
+    /// <summary>Returns an error message, or null on success. Nothing else is saved meanwhile. A group deleted in another tab is reported by GroupService.SaveAsync.</summary>
+    private async Task<string?> SaveAllAsync()
+    {
+        if (Id is int id && await Groups.GetStateAsync(id) is { } storedNow && storedNow != storedState)
+        {
+            return PersonService.Outdated;
+        }
+
+        if (await Groups.FindMemberConflictAsync(Id ?? 0, members.Select(p => p.Id).ToList()) is { } conflict)
+        {
+            return L["{0} would call {1} both “{2}” (this group) and “{3}” (group “{4}”). Give both groups the same nickname in the person form of {1}, or leave one empty.",
+                conflict.Member, conflict.Person, conflict.Nickname, conflict.OtherNickname, conflict.OtherGroup];
+        }
+
+        return await Groups.SaveAsync(group!, members.Select(p => p.Id).ToList());
     }
 
     private async Task DeleteAsync()

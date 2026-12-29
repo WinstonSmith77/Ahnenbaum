@@ -1021,6 +1021,54 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
         await SaveAsync(ben);
         await CheckAsync(async () => await page.GetByText("1850").CountAsync() > 0 && (await page.Locator(".spouse").InnerTextAsync()).Contains("married 12 May 1875", StringComparison.Ordinal),
             "opened again, the form saves both");
+
+        await TwoGroupFormsAsync(anna, ben);
+
+        // A misspelled last name, corrected later.
+        foreach (var name in new[] { "Deo", "Doe" })
+        {
+            await GoAsync($"person/{ben}/edit");
+            await page.GetByLabel("Last name", new() { Exact = true }).SelectOptionAsync("new");
+            await page.GetByPlaceholder("Type the new last name").First.FillAsync(name);
+            await SettleAsync();
+            await SaveAsync(ben);
+        }
+
+        await GoAsync($"person/{ben}/edit");
+        var names = page.GetByLabel("Last name", new() { Exact = true }).Locator("option");
+        await CheckAsync(async () => await names.GetByText("Doe", new() { Exact = true }).CountAsync() == 1 && await names.GetByText("Deo", new() { Exact = true }).CountAsync() == 0,
+            "a last name nobody has any more is no longer offered");
+    }
+
+    private async Task TwoGroupFormsAsync(int anna, int ben)
+    {
+        var add = "select[aria-label='+ Add member…']";
+        await GoAsync("groups/new");
+        await Field("Name").FillAsync("Kids");
+        await page.Locator(add).SelectOptionAsync(Id(anna));
+        await SettleAsync();
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.WaitForURLAsync(new Regex("/groups$"));
+        var edit = await page.Locator("a[href^='groups/'][href$='/edit']").First.GetAttributeAsync("href");
+
+        await GoAsync(edit!);
+        var tab = await page.Context.NewPageAsync();
+        tab.SetDefaultTimeout(10000);
+        var other = new BrowserTest(tab, baseUrl, directory);
+        await other.GoAsync(edit!);
+        await tab.Locator(add).SelectOptionAsync(Id(ben));
+        await other.SettleAsync();
+        await tab.Locator("button[type=submit]").First.ClickAsync();
+        await tab.WaitForURLAsync(new Regex("/groups$"));
+        await tab.CloseAsync();
+
+        await Field("Name").FillAsync("Grandchildren");
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.Locator("p.error").First.WaitForAsync();
+        await CheckAsync(async () => (await page.Locator("p.error").First.InnerTextAsync()).StartsWith("The data was changed in another window or tab", StringComparison.Ordinal)
+            && await Field("Name").InputValueAsync() == "Grandchildren", "the group form does not overwrite what was changed in another tab");
+        await GoAsync(edit!);
+        await CheckAsync(async () => await Field("Name").InputValueAsync() == "Kids" && await page.Locator("form").GetByText("Ben").CountAsync() > 0, "the new member is kept");
     }
 
     /// <summary>The map of the family view, with Ben and his mother Anna. The places come from <see cref="FakeMapService"/>.</summary>

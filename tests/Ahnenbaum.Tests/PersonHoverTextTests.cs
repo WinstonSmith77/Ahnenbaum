@@ -25,6 +25,14 @@ public sealed class PersonHoverTextTests : IDisposable
 
     private static Person P(int id, string first, string last) => new() { Id = id, FirstName = first, LastName = new LastName { Name = last } };
 
+    [Fact]
+    public void Long_notes_are_not_cut_in_the_middle_of_an_emoji()
+    {
+        var person = P(1, "Max", "Doe");
+        person.Notes = new string('x', PersonHoverText.NotesLength - 1) + "🌳 and more";
+        Assert.EndsWith("x …", PersonHoverText.Build(person, [], new Dictionary<int, Person>(), localizer), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("en", "12 MAR 1850", "Aarhus", "married 12 March 1850 in Aarhus")]
     [InlineData("de", "12 MAR 1850", "Aarhus", "verheiratet 12. März 1850 in Aarhus")]

@@ -223,6 +223,41 @@ public sealed class ChangeHistoryTests : IDisposable
     }
 
     [Fact]
+    public async Task Brings_back_a_name_deleted_with_the_last_person_who_had_it()
+    {
+        var john = await Add("John");
+        await CheckBothWays(async () =>
+        {
+            john.LastNameId = await people.GetOrAddLastNameAsync("Roe");
+            Assert.Null(await people.SaveAsync(john));
+            await people.DeleteUnusedLastNamesAsync();
+            Assert.Equal("Roe", Assert.Single(await people.GetLastNamesAsync()).Name);
+        });
+    }
+
+    [Fact]
+    public async Task Forgets_everything_only_when_all_data_was_really_replaced()
+    {
+        await Record(() => Add("John"));
+        await history.ReplaceAllAsync(() => Task.FromResult(false));
+        await Assert.ThrowsAsync<IOException>(() => history.ReplaceAllAsync(() => throw new IOException()));
+        Assert.NotNull(history.NextUndo);
+
+        // Something saved meanwhile waits until the data is replaced.
+        var replaced = new TaskCompletionSource<bool>();
+        var replacing = history.ReplaceAllAsync(() => replaced.Task);
+        var saving = Record(() => Add("Jane"), "Jane");
+        await Task.Delay(100);
+        Assert.False(saving.IsCompleted);
+        replaced.SetResult(true);
+        await replacing;
+        await saving;
+        Assert.Equal("Jane", history.NextUndo?.Name);
+        Assert.Null(await history.UndoAsync());
+        Assert.Null(history.NextUndo);
+    }
+
+    [Fact]
     public async Task Refuses_when_the_data_was_changed_in_another_way()
     {
         var john = await Add("John");
@@ -250,7 +285,7 @@ public sealed class ChangeHistoryTests : IDisposable
         }
 
         Assert.Single(await people.GetAllAsync());
-        await history.ClearAsync();
+        await history.ReplaceAllAsync(() => Task.FromResult(true));
         Assert.Null(history.NextRedo);
     }
 

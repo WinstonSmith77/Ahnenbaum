@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text.Json;
 using Ahnenbaum.Web.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -214,14 +215,25 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                     await backup.Photos.CountAsync() + await backup.MarriagePhotos.CountAsync(),
                     missing.ConvertAll(m => m.Who));
             }
-            catch (Exception e) when (e is InvalidDataException or SqliteException)
+            catch (Exception e) when (e is InvalidDataException or SqliteException or DbUpdateException or InvalidOperationException
+                or InvalidCastException or FormatException or JsonException)
             {
                 logger.LogError(e, "The backup cannot be used.");
                 return (null, "The backup is damaged or not from Ahnenbaum.");
             }
 
             await using var live = await factory.CreateDbContextAsync();
-            use(live, backup);
+            try
+            {
+                use(live, backup);
+            }
+            catch (Exception e) when (e is SqliteException or IOException or UnauthorizedAccessException)
+            {
+                // E.g. a full disk, or another program using the database. It is replaced in one step, so nothing of it changed.
+                logger.LogError(e, "The backup could not be restored.");
+                return (null, "The data could not be replaced, so nothing was changed. Maybe the disk is full or another program is using the database.");
+            }
+
             return (info, null);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

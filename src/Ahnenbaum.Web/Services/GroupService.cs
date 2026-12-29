@@ -40,6 +40,13 @@ public class GroupService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     }
 
     /// <summary>
+    /// Everything stored that the group form writes, the name and the members, as one text; null if there is no such group.
+    /// The form compares it with the one from when it was opened (see <see cref="PersonService.GetPersonStateAsync"/>).
+    /// </summary>
+    public async Task<string?> GetStateAsync(int id) =>
+        await FindAsync(id) is { } found ? $"{string.Join(',', found.MemberIds.Order())} {found.Group.Name}" : null;
+
+    /// <summary>
     /// Creates or renames the group and makes exactly the given people its members.
     /// Returns an error message, or null on success; a new group gets its id.
     /// </summary>

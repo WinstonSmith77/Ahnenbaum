@@ -22,9 +22,6 @@ public static partial class GenealogyDate
                 Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)
             .Create(typeof(SharedResource));
 
-    private static readonly string[] MonthCodes =
-        ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-
     /// <summary>
     /// Converts typed text to the stored form. Blank text gives null. Returns false, with the trimmed text,
     /// when the text is not clearly a date.
@@ -135,7 +132,7 @@ public static partial class GenealogyDate
             return (new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
         }
 
-        var month = Array.IndexOf(MonthCodes, match.Groups["month"].Value) + 1;
+        var month = Array.IndexOf(GedcomDate.MonthCodes, match.Groups["month"].Value) + 1;
         var days = DateTime.DaysInMonth(year, month);
         if (!match.Groups["day"].Success)
         {
@@ -166,7 +163,7 @@ public static partial class GenealogyDate
             return year;
         }
 
-        var month = culture.DateTimeFormat.GetMonthName(Array.IndexOf(MonthCodes, match.Groups["month"].Value) + 1);
+        var month = culture.DateTimeFormat.GetMonthName(Array.IndexOf(GedcomDate.MonthCodes, match.Groups["month"].Value) + 1);
         if (!match.Groups["day"].Success)
         {
             return $"{month} {year}";

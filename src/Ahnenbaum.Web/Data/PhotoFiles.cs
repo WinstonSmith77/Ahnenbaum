@@ -105,10 +105,19 @@ public static class PhotoFiles
         foreach (var file in Directory.EnumerateFiles(folder))
         {
             var name = Path.GetFileName(file);
-            if (name.EndsWith(".jpg.tmp", StringComparison.Ordinal) || IsPhotoFileName(name) && !used.Contains(name))
+            if (!name.EndsWith(".jpg.tmp", StringComparison.Ordinal) && (!IsPhotoFileName(name) || used.Contains(name)))
+            {
+                continue;
+            }
+
+            try
             {
                 File.Delete(file);
                 deleted++;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // In use by another program: it only takes space, and the next start tries again.
             }
         }
 
@@ -191,8 +200,9 @@ public static class PhotoFiles
             used.UnionWith(NamesUsedBy(database));
             return true;
         }
-        catch (SqliteException)
+        catch (Exception e) when (e is SqliteException or InvalidOperationException or InvalidCastException or FormatException or OverflowException)
         {
+            // Damaged, or the database of another program with other values in a table of the same name.
             return false;
         }
     }

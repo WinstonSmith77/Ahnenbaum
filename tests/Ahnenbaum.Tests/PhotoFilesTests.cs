@@ -1,4 +1,5 @@
 using Ahnenbaum.Web.Data;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
@@ -37,6 +38,33 @@ public sealed class PhotoFilesTests : IDisposable
 
         Assert.Equal(1, PhotoFiles.DeleteUnused(path));
         Assert.Equal(new[] { inCopy, now }.Select(t => PhotoFiles.FileName(1, t)).Order(), Directory.GetFiles(folder).Select(f => Path.GetFileName(f)).Order());
+    }
+
+    [Theory]
+    [InlineData("1, 'some day'")]
+    [InlineData("NULL, NULL")]
+    public void Deletes_nothing_if_a_database_next_to_it_has_other_values(string values)
+    {
+        var path = Path.Combine(directory, "family.abdb");
+        var folder = Path.Combine(directory, PhotoFiles.FolderName);
+        using (var db = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options))
+        {
+            DatabaseMigrator.Migrate(db);
+        }
+
+        PhotoFiles.Write(folder, 1, new DateTime(2026, 1, 1), [0xFF, 0xD8, 0xFF, 0xE0]);
+        using (var other = new SqliteConnection($"Data Source={Path.Combine(directory, "other.db")};Pooling=False"))
+        {
+            other.Open();
+            using var command = other.CreateCommand();
+#pragma warning disable CA2100 // Only the texts above.
+            command.CommandText = $"CREATE TABLE Photos (PersonId, UpdatedAt); INSERT INTO Photos VALUES ({values})";
+#pragma warning restore CA2100
+            command.ExecuteNonQuery();
+        }
+
+        Assert.Equal(0, PhotoFiles.DeleteUnused(path));
+        Assert.Single(Directory.GetFiles(folder));
     }
 
     [Fact]

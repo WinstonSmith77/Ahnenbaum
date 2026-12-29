@@ -7,7 +7,8 @@ namespace Ahnenbaum.Web.Services;
 /// <summary>Converts the free-text dates of the app to GEDCOM 5.5.1 date values.</summary>
 public static partial class GedcomDate
 {
-    private static readonly string[] MonthCodes =
+    /// <summary>The months as GEDCOM writes them, from January on.</summary>
+    internal static readonly string[] MonthCodes =
         ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
     // The names of all UI languages, as the forms show dates in the language of the reader and read them back;

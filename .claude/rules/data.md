@@ -13,7 +13,8 @@ paths:
 
 - The schema is managed with EF Core migrations (`src/Ahnenbaum.Web/Data/Migrations`), applied at startup by `Data/DatabaseMigrator.cs`.
   It also adopts databases created by the old `EnsureCreated` (no history table) by marking the migrations their tables already match.
-  Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.abdb`.
+  Before applying new migrations to an existing file it saves a copy next to it, e.g. `ahnenbaum.before-AddLastNames.abdb`
+  (an older copy of that name is kept, the new one gets `-2`). It refuses to start with a database that has migrations it does not know, i.e. from a newer version.
 - `Data/DatabaseDescription.md` describes the format for people and AI assistants who read the database without the app. It is embedded in the app, written next to the database at startup
   (`ahnenbaum.abdb.md`, replaced when it differs) and put into every backup. Change it with every migration, and also when only the meaning of stored values changes (e.g. the form of dates, a new enum value, the names of photo files).
   `DatabaseDescriptionTests` compares its tables and columns with the real ones, runs its SQL examples, and fails after a new migration until the version in it is changed too.
@@ -36,6 +37,7 @@ paths:
   the signs (green check mark, letter on a wavy line, question mark) are pictures in `wwwroot/certainty`.
 - Last names live in the `LastNames` table (unique, case-insensitive; SQLite ignores the case of A to Z only, so the services compare names of people and groups themselves, as the import does); `Person.LastNameId` and `Person.BirthNameId` point to it.
   The person form picks them from a dropdown (`Components/LastNameSelect.razor`) with "+ New last name…" for new ones.
+  Names nobody has any more are deleted with every save or deletion of a person (`PersonService.DeleteUnusedLastNamesAsync`, last, as part of that change, so undo brings them back).
   Queries must `Include` both names (`PersonService.WithNames`), otherwise `FullName` lacks the last name.
 - Places are plain text (`Person.BirthPlace`, `Person.DeathPlace`, `Marriage.Place`), without a table of their own. The forms offer all places used so far in a dropdown
   (`Components/PlaceSelect.razor`, `PersonService.GetPlacesAsync`) with "+ New place…" for new ones; a place no longer used by anyone disappears from it.
@@ -52,5 +54,5 @@ paths:
   the group form refuses new members who would see two different nicknames that way (`FindMemberConflictAsync`; members already in the group are not checked).
 - Undo and redo (`Components/UndoButtons.razor` in the title bar, `wwwroot/undo.js` for Ctrl/⌘ + Z) take back saved changes, one press of Save or Delete at a time.
   `Services/ChangeHistory.cs` (singleton, in memory: gone after a restart, at most 50) compares the tables before and after and writes the changed rows back.
-  Every write from a page must run inside `History.RecordAsync` (or `RecordOrRevertAsync`, if it has several steps that can fail); a new table must be added to `ChangeHistory.Tables`. Import and restore clear it, as they keep a backup file.
+  Every write from a page must run inside `History.RecordAsync` (or `RecordOrRevertAsync`, if it has several steps that can fail); a new table must be added to `ChangeHistory.Tables`. Import and restore run inside `ReplaceAllAsync`, so that nothing is saved meanwhile, and it forgets everything afterwards, as they keep a backup file.
   The buttons are off while a form is open. Afterwards `MainLayout` builds the page anew by its `@key`.

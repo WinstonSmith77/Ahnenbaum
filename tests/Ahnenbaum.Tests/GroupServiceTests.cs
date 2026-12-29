@@ -53,6 +53,23 @@ public sealed class GroupServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_state_of_a_group_changes_with_its_name_and_members()
+    {
+        var (_, anna, ben, kids) = await Family();
+        var state = await db.Groups.GetStateAsync(kids.Id);
+        Assert.NotNull(state);
+        Assert.Null(await db.Groups.SaveAsync(kids, [ben.Id, anna.Id]));
+        Assert.Equal(state, await db.Groups.GetStateAsync(kids.Id));
+
+        Assert.Null(await db.Groups.SaveAsync(kids, [anna.Id]));
+        var fewer = await db.Groups.GetStateAsync(kids.Id);
+        Assert.NotEqual(state, fewer);
+        Assert.Null(await db.Groups.SaveAsync(new PersonGroup { Id = kids.Id, Name = "Grandchildren" }, [anna.Id]));
+        Assert.NotEqual(fewer, await db.Groups.GetStateAsync(kids.Id));
+        Assert.Null(await db.Groups.GetStateAsync(999));
+    }
+
+    [Fact]
     public async Task Saves_groups_with_members_and_nicknames()
     {
         var (grandpa, anna, ben, kids) = await Family();

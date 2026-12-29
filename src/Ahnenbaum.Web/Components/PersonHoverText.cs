@@ -54,7 +54,9 @@ public static class PersonHoverText
         if (!string.IsNullOrWhiteSpace(p.Notes))
         {
             var notes = string.Join(' ', p.Notes.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-            lines.Add(notes.Length > NotesLength ? notes[..NotesLength].TrimEnd() + " …" : notes);
+            // Not in the middle of an emoji, which is two characters long.
+            var end = notes.Length > NotesLength && char.IsHighSurrogate(notes[NotesLength - 1]) ? NotesLength - 1 : NotesLength;
+            lines.Add(notes.Length > NotesLength ? notes[..end].TrimEnd() + " …" : notes);
         }
 
         if (hint is not null)

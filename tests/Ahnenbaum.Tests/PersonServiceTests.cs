@@ -178,6 +178,37 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Names_nobody_has_any_more_are_deleted()
+    {
+        var john = new Person { FirstName = "John", LastNameId = await service.GetOrAddLastNameAsync("Deo"), BirthNameId = await service.GetOrAddLastNameAsync("Roe") };
+        Assert.Null(await service.SaveAsync(john));
+        var misspelled = john.LastNameId;
+
+        john.LastNameId = await service.GetOrAddLastNameAsync("Doe");
+        Assert.Null(await service.SaveAsync(john));
+        await service.DeleteUnusedLastNamesAsync();
+        Assert.Equal(["Doe", "Roe"], (await service.GetLastNamesAsync()).Select(n => n.Name));
+
+        // Still chosen in a form opened before.
+        Assert.Equal(PersonService.Outdated, await service.SaveAsync(new Person { FirstName = "Jane", LastNameId = misspelled }));
+
+        await service.DeleteAsync(john.Id);
+        Assert.Empty(await service.GetLastNamesAsync());
+    }
+
+    [Fact]
+    public async Task Last_names_are_in_alphabetical_order_with_umlauts()
+    {
+        foreach (var name in new[] { "Zander", "Özil", "Adam", "Äcker" })
+        {
+            await service.GetOrAddLastNameAsync(name);
+        }
+
+        Assert.Equal(new[] { "Zander", "Özil", "Adam", "Äcker" }.Order(StringComparer.CurrentCultureIgnoreCase), (await service.GetLastNamesAsync()).Select(n => n.Name));
+        Assert.NotEqual("Özil", (await service.GetLastNamesAsync())[^1].Name);
+    }
+
+    [Fact]
     public async Task Last_names_are_shared_and_matched_ignoring_case()
     {
         var first = await service.GetOrAddLastNameAsync("van der Berg");

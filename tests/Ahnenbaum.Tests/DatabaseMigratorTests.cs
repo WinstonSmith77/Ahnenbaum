@@ -290,6 +290,51 @@ public sealed class DatabaseMigratorTests : IDisposable
     }
 
     [Fact]
+    public void Keeps_an_older_copy_and_makes_a_new_one_next_to_it()
+    {
+        Migrate();
+        string first, second;
+        using (var db = Context())
+        {
+            first = DatabaseMigrator.BackUp(db, "Two-copies")!;
+        }
+
+        Sql("INSERT INTO People (Id, FirstNames, Sex) VALUES (1, '[\"John\"]', 1)");
+        using (var db = Context())
+        {
+            second = DatabaseMigrator.BackUp(db, "Two-copies")!;
+        }
+
+        try
+        {
+            Assert.EndsWith(".before-Two-copies-2.abdb", second, StringComparison.Ordinal);
+            Assert.Equal((0L, 1L), (PeopleIn(first), PeopleIn(second)));
+        }
+        finally
+        {
+            File.Delete(first);
+            File.Delete(second);
+        }
+
+        static long PeopleIn(string copy)
+        {
+            using var connection = new SqliteConnection($"Data Source={copy};Pooling=False");
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*) FROM People";
+            return (long)command.ExecuteScalar()!;
+        }
+    }
+
+    [Fact]
+    public void Refuses_a_database_of_a_newer_version()
+    {
+        Migrate();
+        Sql("INSERT INTO __EFMigrationsHistory VALUES ('29990101000000_Future', '99.0.0')");
+        Assert.Contains("newer version", Assert.Throws<InvalidOperationException>(Migrate).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Migrating_down_restores_the_names()
     {
         Sql(OldPeopleTable + OldMarriagesTable + OldPeople);

@@ -181,6 +181,24 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Says_so_and_changes_nothing_while_another_program_uses_the_database()
+    {
+        Directory.CreateDirectory(oneDrive);
+        await Service().CopyToOneDriveAsync();
+        Add("Ann");
+        using (var other = factory.CreateDbContext())
+        {
+            await other.Database.OpenConnectionAsync();
+            await other.Database.ExecuteSqlRawAsync("BEGIN IMMEDIATE");
+            var (restored, previous, error) = await RestoreFromOneDriveAsync();
+            Assert.Equal((null, null), (restored, previous));
+            Assert.StartsWith("The data could not be replaced", error, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(["Max", "Ann"], Names());
+    }
+
+    [Fact]
     public async Task Restores_backups_made_before_the_file_extension_changed()
     {
         Directory.CreateDirectory(oneDrive);

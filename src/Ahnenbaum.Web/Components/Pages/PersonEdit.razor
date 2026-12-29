@@ -327,7 +327,16 @@ else
         var restore = Remember();
         await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddPerson : ChangeHistory.EditPerson,
             async () => (await People.FindAsync(person!.Id))?.FullName ?? person.FullName,
-            async () => (next = await SaveAllAsync()) is not null);
+            async () =>
+            {
+                next = await SaveAllAsync();
+                if (next is not null)
+                {
+                    await People.DeleteUnusedLastNamesAsync();
+                }
+
+                return next is not null;
+            });
         if (next is not null)
         {
             Leave(next);

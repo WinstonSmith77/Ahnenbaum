@@ -284,6 +284,7 @@
   <data name="The backup could not be read." xml:space="preserve"><value>Die Sicherung konnte nicht gelesen werden.</value></data>
   <data name="The backup is damaged or not from Ahnenbaum." xml:space="preserve"><value>Die Sicherung ist beschädigt oder nicht von Ahnenbaum.</value></data>
   <data name="The backup was made by a newer version of Ahnenbaum. Please update the app first." xml:space="preserve"><value>Die Sicherung stammt aus einer neueren Version von Ahnenbaum. Bitte zuerst die App aktualisieren.</value></data>
+  <data name="The data could not be replaced, so nothing was changed. Maybe the disk is full or another program is using the database." xml:space="preserve"><value>Die Daten konnten nicht ersetzt werden, es wurde also nichts geändert. Vielleicht ist die Festplatte voll, oder ein anderes Programm benutzt die Datenbank.</value></data>
   <data name="The backup {0} was saved on {1} and contains {2} people, {3} marriages and {4} photos." xml:space="preserve"><value>Die Sicherung {0} wurde am {1} gespeichert und enthält {2} Personen, {3} Ehen und {4} Fotos.</value></data>
   <data name="The database with its photos as a zip file" xml:space="preserve"><value>Die Datenbank mit ihren Fotos als Zip-Datei</value></data>
   <data name="The file contains invalid data and was not imported." xml:space="preserve"><value>Die Datei enthält ungültige Daten und wurde nicht importiert.</value></data>

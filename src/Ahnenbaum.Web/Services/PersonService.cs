@@ -112,6 +112,13 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
             return "This person does not exist.";
         }
 
+        // A name chosen in the form can be gone by now, as unused ones are deleted.
+        int[] names = [.. new[] { data.LastNameId, data.BirthNameId }.OfType<int>().Distinct()];
+        if (await db.LastNames.CountAsync(n => names.Contains(n.Id)) != names.Length)
+        {
+            return Outdated;
+        }
+
         if (data.FirstName.Length > 200)
         {
             return "The first names are too long (at most 200 characters).";
@@ -198,6 +205,7 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
         await db.GroupMembers.Where(m => m.PersonId == id).ExecuteDeleteAsync();
         await db.Nicknames.Where(n => n.PersonId == id).ExecuteDeleteAsync();
         await db.People.Where(p => p.Id == id).ExecuteDeleteAsync();
+        await DeleteUnusedLastNamesAsync(db);
         await transaction.CommitAsync();
     }
 
@@ -505,8 +513,22 @@ public class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, Pho
     public async Task<List<LastName>> GetLastNamesAsync()
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.LastNames.AsNoTracking().OrderBy(n => n.Name).ToListAsync();
+        // Sorted here: the database puts letters like Ä behind Z.
+        return (await db.LastNames.AsNoTracking().ToListAsync()).OrderBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
+
+    /// <summary>
+    /// Deletes the last names nobody has any more, e.g. a misspelled one after it was corrected, so that the forms do not offer them.
+    /// Called last when a person was saved, as a new name is stored before the person who gets it.
+    /// </summary>
+    public async Task DeleteUnusedLastNamesAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        await DeleteUnusedLastNamesAsync(db);
+    }
+
+    private static Task<int> DeleteUnusedLastNamesAsync(FamilyTreeDbContext db) =>
+        db.LastNames.Where(n => !db.People.Any(p => p.LastNameId == n.Id || p.BirthNameId == n.Id)).ExecuteDeleteAsync();
 
     /// <summary>All places recorded for a birth, a death or a marriage, each spelling once, in alphabetical order.</summary>
     public async Task<List<string>> GetPlacesAsync()

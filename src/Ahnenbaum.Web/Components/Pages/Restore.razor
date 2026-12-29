@@ -192,14 +192,14 @@ else
         restoring = true;
         try
         {
-            (restored, previous, error) = await Backup.RestoreAsync(path);
+            await History.ReplaceAllAsync(async () =>
+            {
+                (restored, previous, error) = await Backup.RestoreAsync(path);
+                return restored is not null;
+            });
             if (restored is null)
             {
                 found = null;
-            }
-            else
-            {
-                await History.ClearAsync();
             }
         }
         finally

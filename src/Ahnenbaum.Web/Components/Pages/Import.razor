@@ -1,4 +1,6 @@
 @page "/import"
+@using System.Data.Common
+@using Microsoft.EntityFrameworkCore
 @inject PersonService People
 @inject JsonDumpService Dumps
 @inject BackupService Backup
@@ -138,11 +140,21 @@ else
         }
 
         importing = true;
+        error = null;
         try
         {
-            backup = await Dumps.ImportAsync(dump);
-            await History.ClearAsync();
+            await History.ReplaceAllAsync(async () =>
+            {
+                backup = await Dumps.ImportAsync(dump);
+                return true;
+            });
             imported = dump;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or DbException or DbUpdateException)
+        {
+            // All in one transaction, so nothing of it is stored.
+            Logger.LogError(e, "The data could not be imported.");
+            error = "The data could not be replaced, so nothing was changed. Maybe the disk is full or another program is using the database.";
         }
         finally
         {

@@ -131,13 +131,19 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
     /// <summary>Makes the change taken back last again. Returns an error message, or null on success.</summary>
     public Task<string?> RedoAsync() => MoveAsync(redo, undo, back: false);
 
-    /// <summary>Forgets everything, after all data was replaced.</summary>
-    public async Task ClearAsync()
+    /// <summary>
+    /// Runs <paramref name="action"/>, which replaces all data (an import or a restore), while nothing else is saved, and then forgets everything.
+    /// If it returns false or throws, nothing was replaced and the changes are kept.
+    /// </summary>
+    public async Task ReplaceAllAsync(Func<Task<bool>> action)
     {
         await gate.WaitAsync();
         try
         {
-            Forget();
+            if (await action())
+            {
+                Forget();
+            }
         }
         finally
         {

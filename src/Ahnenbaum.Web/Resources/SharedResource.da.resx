@@ -284,6 +284,7 @@
   <data name="The backup could not be read." xml:space="preserve"><value>Sikkerhedskopien kunne ikke læses.</value></data>
   <data name="The backup is damaged or not from Ahnenbaum." xml:space="preserve"><value>Sikkerhedskopien er beskadiget eller stammer ikke fra Ahnenbaum.</value></data>
   <data name="The backup was made by a newer version of Ahnenbaum. Please update the app first." xml:space="preserve"><value>Sikkerhedskopien er lavet med en nyere version af Ahnenbaum. Opdater appen først.</value></data>
+  <data name="The data could not be replaced, so nothing was changed. Maybe the disk is full or another program is using the database." xml:space="preserve"><value>Dataene kunne ikke erstattes, så intet blev ændret. Måske er disken fuld, eller et andet program bruger databasen.</value></data>
   <data name="The backup {0} was saved on {1} and contains {2} people, {3} marriages and {4} photos." xml:space="preserve"><value>Sikkerhedskopien {0} blev gemt {1} og indeholder {2} personer, {3} ægteskaber og {4} fotos.</value></data>
   <data name="The database with its photos as a zip file" xml:space="preserve"><value>Databasen med dens fotos som zip-fil</value></data>
   <data name="The file contains invalid data and was not imported." xml:space="preserve"><value>Filen indeholder ugyldige data og blev ikke importeret.</value></data>

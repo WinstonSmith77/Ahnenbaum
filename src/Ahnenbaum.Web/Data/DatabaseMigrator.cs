@@ -12,6 +12,12 @@ public static class DatabaseMigrator
     public static int Migrate(FamilyTreeDbContext db)
     {
         AdoptDatabaseWithoutHistory(db);
+        if (db.Database.GetAppliedMigrations().Except(db.Database.GetMigrations()).Any())
+        {
+            // This app does not know what the newer one stores, and could lose or damage it.
+            throw new InvalidOperationException("The database was used with a newer version of Ahnenbaum. Please update the app first. Nothing was changed.");
+        }
+
         BackUpBeforeMigrating(db);
         var photosMoved = WritePhotosToFiles(db);
         db.Database.Migrate();
@@ -125,7 +131,8 @@ public static class DatabaseMigrator
     }
 
     /// <summary>
-    /// Copies the database file to e.g. "ahnenbaum.before-AddLastNames.abdb", unless that copy exists already.
+    /// Copies the database file to e.g. "ahnenbaum.before-AddLastNames.abdb". An older copy of that name is kept,
+    /// as it may be the only good one, and the new one is called "ahnenbaum.before-AddLastNames-2.abdb".
     /// Returns the path of the copy, or null for a database without a file.
     /// </summary>
     public static string? BackUp(FamilyTreeDbContext db, string name)
@@ -135,14 +142,24 @@ public static class DatabaseMigrator
             return null;
         }
 
-        var backup = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,
-            $"{Path.GetFileNameWithoutExtension(path)}.before-{name}{Path.GetExtension(path)}");
-        if (File.Exists(backup))
+        var start = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, $"{Path.GetFileNameWithoutExtension(path)}.before-{name}");
+        var backup = start + Path.GetExtension(path);
+        for (var number = 2; File.Exists(backup); number++)
         {
-            return backup;
+            backup = $"{start}-{number}{Path.GetExtension(path)}";
         }
 
-        CopyTo(db, backup);
+        try
+        {
+            CopyTo(db, backup);
+        }
+        catch
+        {
+            // Half a copy, e.g. on a full disk, must not look like a good one.
+            File.Delete(backup);
+            throw;
+        }
+
         return backup;
     }
 
