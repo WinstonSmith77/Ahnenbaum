@@ -43,7 +43,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 - Die Startseite nennt Angaben, die nicht zusammenpassen, z. B. ein Kind, das vor seiner Mutter geboren ist.
 - Ein Assistent über der Personenliste fragt fehlende Orte nacheinander ab.
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
-- Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren oder nur die Kinder und Enkel zeigen,
+- Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren (beider Seiten oder einer) oder nur die Kinder und Enkel zeigen,
   Verwandtschaftsbeziehungen beschriften („Onkel · 3“), Hochzeitsjubiläen markieren, zoomen, den Baum mit der Maus verschieben und drucken.
 - Statt des Baums kann eine Karte zeigen, wo alle geboren sind, geheiratet haben und gestorben sind.
 - Gruppen geben Personen Spitznamen, z. B. nennen die Enkel Hans „Opa“.

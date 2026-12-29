@@ -15,6 +15,18 @@ public enum FamilyPart
     Children,
 }
 
+/// <summary>Which ancestors <see cref="FamilyPart.Ancestors"/> shows.</summary>
+public enum AncestorSide
+{
+    Both,
+
+    /// <summary>Only the mother and all her ancestors.</summary>
+    Maternal,
+
+    /// <summary>Only the father and all his ancestors.</summary>
+    Paternal,
+}
+
 /// <summary>
 /// Choices in the family view. They stay while the user moves around in the app, and in a cookie also when the page is
 /// loaded again, e.g. after changing the language: App.razor reads it and Routes.razor hands it over to the new page.
@@ -27,6 +39,8 @@ public class FamilyViewOptions
     private const string RelationsShown = "relations";
     private const string AncestorsOnly = "ancestors-only";
     private const string ChildrenOnly = "children-only";
+    private const string MaternalOnly = "maternal-only";
+    private const string PaternalOnly = "paternal-only";
     private const string MapShown = "map";
     private const string BirthsHidden = "births-hidden";
     private const string MarriagesHidden = "marriages-hidden";
@@ -48,6 +62,9 @@ public class FamilyViewOptions
 
     /// <summary>Which people are shown; <see cref="HideInLaws"/> only makes a difference for <see cref="FamilyPart.Everyone"/>.</summary>
     public FamilyPart Part { get; set; }
+
+    /// <summary>Only makes a difference for <see cref="FamilyPart.Ancestors"/>, but is kept for the next time.</summary>
+    public AncestorSide Side { get; set; }
 
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
@@ -85,6 +102,7 @@ public class FamilyViewOptions
         HideMarriages ? MarriagesHidden : null,
         HideDeaths ? DeathsHidden : null,
         Part switch { FamilyPart.Ancestors => AncestorsOnly, FamilyPart.Children => ChildrenOnly, _ => null },
+        Side switch { AncestorSide.Maternal => MaternalOnly, AncestorSide.Paternal => PaternalOnly, _ => null },
         Roundness != DefaultRoundness ? string.Create(CultureInfo.InvariantCulture, $"{RoundnessIs}{Roundness}") : null,
         LineWidth != DefaultLineWidth ? string.Create(CultureInfo.InvariantCulture, $"{LineWidthIs}{LineWidth}") : null,
     }.OfType<string>());
@@ -102,6 +120,9 @@ public class FamilyViewOptions
         Part = words.Contains(AncestorsOnly) ? FamilyPart.Ancestors
             : words.Contains(ChildrenOnly) ? FamilyPart.Children
             : FamilyPart.Everyone;
+        Side = words.Contains(MaternalOnly) ? AncestorSide.Maternal
+            : words.Contains(PaternalOnly) ? AncestorSide.Paternal
+            : AncestorSide.Both;
         Roundness = Math.Min(Number(words, RoundnessIs) ?? DefaultRoundness, MaxRoundness);
         LineWidth = Math.Clamp(Number(words, LineWidthIs) ?? DefaultLineWidth, MinLineWidth, MaxLineWidth);
     }

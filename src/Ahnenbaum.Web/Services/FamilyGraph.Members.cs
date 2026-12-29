@@ -55,16 +55,24 @@ public static partial class FamilyGraph
         }
     }
 
-    /// <summary>The person and their ancestors: parents, grandparents and so on, without siblings, other spouses or descendants.</summary>
-    public static List<Person> OnlyAncestors(IReadOnlyCollection<Person> people, int rootId)
+    /// <summary>The person and their ancestors: parents, grandparents and so on, without siblings, other spouses or descendants;
+    /// or only those of one <paramref name="side"/>: the mother or the father with all their ancestors.</summary>
+    public static List<Person> OnlyAncestors(IReadOnlyCollection<Person> people, int rootId, AncestorSide side = AncestorSide.Both)
     {
         var byId = people.ToDictionary(p => p.Id);
-        if (!byId.ContainsKey(rootId))
+        if (!byId.TryGetValue(rootId, out var root))
         {
             return [];
         }
 
-        var shown = AncestorsOf(rootId, byId);
+        var start = side switch
+        {
+            AncestorSide.Maternal => root.MotherId,
+            AncestorSide.Paternal => root.FatherId,
+            _ => rootId,
+        };
+        var shown = start is int id && byId.ContainsKey(id) ? AncestorsOf(id, byId) : [];
+        shown.Add(rootId);
         return people.Where(p => shown.Contains(p.Id)).ToList();
     }
 

@@ -147,13 +147,25 @@ public partial class Family
     }
 
     private List<Person> ShownPeople(int rootId) =>
-        Options.Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId)
+        Options.Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId, Options.Side)
         : Options.Part == FamilyPart.Children ? FamilyGraph.OnlyChildren(people, rootId)
         : Options.HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
         : people;
 
+    /// <summary>How many ancestors are shown, or why there are none.</summary>
+    private string AncestorsText(int count)
+    {
+        var people = L.Count(count, "{0} person", "{0} people");
+        return Options.Side switch
+        {
+            AncestorSide.Maternal => count == 0 ? L["No mother is recorded, so only this person is shown."] : L["Only the mother and her ancestors are shown: {0}.", people],
+            AncestorSide.Paternal => count == 0 ? L["No father is recorded, so only this person is shown."] : L["Only the father and his ancestors are shown: {0}.", people],
+            _ => count == 0 ? L["No parents are recorded, so only this person is shown."] : L["Only the ancestors are shown: {0}.", people],
+        };
+    }
+
     /// <summary>Tells the zoom which part of the family is shown, so that it is fitted again when that changes.</summary>
-    private string Filter => Options.Part == FamilyPart.Ancestors ? "ancestors" : Options.Part == FamilyPart.Children ? "children" : Options.HideInLaws ? "without in-laws" : "";
+    private string Filter => Options.Part == FamilyPart.Ancestors ? $"ancestors {Options.Side}" : Options.Part == FamilyPart.Children ? "children" : Options.HideInLaws ? "without in-laws" : "";
 
     private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 

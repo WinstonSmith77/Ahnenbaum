@@ -30,6 +30,15 @@
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Auch die Familien der Eingeheirateten anzeigen</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Es ist ein Fehler aufgetreten.</value></data>
+  <data name="Which ancestors are shown" xml:space="preserve"><value>Welche Vorfahren gezeigt werden</value></data>
+  <data name="With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Bei „Nur Vorfahren“: nur die Mutter mit ihren Vorfahren, nur den Vater mit seinen oder beide zeigen</value></data>
+  <data name="Maternal only" xml:space="preserve"><value>Nur mütterlich</value></data>
+  <data name="Paternal only" xml:space="preserve"><value>Nur väterlich</value></data>
+  <data name="Both sides" xml:space="preserve"><value>Beide</value></data>
+  <data name="No mother is recorded, so only this person is shown." xml:space="preserve"><value>Es ist keine Mutter erfasst, daher wird nur diese Person angezeigt.</value></data>
+  <data name="No father is recorded, so only this person is shown." xml:space="preserve"><value>Es ist kein Vater erfasst, daher wird nur diese Person angezeigt.</value></data>
+  <data name="Only the mother and her ancestors are shown: {0}." xml:space="preserve"><value>Nur die Mutter und ihre Vorfahren werden angezeigt: {0}.</value></data>
+  <data name="Only the father and his ancestors are shown: {0}." xml:space="preserve"><value>Nur der Vater und seine Vorfahren werden angezeigt: {0}.</value></data>
   <data name="Ancestors only" xml:space="preserve"><value>Nur Vorfahren</value></data>
   <data name="Aunt" xml:space="preserve"><value>Tante</value></data>
   <data name="Back to the list of people" xml:space="preserve"><value>Zurück zur Personenliste</value></data>

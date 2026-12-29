@@ -53,6 +53,12 @@ else
                         <option value="@FamilyPart.Ancestors">@L["Ancestors only"]</option>
                         <option value="@FamilyPart.Children">@L["Offspring only"]</option>
                     </select>
+                    <select class="side" @bind="Options.Side" @bind:after="FilterChangedAsync" disabled="@(Options.Part != FamilyPart.Ancestors)" aria-label="@L["Which ancestors are shown"]"
+                            title="@L["With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both"]">
+                        <option value="@AncestorSide.Maternal">@L["Maternal only"]</option>
+                        <option value="@AncestorSide.Paternal">@L["Paternal only"]</option>
+                        <option value="@AncestorSide.Both">@L["Both sides"]</option>
+                    </select>
                     @* Always there, so that it does not seem to switch off for people without in-laws, such as a child of both families. *@
                     <label class="checkbox" title="@L["Also show the families of the people who married in"]">
                         <input type="checkbox" checked="@(!Options.HideInLaws)" disabled="@(Options.Part != FamilyPart.Everyone)" @onchange="ToggleInLaws" /> @L["In-laws"]
@@ -94,7 +100,7 @@ else
             @L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, L.Count(connected, "{0} person", "{0} people")]
             @if (Options.Part == FamilyPart.Ancestors)
             {
-                <span>@(" " + (layout.Cards.Count == 1 ? L["No parents are recorded, so only this person is shown."] : L["Only the ancestors are shown: {0}.", L.Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
+                <span>@(" " + AncestorsText(layout.Cards.Count - 1))</span>
             }
             else if (Options.Part == FamilyPart.Children)
             {

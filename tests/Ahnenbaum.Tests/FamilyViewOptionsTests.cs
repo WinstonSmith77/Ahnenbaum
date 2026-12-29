@@ -5,6 +5,18 @@ namespace Ahnenbaum.Tests;
 public class FamilyViewOptionsTests
 {
     [Theory]
+    [InlineData(AncestorSide.Both)]
+    [InlineData(AncestorSide.Maternal)]
+    [InlineData(AncestorSide.Paternal)]
+    public void Keeps_the_side_of_the_ancestors(AncestorSide side)
+    {
+        var loaded = new FamilyViewOptions();
+        loaded.Load(new FamilyViewOptions { Part = FamilyPart.Ancestors, Side = side }.Save());
+
+        Assert.Equal((FamilyPart.Ancestors, side), (loaded.Part, loaded.Side));
+    }
+
+    [Theory]
     [InlineData(false, false, FamilyPart.Everyone)]
     [InlineData(true, false, FamilyPart.Everyone)]
     [InlineData(false, true, FamilyPart.Everyone)]

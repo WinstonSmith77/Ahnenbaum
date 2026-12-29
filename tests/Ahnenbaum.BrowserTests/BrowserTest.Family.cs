@@ -101,7 +101,8 @@ public sealed partial class BrowserTest
     /// <summary>The dropdown of the family view, with Ben and his father Carl.</summary>
     private async Task FamilyPartAsync(int ben)
     {
-        var part = page.Locator(".view-options select");
+        var part = page.GetByLabel("Which people are shown");
+        var side = page.GetByLabel("Which ancestors are shown");
         var cards = page.Locator(".graph-card");
         var inLaws = page.GetByLabel("In-laws");
 
@@ -109,10 +110,21 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await part.InputValueAsync() == "Everyone" && await cards.CountAsync() == 2, "the family view starts with the whole family");
         await part.SelectOptionAsync("Offspring only");
         await SettleAsync();
-        await CheckAsync(async () => await cards.CountAsync() == 1 && await inLaws.IsDisabledAsync(), "'Offspring only' hides the father, and 'In-laws' is off");
+        await CheckAsync(async () => await cards.CountAsync() == 1 && await inLaws.IsDisabledAsync() && await side.IsDisabledAsync(), "'Offspring only' hides the father, and 'In-laws' and the side are off");
         await part.SelectOptionAsync("Ancestors only");
         await SettleAsync();
         await CheckAsync(async () => await cards.CountAsync() == 2, "'Ancestors only' shows the father");
+        await CheckAsync(async () => await side.IsEnabledAsync() && await side.InputValueAsync() == "Both", "and lets choose the side, at first both");
+        await side.SelectOptionAsync("Maternal only");
+        await SettleAsync();
+        await CheckAsync(async () => await cards.CountAsync() == 1 && await page.GetByText("No mother is recorded").IsVisibleAsync(), "'Maternal only' hides the father");
+        await side.SelectOptionAsync("Paternal only");
+        await SettleAsync();
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(async () => await side.InputValueAsync() == "Paternal" && await cards.CountAsync() == 2, "'Paternal only' shows him, also after loading the page again");
+        await side.SelectOptionAsync("Both sides");
+        await SettleAsync();
 
         await cards.Filter(new() { HasTextString = "Carl" }).ClickAsync();
         await page.Locator(".graph-card.root", new() { HasTextString = "Carl" }).WaitForAsync();
@@ -202,7 +214,7 @@ public sealed partial class BrowserTest
         // The map does not depend on the person selected in the tree, nor on whom the tree shows.
         await GoAsync($"family/{anna}");
         await view.ClickAsync();
-        await page.Locator(".view-options select").SelectOptionAsync("Ancestors");
+        await page.GetByLabel("Which people are shown").SelectOptionAsync("Ancestors");
         await CheckAsync(async () => await page.Locator(".graph-card").CountAsync() == 1, "the tree shows only the ancestors of the mother");
         await view.ClickAsync();
         await CheckAsync(async () => await markers.CountAsync() == 2, "the map still shows everyone");
@@ -215,7 +227,7 @@ public sealed partial class BrowserTest
             """);
         await view.ClickAsync();
         await CheckAsync(async () => await page.EvaluateAsync<int>("window.__removed") == 1, "the map ends when the tree comes back");
-        await page.Locator(".view-options select").SelectOptionAsync("Everyone");
+        await page.GetByLabel("Which people are shown").SelectOptionAsync("Everyone");
         await view.ClickAsync();
         await OptionsSavedAsync("map");
         await page.ReloadAsync();

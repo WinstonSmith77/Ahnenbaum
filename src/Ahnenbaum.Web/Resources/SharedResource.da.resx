@@ -30,6 +30,15 @@
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Vis også familierne til dem, der er gift ind i familien</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Der opstod en fejl under behandlingen af din anmodning.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Der opstod en uventet fejl.</value></data>
+  <data name="Which ancestors are shown" xml:space="preserve"><value>Hvilke forfædre der vises</value></data>
+  <data name="With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Ved “Kun forfædre”: vis kun moren med hendes forfædre, kun faren med hans eller begge</value></data>
+  <data name="Maternal only" xml:space="preserve"><value>Kun mors side</value></data>
+  <data name="Paternal only" xml:space="preserve"><value>Kun fars side</value></data>
+  <data name="Both sides" xml:space="preserve"><value>Begge</value></data>
+  <data name="No mother is recorded, so only this person is shown." xml:space="preserve"><value>Der er ikke registreret nogen mor, så kun denne person vises.</value></data>
+  <data name="No father is recorded, so only this person is shown." xml:space="preserve"><value>Der er ikke registreret nogen far, så kun denne person vises.</value></data>
+  <data name="Only the mother and her ancestors are shown: {0}." xml:space="preserve"><value>Kun moren og hendes forfædre vises: {0}.</value></data>
+  <data name="Only the father and his ancestors are shown: {0}." xml:space="preserve"><value>Kun faren og hans forfædre vises: {0}.</value></data>
   <data name="Ancestors only" xml:space="preserve"><value>Kun forfædre</value></data>
   <data name="Aunt" xml:space="preserve"><value>Tante</value></data>
   <data name="Back to the list of people" xml:space="preserve"><value>Tilbage til personlisten</value></data>
