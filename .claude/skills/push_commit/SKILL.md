@@ -13,9 +13,16 @@ Run git as plain commands, one per call (see `CLAUDE.md`).
    - Not on `main`: say so and ask.
    - Real family data, databases (`.abdb`, `.db`), exports, backups or secrets among the changes: do not commit, name the files and ask.
    - Changes that were not made in this session: commit them too, but name them in the report.
-2. If anything under `src`, `tests` or `electron`, or a build file (`*.props`, `*.csproj`, `*.slnx`, `.editorconfig`) changed since the last full check of this session,
-   run the check as in `.claude/skills/check/SKILL.md`. Do not commit if a step fails or the build has warnings: report it and offer to fix it.
-   Changes of texts only (`*.md`) need no check.
+2. The tests that the changes affect must have passed for the code as it is now, in a build without warnings. Run only what is missing; what already passed in this session for the same code is not repeated:
+   - `src`, or a build file (`*.props`, `*.csproj`, `*.slnx`, `.editorconfig`): unit tests and browser tests. If neither has run yet, take the full check as in `.claude/skills/check/SKILL.md`.
+   - only `tests/Ahnenbaum.Tests`: `dotnet build`, then `dotnet test --no-build`.
+   - only `tests/Ahnenbaum.BrowserTests`: `dotnet build`, then `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build`.
+   - `.claude/skills/vs/*.ps1`: `pwsh -NoProfile -File .claude/skills/vs/vs.tests.ps1`.
+   - `electron`: `node --check` for the changed scripts; the release workflow tries out the packages.
+   - only `DatabaseDescription.md`: as for `tests/Ahnenbaum.Tests`, which compares it with the database.
+   - only other texts (`*.md`) or the workflow: nothing.
+
+   Do not commit if a step fails or the build has warnings: report it and offer to fix it.
    Then, if anything under `src/Ahnenbaum.Web` changed since the pictures of the READMEs were last taken, take them again:
    `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build -- pictures`. It names the files that changed; look at them, as they are committed too.
 3. `git add -A`, then `git commit`. The message is the argument if one was given: "$ARGUMENTS". Otherwise write one in English like those in `git log --oneline -5`:
