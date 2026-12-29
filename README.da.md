@@ -44,7 +44,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 - En assistent over personlisten spørger om manglende steder ét ad gangen.
 - Personsiden viser alle aner i en liste, nummereret efter Kekulés system.
 - Familievisningen tegner alle, der er forbundet med personen, som et træ. Den kan skjule svigerfamilier, vise kun forfædrene eller kun børn og børnebørn,
-  angive slægtskab (“Onkel · 3”), markere bryllupsjubilæer, zoome og udskrive.
+  angive slægtskab (“Onkel · 3”), markere bryllupsjubilæer, zoome, flytte træet med musen og udskrive.
 - I stedet for træet kan et kort vise, hvor alle er født, gift og døde.
 - Grupper giver personer kælenavne, f.eks. kalder børnebørnene Hans “Bedste”.
 - Gemte ændringer kan fortrydes og gentages (Ctrl/⌘ + Z).

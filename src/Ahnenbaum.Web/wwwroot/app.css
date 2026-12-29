@@ -196,6 +196,9 @@ input, select, textarea {
 
 /* Family graph */
 .graph-scroll { overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; max-height: 75vh; }
+/* Larger than its window it can be dragged (pan.js). */
+.graph-scroll.can-pan { cursor: grab; }
+.graph-scroll.panning, .graph-scroll.panning * { cursor: grabbing; }
 .graph { position: relative; }
 .graph svg { position: absolute; left: 0; top: 0; }
 .graph path { fill: none; stroke: var(--muted); stroke-width: var(--line-width); }

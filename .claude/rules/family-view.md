@@ -16,6 +16,7 @@ paths:
   - "src/Ahnenbaum.Web/wwwroot/family-map.js"
   - "src/Ahnenbaum.Web/wwwroot/family-options.js"
   - "src/Ahnenbaum.Web/wwwroot/hover-text.js"
+  - "src/Ahnenbaum.Web/wwwroot/pan.js"
   - "src/Ahnenbaum.Web/wwwroot/print.js"
   - "src/Ahnenbaum.Web/wwwroot/tree-clicks.js"
   - "src/Ahnenbaum.Web/wwwroot/zoom.js"
@@ -55,6 +56,7 @@ paths:
   They are in the database backup, but not in the JSON export, and an import leaves them alone. The browser tests use `FakeMapService` instead of OpenStreetMap. It also has the made-up places and the stored parts of the map (`Pictures/map`) for the pictures of the READMEs, which name the missing parts if the view changes.
 - The family view zooms (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the level is a CSS variable on `<html>`
   (`--zoom-family`), so re-rendering never resets it. The tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
+- While the tree is larger than its window it can be dragged with the mouse, also from a card (`wwwroot/pan.js`, which scrolls `.graph-scroll`); from 5 px on it is a drag, and the click after it is swallowed before `tree-clicks.js` sees it.
 - In the family view hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`).
   These texts, those of the rings and of the pictures are in `data-hover`, shown large by `wwwroot/hover-text.js`: the size of a `title` tooltip cannot be changed.
 - In the family view a double click on a person opens their edit form: cards carry `data-edit-url`,

@@ -105,6 +105,7 @@ public sealed partial class BrowserTest
         var after = await BelowMouseAsync();
         Check(Math.Abs(before[0] - after[0]) < 3 && Math.Abs(before[1] - after[1]) < 3,
             string.Create(CultureInfo.InvariantCulture, $"around the mouse ({before[0]:0}, {before[1]:0} → {after[0]:0}, {after[1]:0})"));
+        await PanAsync(anna, ben);
         await page.Mouse.MoveAsync(0, 0);
         await page.SetViewportSizeAsync(1280, 720);
         await page.Locator("[data-zoom=fit]").ClickAsync();
@@ -127,6 +128,38 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await page.Locator(".graph-card").First.IsVisibleAsync() && !await page.Locator("header.header").IsVisibleAsync()
             && !await page.Locator(".zoom").IsVisibleAsync() && await page.GetByText("Printed on").IsVisibleAsync(), "the printed page has the tree and the date, but no buttons");
         await page.EmulateMediaAsync(new() { Media = Media.Screen });
+    }
+
+    /// <summary>Dragging the enlarged tree with the mouse, which starts on a card here: it must not open the person, but a click still does.</summary>
+    private async Task PanAsync(int anna, int ben)
+    {
+        Task<double> ScrolledAsync() => page.EvaluateAsync<double>("document.querySelector('.graph-scroll').scrollLeft");
+        var address = page.Url;
+        await page.EvaluateAsync("document.querySelector('.graph-scroll').scrollLeft = 0");
+        var card = page.Locator(".graph-card").First;
+        foreach (var candidate in await page.Locator(".graph-card").AllAsync())
+        {
+            card = (await candidate.BoundingBoxAsync())!.X < (await card.BoundingBoxAsync())!.X ? candidate : card;
+        }
+
+        var box = (await card.BoundingBoxAsync())!;
+        var (x, y) = (box.X + box.Width - 30, box.Y + box.Height / 2);
+        await page.Mouse.MoveAsync(x, y);
+        await CheckAsync(() => page.EvaluateAsync<bool>("document.querySelector('.graph-scroll').classList.contains('can-pan')"), "a tree larger than its window shows that it can be dragged");
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x - 120, y, new() { Steps = 6 });
+        var scrolled = await ScrolledAsync();
+        Check(Math.Abs(scrolled - 120) < 2, string.Create(CultureInfo.InvariantCulture, $"it follows the mouse ({scrolled:0} px)"));
+        await page.Mouse.UpAsync();
+        // Longer than tree-clicks.js waits for a second click.
+        await page.WaitForTimeoutAsync(500);
+        Check(page.Url == address && !await page.EvaluateAsync<bool>("document.querySelector('.graph-scroll').classList.contains('panning')"), "and opens nobody when it is let go");
+        await page.Mouse.MoveAsync(x, y);
+        Check(await ScrolledAsync() == scrolled, "it stays there afterwards");
+
+        await page.Locator($".graph-card[href='family/{anna}']").ClickAsync();
+        await CheckAsync(() => Task.FromResult(page.Url.EndsWith($"/family/{anna}", StringComparison.Ordinal)), "a click on a card still selects the person");
+        await GoAsync($"family/{ben}");
     }
 
     private async Task DeleteAndUndoAsync(int anna, int ben)

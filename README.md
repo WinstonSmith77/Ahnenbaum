@@ -44,7 +44,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 - An assistant above the list of people asks for missing places one by one.
 - The person page lists all ancestors, numbered by the Ahnentafel system.
 - The family view draws everyone connected as a tree. It can hide in-laws, show only the ancestors or only the children and grandchildren, label relationships ("Uncle · 3"),
-  mark wedding jubilees, zoom and print.
+  mark wedding jubilees, zoom, move the tree by dragging it with the mouse, and print.
 - Instead of the tree, a map can show where everyone was born, married and died.
 - Groups give people nicknames, e.g. the grandchildren call Hans "Opa".
 - Undo and redo of saved changes (Ctrl/⌘ + Z).
