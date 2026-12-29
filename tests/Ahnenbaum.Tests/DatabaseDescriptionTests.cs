@@ -16,7 +16,7 @@ public sealed partial class DatabaseDescriptionTests : IDisposable
 
     private FamilyTreeDbContext Open()
     {
-        var db = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options);
+        var db = new TestFactory(path).CreateDbContext();
         DatabaseMigrator.Migrate(db);
         return db;
     }

@@ -2,6 +2,7 @@ using System.Globalization;
 using Ahnenbaum.Web;
 using Ahnenbaum.Web.Components;
 using Ahnenbaum.Web.Data;
+using Ahnenbaum.Web.Services;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -114,6 +115,45 @@ public sealed class PersonHoverTextTests : IDisposable
         Assert.Equal("created 4 July 1985", PersonHoverText.PhotoCreatedText(new DateOnly(1985, 7, 4), localizer));
         Assert.Equal("Photo of Max Doe", PersonHoverText.PhotoText(max, null, localizer));
         Assert.Equal("Photo of Max „Opa“ Doe", PersonHoverText.PhotoText(max, null, localizer, "Opa"));
+    }
+
+    [Fact]
+    public void The_picture_of_a_couple_names_both()
+    {
+        var (max, ann) = (P(1, "Max", "Doe"), P(2, "Ann", "Smith"));
+
+        Assert.Equal("Photo of Max Doe & Ann Smith, created 4 July 1985", PersonHoverText.PhotoText(max, ann, new DateOnly(1985, 7, 4), localizer));
+        Assert.Equal("Photo of Max Doe & Ann Smith", PersonHoverText.PhotoText(max, ann, null, localizer));
+    }
+
+    [Fact]
+    public void Names_the_jubilee_between_wedding_and_divorce()
+    {
+        var marriage = new Marriage { Person1Id = 1, Person2Id = 2, Date = "1 MAY 1900", Divorced = true, DivorceDate = "1930" };
+
+        Assert.Equal("married 1 May 1900, silver wedding after 25 years, divorced 1930",
+            PersonHoverText.MarriageText(marriage, localizer, PersonHoverText.Jubilee(marriage, P(1, "Max", "Doe"), P(2, "Ann", "Smith"))));
+    }
+
+    [Theory]
+    [InlineData("en", "Taken 14 July 1985, 12:30\nCanon EOS 5D\nSoftware: GIMP\nTaken at 52.52000, -13.40500\n3,000 × 2,000 px · 1.5 MB")]
+    [InlineData("de", "Aufgenommen 14. Juli 1985, 12:30\nCanon EOS 5D\nSoftware: GIMP\nAufgenommen bei 52.52000, -13.40500\n3.000 × 2.000 px · 1,5 MB")]
+    public void Tells_what_a_photo_file_says_about_itself(string culture, string expected)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        var jpeg = JpegMetadataTests.Jpeg(true, (3000, 2000), new() { [0x0110] = "Canon EOS 5D", [0x0131] = "GIMP" }, new() { [0x9003] = "1985:07:14 12:30:45" },
+            new() { [1] = "N", [2] = new[] { 52.0, 31.0, 12.0 }, [3] = "W", [4] = new[] { 13.0, 24.0, 18.0 } });
+
+        Assert.Equal(expected, PhotoMetadataText.Build(PhotoDetails.Of([.. jpeg, .. new byte[1536 * 1024 - jpeg.Length]]), localizer));
+    }
+
+    [Fact]
+    public void Tells_a_scan_and_a_photo_without_data_apart()
+    {
+        var scan = JpegMetadataTests.Jpeg(true, null, [], new() { [0x9004] = "2001:03:03 10:00:00" });
+
+        Assert.Equal("Scanned 3 March 2001\n1 KB", PhotoMetadataText.Build(PhotoDetails.Of(scan), localizer));
+        Assert.Equal("2 KB\nNo camera data", PhotoMetadataText.Build(PhotoDetails.Of([0xFF, 0xD8, 0xFF, 0xE0, .. new byte[2048]]), localizer));
     }
 
     [Fact]

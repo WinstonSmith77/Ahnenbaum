@@ -13,8 +13,7 @@ public sealed class DatabaseMigratorTests : IDisposable
 
     private string ConnectionString => $"Data Source={path};Pooling=False";
 
-    private FamilyTreeDbContext Context() =>
-        new(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite(ConnectionString).Options);
+    private FamilyTreeDbContext Context() => new TestFactory(path).CreateDbContext();
 
     public void Dispose() => Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
 
@@ -62,8 +61,7 @@ public sealed class DatabaseMigratorTests : IDisposable
             Assert.Equal(0, DatabaseMigrator.Migrate(db));
         }
 
-        var backup = Assert.Single(Directory.GetFiles(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".before-NormalizeDates-*.abdb"));
-        File.Delete(backup);
+        Assert.Single(Directory.GetFiles(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".before-NormalizeDates-*.abdb"));
     }
 
     [Fact]
@@ -172,26 +170,19 @@ public sealed class DatabaseMigratorTests : IDisposable
 
         AssertNamesMoved();
         var backup = Path.ChangeExtension(path, null) + ".before-AddLastNames.abdb";
-        try
-        {
-            using var connection = new SqliteConnection($"Data Source={backup};Pooling=False");
-            connection.Open();
-            using var command = connection.CreateCommand();
-            command.CommandText = "SELECT group_concat(\"LastName\", ',') FROM \"People\"";
-            Assert.Equal("Doe,doe ,", command.ExecuteScalar());
-        }
-        finally
-        {
-            File.Delete(backup);
-        }
+        using var connection = new SqliteConnection($"Data Source={backup};Pooling=False");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT group_concat(\"LastName\", ',') FROM \"People\"";
+        Assert.Equal("Doe,doe ,", command.ExecuteScalar());
     }
 
     [Fact]
     public void Splits_first_names_at_the_spaces_and_joins_them_again_when_migrating_down()
     {
-        using (var db = Context())
+        using (var old = Context())
         {
-            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddPhotos", StringComparison.Ordinal)));
+            old.GetService<IMigrator>().Migrate(old.Database.GetMigrations().Single(m => m.EndsWith("_AddPhotos", StringComparison.Ordinal)));
         }
 
         Sql("""
@@ -199,29 +190,22 @@ public sealed class DatabaseMigratorTests : IDisposable
             INSERT INTO People (Id, FirstName, Sex, FatherId, MotherId) VALUES (4, 'Kid' || char(9) || 'Two', 0, 1, 3);
             """);
 
-        try
-        {
-            Migrate();
+        Migrate();
 
-            using var db = Context();
-            var people = db.People.OrderBy(p => p.Id).ToList();
-            Assert.Equal(["Jörg"], people[0].FirstNames);
-            Assert.Equal(["Johann", "Georg", "Wilhelm"], people[1].FirstNames);
-            Assert.Equal(["Anna-Lena", "\"Leni\"", "\\x"], people[2].FirstNames);
-            Assert.Equal(["Kid", "Two"], people[3].FirstNames);
-            Assert.Equal((1, 3), (people[3].FatherId, people[3].MotherId));
+        using var db = Context();
+        var people = db.People.OrderBy(p => p.Id).ToList();
+        Assert.Equal(["Jörg"], people[0].FirstNames);
+        Assert.Equal(["Johann", "Georg", "Wilhelm"], people[1].FirstNames);
+        Assert.Equal(["Anna-Lena", "\"Leni\"", "\\x"], people[2].FirstNames);
+        Assert.Equal(["Kid", "Two"], people[3].FirstNames);
+        Assert.Equal((1, 3), (people[3].FatherId, people[3].MotherId));
 
-            db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddPhotos", StringComparison.Ordinal)));
-            using var connection = new SqliteConnection(ConnectionString);
-            connection.Open();
-            using var command = connection.CreateCommand();
-            command.CommandText = "SELECT group_concat(\"FirstName\", '/') FROM (SELECT \"FirstName\" FROM \"People\" ORDER BY \"Id\")";
-            Assert.Equal("Jörg/Johann Georg Wilhelm/Anna-Lena \"Leni\" \\x/Kid Two", command.ExecuteScalar());
-        }
-        finally
-        {
-            File.Delete(Path.ChangeExtension(path, null) + ".before-AddFirstNames.abdb");
-        }
+        db.GetService<IMigrator>().Migrate(db.Database.GetMigrations().Single(m => m.EndsWith("_AddPhotos", StringComparison.Ordinal)));
+        using var connection = new SqliteConnection(ConnectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT group_concat(\"FirstName\", '/') FROM (SELECT \"FirstName\" FROM \"People\" ORDER BY \"Id\")";
+        Assert.Equal("Jörg/Johann Georg Wilhelm/Anna-Lena \"Leni\" \\x/Kid Two", command.ExecuteScalar());
     }
 
     [Fact]
@@ -305,16 +289,8 @@ public sealed class DatabaseMigratorTests : IDisposable
             second = DatabaseMigrator.BackUp(db, "Two-copies")!;
         }
 
-        try
-        {
-            Assert.EndsWith(".before-Two-copies-2.abdb", second, StringComparison.Ordinal);
-            Assert.Equal((0L, 1L), (PeopleIn(first), PeopleIn(second)));
-        }
-        finally
-        {
-            File.Delete(first);
-            File.Delete(second);
-        }
+        Assert.EndsWith(".before-Two-copies-2.abdb", second, StringComparison.Ordinal);
+        Assert.Equal((0L, 1L), (PeopleIn(first), PeopleIn(second)));
 
         static long PeopleIn(string copy)
         {

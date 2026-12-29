@@ -1,26 +1,19 @@
 using System.Net;
-using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
-using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
 public sealed class PlaceFinderTests : IDisposable
 {
     private readonly string path = Path.Combine(Directory.CreateTempSubdirectory("ahnenbaum-test-").FullName, "test.abdb");
-    private readonly Factory factory;
+    private readonly TestFactory factory;
     private readonly Answers answers = new();
     private readonly HttpClient http;
     private readonly PlaceFinder finder;
 
     public PlaceFinderTests()
     {
-        factory = new Factory(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options);
-        using (var db = factory.CreateDbContext())
-        {
-            DatabaseMigrator.Migrate(db);
-        }
-
+        factory = TestFactory.Migrated(path);
         http = new HttpClient(answers);
         finder = new PlaceFinder(factory, http, "http://places.invalid/search", TimeSpan.Zero);
     }
@@ -97,10 +90,5 @@ public sealed class PlaceFinderTests : IDisposable
             Asked.Add(request.RequestUri!.AbsoluteUri);
             return Task.FromResult(new HttpResponseMessage(Status) { Content = new StringContent(Next) });
         }
-    }
-
-    private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
-    {
-        public FamilyTreeDbContext CreateDbContext() => new(options);
     }
 }

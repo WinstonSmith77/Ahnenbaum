@@ -27,6 +27,7 @@ public sealed class TestApp : IAsyncDisposable
 
     private readonly Process process;
     private readonly FakeMapService map;
+    private readonly ConcurrentQueue<string> log = new();
 
     private TestApp(Process process, FakeMapService map, string directory, Uri url)
     {
@@ -40,6 +41,35 @@ public sealed class TestApp : IAsyncDisposable
     public string Directory { get; }
 
     public Uri Url { get; }
+
+    /// <summary>
+    /// The errors the app logged so far, each with the lines below it. Nothing on the page may show them: an exception in an event handler,
+    /// for example, only ends the connection of a page that is left right afterwards.
+    /// </summary>
+    public IReadOnlyList<string> Errors()
+    {
+        var errors = new List<string>();
+        var inError = false;
+        foreach (var line in log)
+        {
+            // A message starts with its level at the beginning of the line, its other lines are indented.
+            if (line.Length > 0 && line[0] != ' ')
+            {
+                inError = line.StartsWith("fail:", StringComparison.Ordinal) || line.StartsWith("crit:", StringComparison.Ordinal)
+                    || line.StartsWith("Unhandled exception", StringComparison.Ordinal);
+                if (inError)
+                {
+                    errors.Add(line);
+                }
+            }
+            else if (inError)
+            {
+                errors[^1] += "\n" + line;
+            }
+        }
+
+        return errors;
+    }
 
     public static async Task<TestApp> StartAsync()
     {
@@ -71,11 +101,11 @@ public sealed class TestApp : IAsyncDisposable
         }
 
         var process = Process.Start(start) ?? throw new InvalidOperationException("The app could not be started.");
-        process.OutputDataReceived += (_, _) => { };
-        process.ErrorDataReceived += (_, _) => { };
+        var app = new TestApp(process, map, directory, url);
+        process.OutputDataReceived += app.Log;
+        process.ErrorDataReceived += app.Log;
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-        var app = new TestApp(process, map, directory, url);
         Running[app] = true;
         using (var self = Process.GetCurrentProcess())
         {
@@ -204,6 +234,14 @@ public sealed class TestApp : IAsyncDisposable
         }
     }
 
+    private void Log(object sender, DataReceivedEventArgs e)
+    {
+        if (e.Data is { } line)
+        {
+            log.Enqueue(line);
+        }
+    }
+
     private async Task WaitUntilUpAsync()
     {
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
@@ -211,7 +249,7 @@ public sealed class TestApp : IAsyncDisposable
         {
             if (process.HasExited)
             {
-                throw new InvalidOperationException("The app stopped at once. Was it built (dotnet build)?");
+                throw new InvalidOperationException($"The app stopped at once. Was it built (dotnet build)?\n{string.Join('\n', log)}");
             }
 
             try

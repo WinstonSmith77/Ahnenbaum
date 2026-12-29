@@ -1,0 +1,138 @@
+using Microsoft.Playwright;
+
+namespace Ahnenbaum.BrowserTests;
+
+/// <summary>Export, import, backup and restore.</summary>
+public sealed partial class BrowserTest
+{
+    /// <summary>Replaces the dialog of the browser: cancelled while <c>window.__cancel</c> is set, else it keeps the file in memory.</summary>
+    private const string SaveDialog = """
+        window.__cancel = false;
+        window.__saved = null;
+        window.showSaveFilePicker = async options => {
+            if (window.__cancel)
+                throw new DOMException('Cancelled', 'AbortError');
+            const chunks = [];
+            return {
+                name: options.suggestedName,
+                createWritable: async () => new WritableStream({
+                    write(chunk) { chunks.push(chunk); },
+                    async close() {
+                        const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+                        window.__saved = { name: options.suggestedName, data: btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) };
+                    }
+                })
+            };
+        };
+        """;
+
+    private async Task ExportAndImportAsync()
+    {
+        var oneDrive = Path.Combine(directory, "onedrive");
+        var message = page.Locator(".header-message");
+        await GoAsync("");
+        var people = await page.Locator("table tbody tr").CountAsync();
+
+        await page.EvaluateAsync("window.__cancel = true");
+        await ExportAsync("Export JSON", "Folder …");
+        await SettleAsync();
+        await CheckAsync(async () => await message.CountAsync() == 0, "a cancelled save dialog leaves no message");
+        await page.EvaluateAsync("window.__cancel = false");
+
+        var files = new Dictionary<string, string>();
+        foreach (var (export, extension) in new[] { ("Export GEDCOM", ".ged"), ("Export JSON", ".json"), ("Database backup", ".zip") })
+        {
+            await GoAsync("");
+            await ExportAsync(export, "Folder …");
+            await message.WaitForAsync();
+            var name = await page.EvaluateAsync<string>("window.__saved.name");
+            var data = Convert.FromBase64String(await page.EvaluateAsync<string>("window.__saved.data"));
+            await CheckAsync(async () => name.EndsWith(extension, StringComparison.Ordinal) && data.Length > 0 && (await message.InnerTextAsync()).Contains(name, StringComparison.Ordinal),
+                $"'{export}' saves {name} in the chosen folder ({data.Length} bytes)");
+            files[extension] = Path.Combine(directory, name);
+            await File.WriteAllBytesAsync(files[extension], data);
+
+            await GoAsync("");
+            await ExportAsync(export, "OneDrive");
+            await message.WaitForAsync();
+            var path = Path.Combine(oneDrive, "ahnenbaum" + extension);
+            await CheckAsync(async () => File.Exists(path) && (await message.InnerTextAsync()).Contains(path, StringComparison.Ordinal), $"'{export}' saves {Path.GetFileName(path)} in OneDrive");
+        }
+
+        await GoAsync("");
+        expectedErrors.Add("/export/json");
+        await page.RouteAsync("**/export/json", route => route.FulfillAsync(new() { Status = 500 }));
+        await ExportAsync("Export JSON", "Folder …");
+        await message.WaitForAsync();
+        await CheckAsync(async () => (await message.InnerTextAsync()).Contains("could not be saved", StringComparison.Ordinal), "says when a file could not be saved");
+        await page.UnrouteAsync("**/export/json");
+
+        await GoAsync("");
+        await page.EvaluateAsync("delete window.showSaveFilePicker");
+        var download = await page.RunAndWaitForDownloadAsync(() => ExportAsync("Export JSON", "Folder …"));
+        Check(download.SuggestedFilename.EndsWith(".json", StringComparison.Ordinal), "without such a dialog the file is downloaded");
+
+        // Each time a person more than in the file, who is gone again afterwards.
+        foreach (var (url, file, action) in new[] { ("import", files[".json"], "Replace all data"), ("restore", files[".zip"], "Restore") })
+        {
+            foreach (var fromFolder in new[] { true, false })
+            {
+                await NewPersonAsync("Extra", "Male");
+                await GoAsync(url);
+                if (fromFolder)
+                {
+                    await page.Locator("input[type=file]").SetInputFilesAsync(file);
+                }
+                else
+                {
+                    await page.GetByRole(AriaRole.Button, new() { Name = "From OneDrive" }).ClickAsync();
+                }
+
+                await page.Locator(".import-summary").WaitForAsync();
+                await page.GetByRole(AriaRole.Button, new() { Name = action, Exact = true }).ClickAsync();
+                await page.GetByRole(AriaRole.Link, new() { Name = "Show people" }).WaitForAsync();
+                await GoAsync("");
+                await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == people, $"/{url} brings back the file from {(fromFolder ? "a folder" : "OneDrive")}");
+            }
+        }
+
+        // A file where the folder for the photos belongs: they cannot be written, as on a full disk.
+        expectedErrors.Add("The data could not be imported.");
+        var blocked = Path.Combine(directory, "images");
+        if (Directory.Exists(blocked))
+        {
+            Directory.Move(blocked, blocked + ".away");
+        }
+
+        await File.WriteAllTextAsync(blocked, "");
+        var withPhoto = Path.Combine(directory, "with-photo.json");
+        var photo = Convert.ToBase64String(await File.ReadAllBytesAsync(Photo("dated.jpg")));
+        await File.WriteAllTextAsync(withPhoto,
+            $$"""{"format":"ahnenbaum","version":8,"exportedAt":"2026-01-01T00:00:00Z","people":[{"firstNames":["Kim"],"photos":[{"updatedAt":"2026-01-01T00:00:00Z","data":"{{photo}}"}]}]}""");
+        await GoAsync("import");
+        await page.Locator("input[type=file]").SetInputFilesAsync(withPhoto);
+        var replace = page.GetByRole(AriaRole.Button, new() { Name = "Replace all data" });
+        await replace.ClickAsync();
+        await CheckAsync(async () => await page.Locator("p.error").GetByText("The data could not be replaced, so nothing was changed.").CountAsync() == 1 && await replace.IsEnabledAsync(),
+            "/import says when the data could not be replaced, and it can be tried again");
+        File.Delete(blocked);
+        await replace.ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Show people" }).WaitForAsync();
+        await GoAsync("");
+        await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == 1 && await page.Locator("table tbody").GetByText("Kim").CountAsync() == 1,
+            "the second try imports the file");
+
+        expectedErrors.Add("The backup cannot be used.");
+        await GoAsync("restore");
+        await page.Locator("input[type=file]").SetInputFilesAsync(files[".json"]);
+        await page.Locator("p.error").WaitForAsync();
+        await CheckAsync(async () => await page.Locator(".import-summary").CountAsync() == 0, "/restore refuses a file that is no backup");
+    }
+
+    private async Task ExportAsync(string export, string target)
+    {
+        await page.Locator("details.menu summary").First.ClickAsync();
+        await SettleAsync();
+        await page.GetByRole(AriaRole.Group, new() { Name = export }).GetByText(target).ClickAsync();
+    }
+}

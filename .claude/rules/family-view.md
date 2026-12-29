@@ -60,6 +60,6 @@ paths:
   handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart.
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce
   or today, as a colored badge ("50", or "50+" if the marriage lasted longer) at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
-  (`GenealogyDate.Range`); with an unknown end (undated divorce, or a spouse who must be dead without a date) none is shown.
+  (`GenealogyDate.Range`); with an unknown end (undated divorce, or without a divorce a spouse who must be dead without a date) none is shown.
 - The person page lists the ancestors as a table; the only tree is the family view.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).

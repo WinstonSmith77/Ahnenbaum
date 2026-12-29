@@ -1,6 +1,5 @@
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
-using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
@@ -16,12 +15,7 @@ public sealed class ChangeHistoryTests : IDisposable
 
     public ChangeHistoryTests()
     {
-        var factory = new Factory(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options);
-        using (var db = factory.CreateDbContext())
-        {
-            DatabaseMigrator.Migrate(db);
-        }
-
+        var factory = TestFactory.Migrated(path);
         people = new PersonService(factory);
         dumps = new JsonDumpService(factory);
         history = new ChangeHistory(factory);
@@ -287,10 +281,5 @@ public sealed class ChangeHistoryTests : IDisposable
         Assert.Single(await people.GetAllAsync());
         await history.ReplaceAllAsync(() => Task.FromResult(true));
         Assert.Null(history.NextRedo);
-    }
-
-    private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
-    {
-        public FamilyTreeDbContext CreateDbContext() => new(options);
     }
 }

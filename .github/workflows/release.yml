@@ -1,4 +1,4 @@
-# Builds the desktop version (folder electron) for Windows and macOS, each on such a computer, tries it out there
+# Builds the desktop version (folder electron) for Windows and macOS, each on such a computer, runs all tests and tries it out there
 # and puts both packages into a release: a draft, or with the checkbox a published one. The tag is set here too. Only started by hand: on GitHub under Actions > Release > Run workflow.
 # The repository is public, so a published release is visible to everyone; a draft is not.
 name: Release
@@ -20,7 +20,7 @@ jobs:
   package:
     name: ${{ matrix.rid }}
     runs-on: ${{ matrix.system }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +40,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: dotnet test
+      - run: dotnet build
+      - run: dotnet test --no-build
+      # Chrome is installed on these computers.
+      - run: dotnet run --project tests/Ahnenbaum.BrowserTests --no-build
+      - run: pwsh -NoProfile -File .claude/skills/vs/vs.tests.ps1
       - run: npm --prefix electron ci
       - run: npm --prefix electron run package -- ${{ matrix.rid }}
       - run: npm --prefix electron run try

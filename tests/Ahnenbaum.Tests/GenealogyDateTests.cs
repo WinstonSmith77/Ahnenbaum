@@ -37,6 +37,8 @@ public class GenealogyDateTests
     [InlineData("1860-1850")]
     [InlineData("after 9999")]
     [InlineData("before 001")]
+    [InlineData("0000")]
+    [InlineData("0 Mar 1850")]
     public void Refuses_unclear_dates(string typed)
     {
         Assert.False(GenealogyDate.TryNormalize(typed, out var value));
@@ -103,10 +105,9 @@ public class GenealogyDateTests
         try
         {
             Assert.Equal(shown, GenealogyDate.Format(stored));
-            if (GenealogyDate.TryNormalize(shown, out var again))
-            {
-                Assert.Equal(stored, again);
-            }
+            // An unclear date is shown as it is and stays unclear.
+            Assert.Equal(GenealogyDate.IsValid(stored), GenealogyDate.TryNormalize(shown, out var again));
+            Assert.Equal(stored, again);
         }
         finally
         {

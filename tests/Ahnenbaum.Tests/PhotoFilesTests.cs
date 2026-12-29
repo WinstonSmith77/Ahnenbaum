@@ -1,6 +1,5 @@
 using Ahnenbaum.Web.Data;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
@@ -24,7 +23,7 @@ public sealed class PhotoFilesTests : IDisposable
             PhotoFiles.Write(folder, 1, time, [0xFF, 0xD8, 0xFF, 0xE0]);
         }
 
-        using (var db = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options))
+        using (var db = new TestFactory(path).CreateDbContext())
         {
             DatabaseMigrator.Migrate(db);
             db.People.Add(new Person { Id = 1, FirstName = "Max" });
@@ -47,7 +46,7 @@ public sealed class PhotoFilesTests : IDisposable
     {
         var path = Path.Combine(directory, "family.abdb");
         var folder = Path.Combine(directory, PhotoFiles.FolderName);
-        using (var db = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options))
+        using (var db = new TestFactory(path).CreateDbContext())
         {
             DatabaseMigrator.Migrate(db);
         }
@@ -68,6 +67,43 @@ public sealed class PhotoFilesTests : IDisposable
     }
 
     [Fact]
+    public void Goes_on_when_a_photo_cannot_be_deleted_and_removes_half_written_ones()
+    {
+        var path = Path.Combine(directory, "family.abdb");
+        var folder = Path.Combine(directory, PhotoFiles.FolderName);
+        TestFactory.Migrated(path);
+        Assert.Equal(0, PhotoFiles.DeleteUnused(path));
+        var photo = new DateTime(2026, 1, 1);
+        PhotoFiles.Write(folder, 1, photo, [0xFF, 0xD8, 0xFF, 0xE0]);
+
+        // Windows does not delete a file that another program has open; elsewhere only a folder without write access keeps its files.
+        if (OperatingSystem.IsWindows())
+        {
+            using var open = File.Open(PhotoFiles.PathOf(folder, 1, photo), FileMode.Open, FileAccess.Read, FileShare.Read);
+            Assert.Equal(0, PhotoFiles.DeleteUnused(path));
+        }
+        else
+        {
+            var mode = File.GetUnixFileMode(folder);
+            File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            try
+            {
+                Assert.Equal(0, PhotoFiles.DeleteUnused(path));
+            }
+            finally
+            {
+                File.SetUnixFileMode(folder, mode);
+            }
+        }
+
+        // The next start tries again.
+        Assert.Single(Directory.GetFiles(folder));
+        File.WriteAllText(Path.Combine(folder, "1-5.jpg.tmp"), "half");
+        Assert.Equal(2, PhotoFiles.DeleteUnused(path));
+        Assert.Empty(Directory.GetFiles(folder));
+    }
+
+    [Fact]
     public void Keeps_the_photos_of_marriages()
     {
         var path = Path.Combine(directory, "family.abdb");
@@ -79,7 +115,7 @@ public sealed class PhotoFilesTests : IDisposable
             File.WriteAllBytes(Path.Combine(folder, PhotoFiles.MarriageFileName(1, time)), [0xFF, 0xD8, 0xFF, 0xE0]);
         }
 
-        using (var db = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options))
+        using (var db = new TestFactory(path).CreateDbContext())
         {
             DatabaseMigrator.Migrate(db);
             db.Marriages.Add(new Marriage { Id = 1, Person1 = new Person { FirstName = "Max" }, Person2 = new Person { FirstName = "Ann" } });

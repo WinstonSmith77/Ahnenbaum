@@ -4,21 +4,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
-public sealed class PersonServiceTests : IDisposable
+/// <summary>In parts like <see cref="PersonService"/> itself.</summary>
+public sealed partial class PersonServiceTests : IDisposable
 {
     // In a folder of its own, as the photo files go next to the database.
     private readonly string path = Path.Combine(Directory.CreateTempSubdirectory("ahnenbaum-test-").FullName, "test.abdb");
+    private readonly TestFactory factory;
     private readonly PersonService service;
 
     public PersonServiceTests()
     {
-        var options = new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options;
-        var factory = new Factory(options);
-        using (var db = factory.CreateDbContext())
-        {
-            DatabaseMigrator.Migrate(db);
-        }
-
+        factory = TestFactory.Migrated(path);
         service = new PersonService(factory);
     }
 
@@ -102,7 +98,7 @@ public sealed class PersonServiceTests : IDisposable
         father.FatherId = child.Id;
         var error = await service.SaveAsync(father);
 
-        Assert.NotNull(error);
+        Assert.Equal("A person cannot be a parent of themselves or of their descendants.", error);
         Assert.Null((await service.FindAsync(father.Id))!.FatherId);
         Assert.DoesNotContain(await service.GetPossibleParentsAsync(father.Id), p => p.Id == child.Id || p.Id == father.Id);
     }
@@ -124,6 +120,17 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Refuses_parents_who_are_the_same_or_gone()
+    {
+        var kim = await Add("Kim");
+
+        Assert.Equal("Father and mother cannot be the same person.", await service.SaveAsync(new Person { FirstName = "Max", FatherId = kim.Id, MotherId = kim.Id }));
+        Assert.Equal("A selected parent no longer exists.", await service.SaveAsync(new Person { FirstName = "Max", FatherId = 999 }));
+        Assert.Equal("A selected parent no longer exists.", await service.SaveAsync(new Person { FirstName = "Max", MotherId = 999 }));
+        Assert.Equal(1, await service.CountAsync());
+    }
+
+    [Fact]
     public async Task Delete_clears_childrens_references()
     {
         var father = await Add("John");
@@ -133,136 +140,6 @@ public sealed class PersonServiceTests : IDisposable
 
         Assert.Null(await service.FindAsync(father.Id));
         Assert.Null((await service.FindAsync(child.Id))!.FatherId);
-    }
-
-    [Fact]
-    public async Task Saves_marriage_and_lists_spouses_on_both_sides()
-    {
-        var john = await Add("John");
-        var mary = await Add("Mary");
-
-        var marriage = new Marriage { Person1Id = john.Id, Person2Id = mary.Id, Date = "1985", Place = "Springfield" };
-        Assert.Null(await service.SaveMarriageAsync(marriage));
-
-        var ofJohn = Assert.Single(await service.GetSpousesAsync(john.Id));
-        var ofMary = Assert.Single(await service.GetSpousesAsync(mary.Id));
-        Assert.Equal(mary.Id, ofJohn.Person.Id);
-        Assert.Equal(john.Id, ofMary.Person.Id);
-        Assert.Equal("Springfield", ofMary.Marriage.Place);
-    }
-
-    [Fact]
-    public async Task Rejects_invalid_marriages()
-    {
-        var john = await Add("John");
-        var mary = await Add("Mary");
-        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = mary.Id }));
-
-        Assert.NotNull(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = john.Id }));
-        Assert.NotNull(await service.SaveMarriageAsync(new Marriage { Person1Id = mary.Id, Person2Id = john.Id }));
-        Assert.NotNull(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = 999 }));
-        Assert.DoesNotContain(await service.GetPossibleSpousesAsync(john.Id), p => p.Id == mary.Id || p.Id == john.Id);
-    }
-
-    [Fact]
-    public async Task Deleting_a_person_removes_their_marriages()
-    {
-        var john = await Add("John");
-        var mary = await Add("Mary");
-        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = mary.Id }));
-
-        await service.DeleteAsync(john.Id);
-
-        Assert.Empty(await service.GetSpousesAsync(mary.Id));
-        Assert.Empty(await service.GetAllMarriagesAsync());
-    }
-
-    [Fact]
-    public async Task Names_nobody_has_any_more_are_deleted()
-    {
-        var john = new Person { FirstName = "John", LastNameId = await service.GetOrAddLastNameAsync("Deo"), BirthNameId = await service.GetOrAddLastNameAsync("Roe") };
-        Assert.Null(await service.SaveAsync(john));
-        var misspelled = john.LastNameId;
-
-        john.LastNameId = await service.GetOrAddLastNameAsync("Doe");
-        Assert.Null(await service.SaveAsync(john));
-        await service.DeleteUnusedLastNamesAsync();
-        Assert.Equal(["Doe", "Roe"], (await service.GetLastNamesAsync()).Select(n => n.Name));
-
-        // Still chosen in a form opened before.
-        Assert.Equal(PersonService.Outdated, await service.SaveAsync(new Person { FirstName = "Jane", LastNameId = misspelled }));
-
-        await service.DeleteAsync(john.Id);
-        Assert.Empty(await service.GetLastNamesAsync());
-    }
-
-    [Fact]
-    public async Task Equally_frequent_last_names_are_in_alphabetical_order_with_umlauts()
-    {
-        foreach (var name in new[] { "Zander", "Özil", "Adam", "Äcker" })
-        {
-            await service.GetOrAddLastNameAsync(name);
-        }
-
-        Assert.Equal(new[] { "Zander", "Özil", "Adam", "Äcker" }.Order(StringComparer.CurrentCultureIgnoreCase), (await service.GetLastNamesAsync()).Select(n => n.Name));
-        Assert.NotEqual("Özil", (await service.GetLastNamesAsync())[^1].Name);
-    }
-
-    [Fact]
-    public async Task The_most_frequent_last_names_come_first()
-    {
-        var (adam, doe, roe) = (await service.GetOrAddLastNameAsync("Adam"), await service.GetOrAddLastNameAsync("Doe"), await service.GetOrAddLastNameAsync("Roe"));
-        Assert.Null(await service.SaveAsync(new Person { FirstName = "John", LastNameId = doe }));
-        Assert.Null(await service.SaveAsync(new Person { FirstName = "Jane", LastNameId = doe, BirthNameId = roe }));
-        Assert.Null(await service.SaveAsync(new Person { FirstName = "Mary", LastNameId = roe }));
-        Assert.Null(await service.SaveAsync(new Person { FirstName = "Richard", LastNameId = roe }));
-        Assert.Null(await service.SaveAsync(new Person { FirstName = "Anna", LastNameId = adam }));
-
-        // Birth names count too.
-        Assert.Equal(["Roe", "Doe", "Adam"], (await service.GetLastNamesAsync()).Select(n => n.Name));
-    }
-
-    [Fact]
-    public async Task Last_names_are_shared_and_matched_ignoring_case()
-    {
-        var first = await service.GetOrAddLastNameAsync("van der Berg");
-        var second = await service.GetOrAddLastNameAsync("  Van  der berg ");
-
-        Assert.NotNull(first);
-        Assert.Equal(first, second);
-        Assert.Null(await service.GetOrAddLastNameAsync("   "));
-        Assert.Equal(["van der Berg"], (await service.GetLastNamesAsync()).Select(n => n.Name));
-    }
-
-    [Fact]
-    public async Task Places_of_births_deaths_and_marriages_are_listed_once_and_the_most_frequent_first()
-    {
-        Assert.Empty(await service.GetPlacesAsync());
-        var max = new Person { FirstName = "Max", BirthPlace = "Springfield", DeathPlace = " Ogdenville " };
-        var mary = new Person { FirstName = "Mary", BirthPlace = "Springfield", DeathPlace = " " };
-        Assert.Null(await service.SaveAsync(max));
-        Assert.Null(await service.SaveAsync(mary));
-        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = max.Id, Person2Id = mary.Id, Place = "Shelbyville" }));
-
-        // Springfield twice, the others once.
-        Assert.Equal(["Springfield", "Ogdenville", "Shelbyville"], await service.GetPlacesAsync());
-    }
-
-    [Fact]
-    public async Task People_are_loaded_with_their_names()
-    {
-        var mary = new Person
-        {
-            FirstName = "Mary",
-            LastNameId = await service.GetOrAddLastNameAsync("Smith"),
-            BirthNameId = await service.GetOrAddLastNameAsync("Doe"),
-        };
-        Assert.Null(await service.SaveAsync(mary));
-
-        var loaded = (await service.FindAsync(mary.Id))!;
-        Assert.Equal("Mary Smith", loaded.FullName);
-        Assert.Equal("Doe", loaded.BirthName!.Name);
-        Assert.Equal("Mary Smith", (await service.GetAllAsync()).Single().FullName);
     }
 
     [Fact]
@@ -317,28 +194,6 @@ public sealed class PersonServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Takes_only_names_that_an_import_accepts()
-    {
-        Assert.Equal(await service.GetOrAddLastNameAsync("Müller"), await service.GetOrAddLastNameAsync("MÜLLER"));
-        await Assert.ThrowsAsync<ArgumentException>(() => service.GetOrAddLastNameAsync(new string('x', LastName.MaxNameLength + 1)));
-        Assert.Equal("The first names are too long (at most 200 characters).",
-            await service.SaveAsync(new Person { FirstNames = [new string('x', 150), new string('y', 150)] }));
-    }
-
-    [Fact]
-    public void Keeps_the_dates_of_several_photos_of_a_person()
-    {
-        var cache = new PhotoDateCache();
-        var time = DateTime.UtcNow;
-        cache.Set(PhotoFiles.FileName(1, time), new DateOnly(1985, 7, 14));
-        cache.Set(PhotoFiles.FileName(1, time.AddTicks(1)), null);
-        Assert.True(cache.TryGet(PhotoFiles.FileName(1, time), out var first));
-        Assert.Equal(new DateOnly(1985, 7, 14), first);
-        Assert.True(cache.TryGet(PhotoFiles.FileName(1, time.AddTicks(1)), out _));
-        Assert.False(cache.TryGet(PhotoFiles.FileName(2, time), out _));
-    }
-
-    [Fact]
     public async Task Rejects_invalid_children()
     {
         var grandpa = await Add("Otto");
@@ -346,31 +201,12 @@ public sealed class PersonServiceTests : IDisposable
         var other = await Add("Paul");
         var child = await Add("Jane", other.Id);
 
-        Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Unknown, [child.Id]));
-        Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [grandpa.Id]));
-        Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [child.Id]));
-        Assert.NotNull(await service.SetChildrenAsync(father.Id, Sex.Male, [999]));
+        Assert.Equal("Please set the sex to male or female before adding children.", await service.SetChildrenAsync(father.Id, Sex.Unknown, [child.Id]));
+        Assert.Equal("A person cannot be a child of themselves or of their descendants.", await service.SetChildrenAsync(father.Id, Sex.Male, [grandpa.Id]));
+        Assert.Equal("A selected child already has a father.", await service.SetChildrenAsync(father.Id, Sex.Male, [child.Id]));
+        Assert.Equal("A selected child no longer exists.", await service.SetChildrenAsync(father.Id, Sex.Male, [999]));
         Assert.DoesNotContain(PersonService.PossibleChildren(await service.GetAllAsync(), father.Id), p => p.Id == grandpa.Id || p.Id == father.Id);
         Assert.Equal(other.Id, (await service.FindAsync(child.Id))!.FatherId);
-    }
-
-    [Fact]
-    public async Task Sets_spouses_keeping_existing_marriages()
-    {
-        var john = await Add("John");
-        var mary = await Add("Mary");
-        var ann = await Add("Ann");
-        var kate = await Add("Kate");
-        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = mary.Id, Person2Id = john.Id, Date = "1985" }));
-        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = john.Id, Person2Id = ann.Id }));
-
-        Assert.Null(await service.SetSpousesAsync(john.Id, [mary.Id, kate.Id]));
-
-        var spouses = await service.GetSpousesAsync(john.Id);
-        Assert.Equal(["Kate", "Mary"], spouses.Select(s => s.Person.FirstName).Order());
-        Assert.Equal("1985", spouses.Single(s => s.Person.Id == mary.Id).Marriage.Date);
-        Assert.Empty(await service.GetSpousesAsync(ann.Id));
-        Assert.NotNull(await service.SetSpousesAsync(john.Id, [john.Id]));
     }
 
     [Fact]
@@ -382,11 +218,17 @@ public sealed class PersonServiceTests : IDisposable
         Assert.Equal(("12 MAR 1850", "ABT 1910"), (stored.BirthDate, stored.DeathDate));
 
         stored.BirthDate = "spring 1850";
-        Assert.NotNull(await service.SaveAsync(stored));
+        Assert.StartsWith("Please check the date of birth.", await service.SaveAsync(stored), StringComparison.Ordinal);
+        (stored.BirthDate, stored.DeathDate) = (null, "31 Feb 1910");
+        Assert.StartsWith("Please check the date of death.", await service.SaveAsync(stored), StringComparison.Ordinal);
 
         var mary = await Add("Mary");
         var marriage = new Marriage { Person1Id = john.Id, Person2Id = mary.Id, Date = "03/12/1875" };
-        Assert.NotNull(await service.SaveMarriageAsync(marriage));
+        Assert.StartsWith("Please check the date of marriage.", await service.SaveMarriageAsync(marriage), StringComparison.Ordinal);
+        (marriage.Date, marriage.Divorced, marriage.DivorceDate) = ("1875", true, "later");
+        Assert.StartsWith("Please check the date of divorce.", await service.SaveMarriageAsync(marriage), StringComparison.Ordinal);
+        // Without a divorce its date is dropped.
+        marriage.Divorced = false;
         marriage.Date = "between 1870 and 1875";
         Assert.Null(await service.SaveMarriageAsync(marriage));
         Assert.Equal("BET 1870 AND 1875", (await service.FindMarriageAsync(marriage.Id))!.Date);
@@ -396,7 +238,7 @@ public sealed class PersonServiceTests : IDisposable
     public async Task Keeps_an_old_unclear_date_until_it_is_changed_and_lists_it()
     {
         var john = await Add("John");
-        await using (var db = new Factory(new DbContextOptionsBuilder<FamilyTreeDbContext>().UseSqlite($"Data Source={path};Pooling=False").Options).CreateDbContext())
+        await using (var db = factory.CreateDbContext())
         {
             await db.People.Where(p => p.Id == john.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.BirthDate, "spring 1850"));
         }
@@ -405,158 +247,22 @@ public sealed class PersonServiceTests : IDisposable
         stored.Notes = "Farmer";
         Assert.Null(await service.SaveAsync(stored));
 
-        var unclear = Assert.Single(await service.GetUnclearDatesAsync());
-        Assert.Equal(("John Doe", "Date of birth", "spring 1850"), (unclear.Who, unclear.Field, unclear.Value));
-    }
+        var mary = await Add("Mary");
+        var marriage = new Marriage { Person1Id = john.Id, Person2Id = mary.Id, Divorced = true };
+        Assert.Null(await service.SaveMarriageAsync(marriage));
+        await using (var db = factory.CreateDbContext())
+        {
+            await db.People.Where(p => p.Id == mary.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.DeathDate, "in winter"));
+            await db.Marriages.ExecuteUpdateAsync(s => s.SetProperty(m => m.Date, "after the war").SetProperty(m => m.DivorceDate, "later"));
+        }
 
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0xFF, 0xD9];
-
-    [Fact]
-    public async Task Stores_replaces_and_removes_a_photo()
-    {
-        var john = await Add("John");
-        Assert.Empty(await service.GetPhotosAsync(john.Id));
-
-        Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
-        Assert.Equal(Jpeg, (await service.GetMainPhotoAsync(john.Id))!.Data);
-        var first = Assert.Single(await service.GetPhotosAsync(john.Id));
-
-        byte[] other = [.. Jpeg, 0x00];
-        Assert.Null(await service.SetPhotoAsync(john.Id, other));
-        Assert.Equal(other, (await service.GetMainPhotoAsync(john.Id))!.Data);
-        Assert.True(Assert.Single(await service.GetPhotosAsync(john.Id)).UpdatedAt >= first.UpdatedAt);
-
-        Assert.Null(await service.SetPhotoAsync(john.Id, null));
-        Assert.Null(await service.GetMainPhotoAsync(john.Id));
-    }
-
-    [Fact]
-    public async Task Keeps_several_photos_in_their_order()
-    {
-        var john = await Add("John");
-        byte[] a = [.. Jpeg, 1], b = [.. Jpeg, 2], c = [.. Jpeg, 3];
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, a), new(null, b), new(null, a)]));
-
-        var saved = await service.GetPhotosAsync(john.Id);
-        Assert.Equal(3, saved.Count);
-        Assert.Equal(3, saved.Select(p => p.UpdatedAt).Distinct().Count());
-        Assert.Equal([a, b, a], await Task.WhenAll(saved.Select(async p => (await service.GetPhotoAsync(p.Id))!.Data)));
-
-        // The last one becomes the main photo, the first one is removed, a new one is added in between.
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(saved[2].Id, null), new(null, c), new(saved[1].Id, null)]));
-
-        var now = await service.GetPhotosAsync(john.Id);
-        Assert.Equal(saved[2].Id, now[0].Id);
-        Assert.Equal(saved[1].Id, now[2].Id);
-        Assert.Equal(c, (await service.GetPhotoAsync(now[1].Id))!.Data);
-        Assert.Null(await service.GetPhotoAsync(saved[0].Id));
-        Assert.Equal(saved[2].Id, (await service.GetPhotosOfAllAsync())[john.Id][0].Id);
-    }
-
-    [Fact]
-    public async Task Ignores_photos_of_someone_else()
-    {
-        var john = await Add("John");
-        var jane = await Add("Jane");
-        Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
-        var janes = Assert.Single(await service.GetPhotosAsync(jane.Id));
-
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(janes.Id, null)]));
-
-        Assert.Empty(await service.GetPhotosAsync(john.Id));
-        Assert.Single(await service.GetPhotosAsync(jane.Id));
-    }
-
-    [Fact]
-    public async Task Refuses_photos_that_are_not_JPEG_or_too_large()
-    {
-        var john = await Add("John");
-
-        Assert.NotNull(await service.SetPhotoAsync(john.Id, "\x89PNG\r\n"u8.ToArray()));
-        var large = new byte[PersonService.MaxPhotoBytes + 1];
-        Jpeg.CopyTo(large, 0);
-        Assert.NotNull(await service.SetPhotoAsync(john.Id, large));
-        Assert.NotNull(await service.SetPhotosAsync(john.Id, [new(null, Jpeg), new(null, large)]));
-        Assert.NotNull(await service.SetPhotoAsync(999, Jpeg));
-        Assert.Empty(await service.GetPhotosAsync(john.Id));
-    }
-
-    [Fact]
-    public async Task Lists_the_photos_of_everyone_with_photos()
-    {
-        var john = await Add("John");
-        var jane = await Add("Jane");
-        Assert.Null(await service.SetPhotosAsync(jane.Id, [new(null, Jpeg), new(null, [.. Jpeg, 1])]));
-
-        var all = await service.GetPhotosOfAllAsync();
-
-        Assert.Equal([jane.Id], all.Keys);
-        Assert.Equal(2, all[jane.Id].Count);
-        Assert.Equal(await service.GetPhotosAsync(jane.Id), all[jane.Id]);
-        Assert.False(all.ContainsKey(john.Id));
-    }
-
-    [Fact]
-    public async Task Deleting_a_person_deletes_their_photos()
-    {
-        var john = await Add("John");
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, Jpeg), new(null, Jpeg)]));
-        var ids = (await service.GetPhotosAsync(john.Id)).Select(p => p.Id).ToList();
-
-        await service.DeleteAsync(john.Id);
-
-        Assert.Empty(await service.GetPhotosAsync(john.Id));
-        Assert.Null(await service.GetPhotoAsync(ids[0]));
-    }
-
-    [Fact]
-    public async Task Knows_when_photos_were_taken()
-    {
-        var john = await Add("John");
-        var jane = await Add("Jane");
-        // Larger than the part that is read.
-        byte[] dated = [.. JpegDateTests.Jpeg(true, (0x9003, "1985:07:14 12:30:00")), .. new byte[JpegDate.HeadBytes]];
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, dated), new(null, Jpeg)]));
-        Assert.Null(await service.SetPhotoAsync(jane.Id, Jpeg));
-
-        var date = new DateOnly(1985, 7, 14);
-        Assert.Equal([date, null], (await service.GetPhotosAsync(john.Id)).Select(p => p.Created));
-        Assert.Equal(date, (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
-        Assert.Null((await service.GetPhotosOfAllAsync())[jane.Id][0].Created);
-    }
-
-    [Fact]
-    public async Task Reads_what_the_photo_files_say_about_themselves()
-    {
-        var john = await Add("John");
-        var camera = JpegMetadataTests.Jpeg(true, (640, 480), new() { [0x0110] = "Made-up Cam" }, new() { [0x9003] = "1985:07:14 12:30:00" });
-        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, camera), new(null, Jpeg)]));
-        var photos = await service.GetPhotosAsync(john.Id);
-
-        var details = await service.GetPhotoDetailsAsync(john.Id);
-
-        Assert.Equal(camera.Length, details[photos[0].Id].Bytes);
-        Assert.Equal(("Made-up Cam", 640, 480), (details[photos[0].Id].Metadata.Camera, details[photos[0].Id].Metadata.Width, details[photos[0].Id].Metadata.Height));
-        Assert.False(details[photos[1].Id].Metadata.HasExif);
-        Assert.Empty(await service.GetPhotoDetailsAsync(999));
-    }
-
-    [Fact]
-    public async Task Reads_the_date_again_when_the_photo_is_replaced()
-    {
-        var john = await Add("John");
-        Assert.Null(await service.SetPhotoAsync(john.Id, JpegDateTests.Jpeg(true, (0x9003, "1985:07:14 12:30:00"))));
-        Assert.Equal(new DateOnly(1985, 7, 14), (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
-
-        Assert.Null(await service.SetPhotoAsync(john.Id, JpegDateTests.Jpeg(true, (0x9003, "1990:01:02 08:00:00"))));
-        Assert.Equal(new DateOnly(1990, 1, 2), (await service.GetPhotosOfAllAsync())[john.Id][0].Created);
-
-        Assert.Null(await service.SetPhotoAsync(john.Id, Jpeg));
-        Assert.Null((await service.GetPhotosOfAllAsync())[john.Id][0].Created);
-    }
-
-    private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
-    {
-        public FamilyTreeDbContext CreateDbContext() => new(options);
+        Assert.Equal(
+            [
+                new("John Doe", "Date of birth", "spring 1850", $"person/{john.Id}/edit"),
+                new("Mary Doe", "Date of death", "in winter", $"person/{mary.Id}/edit"),
+                new("John Doe & Mary Doe", "Date of marriage", "after the war", $"marriage/{marriage.Id}/edit?personId={john.Id}"),
+                new("John Doe & Mary Doe", "Date of divorce", "later", $"marriage/{marriage.Id}/edit?personId={john.Id}"),
+            ],
+            await service.GetUnclearDatesAsync());
     }
 }

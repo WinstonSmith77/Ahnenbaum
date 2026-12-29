@@ -13,21 +13,16 @@ public sealed class BackupServiceTests : IDisposable
 {
     private readonly string directory = Directory.CreateTempSubdirectory("ahnenbaum-backup-").FullName;
     private readonly string oneDrive;
-    private readonly Factory factory;
+    private readonly TestFactory factory;
 
     public BackupServiceTests()
     {
         oneDrive = Path.Combine(directory, "OneDrive");
-        factory = Open(Path.Combine(directory, "source.abdb"));
-        using var db = factory.CreateDbContext();
-        DatabaseMigrator.Migrate(db);
+        factory = TestFactory.Migrated(Path.Combine(directory, "source.abdb"));
         Add("Max");
     }
 
     public void Dispose() => Directory.Delete(directory, recursive: true);
-
-    private static Factory Open(string path) => new(new DbContextOptionsBuilder<FamilyTreeDbContext>()
-        .UseSqlite($"Data Source={path};Pooling=False").Options);
 
     private void Add(string firstName)
     {
@@ -64,7 +59,7 @@ public sealed class BackupServiceTests : IDisposable
         var entry = archive.Entries[0];
         var path = Path.Combine(directory, $"{Guid.NewGuid()}.abdb");
         entry.ExtractToFile(path);
-        using var db = Open(path).CreateDbContext();
+        using var db = new TestFactory(path).CreateDbContext();
         return db.People.OrderBy(p => p.Id).Select(p => p.FirstName).ToList();
     }
 
@@ -145,7 +140,7 @@ public sealed class BackupServiceTests : IDisposable
 
     private List<string> Names(string? file = null)
     {
-        using var db = (file is null ? factory : Open(Path.Combine(directory, file))).CreateDbContext();
+        using var db = (file is null ? factory : new TestFactory(Path.Combine(directory, file))).CreateDbContext();
         return db.People.OrderBy(p => p.Id).Select(p => p.FirstName).ToList();
     }
 
@@ -236,7 +231,7 @@ public sealed class BackupServiceTests : IDisposable
         await Refused("The backup is damaged or not from Ahnenbaum.");
 
         var newer = Path.Combine(directory, "newer.abdb");
-        using (var db = Open(newer).CreateDbContext())
+        using (var db = new TestFactory(newer).CreateDbContext())
         {
             DatabaseMigrator.Migrate(db);
             await db.Database.ExecuteSqlRawAsync("INSERT INTO __EFMigrationsHistory VALUES ('29990101000000_Future', '99.0.0')");
@@ -308,7 +303,7 @@ public sealed class BackupServiceTests : IDisposable
         var old = Path.Combine(Directory.CreateTempSubdirectory("ahnenbaum-old-").FullName, "ahnenbaum.abdb");
         try
         {
-            using (var db = Open(old).CreateDbContext())
+            using (var db = new TestFactory(old).CreateDbContext())
             {
                 await db.GetService<IMigrator>().MigrateAsync(db.Database.GetMigrations().Single(m => m.EndsWith("_AddGroups", StringComparison.Ordinal)));
                 await db.Database.ExecuteSqlRawAsync("""
@@ -365,10 +360,5 @@ public sealed class BackupServiceTests : IDisposable
         using var archive = ZipFile.Open(zip, ZipArchiveMode.Create);
         using var stream = archive.CreateEntry(name).Open();
         stream.Write(data);
-    }
-
-    private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
-    {
-        public FamilyTreeDbContext CreateDbContext() => new(options);
     }
 }

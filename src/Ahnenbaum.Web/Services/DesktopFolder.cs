@@ -48,12 +48,16 @@ public sealed class DesktopFolder : IDisposable
         var watch = Stopwatch.StartNew();
         do
         {
-            await using var file = new FileStream(RunningFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var reader = new StreamReader(file);
-            var url = await reader.ReadToEndAsync();
-            if (url.Length > 0)
+            // The app that has only just started may not have made the file yet.
+            if (File.Exists(RunningFile))
             {
-                return url;
+                await using var file = new FileStream(RunningFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var reader = new StreamReader(file);
+                var url = await reader.ReadToEndAsync();
+                if (url.Length > 0)
+                {
+                    return url;
+                }
             }
 
             await Task.Delay(200);

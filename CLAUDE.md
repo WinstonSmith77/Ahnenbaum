@@ -28,7 +28,8 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 - Blazor Web App (.NET 11, Interactive Server) in `src/Ahnenbaum.Web`, tests (xUnit) in `tests/Ahnenbaum.Tests`.
   `tests/Ahnenbaum.BrowserTests` (Playwright, a console program, not run by `dotnet test`) starts the app on a free port with a temporary database
   and clicks through it in a headless Chrome, for what only a browser shows (JavaScript, focus); `window.confirm` is replaced there, so no dialog opens.
-  Its groups of checks run at the same time, each with its own app and database (`BrowserTest.RunAsync`): a check may only rely on earlier ones of its group.
+  Its groups of checks run at the same time, each with its own app and database (`BrowserTest.RunAsync`): a check may only rely on earlier ones of its group. The checks are in `BrowserTest.<topic>.cs`.
+  An error in the log of the app or in the browser fails the group; add one that a check causes on purpose to `expectedErrors`.
   Add a check there when changing such behavior.
   No headless browser or test app may stay behind: `TestApp` stops its apps also when a run is interrupted, and the next run removes what a killed one left.
   After browser tests or screenshots, check that none of those started for them is still running, and stop only these (VS Code has a `--headless` process of its own).
@@ -37,13 +38,15 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,
   German and Danish live in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx` and `SharedResource.da.resx`. `SharedResource.en.resx` only has the few keys that say more than the English text
   (e.g. "Cousin (female)", which is "Cousine" in German, or "Mother's mother", which is "Mormor" in Danish). Every new UI text needs an entry in both
-  (`LocalizationTests` fails otherwise). Error messages from `PersonService` are keys too.
+  (`LocalizationTests` fails otherwise, also for one that is no longer used). Messages from the services are keys too: the tests take every whole sentence in their code for one, except in exceptions and the log.
   The language picker in the title bar sets the culture cookie via `GET /culture/set`; without it the browser language is used.
   A new language needs its resource file, an entry and flag in `Localization.cs`, its month names and date words in `Services/GedcomDate.cs`
   (the forms show dates in the UI language and read them back) and the question about unsaved changes in `electron/main.js`.
   Flags are pictures in `wwwroot/flags`: Windows has no flag emojis.
 - The UI has two styles, "Modern" (`wwwroot/app.css`) and "Gothic" (`wwwroot/gothic.css` on top of it, only with `<html data-style="gothic">`), chosen in the menu "Aa" and kept in a cookie
   (`Services/UiStyle.cs`, `wwwroot/ui-style.js`). Its oak leaves and Gothic ornaments are backgrounds from `wwwroot/ornaments`, not shown when printing the tree. Use the color variables of `app.css` for new parts of the UI, and look at them in both styles.
+- The unit tests open databases with `TestFactory`. `AllDataTests` fills every column of every table: after a new column it fails until the column is filled there,
+  and then wherever saving, export, import or undo forget it.
 - All .NET analyzers and the code style rules run in every build (`Directory.Build.props`); `.editorconfig` lists the rules that are off, with the reason.
   The build has no warnings: fix new ones, or switch a rule off there only with a reason.
   Bodies of `if`, `else`, loops and `using (…)` always get curly braces; the build checks this only in `.cs` files (IDE0011), so mind it in `.razor` files.

@@ -1,4 +1,4 @@
-# Builds the solution, runs the unit tests and then the browser tests, and measures the time of each step.
+# Builds the solution, runs the unit tests, the browser tests and the tests of vs.ps1, and measures the time of each step.
 # Prints the output of failed steps and a table at the end. Exit code: number of failed steps.
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
@@ -21,8 +21,9 @@ if ($listener) {
 function Invoke-Steps($steps) {
     $steps | ForEach-Object {
         $arguments = $_.Arguments
+        $command = $_.Command ?? 'dotnet'
         $watch = [Diagnostics.Stopwatch]::StartNew()
-        $output = @(& dotnet @arguments 2>&1 | ForEach-Object { "$_" })
+        $output = @(& $command @arguments 2>&1 | ForEach-Object { "$_" })
         [pscustomobject]@{ Name = $_.Name; Code = $LASTEXITCODE; Seconds = $watch.Elapsed.TotalSeconds; Output = $output }
     }
 }
@@ -33,6 +34,7 @@ $build = @{ Name = 'Build'; Arguments = @('build', '--no-incremental') }
 $tests = @(
     @{ Name = 'Unit tests'; Arguments = @('test', '--no-build') }
     @{ Name = 'Browser tests'; Arguments = @('run', '--project', 'tests/Ahnenbaum.BrowserTests', '--no-build') }
+    @{ Name = 'Script tests'; Command = 'pwsh'; Arguments = @('-NoProfile', '-File', '.claude/skills/vs/vs.tests.ps1') }
 )
 
 $total = [Diagnostics.Stopwatch]::StartNew()

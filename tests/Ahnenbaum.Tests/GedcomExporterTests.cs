@@ -155,6 +155,10 @@ public class GedcomExporterTests
     }
 
     [Fact]
+    public void Leaves_out_a_marriage_with_someone_who_does_not_exist() =>
+        Assert.DoesNotContain(" FAM", GedcomExporter.Export([P(1)], [new Marriage { Id = 1, Person1Id = 1, Person2Id = 99 }]), StringComparison.Ordinal);
+
+    [Fact]
     public void Childless_and_divorced_marriages_get_their_own_family()
     {
         var john = new Person { Id = 1, FirstName = "John", Sex = Sex.Male };

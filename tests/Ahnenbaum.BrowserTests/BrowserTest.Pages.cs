@@ -1,0 +1,189 @@
+using System.Globalization;
+using Microsoft.Playwright;
+
+namespace Ahnenbaum.BrowserTests;
+
+/// <summary>What is on every page or beside the forms: language, list of people, zoom and print, undo, deletion, and addresses that do not exist.</summary>
+public sealed partial class BrowserTest
+{
+    private async Task LanguageAsync(int ben)
+    {
+        async Task ChooseAsync(string culture)
+        {
+            await page.Locator(".language summary").ClickAsync();
+            await page.Locator($".language button[lang={culture}]").ClickAsync();
+            await page.WaitForFunctionAsync("culture => document.documentElement.lang === culture", culture);
+            await ReadyAsync();
+        }
+
+        await GoAsync("");
+        await ChooseAsync("de");
+        await CheckAsync(async () => await page.Locator("h1").InnerTextAsync() == "Personen", "the language picker shows the page in German");
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Geburtsdatum", new() { Exact = true }).And(page.Locator("input")).FillAsync("um 1850");
+        await SaveAsync(ben);
+        await CheckAsync(async () => await page.Locator(".facts").GetByText("um 1850").CountAsync() == 1, "the choice stays, and dates are typed and shown in German");
+        await ChooseAsync("da");
+        await CheckAsync(async () => page.Url.EndsWith($"/person/{ben}", StringComparison.Ordinal) && await page.Locator(".facts").GetByText("omkring 1850").CountAsync() == 1,
+            "another language keeps the page and shows the same date in Danish");
+        await ChooseAsync("en");
+        await CheckAsync(async () => await page.Locator(".facts").GetByText("about 1850").CountAsync() == 1, "and English is back");
+    }
+
+    private async Task SearchAsync(int anna, int ben)
+    {
+        await GoAsync($"person/{anna}/edit");
+        await TypeNewPlaceAsync("Place of birth", "Ogdenville");
+        await SaveAsync(anna);
+        await GoAsync("");
+        var search = page.Locator("input.search");
+        var rows = page.Locator("table tbody tr");
+        foreach (var (typed, id) in new[] { ("be", ben), ("OGDEN", anna) })
+        {
+            await search.FillAsync(typed);
+            await CheckAsync(async () => await rows.CountAsync() == 1 && await rows.Locator($"a[href='person/{id}']").CountAsync() == 1 && await page.GetByText("1 of 2 people").CountAsync() == 1,
+                $"searching for '{typed}' leaves the one person whose name or place has it");
+        }
+
+        await search.FillAsync("nobody");
+        await CheckAsync(async () => await rows.CountAsync() == 0, "a search can find nobody");
+        await search.FillAsync("");
+        await CheckAsync(async () => await rows.CountAsync() == 2, "an empty search shows everyone");
+    }
+
+    /// <summary>Zoom, printing and the names of the relationships in the family tree of Ben and his wife Anna.</summary>
+    private async Task TreeToolsAsync(int anna, int ben)
+    {
+        await GoAsync($"person/{ben}/edit");
+        await page.Locator("select[aria-label='+ Add spouse…']").SelectOptionAsync(Id(anna));
+        await SettleAsync();
+        await SaveAsync(ben);
+
+        await GoAsync($"family/{ben}");
+        await page.GetByLabel("Relationship", new() { Exact = true }).CheckAsync();
+        await CheckAsync(async () => await page.Locator($".graph-card[href='family/{anna}'] .relation").CountAsync() == 1
+            && (await page.Locator($".graph-card[href='family/{anna}'] .relation").InnerTextAsync()).Contains("Wife", StringComparison.Ordinal), "'Relationship' names it on the cards");
+
+        async Task<double> ZoomAsync() => double.Parse(await page.EvaluateAsync<string>("document.documentElement.style.getPropertyValue('--zoom-family')"), CultureInfo.InvariantCulture);
+        var fitted = await ZoomAsync();
+        await CheckAsync(() => page.EvaluateAsync<bool>("(a => a.scrollWidth <= a.clientWidth && a.scrollHeight <= a.clientHeight)(document.querySelector('.graph-scroll'))"),
+            $"a tree opens fitted into the window ({fitted})");
+        await page.Locator("[data-zoom=reset]").ClickAsync();
+        await CheckAsync(async () => await ZoomAsync() == 1, "a click on the level sets it to 100%");
+        await page.Locator("[data-zoom=in]").ClickAsync();
+        await page.Locator("[data-zoom=in]").ClickAsync();
+        await CheckAsync(async () => await ZoomAsync() == 1.25, "+ zooms in step by step");
+        await page.Locator("[data-zoom=out]").ClickAsync();
+        await CheckAsync(async () => await ZoomAsync() == 1.1, "− zooms out");
+
+        // Enlarged so that it can be scrolled: the point below the mouse must stay there.
+        for (var i = 0; i < 12; i++)
+        {
+            await page.Locator("[data-zoom=in]").ClickAsync();
+        }
+
+        await CheckAsync(async () => await ZoomAsync() == 2.5, "up to 250%");
+        // So narrow that the tree of two cards can be scrolled, and not at its edge, where it could not follow the mouse.
+        await page.SetViewportSizeAsync(700, 600);
+        await page.EvaluateAsync("document.querySelector('.graph-scroll').scrollLeft = 200");
+        var area = (await page.Locator(".graph-scroll").BoundingBoxAsync())!;
+        var (x, y) = (area.X + area.Width / 2, area.Y + area.Height / 2);
+        // Where in the tree, at 100%, the mouse is.
+        Task<double[]> BelowMouseAsync() => page.EvaluateAsync<double[]>("""
+            ([x, y]) => {
+                const area = document.querySelector('.graph-scroll'), box = area.getBoundingClientRect();
+                const zoom = parseFloat(document.documentElement.style.getPropertyValue('--zoom-family'));
+                return [(area.scrollLeft + x - box.left) / zoom, (area.scrollTop + y - box.top) / zoom];
+            }
+            """, new[] { x, y });
+        var before = await BelowMouseAsync();
+        await page.Mouse.MoveAsync(x, y);
+        await page.Keyboard.DownAsync("Control");
+        await page.Mouse.WheelAsync(0, 100);
+        await CheckAsync(async () => await ZoomAsync() is > 1.5 and < 2.5, "Ctrl and the mouse wheel zoom too");
+        await page.Keyboard.UpAsync("Control");
+        var after = await BelowMouseAsync();
+        Check(Math.Abs(before[0] - after[0]) < 3 && Math.Abs(before[1] - after[1]) < 3,
+            string.Create(CultureInfo.InvariantCulture, $"around the mouse ({before[0]:0}, {before[1]:0} → {after[0]:0}, {after[1]:0})"));
+        await page.Mouse.MoveAsync(0, 0);
+        await page.SetViewportSizeAsync(1280, 720);
+        await page.Locator("[data-zoom=fit]").ClickAsync();
+        await CheckAsync(async () => await ZoomAsync() == fitted, "'Fit' shows the whole tree again");
+
+        // The dialog of the browser is replaced by what it does before and after.
+        await page.EvaluateAsync("""
+            window.print = () => {
+                const scale = () => document.querySelector('.graph').style.getPropertyValue('--print-scale');
+                dispatchEvent(new Event('beforeprint'));
+                window.__printed = scale();
+                dispatchEvent(new Event('afterprint'));
+                window.__afterwards = scale();
+            }; void 0
+            """);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Print" }).ClickAsync();
+        await CheckAsync(() => page.EvaluateAsync<bool>("parseFloat(window.__printed) > 0 && parseFloat(window.__printed) <= 1 && window.__afterwards === ''"),
+            "'Print' scales the tree to the width of the page, and only for printing");
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+        await CheckAsync(async () => await page.Locator(".graph-card").First.IsVisibleAsync() && !await page.Locator("header.header").IsVisibleAsync()
+            && !await page.Locator(".zoom").IsVisibleAsync() && await page.GetByText("Printed on").IsVisibleAsync(), "the printed page has the tree and the date, but no buttons");
+        await page.EmulateMediaAsync(new() { Media = Media.Screen });
+    }
+
+    private async Task DeleteAndUndoAsync(int anna, int ben)
+    {
+        var rows = page.Locator("table tbody tr");
+        var toast = page.Locator(".toast");
+        var delete = page.GetByRole(AriaRole.Button, new() { Name = "Delete", Exact = true }).First;
+
+        await GoAsync($"person/{anna}/edit");
+        await delete.ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "No", Exact = true }).ClickAsync();
+        await CheckAsync(async () => await delete.IsVisibleAsync() && IsEditPage(), "Delete asks first, and 'No' deletes nothing");
+        await delete.ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Yes, delete" }).ClickAsync();
+        await page.WaitForFunctionAsync("!location.pathname.endsWith('/edit')");
+        await GoAsync("");
+        await CheckAsync(async () => await rows.CountAsync() == 1, "'Yes, delete' deletes the person");
+
+        await page.Locator("input.search").FillAsync("be");
+        await page.Keyboard.PressAsync("Control+z");
+        await SettleAsync();
+        await CheckAsync(async () => await toast.CountAsync() == 0 && await rows.CountAsync() == 1, "Ctrl+Z in a text field leaves the data alone");
+        await page.Locator("input.search").FillAsync("");
+        await page.Locator("h1").ClickAsync();
+        await page.EvaluateAsync("document.activeElement.blur()");
+        await page.Keyboard.PressAsync("Control+z");
+        await CheckAsync(async () => await rows.CountAsync() == 2 && await toast.InnerTextAsync() == "Undone: Delete Anna", "Ctrl+Z elsewhere brings the person back and says so");
+        await page.Keyboard.PressAsync("Control+Shift+Z");
+        await CheckAsync(async () => await rows.CountAsync() == 1, "Ctrl+Shift+Z deletes them again");
+        await page.Locator(".undo-buttons .undo").ClickAsync();
+        await CheckAsync(async () => await rows.CountAsync() == 2, "the button takes that back too");
+        await GoAsync($"person/{ben}");
+        await CheckAsync(async () => await page.Locator(".spouse").GetByText("Anna").CountAsync() == 1, "together with the marriage");
+
+        // Undo on the page of someone who is gone then.
+        var clara = await NewPersonAsync("Clara", "Female");
+        await GoAsync($"person/{clara}");
+        await page.Locator(".undo-buttons .undo").ClickAsync();
+        await CheckAsync(async () => new Uri(page.Url).AbsolutePath == "/" && await rows.CountAsync() == 2, "undoing a new person on their page leads to the list");
+        await page.Locator(".undo-buttons .redo").ClickAsync();
+        await CheckAsync(async () => await rows.CountAsync() == 3, "and redo brings them back");
+        await GoAsync($"person/{ben}/edit");
+        await CheckAsync(async () => await page.Locator(".undo-buttons .undo").IsDisabledAsync(), "while a form is open undo is off");
+    }
+
+    private async Task NoSuchPageAsync()
+    {
+        expectedErrors.Add("404");
+        var answer = await page.GotoAsync(new Uri(baseUrl, "nowhere").ToString());
+        await CheckAsync(async () => answer!.Status == 404 && await page.Locator("h1").InnerTextAsync() == "Not found", "an address that does not exist says so");
+        await GoAsync("Error");
+        await CheckAsync(async () => await page.Locator("h1").InnerTextAsync() == "Error" && await page.Locator("header.header").IsVisibleAsync(), "the error page looks like the others");
+        Check((await page.APIRequest.GetAsync(new Uri(baseUrl, "photos/999").ToString())).Status == 404, "a photo that does not exist is not found");
+        foreach (var url in new[] { "person/999", "person/999/edit", "family/999", "groups/999/edit", "marriage/999/edit" })
+        {
+            await page.GotoAsync(new Uri(baseUrl, url).ToString());
+            await CheckAsync(async () => (await page.Locator("main").InnerTextAsync()).Contains("does not exist", StringComparison.Ordinal), $"/{url} says that there is no such entry");
+        }
+    }
+}

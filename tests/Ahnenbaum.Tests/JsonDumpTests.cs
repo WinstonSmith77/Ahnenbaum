@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Text;
 using System.Text.Json;
 using Ahnenbaum.Web.Data;
@@ -10,13 +11,12 @@ public sealed class JsonDumpTests : IDisposable
 {
     private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
 
-    private readonly string directory = Path.Combine(Path.GetTempPath(), $"ahnenbaum-dump-{Guid.NewGuid()}");
+    private readonly string directory = Directory.CreateTempSubdirectory("ahnenbaum-dump-").FullName;
     private readonly (PersonService People, JsonDumpService Dumps) source;
     private readonly (PersonService People, JsonDumpService Dumps) target;
 
     public JsonDumpTests()
     {
-        Directory.CreateDirectory(directory);
         source = Open("source.abdb");
         target = Open("target.abdb");
     }
@@ -25,14 +25,7 @@ public sealed class JsonDumpTests : IDisposable
 
     private (PersonService, JsonDumpService) Open(string file)
     {
-        var options = new DbContextOptionsBuilder<FamilyTreeDbContext>()
-            .UseSqlite($"Data Source={Path.Combine(directory, file)};Pooling=False").Options;
-        var factory = new Factory(options);
-        using (var db = factory.CreateDbContext())
-        {
-            DatabaseMigrator.Migrate(db);
-        }
-
+        var factory = TestFactory.Migrated(Path.Combine(directory, file));
         return (new PersonService(factory), new JsonDumpService(factory));
     }
 
@@ -370,15 +363,36 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
+    public async Task Changes_nothing_while_another_program_uses_the_database()
+    {
+        await Add(source.People, "Jane");
+        await Add(target.People, "Someone else");
+        var dump = await Read(await source.Dumps.ExportAsync());
+        var factory = new TestFactory(Path.Combine(directory, "target.abdb"), timeout: 1);
+        using var history = new ChangeHistory(factory);
+        await history.RecordAsync(ChangeHistory.AddPerson, () => Task.FromResult("Max"), () => Add(target.People, "Max"));
+
+        await using (var other = factory.CreateDbContext())
+        {
+            await other.Database.OpenConnectionAsync();
+            await other.Database.ExecuteSqlRawAsync("BEGIN IMMEDIATE");
+            // The page shows a message for errors of the database.
+            await Assert.ThrowsAnyAsync<DbException>(() => history.ReplaceAllAsync(async () =>
+            {
+                await new JsonDumpService(factory).ImportAsync(dump!);
+                return true;
+            }));
+        }
+
+        Assert.Equal(["Max", "Someone else"], (await target.People.GetAllAsync()).Select(p => p.FirstName).Order());
+        Assert.Equal("Max", history.NextUndo?.Name);
+    }
+
+    [Fact]
     public async Task Refused_files_leave_the_data_alone()
     {
         await Add(target.People, "Someone else");
         Assert.NotNull(await ReadError("""{"format":"ahnenbaum","version":2,"people":[{"firstName":"Jane","father":{"ref":9}}]}"""));
         Assert.Single(await target.People.GetAllAsync());
-    }
-
-    private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
-    {
-        public FamilyTreeDbContext CreateDbContext() => new(options);
     }
 }

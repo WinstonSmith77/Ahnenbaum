@@ -53,6 +53,9 @@ public class WeddingJubileeTests
     {
         Assert.Equal(25, Years("1 MAY 1970", divorced: true, divorce: "1999"));
         Assert.Null(Years("1 MAY 1970", divorced: true));
+        // Both lived until then, even if nobody knows when they died.
+        Assert.Equal(25, Years("1 MAY 1900", divorced: true, divorce: "1928", birth1: "1870"));
+        Assert.Equal(25, Years("1 MAY 1900", death1: "1927", divorced: true, divorce: "1960"));
     }
 
     [Fact]

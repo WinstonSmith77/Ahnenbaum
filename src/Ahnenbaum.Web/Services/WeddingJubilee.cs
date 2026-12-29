@@ -49,7 +49,8 @@ public sealed record WeddingJubilee(int Years, string Name, string CssClass)
 
         foreach (var spouse in new[] { spouse1, spouse2 })
         {
-            if (IsDead(spouse, wedding, today) && !EndsAt(GenealogyDate.Range(spouse.DeathDate).Earliest))
+            // After a divorce, whose date is known here, both were still alive: a death without a date came later.
+            if (IsDead(spouse, wedding, today) && !EndsAt(GenealogyDate.Range(spouse.DeathDate).Earliest) && !marriage.Divorced)
             {
                 return null;
             }

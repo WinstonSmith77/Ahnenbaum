@@ -1,19 +1,14 @@
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
-using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
 public sealed class GroupServiceTests : IDisposable
 {
-    private readonly string directory = Path.Combine(Path.GetTempPath(), $"ahnenbaum-groups-{Guid.NewGuid()}");
+    private readonly string directory = Directory.CreateTempSubdirectory("ahnenbaum-groups-").FullName;
     private readonly (PersonService People, GroupService Groups, JsonDumpService Dumps, ChangeHistory History) db;
 
-    public GroupServiceTests()
-    {
-        Directory.CreateDirectory(directory);
-        db = Open("groups.abdb");
-    }
+    public GroupServiceTests() => db = Open("groups.abdb");
 
     public void Dispose()
     {
@@ -23,13 +18,7 @@ public sealed class GroupServiceTests : IDisposable
 
     private (PersonService People, GroupService Groups, JsonDumpService Dumps, ChangeHistory History) Open(string file)
     {
-        var factory = new Factory(new DbContextOptionsBuilder<FamilyTreeDbContext>()
-            .UseSqlite($"Data Source={Path.Combine(directory, file)};Pooling=False").Options);
-        using (var context = factory.CreateDbContext())
-        {
-            DatabaseMigrator.Migrate(context);
-        }
-
+        var factory = TestFactory.Migrated(Path.Combine(directory, file));
         return (new PersonService(factory), new GroupService(factory), new JsonDumpService(factory), new ChangeHistory(factory));
     }
 
@@ -97,8 +86,7 @@ public sealed class GroupServiceTests : IDisposable
         Assert.Equal("Opa", (await db.Groups.GetNicknamesUsedByAsync(anna.Id))[grandpa.Id]);
 
         // Older data may already hold such a conflict: it is still shown with both nicknames.
-        using (var context = new Factory(new DbContextOptionsBuilder<FamilyTreeDbContext>()
-            .UseSqlite($"Data Source={Path.Combine(directory, "groups.abdb")};Pooling=False").Options).CreateDbContext())
+        using (var context = new TestFactory(Path.Combine(directory, "groups.abdb")).CreateDbContext())
         {
             context.GroupMembers.Add(new GroupMember { GroupId = family.Id, PersonId = anna.Id });
             await context.SaveChangesAsync();
@@ -152,7 +140,21 @@ public sealed class GroupServiceTests : IDisposable
         Assert.Equal("A group with this name already exists.", await db.Groups.SaveAsync(new PersonGroup { Name = "KIDS" }, []));
         Assert.Null(await db.Groups.SaveAsync(new PersonGroup { Name = "Ärzte" }, []));
         Assert.Equal("A group with this name already exists.", await db.Groups.SaveAsync(new PersonGroup { Name = "ärzte" }, []));
+        Assert.Equal("The name of the group is too long (at most 100 characters).", await db.Groups.SaveAsync(new PersonGroup { Name = new string('x', PersonGroup.MaxNameLength + 1) }, []));
         Assert.Equal("A selected member no longer exists.", await db.Groups.SaveAsync(new PersonGroup { Name = "Friends" }, [999]));
+    }
+
+    [Fact]
+    public async Task Refuses_nicknames_that_are_too_long_and_what_was_deleted_in_another_tab()
+    {
+        var (grandpa, anna, _, kids) = await Family();
+
+        Assert.Equal("A nickname is too long (at most 100 characters).",
+            await db.Groups.SetNicknamesAsync(grandpa.Id, new Dictionary<int, string?> { [kids.Id] = new string('x', Nickname.MaxLength + 1) }));
+        await db.Groups.DeleteAsync(kids.Id);
+        Assert.Equal("This group does not exist.", await db.Groups.SaveAsync(kids, [anna.Id]));
+        Assert.Equal("A group no longer exists.", await db.Groups.SetNicknamesAsync(grandpa.Id, new Dictionary<int, string?> { [kids.Id] = "Opa" }));
+        Assert.Empty(await db.Groups.GetAllAsync());
     }
 
     [Fact]
@@ -207,10 +209,5 @@ public sealed class GroupServiceTests : IDisposable
 
         Assert.Null(await db.History.RedoAsync());
         Assert.Equal([anna.Id], Assert.Single(await db.Groups.GetAllAsync()).MemberIds);
-    }
-
-    private sealed class Factory(DbContextOptions<FamilyTreeDbContext> options) : IDbContextFactory<FamilyTreeDbContext>
-    {
-        public FamilyTreeDbContext CreateDbContext() => new(options);
     }
 }
