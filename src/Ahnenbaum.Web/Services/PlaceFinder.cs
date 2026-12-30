@@ -37,12 +37,19 @@ public sealed class PlaceFinder(IDbContextFactory<FamilyTreeDbContext> dbFactory
         try
         {
             await using var db = await dbFactory.CreateDbContextAsync(stop);
-            if (await db.PlacePositions.AsNoTracking().FirstOrDefaultAsync(p => p.Name == name, stop) is { } known)
+            Task<PlacePosition?> KnownAsync() => db.PlacePositions.AsNoTracking().FirstOrDefaultAsync(p => p.Name == name, stop);
+            if (await KnownAsync() is { } known)
             {
                 return known;
             }
 
             var position = await LookUpAsync(name, language, stop);
+            // The search takes a while: a backup restored in another tab meanwhile can have brought the place.
+            if (await KnownAsync() is { } stored)
+            {
+                return stored;
+            }
+
             db.PlacePositions.Add(position);
             await db.SaveChangesAsync(stop);
             return position;

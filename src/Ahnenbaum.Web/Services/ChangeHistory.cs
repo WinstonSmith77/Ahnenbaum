@@ -34,11 +34,13 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
     /// <summary>How many changes are kept.</summary>
     public const int MaxChanges = 50;
 
+    private const string PlacePositions = "PlacePositions";
+
     // In the order in which rows can be written: names before people, people before what belongs to them.
     // A photo row only names its file, which stays until the next start (see PhotoFiles), so undo can point back to it.
     private static readonly (string Name, string Key)[] Tables =
         [("LastNames", "Id"), ("People", "Id"), ("Groups", "Id"), ("GroupMembers", "Id"), ("Nicknames", "Id"),
-         ("Marriages", "Id"), ("Photos", "Id"), ("MarriagePhotos", "Id"), ("PlacePositions", "Id")];
+         ("Marriages", "Id"), ("Photos", "Id"), ("MarriagePhotos", "Id"), (PlacePositions, "Id")];
 
     /// <summary>A row before and after a change; null where it did not exist.</summary>
     private sealed record RowChange(string Table, long Key, Row? Before, Row? After);
@@ -166,7 +168,7 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
         NextRedo = redo.LastOrDefault()?.Info;
     }
 
-    /// <summary>The rows that differ.</summary>
+    /// <summary>The rows that differ, without newly found places.</summary>
     private static List<RowChange> Compare(Dictionary<(string, long), Row> before, Dictionary<(string, long), Row> after)
     {
         var rows = new List<RowChange>();
@@ -175,6 +177,12 @@ public sealed class ChangeHistory(IDbContextFactory<FamilyTreeDbContext> dbFacto
             var old = before.GetValueOrDefault((table, key));
             var now = after.GetValueOrDefault((table, key));
             if (old is null ? now is null : old.SameAs(now))
+            {
+                continue;
+            }
+
+            // Looked up by a map open in another tab while this was saved: not part of the change, and looked up again it would keep redo from writing it.
+            if (table == PlacePositions && old is null)
             {
                 continue;
             }

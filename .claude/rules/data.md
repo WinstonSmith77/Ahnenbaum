@@ -58,6 +58,7 @@ paths:
   The person form refuses different nicknames from two groups that share a member (`GroupService.FindNicknameConflictAsync`, the same one ignoring case is fine),
   the group form refuses new members who would see two different nicknames that way (`FindMemberConflictAsync`; members already in the group are not checked).
 - Undo and redo (`Components/UndoButtons.razor` in the title bar, `wwwroot/undo.js` for Ctrl/⌘ + Z) take back saved changes, one press of Save or Delete at a time.
-  `Services/ChangeHistory.cs` (singleton, in memory: gone after a restart, at most 50) compares the tables before and after and writes the changed rows back.
+  `Services/ChangeHistory.cs` (singleton, in memory: gone after a restart, at most 50) compares the tables before and after and writes the changed rows back
+  (except new rows of `PlacePositions`: a map open in another tab looks places up while something is saved).
   Every write from a page must run inside `History.RecordAsync` (or `RecordOrRevertAsync`, if it has several steps that can fail); a new table must be added to `ChangeHistory.Tables`. Import and restore run inside `ReplaceAllAsync`, so that nothing is saved meanwhile, and it forgets everything afterwards, as they keep a backup file.
   The buttons are off while a form is open. Afterwards `MainLayout` builds the page anew by its `@key`.
