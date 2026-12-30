@@ -1,6 +1,10 @@
 @* Asks for the missing places one after the other, above the list of people. Each answer is saved at once and can be undone. *@
 @inject PersonService People
 @inject ChangeHistory History
+@inject PendingInput Pending
+@implements IDisposable
+
+<UnsavedChangesGuard @ref="guard" HasChanges="HasChanges" Question="@L["This place has not been saved. Go on without saving it?"]" />
 
 <form class="form missing-places" @onsubmit="SaveAsync">
     <fieldset>
@@ -14,7 +18,7 @@
                 <p class="muted">@hint</p>
             }
             <label @key="question">@Label(question)
-                <PlaceSelect Places="places" @bind-Value="place" Label="@Label(question)" Autofocus="true" />
+                <PlaceSelect Places="places" @bind-Value="place" @bind-Value:after="ReportInput" Label="@Label(question)" Autofocus="true" />
             </label>
             @if (error is not null)
             {
@@ -22,15 +26,15 @@
             }
             <div class="actions">
                 <button type="submit" class="button primary" disabled="@(busy || string.IsNullOrWhiteSpace(place))">@L["Save"]</button>
-                <button type="button" class="button" disabled="@busy" @onclick="Next">@L["Skip"]</button>
-                <button type="button" class="button" data-cancel @onclick="() => OnClose.InvokeAsync()">@L["Close"]</button>
+                <button type="button" class="button" disabled="@busy" @onclick="SkipAsync">@L["Skip"]</button>
+                <button type="button" class="button" data-cancel @onclick="CloseAsync">@L["Close"]</button>
             </div>
         }
         else
         {
             <p>@L["That was the last question."]</p>
             <div class="actions">
-                <button type="button" class="button primary" data-cancel @onclick="() => OnClose.InvokeAsync()">@L["Close"]</button>
+                <button type="button" class="button primary" data-cancel @onclick="CloseAsync">@L["Close"]</button>
             </div>
         }
     </fieldset>
@@ -76,11 +80,37 @@
     /// <summary>The dates, to tell people of the same name apart.</summary>
     private static string? Hint(MissingPlace q) => q.Marriage is { } m ? GenealogyDate.Format(m.Date) : q.Person.LifeDates;
 
+    private UnsavedChangesGuard guard = default!;
+
+    private bool HasChanges() => Current is not null && !string.IsNullOrWhiteSpace(place);
+
+    /// <summary>Undo and redo build the page anew, so they are off meanwhile.</summary>
+    private void ReportInput() => Pending.Set(this, HasChanges());
+
+    public void Dispose() => Pending.Set(this, false);
+
     private void Next()
     {
         index++;
         place = null;
         error = null;
+        ReportInput();
+    }
+
+    private async Task SkipAsync()
+    {
+        if (await guard.MayLeaveAsync())
+        {
+            Next();
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        if (await guard.MayLeaveAsync())
+        {
+            await OnClose.InvokeAsync();
+        }
     }
 
     private async Task SaveAsync()

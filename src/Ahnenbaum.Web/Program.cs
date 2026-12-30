@@ -34,7 +34,9 @@ if (desktop is not null)
 
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents()
+    // By default a message of more than 32 KB ends the connection, and with it the form in which long notes were typed.
+    .AddHubOptions(o => o.MaximumReceiveMessageSize = Person.MaxMessageBytes);
 
 // By default the database lives in the user's home folder: ~/Ahnenbaum/ahnenbaum.abdb.
 var dbPath = builder.Configuration["Database:Path"]
@@ -59,6 +61,7 @@ builder.Services.AddScoped<BackupService>();
 builder.Services.AddScoped<FamilyViewOptions>();
 builder.Services.AddScoped<UiStyle>();
 builder.Services.AddScoped<LastView>();
+builder.Services.AddScoped<PendingInput>();
 
 var app = builder.Build();
 

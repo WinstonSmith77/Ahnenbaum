@@ -344,6 +344,7 @@
   <data name="Write dates like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Skriv datoer f.eks. sådan: 12. marts 1850, marts 1850, 1850, omkring 1850, før 1850 eller mellem 1850 og 1860.</value></data>
   <data name="Yes, delete" xml:space="preserve"><value>Ja, slet</value></data>
   <data name="Yes, remove" xml:space="preserve"><value>Ja, fjern</value></data>
+  <data name="This place has not been saved. Go on without saving it?" xml:space="preserve"><value>Dette sted er ikke gemt endnu. Vil du fortsætte uden at gemme det?</value></data>
   <data name="You have unsaved changes. Leave this page without saving?" xml:space="preserve"><value>Du har ændringer, der ikke er gemt. Vil du forlade siden uden at gemme?</value></data>
   <data name="Zoom in (Ctrl + mouse wheel)" xml:space="preserve"><value>Zoom ind (Ctrl + musehjul)</value></data>
   <data name="Zoom out (Ctrl + mouse wheel)" xml:space="preserve"><value>Zoom ud (Ctrl + musehjul)</value></data>
@@ -437,6 +438,8 @@
   <data name="The name of the group is too long (at most 100 characters)." xml:space="preserve"><value>Gruppens navn er for langt (højst 100 tegn).</value></data>
   <data name="A group with this name already exists." xml:space="preserve"><value>Der findes allerede en gruppe med dette navn.</value></data>
   <data name="A selected member no longer exists." xml:space="preserve"><value>Et valgt medlem findes ikke længere.</value></data>
+  <data name="The name of a place is too long (at most 200 characters)." xml:space="preserve"><value>Navnet på et sted er for langt (højst 200 tegn).</value></data>
+  <data name="The notes are too long (at most 100,000 characters)." xml:space="preserve"><value>Noterne er for lange (højst 100.000 tegn).</value></data>
   <data name="A nickname is too long (at most 100 characters)." xml:space="preserve"><value>Et kælenavn er for langt (højst 100 tegn).</value></data>
   <data name="A group no longer exists." xml:space="preserve"><value>En gruppe findes ikke længere.</value></data>
   <data name="Two groups with a member in common would call this person by different nicknames." xml:space="preserve"><value>To grupper med et fælles medlem ville kalde denne person ved forskellige kælenavne.</value></data>

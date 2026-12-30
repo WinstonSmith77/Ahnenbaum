@@ -14,15 +14,15 @@ public class Marriage
     public Person? Person2 { get; set; }
 
     /// <summary>A GEDCOM date value, like the dates of a person.</summary>
-    [MaxLength(100)]
+    [MaxLength(Person.MaxDateLength)]
     public string? Date { get; set; }
 
-    [MaxLength(200)]
+    [MaxLength(Person.MaxPlaceLength)]
     public string? Place { get; set; }
 
     public bool Divorced { get; set; }
 
-    [MaxLength(100)]
+    [MaxLength(Person.MaxDateLength)]
     public string? DivorceDate { get; set; }
 
     /// <summary>The marriage as it is stored: texts trimmed, null instead of empty ones, and a date of divorce only with a divorce. Without the spouses themselves, only their ids.</summary>

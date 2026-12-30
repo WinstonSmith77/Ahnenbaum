@@ -11,7 +11,7 @@ public class PlacePosition
     public int Id { get; set; }
 
     [Required]
-    [MaxLength(200)]
+    [MaxLength(Person.MaxPlaceLength)]
     public string Name { get; set; } = "";
 
     public double? Latitude { get; set; }

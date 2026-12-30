@@ -7,7 +7,7 @@
         var row = rows[i];
         var index = i;
         <div class="first-name" @key="row">
-            <input form="@Form" value="@row.Text" @oninput="e => TypedAsync(row, e)" maxlength="200"
+            <input form="@Form" value="@row.Text" @oninput="e => TypedAsync(row, e)" maxlength="@Person.MaxFirstNameLength"
                    aria-label="@L["First name {0}", index + 1]" autofocus="@(Autofocus && index == 0)" />
             <CertaintySelect Value="row.Level" ValueChanged="level => LevelChosenAsync(row, level)" Field="@L["First name {0}", index + 1]" Form="@Form" />
             @if (rows.Count > 1)

@@ -87,7 +87,7 @@ else
                 <legend>@L["Life dates"]</legend>
                 <div class="two-columns">
                     <div class="with-certainty">
-                        <label>@L["Date of birth"] <InputText maxlength="100" @bind-Value="person.BirthDate" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
+                        <label>@L["Date of birth"] <InputText maxlength="@Person.MaxDateLength" @bind-Value="person.BirthDate" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
                         <CertaintySelect @bind-Value="person.Certainty.BirthDate" Field="@L["Date of birth"]" />
                     </div>
                     <div class="with-certainty">
@@ -95,7 +95,7 @@ else
                         <CertaintySelect @bind-Value="person.Certainty.BirthPlace" Field="@L["Place of birth"]" />
                     </div>
                     <div class="with-certainty">
-                        <label>@L["Date of death"] <InputText maxlength="100" @bind-Value="person.DeathDate" /></label>
+                        <label>@L["Date of death"] <InputText maxlength="@Person.MaxDateLength" @bind-Value="person.DeathDate" /></label>
                         <CertaintySelect @bind-Value="person.Certainty.DeathDate" Field="@L["Date of death"]" />
                     </div>
                     <div class="with-certainty">
@@ -146,7 +146,7 @@ else
 
             <fieldset>
                 <legend>@L["Notes"]</legend>
-                <InputTextArea @bind-Value="person.Notes" rows="8" />
+                <InputTextArea maxlength="@Person.MaxNotesLength" @bind-Value="person.Notes" rows="8" />
             </fieldset>
         </div>
 

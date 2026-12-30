@@ -14,7 +14,7 @@
 </select>
 @if (typing)
 {
-    <input @ref="field" class="new-name" value="@Value" @oninput="e => SetAsync(e.Value?.ToString())" maxlength="200"
+    <input @ref="field" class="new-name" value="@Value" @oninput="e => SetAsync(e.Value?.ToString())" maxlength="@Person.MaxPlaceLength"
            placeholder="@L["Type the new place"]" aria-label="@L["New: {0}", Label]" />
 }
 

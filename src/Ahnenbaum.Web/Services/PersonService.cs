@@ -95,9 +95,19 @@ public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFact
             return Outdated;
         }
 
-        if (data.FirstName.Length > 200)
+        if (data.FirstName.Length > Person.MaxFirstNameLength)
         {
             return "The first names are too long (at most 200 characters).";
+        }
+
+        if (data.BirthPlace?.Length > Person.MaxPlaceLength || data.DeathPlace?.Length > Person.MaxPlaceLength)
+        {
+            return PlaceTooLong;
+        }
+
+        if (data.Notes?.Length > Person.MaxNotesLength)
+        {
+            return "The notes are too long (at most 100,000 characters).";
         }
 
         if (!CheckDate(data.BirthDate, stored?.BirthDate, out var birth))
@@ -126,6 +136,8 @@ public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFact
         person.Id = data.Id;
         return null;
     }
+
+    private const string PlaceTooLong = "The name of a place is too long (at most 200 characters).";
 
     /// <summary>The error message when what a form shows is no longer what is stored.</summary>
     public const string Outdated = "The data was changed in another window or tab since you opened this form. Please open the form again and repeat your changes.";

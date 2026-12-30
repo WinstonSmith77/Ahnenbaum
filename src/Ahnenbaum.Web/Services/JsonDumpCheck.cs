@@ -14,7 +14,7 @@ public static class JsonDumpCheck
             return false;
         }
 
-        if (dump.LastNames.Any(n => n is null || n.Id <= 0 || string.IsNullOrWhiteSpace(n.Name) || n.Name.Trim().Length > 200)
+        if (dump.LastNames.Any(n => n is null || n.Id <= 0 || string.IsNullOrWhiteSpace(n.Name) || n.Name.Trim().Length > LastName.MaxNameLength)
             || dump.LastNames.Select(n => n.Id).Distinct().Count() != dump.LastNames.Count
             || dump.LastNames.Select(n => n.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dump.LastNames.Count)
         {
@@ -40,7 +40,7 @@ public static class JsonDumpCheck
         foreach (var p in dump.People)
         {
             if (p.FirstNames is null || p.FirstNames.Count == 0 || p.FirstNames.Any(string.IsNullOrWhiteSpace)
-                || string.Join(' ', p.FirstNames).Length > 200
+                || string.Join(' ', p.FirstNames).Length > Person.MaxFirstNameLength
                 || p.MainFirstName is not null && !p.FirstNames.Contains(p.MainFirstName)
                 || !Enum.IsDefined(p.Sex)
                 || p.FirstNameCertainties.Count > 0 && p.FirstNameCertainties.Count != p.FirstNames.Count
@@ -50,8 +50,9 @@ public static class JsonDumpCheck
                 || p.FatherId is int f && !people.ContainsKey(f)
                 || p.MotherId is int m && !people.ContainsKey(m)
                 || p.FatherId is not null && p.FatherId == p.MotherId
-                || TooLong(p.BirthDate, 100) || TooLong(p.DeathDate, 100)
-                || TooLong(p.BirthPlace, 200) || TooLong(p.DeathPlace, 200))
+                || TooLong(p.BirthDate, Person.MaxDateLength) || TooLong(p.DeathDate, Person.MaxDateLength)
+                || TooLong(p.BirthPlace, Person.MaxPlaceLength) || TooLong(p.DeathPlace, Person.MaxPlaceLength)
+                || TooLong(p.Notes, Person.MaxNotesLength))
             {
                 return false;
             }
@@ -63,7 +64,7 @@ public static class JsonDumpCheck
 
         if (dump.Marriages.Any(m => m.Id <= 0 || m.Person1Id == m.Person2Id
                 || !people.ContainsKey(m.Person1Id) || !people.ContainsKey(m.Person2Id)
-                || TooLong(m.Date, 100) || TooLong(m.DivorceDate, 100) || TooLong(m.Place, 200))
+                || TooLong(m.Date, Person.MaxDateLength) || TooLong(m.DivorceDate, Person.MaxDateLength) || TooLong(m.Place, Person.MaxPlaceLength))
             || dump.Marriages.Select(m => m.Id).Distinct().Count() != dump.Marriages.Count
             || dump.Marriages.Select(m => (Math.Min(m.Person1Id, m.Person2Id), Math.Max(m.Person1Id, m.Person2Id))).Distinct().Count() != dump.Marriages.Count)
         {

@@ -3,6 +3,7 @@
 @inject ChangeHistory History
 @inject PersonService People
 @inject NavigationManager Navigation
+@inject PendingInput Pending
 
 <div class="undo-buttons">
     <button type="button" class="undo" disabled="@(busy || InForm || History.NextUndo is null)" @onclick="() => MoveAsync(back: true)"
@@ -33,12 +34,14 @@
     protected override void OnInitialized()
     {
         History.Changed += Refresh;
+        Pending.Changed += Refresh;
         Navigation.LocationChanged += OnLocationChanged;
     }
 
     public void Dispose()
     {
         History.Changed -= Refresh;
+        Pending.Changed -= Refresh;
         Navigation.LocationChanged -= OnLocationChanged;
     }
 
@@ -49,7 +52,7 @@
     private string[] Path => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Split('/');
 
     /// <summary>Not while a form is open: it shows the data of before, and what was typed would be lost.</summary>
-    private bool InForm => LastView.IsForm(Navigation.ToBaseRelativePath(Navigation.Uri));
+    private bool InForm => Pending.Any || LastView.IsForm(Navigation.ToBaseRelativePath(Navigation.Uri));
 
     private string Hint(string action, ChangeInfo? change) =>
         change is null ? action : InForm ? L["{0}: please save or close the form first", action] : $"{action}: {L[change.Text, change.Name]}";

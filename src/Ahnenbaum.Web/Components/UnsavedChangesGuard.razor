@@ -8,29 +8,39 @@
     /// <summary>Whether the form has changes that would be lost.</summary>
     [Parameter, EditorRequired] public Func<bool> HasChanges { get; set; } = () => false;
 
+    /// <summary>Asked instead of the usual question about leaving the page.</summary>
+    [Parameter] public string? Question { get; set; }
+
     private async Task ConfirmAsync(LocationChangingContext context)
+    {
+        if (!await MayLeaveAsync(context.CancellationToken))
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    /// <summary>Whether nothing would be lost, or the user agrees to it. Also for a form that can be closed without leaving the page.</summary>
+    public async Task<bool> MayLeaveAsync(CancellationToken stop = default)
     {
         if (!HasChanges())
         {
-            return;
+            return true;
         }
 
         try
         {
             // With a token of its own the call has no time limit: usually it ends after a minute, and the form would be lost while the question is still open.
-            if (!await JS.InvokeAsync<bool>("confirm", context.CancellationToken, L["You have unsaved changes. Leave this page without saving?"].Value))
-            {
-                context.PreventNavigation();
-            }
+            return await JS.InvokeAsync<bool>("confirm", stop, Question ?? L["You have unsaved changes. Leave this page without saving?"].Value);
         }
         catch (Exception e) when (e is JSException or OperationCanceledException)
         {
             // Without an answer, or when it was asked again meanwhile, the changes must not be lost.
-            context.PreventNavigation();
+            return false;
         }
         catch (JSDisconnectedException)
         {
             // The tab is gone, and the form with it.
+            return true;
         }
     }
 }

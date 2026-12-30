@@ -111,4 +111,34 @@ public sealed partial class PersonServiceTests
         Assert.Equal("The first names are too long (at most 200 characters).",
             await service.SaveAsync(new Person { FirstNames = [new string('x', 150), new string('y', 150)] }));
     }
+
+    [Fact]
+    public async Task Takes_only_places_and_notes_that_an_import_accepts()
+    {
+        var (longest, tooLong) = (new string('x', Person.MaxPlaceLength), new string('x', Person.MaxPlaceLength + 1));
+        const string error = "The name of a place is too long (at most 200 characters).";
+        var jane = await Add("Jane");
+        var john = await Add("John");
+        Assert.Equal(error, await service.SaveAsync(new Person { FirstName = "Jim", BirthPlace = tooLong }));
+        Assert.Equal(error, await service.SaveAsync(new Person { FirstName = "Jim", DeathPlace = tooLong }));
+        Assert.Equal(error, await service.SaveMarriageAsync(new Marriage { Person1Id = jane.Id, Person2Id = john.Id, Place = tooLong }));
+        Assert.Equal("The notes are too long (at most 100,000 characters).",
+            await service.SaveAsync(new Person { FirstName = "Jim", Notes = new string('x', Person.MaxNotesLength + 1) }));
+        Assert.Equal(2, await service.CountAsync());
+
+        // Spaces around it do not count, as they are not stored.
+        Assert.Null(await service.SaveAsync(new Person { FirstName = "Jim", BirthPlace = $" {longest} ", DeathPlace = longest, Notes = new string('x', Person.MaxNotesLength) }));
+        Assert.Null(await service.SaveMarriageAsync(new Marriage { Person1Id = jane.Id, Person2Id = john.Id, Place = longest }));
+    }
+
+    /// <summary>A new text column needs a limit too, checked by its field, its service and the import.</summary>
+    [Fact]
+    public void Every_text_column_has_a_longest_length()
+    {
+        using var db = factory.CreateDbContext();
+        var without = db.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
+            .Where(p => p.ClrType == typeof(string) && p.GetMaxLength() is null).Select(p => $"{p.DeclaringType.ClrType.Name}.{p.Name}");
+        // Has Person.MaxNotesLength instead of an attribute.
+        Assert.Equal(["Person.Notes"], without);
+    }
 }

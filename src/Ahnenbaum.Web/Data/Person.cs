@@ -12,6 +12,21 @@ public enum Sex
 
 public class Person
 {
+    /// <summary>The longest of all first names together.</summary>
+    public const int MaxFirstNameLength = 200;
+
+    /// <summary>The longest text for a date, also of a marriage.</summary>
+    public const int MaxDateLength = 100;
+
+    /// <summary>The longest name of a place, also of a marriage.</summary>
+    public const int MaxPlaceLength = 200;
+
+    /// <summary>The longest notes. A longer text would not fit into one message of the browser (<see cref="MaxMessageBytes"/>).</summary>
+    public const int MaxNotesLength = 100_000;
+
+    /// <summary>Enough for the longest notes: at most three bytes per character, or six for the rare ones written as \u0000.</summary>
+    public const int MaxMessageBytes = 1024 * 1024;
+
     public int Id { get; set; }
 
     /// <summary>The first names in their order, stored as a JSON array.</summary>
@@ -20,7 +35,7 @@ public class Person
 #pragma warning restore CA2227
 
     /// <summary>The one of <see cref="FirstNames"/> the person goes by; null for the first of them.</summary>
-    [MaxLength(200)]
+    [MaxLength(MaxFirstNameLength)]
     public string? MainFirstName { get; set; }
 
     /// <summary>How sure each of <see cref="FirstNames"/> is, in the same order; empty if all are sure.</summary>
@@ -79,7 +94,7 @@ public class Person
     /// <summary>All first names in one text, e.g. "Johann Georg". Setting it splits the text at the spaces.</summary>
     [NotMapped]
     [Required(ErrorMessage = "Please enter a first name.")]
-    [MaxLength(200, ErrorMessage = "The first names are too long (at most 200 characters).")]
+    [MaxLength(MaxFirstNameLength, ErrorMessage = "The first names are too long (at most 200 characters).")]
     public string FirstName
     {
         get => string.Join(' ', FirstNames);
@@ -111,18 +126,19 @@ public class Person
     public Sex Sex { get; set; }
 
     /// <summary>A GEDCOM date value like "12 MAR 1850" or "ABT 1850", see <see cref="GenealogyDate"/>. An unclear older one is kept as it was typed.</summary>
-    [MaxLength(100)]
+    [MaxLength(MaxDateLength)]
     public string? BirthDate { get; set; }
 
-    [MaxLength(200)]
+    [MaxLength(MaxPlaceLength)]
     public string? BirthPlace { get; set; }
 
-    [MaxLength(100)]
+    [MaxLength(MaxDateLength)]
     public string? DeathDate { get; set; }
 
-    [MaxLength(200)]
+    [MaxLength(MaxPlaceLength)]
     public string? DeathPlace { get; set; }
 
+    /// <summary>Free text of at most <see cref="MaxNotesLength"/> characters. Without an attribute, which would change the model and need a migration.</summary>
     public string? Notes { get; set; }
 
     public int? FatherId { get; set; }

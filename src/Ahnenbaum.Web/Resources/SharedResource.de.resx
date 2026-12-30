@@ -344,6 +344,7 @@
   <data name="Write dates like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860." xml:space="preserve"><value>Schreibe Daten etwa so: 12. März 1850, März 1850, 1850, um 1850, vor 1850 oder zwischen 1850 und 1860.</value></data>
   <data name="Yes, delete" xml:space="preserve"><value>Ja, löschen</value></data>
   <data name="Yes, remove" xml:space="preserve"><value>Ja, entfernen</value></data>
+  <data name="This place has not been saved. Go on without saving it?" xml:space="preserve"><value>Dieser Ort ist noch nicht gespeichert. Ohne Speichern fortfahren?</value></data>
   <data name="You have unsaved changes. Leave this page without saving?" xml:space="preserve"><value>Es gibt ungespeicherte Änderungen. Diese Seite ohne Speichern verlassen?</value></data>
   <data name="Zoom in (Ctrl + mouse wheel)" xml:space="preserve"><value>Vergrößern (Strg + Mausrad)</value></data>
   <data name="Zoom out (Ctrl + mouse wheel)" xml:space="preserve"><value>Verkleinern (Strg + Mausrad)</value></data>
@@ -437,6 +438,8 @@
   <data name="The name of the group is too long (at most 100 characters)." xml:space="preserve"><value>Der Name der Gruppe ist zu lang (höchstens 100 Zeichen).</value></data>
   <data name="A group with this name already exists." xml:space="preserve"><value>Eine Gruppe mit diesem Namen gibt es schon.</value></data>
   <data name="A selected member no longer exists." xml:space="preserve"><value>Ein ausgewähltes Mitglied gibt es nicht mehr.</value></data>
+  <data name="The name of a place is too long (at most 200 characters)." xml:space="preserve"><value>Der Name eines Ortes ist zu lang (höchstens 200 Zeichen).</value></data>
+  <data name="The notes are too long (at most 100,000 characters)." xml:space="preserve"><value>Die Notizen sind zu lang (höchstens 100.000 Zeichen).</value></data>
   <data name="A nickname is too long (at most 100 characters)." xml:space="preserve"><value>Ein Spitzname ist zu lang (höchstens 100 Zeichen).</value></data>
   <data name="A group no longer exists." xml:space="preserve"><value>Eine Gruppe gibt es nicht mehr.</value></data>
   <data name="Two groups with a member in common would call this person by different nicknames." xml:space="preserve"><value>Zwei Gruppen mit einem gemeinsamen Mitglied würden diese Person mit verschiedenen Spitznamen nennen.</value></data>

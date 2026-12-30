@@ -37,7 +37,7 @@ paths:
   (that of the father and that of the mother can be open at the same time; choosing someone else in the dropdown closes it).
   The dropdowns offer only parents whose sex fits, but always the one recorded already, so that a wrong one can be removed.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
-- The person and marriage forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`):
+- The person, marriage and group forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`):
   each form compares `State()` with the state it was opened with, and leaves through `Leave(url)` after saving or deleting.
   Escape clicks the Cancel button marked `data-cancel` (`wwwroot/cancel.js`): that of an inline `NewPersonForm` the focus is in, else the page's;
   an open menu takes Escape first (`menus.js` calls `preventDefault`).

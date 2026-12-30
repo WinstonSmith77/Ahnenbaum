@@ -343,6 +343,19 @@ public sealed class JsonDumpTests : IDisposable
         Assert.Equal("The file contains invalid data and was not imported.",
             await ReadError($$"""{"format":"ahnenbaum","version":2,"people":[{{people}}]}"""));
 
+    [Theory]
+    [InlineData("birthDate", Person.MaxDateLength)]
+    [InlineData("deathDate", Person.MaxDateLength)]
+    [InlineData("birthPlace", Person.MaxPlaceLength)]
+    [InlineData("deathPlace", Person.MaxPlaceLength)]
+    [InlineData("notes", Person.MaxNotesLength)]
+    public async Task Refuses_too_long_texts(string field, int max)
+    {
+        string Dump(int length) => $$"""{"format":"ahnenbaum","version":2,"people":[{"firstName":"Jane","{{field}}":"{{new string('x', length)}}"}]}""";
+        Assert.Single((await Read(Encoding.UTF8.GetBytes(Dump(max))))!.People);
+        Assert.Equal("The file contains invalid data and was not imported.", await ReadError(Dump(max + 1)));
+    }
+
     [Fact]
     public async Task Reads_pointers_to_people_written_later()
     {

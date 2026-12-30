@@ -1,13 +1,13 @@
 @* The details of a marriage: date, place and divorce. Used by the marriage form and below each spouse in the person form. *@
 
 <div class="two-columns marriage-fields">
-    <label>@L["Date of marriage"] <InputText maxlength="100" @bind-Value="Marriage.Date" @bind-Value:after="Changed.InvokeAsync" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
+    <label>@L["Date of marriage"] <InputText maxlength="@Person.MaxDateLength" @bind-Value="Marriage.Date" @bind-Value:after="Changed.InvokeAsync" placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" /></label>
     <label>@L["Place of marriage"] <PlaceSelect Places="Places" @bind-Value="Marriage.Place" @bind-Value:after="Changed.InvokeAsync" Label="@L["Place of marriage"]" /></label>
 </div>
 <label class="checkbox"><InputCheckbox @bind-Value="Marriage.Divorced" @bind-Value:after="Changed.InvokeAsync" /> @L["Divorced"]</label>
 @if (Marriage.Divorced)
 {
-    <label>@L["Date of divorce"] <InputText maxlength="100" @bind-Value="Marriage.DivorceDate" @bind-Value:after="Changed.InvokeAsync" /></label>
+    <label>@L["Date of divorce"] <InputText maxlength="@Person.MaxDateLength" @bind-Value="Marriage.DivorceDate" @bind-Value:after="Changed.InvokeAsync" /></label>
 }
 
 @code {

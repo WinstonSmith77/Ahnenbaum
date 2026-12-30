@@ -31,7 +31,7 @@
     }
     <div class="with-certainty">
         <label>@L["Date of birth"]
-            <input form="@DetachedForm" maxlength="100" value="@birthDate" @oninput="e => birthDate = e.Value?.ToString()"
+            <input form="@DetachedForm" maxlength="@Person.MaxDateLength" value="@birthDate" @oninput="e => birthDate = e.Value?.ToString()"
                    placeholder="@L["e.g. 12 Mar 1850 or about 1850"]" />
         </label>
         <CertaintySelect @bind-Value="certainty.BirthDate" Field="@L["Date of birth"]" Form="@DetachedForm" />

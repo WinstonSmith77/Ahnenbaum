@@ -115,6 +115,11 @@ public partial class PersonService
             return "This marriage or person does not exist.";
         }
 
+        if (data.Place?.Length > Person.MaxPlaceLength)
+        {
+            return PlaceTooLong;
+        }
+
         if (!CheckDate(data.Date, stored?.Date, out var date))
         {
             return "Please check the date of marriage. Write it like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860.";

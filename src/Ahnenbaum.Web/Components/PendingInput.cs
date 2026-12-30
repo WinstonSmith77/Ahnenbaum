@@ -3,6 +3,7 @@ namespace Ahnenbaum.Web.Components;
 /// <summary>
 /// Collects which inline forms inside a page form (such as "+ New person…") hold typed input that was not added yet,
 /// so that the page can ask before it is left. Handed down as a cascading value.
+/// The one of the services holds the input outside of page forms (the assistant for missing places), for the undo buttons.
 /// </summary>
 public sealed class PendingInput
 {

@@ -45,6 +45,9 @@ paths:
   (`Components/PlaceSelect.razor`, `PersonService.GetPlacesAsync`) with "+ New place…" for new ones, right below "– none –"; a place no longer used by anyone disappears from it.
   "Ask for missing places" above the list of people (`Components/MissingPlacesAssistant.razor`) asks for them one by one (`Services/MissingPlace.cs`): births, deaths with a date, then marriages.
   Each answer is saved and can be undone on its own; the questions are those of when it was opened, so skipped ones come again only after opening it anew.
+  It asks before a place that was chosen or typed but not saved is lost (Skip, Close, Escape, another page), and undo and redo are off meanwhile (`PendingInput` as a service).
+- Every stored text has a longest length (constants in `Person`, `LastName`, `PersonGroup` and `Nickname`), checked in three places: `maxlength` of the field, the service that saves it, and `JsonDumpCheck`.
+  Notes may have 100,000 characters; `Program.cs` lets the browser send messages that large, as SignalR otherwise ends the connection above 32 KB.
 - The list of people is searched by one text (`Services/PeopleSearch.cs`): part of a name, birth name or place, and the word for a sex. The buttons below it (male, female, and the five most frequent last names and places
   with their numbers of people) only change this text and are pressed only while it says exactly that, so that both always agree.
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce, and photos, see `photos.md`); it is deleted together with either spouse.

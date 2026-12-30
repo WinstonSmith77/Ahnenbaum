@@ -21,7 +21,7 @@ else
         <fieldset>
             <legend>@L["Group"]</legend>
             <label>@L["Name"]
-                <InputText @bind-Value="group.Name" placeholder="@L["e.g. Grandchildren"]" autofocus />
+                <InputText maxlength="@PersonGroup.MaxNameLength" @bind-Value="group.Name" placeholder="@L["e.g. Grandchildren"]" autofocus />
             </label>
         </fieldset>
 

@@ -29,8 +29,8 @@ One row per person.
 | `Sex` | 0 = unknown, 1 = male, 2 = female |
 | `FatherId`, `MotherId` | the parents → `People`; `NULL` if not recorded |
 | `BirthDate`, `DeathDate` | dates, see below |
-| `BirthPlace`, `DeathPlace` | places as plain text |
-| `Notes` | free text |
+| `BirthPlace`, `DeathPlace` | places as plain text, at most 200 characters |
+| `Notes` | free text, at most 100,000 characters |
 | `FirstNameCertainties` | a certainty for each of `FirstNames`, as a JSON array of numbers; `[]` means all are sure |
 | `Certainty_LastName`, `Certainty_BirthName`, `Certainty_Sex`, `Certainty_BirthDate`, `Certainty_BirthPlace`, `Certainty_DeathDate`, `Certainty_DeathPlace` | the certainty of that column |
 

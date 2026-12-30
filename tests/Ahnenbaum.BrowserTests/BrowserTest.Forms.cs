@@ -208,6 +208,7 @@ public sealed partial class BrowserTest
     private async Task NicknameAsync(int anna, int ben)
     {
         await GoAsync("groups/new");
+        await CheckAsync(async () => await page.GetByLabel("Name").GetAttributeAsync("maxlength") == "100", "the name of a group cannot be longer than it may be stored");
         await page.GetByLabel("Name").FillAsync("Grandchildren");
         await page.Locator("select[aria-label='+ Add member…']").SelectOptionAsync(Id(anna));
         await SettleAsync();
@@ -304,6 +305,13 @@ public sealed partial class BrowserTest
         await MediaTabAsync();
         await CheckAsync(async () => await notes.IsVisibleAsync() && await page.Locator("input[type=file]").IsVisibleAsync() && !await place.IsVisibleAsync(),
             "the Media tab shows photos and notes instead");
+        // More than SignalR takes in one message by default (32 KB), in letters of several bytes.
+        await notes.FillAsync(new string('ü', 100_000));
+        await details.ClickAsync();
+        await SettleAsync();
+        await MediaTabAsync();
+        await CheckAsync(async () => await notes.IsVisibleAsync() && (await notes.InputValueAsync()).Length == 100_000 && await notes.GetAttributeAsync("maxlength") == "100000",
+            "very long notes do not end the connection, and cannot be longer than they may be stored");
         await notes.FillAsync("Made-up note");
         await details.ClickAsync();
         await SettleAsync();
@@ -366,11 +374,40 @@ public sealed partial class BrowserTest
         await CheckAsync(() => FocusedAsync("INPUT"), "'+ New place…' puts the focus on its text field");
         await NewPlace("Place of birth").FillAsync("Springfield");
         await SettleAsync();
+        await page.EvaluateAsync("window.__answer = false; window.__asked = 0");
+        var skip = page.GetByRole(AriaRole.Button, new() { Name = "Skip" });
+        var close = page.GetByRole(AriaRole.Button, new() { Name = "Close", Exact = true });
+        var leave = new (string Name, Func<Task> Do)[]
+        {
+            ("Escape", () => page.Keyboard.PressAsync("Escape")), ("'Skip'", () => skip.ClickAsync()), ("'Close'", () => close.ClickAsync()),
+            ("another page", () => page.Locator(".header nav a[href=groups]").ClickAsync()),
+        };
+        for (var i = 0; i < leave.Length; i++)
+        {
+            await leave[i].Do();
+            await SettleAsync();
+            await CheckAsync(async () => await AskedAsync() == i + 1 && await AsksAsync("Where was Ben born?") && await NewPlace("Place of birth").InputValueAsync() == "Springfield",
+                $"{leave[i].Name} asks before a place that was not saved is lost, and No keeps it");
+        }
+
+        await CheckAsync(AsksBeforeClosingAsync, "so does the browser before the tab is closed");
+        var undo = page.Locator(".undo-buttons .undo");
+        await CheckAsync(async () => (await undo.GetAttributeAsync("title"))!.Contains("please save or close the form first", StringComparison.Ordinal), "undo is off, as it would lose the place too");
+        await page.EvaluateAsync("window.__answer = true");
+        await skip.ClickAsync();
+        await CheckAsync(async () => await page.GetByText("That was the last question.").IsVisibleAsync() && await undo.IsEnabledAsync(), "Yes skips the question, and undo is on again");
+        await page.EvaluateAsync("window.__answer = false; window.__asked = 0");
+        await close.ClickAsync();
+        await ask.ClickAsync();
+        await skip.ClickAsync();
+        await CheckAsync(async () => await AsksAsync("Where was Ben born?") && await AskedAsync() == 0, "without a place nothing is asked");
+        await TypeNewPlaceAsync("Place of birth", "Springfield");
+        await NewPlace("Place of birth").FocusAsync();
         await page.Keyboard.PressAsync("Enter");
         await CheckAsync(async () => await page.GetByText("That was the last question.").IsVisibleAsync()
             && await page.Locator("tr", new() { HasTextString = "Ben" }).GetByText("Springfield").CountAsync() == 1,
             "Enter saves the answer, and the list shows it at once");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Close", Exact = true }).ClickAsync();
 
         await CheckAsync(async () => await ask.TextContentAsync() == "Ask for missing places (1)", "the skipped question is still open");
         await ask.ClickAsync();
@@ -378,7 +415,7 @@ public sealed partial class BrowserTest
         await SettleAsync();
         await save.ClickAsync();
         await CheckAsync(async () => await page.Locator("td", new() { HasTextString = "Springfield" }).CountAsync() == 2, "the place typed before can be chosen for the next one");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Close", Exact = true }).ClickAsync();
         await CheckAsync(async () => await ask.CountAsync() == 0, "nothing is offered once no place is missing");
 
         await page.Locator(".undo-buttons .undo").ClickAsync();
