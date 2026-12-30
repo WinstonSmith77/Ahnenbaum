@@ -3,6 +3,7 @@
 @inject PersonService People
 @inject BackupService Backup
 @inject ChangeHistory History
+@inject LastView LastView
 @inject FirstStart FirstStart
 @inject ILogger<Restore> Logger
 
@@ -205,6 +206,7 @@ else
             else
             {
                 FirstStart.Answered();
+                LastView.Forget();
             }
         }
         finally

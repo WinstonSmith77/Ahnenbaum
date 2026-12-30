@@ -8,7 +8,7 @@ public record PlaceEvent(PlaceKind Kind, Person Person, Person? Spouse, string? 
 /// <summary>A place with what happened there: births, then marriages, then deaths, the oldest first.</summary>
 public record MapPlace(string Name, IReadOnlyList<PlaceEvent> Events);
 
-/// <summary>What the map of the family view shows.</summary>
+/// <summary>What the map shows.</summary>
 public static class MapPlaces
 {
     private static readonly PlaceKind[] Order = [PlaceKind.Birth, PlaceKind.Marriage, PlaceKind.Death];

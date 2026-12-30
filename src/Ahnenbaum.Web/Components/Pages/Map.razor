@@ -34,7 +34,7 @@ else
                     </label>
                 </div>
                 @* With the person selected before, unlike the link in the title bar. *@
-                <a class="button view-switch" href="@LastView.Tree" title="@L["Show the family tree again"]">🌳 @L["Tree"]</a>
+                <a class="button view-switch" href="@LastView.TreeAmong(people.Select(p => p.Id))" title="@L["Show the family tree again"]">🌳 @L["Tree"]</a>
             </div>
         </div>
         <FamilyMap People="people" Marriages="marriages" Kinds="Options.MapKinds" />

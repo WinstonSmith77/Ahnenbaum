@@ -24,15 +24,25 @@ public class LastViewTests
     public void The_map_returns_to_the_tree_looked_at_last()
     {
         var last = new LastView();
-        Assert.Equal("family", last.Tree);
+        Assert.Equal("family", last.TreeAmong([3, 4]));
         last.Visit("family/3");
         last.Visit("map");
-        last.Visit("person/3");
-        Assert.Equal("family/3", last.Tree);
-        last.AfterDeleting(4);
-        Assert.Equal("family/3", last.Tree);
-        last.AfterDeleting(3);
-        Assert.Equal("family", last.Tree);
+        last.Visit("person/4");
+        Assert.Equal("family/3", last.TreeAmong([3, 4]));
+        // Deleted, or added and undone.
+        Assert.Equal("family", last.TreeAmong([4]));
+        last.Visit("family");
+        Assert.Equal("family", last.TreeAmong([3, 4]));
+    }
+
+    [Fact]
+    public void An_import_gives_everyone_another_number_so_no_view_is_kept()
+    {
+        var last = new LastView();
+        last.Visit("family/3");
+        last.Forget();
+        Assert.Equal("family", last.TreeAmong([3, 4]));
+        Assert.Equal("", last.Or(""));
     }
 
     [Fact]

@@ -86,8 +86,11 @@ public sealed partial class BrowserTest
         {
             foreach (var fromFolder in new[] { true, false })
             {
-                await NewPersonAsync("Extra", "Male");
-                await GoAsync(url);
+                var extra = await NewPersonAsync("Extra", "Male");
+                await GoAsync($"family/{Id(extra)}");
+                await page.EvaluateAsync($"Blazor.navigateTo('{url}')");
+                await page.WaitForURLAsync(new Uri(baseUrl, url).ToString());
+                await SettleAsync();
                 if (fromFolder)
                 {
                     await page.Locator("input[type=file]").SetInputFilesAsync(file);
@@ -100,6 +103,8 @@ public sealed partial class BrowserTest
                 await page.Locator(".import-summary").WaitForAsync();
                 await page.GetByRole(AriaRole.Button, new() { Name = action, Exact = true }).ClickAsync();
                 await page.GetByRole(AriaRole.Link, new() { Name = "Show people" }).WaitForAsync();
+                await page.Locator(".header nav a[href=map]").ClickAsync();
+                await CheckAsync(async () => await page.Locator(".view-switch").GetAttributeAsync("href") == "family", $"after /{url} the map does not lead back to the tree of someone from before");
                 await GoAsync("");
                 await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == people, $"/{url} brings back the file from {(fromFolder ? "a folder" : "OneDrive")}");
             }

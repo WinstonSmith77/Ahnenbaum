@@ -5,6 +5,7 @@
 @inject JsonDumpService Dumps
 @inject BackupService Backup
 @inject ChangeHistory History
+@inject LastView LastView
 @inject ILogger<Import> Logger
 
 <PageTitle>@L["Import JSON"] – Ahnenbaum</PageTitle>
@@ -149,6 +150,7 @@ else
                 return true;
             });
             imported = dump;
+            LastView.Forget();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or DbException or DbUpdateException)
         {
