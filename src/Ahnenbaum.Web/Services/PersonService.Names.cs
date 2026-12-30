@@ -11,7 +11,8 @@ public partial class PersonService
     {
         await using var db = await dbFactory.CreateDbContextAsync();
         var uses = (await db.People.Select(p => new { p.LastNameId, p.BirthNameId }).ToListAsync())
-            .SelectMany(p => new[] { p.LastNameId, p.BirthNameId }).OfType<int>().CountBy(id => id).ToDictionary();
+            // Someone with the same last and birth name counts once.
+            .SelectMany(p => new[] { p.LastNameId, p.BirthNameId }.Distinct()).OfType<int>().CountBy(id => id).ToDictionary();
         // Sorted here: the database puts letters like Ä behind Z.
         return (await db.LastNames.AsNoTracking().ToListAsync())
             .OrderByDescending(n => uses.GetValueOrDefault(n.Id)).ThenBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase).ToList();

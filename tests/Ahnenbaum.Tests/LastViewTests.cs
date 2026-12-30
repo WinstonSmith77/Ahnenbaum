@@ -35,6 +35,35 @@ public class LastViewTests
         Assert.Equal("family", last.TreeAmong([3, 4]));
     }
 
+    [Theory]
+    [InlineData("3", "family/3")]
+    [InlineData("5", "family")]
+    [InlineData("", "family")]
+    [InlineData("x", "family")]
+    [InlineData(null, "family")]
+    public void The_cookie_brings_back_the_person_selected_in_the_tree(string? cookie, string expected)
+    {
+        var last = new LastView();
+        last.Load(cookie);
+        last.Visit("map");
+        Assert.Equal(expected, last.TreeAmong([3, 4]));
+    }
+
+    [Fact]
+    public void The_cookie_follows_the_tree()
+    {
+        var (last, cookies) = (new LastView(), new List<string>());
+        last.Changed += () => cookies.Add(last.Cookie);
+
+        foreach (var page in new[] { "family/3", "map", "family", "family/4" })
+        {
+            last.Visit(page);
+        }
+
+        last.Forget();
+        Assert.Equal(["3", "", "4", ""], cookies);
+    }
+
     [Fact]
     public void An_import_gives_everyone_another_number_so_no_view_is_kept()
     {

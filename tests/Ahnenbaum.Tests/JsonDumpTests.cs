@@ -152,11 +152,28 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
-    public async Task Refuses_two_photos_of_a_person_with_the_same_time()
+    public async Task Imports_several_photos_with_the_same_time_or_none_in_their_order()
     {
-        var photo = $$"""{"updatedAt":"2026-12-20T10:30:00Z","data":"{{Convert.ToBase64String(TestJpeg.Small)}}"}""";
-        Assert.Equal("The file contains invalid data and was not imported.",
-            await ReadError($$"""{"format":"ahnenbaum","version":6,"people":[{"firstNames":["Jane"],"photos":[{{photo}},{{photo}}]}]}"""));
+        byte[] a = [.. TestJpeg.Small, 1], b = [.. TestJpeg.Small, 2];
+        static string Photo(byte[] jpeg, string time = "") => $$"""{{{time}}"data":"{{Convert.ToBase64String(jpeg)}}"}""";
+        const string Time = "\"updatedAt\":\"2026-12-20T10:30:00Z\",";
+        var file = $$"""
+            {"format":"ahnenbaum","version":8,"people":[
+              {"firstNames":["John"],"photos":[{{Photo(b)}},{{Photo(a)}},{{Photo(b)}}],"marriages":[{"spouse":1,"photos":[{{Photo(b)}},{{Photo(a)}}]}]},
+              {"key":1,"firstNames":["Mary"],"photos":[{{Photo(b, Time)}},{{Photo(a, Time)}}]}]}
+            """;
+
+        await target.Dumps.ImportAsync((await Read(Encoding.UTF8.GetBytes(file)))!);
+
+        var people = await target.People.GetAllAsync();
+        var (john, mary) = (people.Single(p => p.FirstName == "John").Id, people.Single(p => p.FirstName == "Mary").Id);
+        Assert.Equal([b, a, b], await PhotosOf(john));
+        Assert.Equal([b, a], await PhotosOf(mary));
+        var marriage = Assert.Single(await target.People.GetSpousesAsync(john)).Marriage;
+        Assert.Equal([b, a], await Task.WhenAll((await target.People.GetMarriagePhotosAsync(marriage.Id)).Select(async p => (await target.People.GetMarriagePhotoAsync(p.Id))!.Data)));
+
+        async Task<byte[][]> PhotosOf(int id) =>
+            await Task.WhenAll((await target.People.GetPhotosAsync(id)).Select(async p => (await target.People.GetPhotoAsync(p.Id))!.Data));
     }
 
     [Fact]

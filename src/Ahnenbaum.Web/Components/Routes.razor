@@ -1,5 +1,6 @@
 ﻿@inject FamilyViewOptions Options
 @inject UiStyle Style
+@inject LastView LastView
 
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
@@ -15,9 +16,13 @@
     /// <summary>The cookie with the look of the UI, read when the page was loaded.</summary>
     [Parameter] public string? StyleCookie { get; set; }
 
+    /// <summary>The cookie with the person selected in the family tree, read when the page was loaded.</summary>
+    [Parameter] public string? TreeCookie { get; set; }
+
     protected override void OnInitialized()
     {
         Options.Load(FamilyOptions);
         Style.Current = UiStyle.FromCookie(StyleCookie);
+        LastView.Load(TreeCookie);
     }
 }

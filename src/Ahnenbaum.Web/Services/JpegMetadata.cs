@@ -208,7 +208,7 @@ public sealed record JpegMetadata(
         return null;
     }
 
-    /// <summary>A text entry: up to four bytes in the entry itself, longer ones stored elsewhere. Null if empty.</summary>
+    /// <summary>A text entry: up to four bytes in the entry itself, longer ones stored elsewhere. It ends at the first zero byte; some cameras leave a rest behind it. Null if empty.</summary>
     private static string? Text(ReadOnlySpan<byte> tiff, long? entry, bool little)
     {
         if (entry is not { } at || Number(tiff, at + 4, little) is not { } count || count is 0 or > 1000)
@@ -222,7 +222,7 @@ public sealed record JpegMetadata(
             return null;
         }
 
-        var text = Encoding.ASCII.GetString(tiff.Slice((int)start, (int)count)).TrimEnd('\0', ' ').Trim();
+        var text = Encoding.ASCII.GetString(tiff.Slice((int)start, (int)count)).Split('\0')[0].Trim();
         return text.Length == 0 || text.Any(char.IsControl) ? null : text;
     }
 

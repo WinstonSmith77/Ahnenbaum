@@ -73,9 +73,6 @@ public static class JsonDumpCheck
         var marriages = dump.Marriages.Select(m => m.Id).ToHashSet();
         return dump.Photos.All(p => people.ContainsKey(p.PersonId) && IsPhoto(p.Data))
             && dump.MarriagePhotos.All(p => marriages.Contains(p.MarriageId) && IsPhoto(p.Data))
-            // Person or marriage and time name the file of a photo.
-            && dump.MarriagePhotos.Select(p => (p.MarriageId, JsonDumpService.Utc(p.UpdatedAt))).Distinct().Count() == dump.MarriagePhotos.Count
-            && dump.Photos.Select(p => (p.PersonId, JsonDumpService.Utc(p.UpdatedAt))).Distinct().Count() == dump.Photos.Count
             && GroupsAreValid(dump, people);
     }
 

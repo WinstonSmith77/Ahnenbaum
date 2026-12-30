@@ -283,6 +283,7 @@ public sealed partial class BrowserTest
         await page.ReloadAsync();
         await ReadyAsync();
         await CheckAsync(async () => await markers.CountAsync() == 2, "the map stays when the page is loaded again");
+        await CheckAsync(async () => await tree.GetAttributeAsync("href") == $"family/{anna}", "and its button 'Tree' still leads to the person selected before");
 
         await GoAsync($"person/{anna}/edit");
         await Place("Place of death").SelectOptionAsync(new SelectOptionValue { Label = "Ogdenville" });

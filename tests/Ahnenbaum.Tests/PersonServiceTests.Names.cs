@@ -51,6 +51,16 @@ public sealed partial class PersonServiceTests
     }
 
     [Fact]
+    public async Task A_person_with_the_same_last_and_birth_name_counts_once()
+    {
+        var (doe, roe) = (await service.GetOrAddLastNameAsync("Doe"), await service.GetOrAddLastNameAsync("Roe"));
+        Assert.Null(await service.SaveAsync(new Person { FirstName = "John", LastNameId = doe }));
+        Assert.Null(await service.SaveAsync(new Person { FirstName = "Mary", LastNameId = roe, BirthNameId = roe }));
+
+        Assert.Equal(["Doe", "Roe"], (await service.GetLastNamesAsync()).Select(n => n.Name));
+    }
+
+    [Fact]
     public async Task Last_names_are_shared_and_matched_ignoring_case()
     {
         var first = await service.GetOrAddLastNameAsync("van der Berg");

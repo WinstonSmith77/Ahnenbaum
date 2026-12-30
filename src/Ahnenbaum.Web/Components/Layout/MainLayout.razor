@@ -56,9 +56,22 @@
     {
         LastView.Visit(Navigation.ToBaseRelativePath(Navigation.Uri));
         Navigation.LocationChanged += OnLocationChanged;
+        LastView.Changed += OnTreeChanged;
     }
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        LastView.Changed -= OnTreeChanged;
+    }
+
+    // Only once the page is interactive: the visit above comes before that.
+    protected override Task OnAfterRenderAsync(bool firstRender) => firstRender ? SaveTreeAsync() : Task.CompletedTask;
+
+    private void OnTreeChanged() => _ = InvokeAsync(SaveTreeAsync);
+
+    /// <summary>Keeps the person selected in the tree, so that the map still leads back to them after it is loaded again.</summary>
+    private Task SaveTreeAsync() => JS.TryInvokeAsync("ahnenbaumSaveFamilyOptions", LastView.CookieName, LastView.Cookie);
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) =>
         LastView.Visit(Navigation.ToBaseRelativePath(e.Location));

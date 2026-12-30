@@ -105,6 +105,9 @@ public sealed partial class BrowserTest
                 await page.GetByRole(AriaRole.Link, new() { Name = "Show people" }).WaitForAsync();
                 await page.Locator(".header nav a[href=map]").ClickAsync();
                 await CheckAsync(async () => await page.Locator(".view-switch").GetAttributeAsync("href") == "family", $"after /{url} the map does not lead back to the tree of someone from before");
+                await page.ReloadAsync();
+                await ReadyAsync();
+                await CheckAsync(async () => await page.Locator(".view-switch").GetAttributeAsync("href") == "family", $"after /{url} also not when the map is loaded again");
                 await GoAsync("");
                 await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == people, $"/{url} brings back the file from {(fromFolder ? "a folder" : "OneDrive")}");
             }

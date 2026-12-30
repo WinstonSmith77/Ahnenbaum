@@ -27,7 +27,7 @@ paths:
   `people` lists everyone without children, each with nested `father`/`mother`. Database ids are not written:
   people pointed to again (parents of siblings, spouses) get a file-only `"key"`, used by `{"ref": key}` and a marriage's `"spouse"`.
   Last names are text; marriages (in the first spouse, with their own `photos`), the `photos` (base64, the main one first), the person's `groups` and `nicknames` (by group name) sit inside the person,
-  `groups` at the top lists all group names. An import numbers everyone anew.
+  `groups` at the top lists all group names. An import numbers everyone anew. Photos of a file written by hand may lack their times or share one: the import gives each its own.
   The page `/import` reads this format and versions 2 (all first names in one text), 3 (no main first name), 4 (no groups), 5 (at most one `photo`), 6 (no levels of certainty) and 7 (no photos of marriages), flattens it, checks it completely (`Services/JsonDumpCheck.cs`) and then replaces
   all data in one transaction, after a backup like `ahnenbaum.before-Import-2026-12-21-153000.abdb`.
   Bump `JsonTree.CurrentVersion` when the format changes. The app must not store what the import refuses (lengths, names that differ only in case).

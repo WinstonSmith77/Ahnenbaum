@@ -82,17 +82,19 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
 
         // The photo files first: should the import fail later, they are only unused files, deleted at the next start.
         // The photos of each person and couple keep their order.
+        var positions = Positions(dump.Photos.Select(p => p.PersonId));
         var photos = dump.Photos.Select((p, i) => new PersonPhoto
         {
             PersonId = p.PersonId,
             UpdatedAt = Utc(p.UpdatedAt),
-            Position = dump.Photos.Take(i).Count(q => q.PersonId == p.PersonId),
+            Position = positions[i],
         }).ToList();
+        var marriagePositions = Positions(dump.MarriagePhotos.Select(p => p.MarriageId));
         var marriagePhotos = dump.MarriagePhotos.Select((p, i) => new MarriagePhoto
         {
             MarriageId = p.MarriageId,
             UpdatedAt = Utc(p.UpdatedAt),
-            Position = dump.MarriagePhotos.Take(i).Count(q => q.MarriageId == p.MarriageId),
+            Position = marriagePositions[i],
         }).ToList();
         var files = photos.Zip(dump.Photos, (photo, source) => (Photo: (IPhoto)photo, source.Data))
             .Concat(marriagePhotos.Zip(dump.MarriagePhotos, (photo, source) => (Photo: (IPhoto)photo, source.Data))).ToList();
@@ -102,7 +104,8 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             var written = new HashSet<string>(StringComparer.Ordinal);
             foreach (var (photo, data) in files)
             {
-                // Another picture can have the same name, e.g. if the file was written by hand without the times: it is kept, as the copy just made needs it.
+                // Another picture can have the same name, e.g. if the file was written by hand without the times: one of this file,
+                // or one from before, which is kept, as the copy just made needs it.
                 while (written.Contains(photo.FileName)
                     || await PhotoFiles.ReadAsync(folder, photo.FileName) is { } existing && !existing.AsSpan().SequenceEqual(data))
                 {
@@ -163,6 +166,21 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
     /// <summary>The date as the forms store it, e.g. "ABT 1850" for "about 1850"; an unclear one is kept and listed on the start page.</summary>
     private static string? StoredDate(string? text) => GenealogyDate.TryNormalize(text, out var value) ? value : text;
 
+    /// <summary>For each photo, given by whose it is, how many of the same person or couple come before it.</summary>
+    private static List<int> Positions(IEnumerable<int> owners)
+    {
+        var counts = new Dictionary<int, int>();
+        var positions = new List<int>();
+        foreach (var owner in owners)
+        {
+            var position = counts.GetValueOrDefault(owner);
+            positions.Add(position);
+            counts[owner] = position + 1;
+        }
+
+        return positions;
+    }
+
     /// <summary>The time as stored: files carry UTC times, older ones possibly without a kind.</summary>
-    internal static DateTime Utc(DateTime time) => time.Kind == DateTimeKind.Unspecified ? time : time.ToUniversalTime();
+    private static DateTime Utc(DateTime time) => time.Kind == DateTimeKind.Unspecified ? time : time.ToUniversalTime();
 }

@@ -37,6 +37,13 @@ public sealed class JpegMetadataTests
     }
 
     [Fact]
+    public void A_text_ends_at_the_first_zero_byte()
+    {
+        var m = JpegMetadata.Read(TestJpeg.Create(true, null, new() { [0x010F] = "Canon\0\0rest", [0x0110] = "\0EOS", [0x0131] = "GIMP \0\u0001" }));
+        Assert.Equal(("Canon", "GIMP"), (m.Camera, m.Software));
+    }
+
+    [Fact]
     public void Swaps_width_and_height_of_a_picture_turned_by_a_quarter()
     {
         var turned = JpegMetadata.Read(TestJpeg.Create(false, (4000, 3000), new() { [0x0112] = (ushort)6 }));
