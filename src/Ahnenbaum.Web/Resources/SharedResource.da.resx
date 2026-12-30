@@ -498,4 +498,5 @@
   <data name="Do you want to restore a backup (zip file) or start with a new, empty database?" xml:space="preserve"><value>Vil du gendanne en sikkerhedskopi (zip-fil) eller begynde med en ny, tom database?</value></data>
   <data name="Restore a backup" xml:space="preserve"><value>Gendan en sikkerhedskopi</value></data>
   <data name="Create a new database" xml:space="preserve"><value>Opret en ny database</value></data>
+  <data name="Most frequent last names" xml:space="preserve"><value>Hyppigste efternavne</value></data>
 </root>

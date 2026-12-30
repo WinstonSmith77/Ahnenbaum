@@ -49,6 +49,37 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await rows.CountAsync() == 0, "a search can find nobody");
         await search.FillAsync("");
         await CheckAsync(async () => await rows.CountAsync() == 2, "an empty search shows everyone");
+
+        Check(await page.Locator(".frequent-names").CountAsync() == 0, "without last names there are no buttons for them");
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Last name", new() { Exact = true }).SelectOptionAsync("new");
+        await page.GetByPlaceholder("Type the new last name").First.FillAsync("Miller");
+        await SettleAsync();
+        await SaveAsync(ben);
+        await GoAsync("");
+        var miller = page.GetByRole(AriaRole.Group, new() { Name = "Most frequent last names" }).GetByRole(AriaRole.Button, new() { Name = "Miller" });
+        await miller.ClickAsync();
+        await CheckAsync(async () => await rows.CountAsync() == 1 && await rows.Locator($"a[href='person/{ben}']").CountAsync() == 1
+            && await search.InputValueAsync() == "Miller" && await miller.GetAttributeAsync("aria-pressed") == "true", "the button of a last name searches for it");
+        await miller.ClickAsync();
+        await CheckAsync(async () => await rows.CountAsync() == 2 && string.IsNullOrEmpty(await search.InputValueAsync()), "another click shows everyone again");
+
+        // Miller is more frequent, but Baker comes first in the alphabet. Only birth names, as the checks after this one expect the name "Anna".
+        await GoAsync($"person/{anna}/edit");
+        await page.GetByLabel("Birth name", new() { Exact = true }).SelectOptionAsync(new SelectOptionValue { Label = "Miller" });
+        await SettleAsync();
+        await SaveAsync(anna);
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Birth name", new() { Exact = true }).SelectOptionAsync("new");
+        await page.GetByPlaceholder("Type the new last name").First.FillAsync("Baker");
+        await SettleAsync();
+        await SaveAsync(ben);
+        await GoAsync("");
+        await CheckAsync(async () => (await page.Locator(".frequent-names button").AllInnerTextsAsync()).SequenceEqual(["Baker", "Miller"]), "the buttons are in alphabetical order");
+        await miller.ClickAsync();
+        await CheckAsync(async () => await rows.CountAsync() == 2 && await miller.GetAttributeAsync("aria-pressed") == "true", "a button also finds those who had the name at birth");
+        await search.FillAsync("bake");
+        await CheckAsync(async () => await rows.CountAsync() == 1 && await rows.Locator($"a[href='person/{ben}']").CountAsync() == 1, "and so does typing it");
     }
 
     /// <summary>Zoom, printing and the names of the relationships in the family tree of Ben and his wife Anna.</summary>

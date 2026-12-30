@@ -40,6 +40,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 - Personer med flere fornavne, efternavn og fødenavn, datoer (også omtrentlige som “omkring 1850”), steder, noter og fotos (valgt eller trukket fra en mappe ind i formularen). Par har også fotos, f.eks. fra deres bryllup.
 - Et niveau af sikkerhed for hvert fornavn og alle andre oplysninger: sikker, stavemåde usikker eller tvivlsom.
 - Forældre, ægtefæller (med vielse og skilsmisse) og børn.
+- Listen over personer kan søges efter navn eller sted; knapper tilbyder de fem hyppigste efternavne.
 - Startsiden viser oplysninger, der ikke passer sammen, f.eks. et barn, der er født før sin mor.
 - En assistent over personlisten spørger om manglende steder ét ad gangen.
 - Personsiden viser alle aner i en liste, nummereret efter Kekulés system.

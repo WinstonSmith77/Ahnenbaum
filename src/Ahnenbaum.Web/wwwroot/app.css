@@ -104,6 +104,11 @@ input, select, textarea {
     border-radius: 6px; background: var(--surface); color: var(--text);
 }
 .search { width: 100%; max-width: 420px; margin-bottom: 1rem; }
+.search:has(+ .frequent-names) { margin-bottom: .5rem; }
+.frequent-names { margin-bottom: .7rem; }
+.frequent-names .chip { border: 1px solid var(--line); color: var(--text); font: inherit; font-size: .9rem; cursor: pointer; }
+.frequent-names .chip:hover { border-color: var(--accent); }
+.frequent-names .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
 
 .table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 8px; overflow: hidden; }
 .table th, .table td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--line); }

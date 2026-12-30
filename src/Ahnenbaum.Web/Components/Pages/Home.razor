@@ -86,6 +86,16 @@ else
     }
 
     <input class="search" type="search" placeholder="@L["Search by name or place …"]" @bind="search" @bind:event="oninput" />
+    @if (frequentNames.Count > 0)
+    {
+        <div class="frequent-names" role="group" aria-label="@L["Most frequent last names"]">
+            @foreach (var name in frequentNames)
+            {
+                var chosen = IsSearched(name);
+                <button type="button" class="chip" aria-pressed="@(chosen ? "true" : "false")" @onclick="@(() => search = chosen ? "" : name)">@name</button>
+            }
+        </div>
+    }
 
     <table class="table">
         <thead>
@@ -111,6 +121,10 @@ else
     private List<Person>? all;
     private Dictionary<int, Person> byId = [];
     private string search = "";
+
+    /// <summary>The most frequent last names (birth names count too), offered in alphabetical order as buttons for the search.</summary>
+    private List<string> frequentNames = [];
+    private const int FrequentNames = 5;
     private List<UnclearDate> unclear = [];
     private List<MissingPhoto> withMissingPhotos = [];
     private List<Contradiction> contradictions = [];
@@ -123,6 +137,8 @@ else
     {
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
+        frequentNames = (await People.GetLastNamesAsync()).Take(FrequentNames).Select(n => n.Name)
+            .Order(StringComparer.CurrentCultureIgnoreCase).ToList();
         unclear = await People.GetUnclearDatesAsync(all);
         withMissingPhotos = await People.GetMissingPhotosAsync();
         var marriages = await People.GetAllMarriagesAsync();
@@ -134,6 +150,8 @@ else
         ? all!
         : all!.Where(p => new[] { p.FullName, p.BirthName?.Name, p.BirthPlace, p.DeathPlace }
             .Any(s => s?.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase) == true));
+
+    private bool IsSearched(string name) => search.Trim().Equals(name, StringComparison.CurrentCultureIgnoreCase);
 
     private string ParentsText(Person p)
     {

@@ -40,6 +40,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 - Personen mit mehreren Vornamen, Nach- und Geburtsnamen, Daten (auch ungefähre wie „um 1850“), Orten, Notizen und Fotos (ausgewählt oder aus einem Ordner in das Formular gezogen). Auch Paare haben Fotos, z. B. von ihrer Hochzeit.
 - Eine Stufe der Sicherheit für jeden Vornamen und jede andere Angabe: sicher, Schreibweise unsicher oder zweifelhaft.
 - Eltern, Ehepartner (mit Heirat und Scheidung) und Kinder.
+- Die Liste der Personen lässt sich nach Namen oder Orten durchsuchen; Schaltflächen bieten die fünf häufigsten Nachnamen an.
 - Die Startseite nennt Angaben, die nicht zusammenpassen, z. B. ein Kind, das vor seiner Mutter geboren ist.
 - Ein Assistent über der Personenliste fragt fehlende Orte nacheinander ab.
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
