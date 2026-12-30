@@ -7,6 +7,7 @@ public class LastViewTests
     [Theory]
     [InlineData("family/7")]
     [InlineData("family")]
+    [InlineData("map")]
     [InlineData("person/3")]
     [InlineData("")]
     public void Forms_return_to_the_view_before_them(string view)
@@ -17,6 +18,21 @@ public class LastViewTests
         last.Visit("person/new?spouseOf=3");
         last.Visit("marriage/2/edit?personId=3");
         Assert.Equal(view, last.Or("person/9"));
+    }
+
+    [Fact]
+    public void The_map_returns_to_the_tree_looked_at_last()
+    {
+        var last = new LastView();
+        Assert.Equal("family", last.Tree);
+        last.Visit("family/3");
+        last.Visit("map");
+        last.Visit("person/3");
+        Assert.Equal("family/3", last.Tree);
+        last.AfterDeleting(4);
+        Assert.Equal("family/3", last.Tree);
+        last.AfterDeleting(3);
+        Assert.Equal("family", last.Tree);
     }
 
     [Fact]

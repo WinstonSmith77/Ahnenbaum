@@ -76,7 +76,7 @@ public sealed partial class BrowserTest
 
         await page.Locator("nav a[href='family']").ClickAsync();
         await CheckAsync(async () => await cards.CountAsync() == 2 && await selected.CountAsync() == 0 && await page.Locator("h1").InnerTextAsync() == "Family tree",
-            "'Show family tree' shows the largest family, not Anna, who is not connected, and selects nobody");
+            "'Family tree' shows the largest family, not Anna, who is not connected, and selects nobody");
         await CheckAsync(async () => await part.IsDisabledAsync() && await part.InputValueAsync() == "Everyone" && await page.GetByLabel("In-laws").IsDisabledAsync()
             && await relationship.IsDisabledAsync() && !await relationship.IsCheckedAsync() && await page.Locator(".relation").CountAsync() == 0,
             "and what depends on a selected person is off");
@@ -226,11 +226,12 @@ public sealed partial class BrowserTest
         await page.Keyboard.PressAsync("Escape");
     }
 
-    /// <summary>The map of the family view, with Ben and his mother Anna. The places come from <see cref="FakeMapService"/>.</summary>
+    /// <summary>The page with the map, with Ben and his mother Anna. The places come from <see cref="FakeMapService"/>.</summary>
     private async Task MapAsync(int anna, int ben)
     {
         var markers = page.Locator(".map-place");
-        var view = page.Locator(".view-switch");
+        var map = page.Locator(".header nav a[href=map]");
+        var tree = page.Locator(".view-switch");
 
         await GoAsync($"person/{anna}/edit");
         await TypeNewPlaceAsync("Place of birth", "Springfield");
@@ -242,9 +243,9 @@ public sealed partial class BrowserTest
         await SaveAsync(ben);
 
         await GoAsync($"family/{ben}");
-        await view.ClickAsync();
+        await map.ClickAsync();
         await CheckAsync(async () => await markers.CountAsync() == 2 && await page.Locator(".family-map path.leaflet-interactive").CountAsync() == 0 && await page.Locator(".graph-card").CountAsync() == 0,
-            "the map shows both places of birth, without a line between them, instead of the tree");
+            "the map opened in the title bar shows both places of birth, without a line between them");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("""
             () => {
                 const box = document.querySelector('.family-map').getBoundingClientRect();
@@ -262,10 +263,9 @@ public sealed partial class BrowserTest
 
         // The map does not depend on the person selected in the tree, nor on whom the tree shows.
         await GoAsync($"family/{anna}");
-        await view.ClickAsync();
         await page.GetByLabel("Which people are shown").SelectOptionAsync("Ancestors");
         await CheckAsync(async () => await page.Locator(".graph-card").CountAsync() == 1, "the tree shows only the ancestors of the mother");
-        await view.ClickAsync();
+        await map.ClickAsync();
         await CheckAsync(async () => await markers.CountAsync() == 2, "the map still shows everyone");
         await CheckAsync(async () => await page.Locator("h1").InnerTextAsync() == "Map" && await page.Locator("main a[href^='person/'], .view-options select").CountAsync() == 0,
             "the map names no selected person and has no filter that depends on one");
@@ -274,11 +274,12 @@ public sealed partial class BrowserTest
             window.__removed = 0;
             L.Map.prototype.remove = function () { window.__removed++; return remove.call(this); }; void 0
             """);
-        await view.ClickAsync();
-        await CheckAsync(async () => await page.EvaluateAsync<int>("window.__removed") == 1, "the map ends when the tree comes back");
+        await tree.ClickAsync();
+        await CheckAsync(async () => await page.EvaluateAsync<int>("window.__removed") == 1 && page.Url.EndsWith($"/family/{anna}", StringComparison.Ordinal), "the map ends when the button 'Tree' brings the tree back, with the same person selected");
         await page.GetByLabel("Which people are shown").SelectOptionAsync("Everyone");
-        await view.ClickAsync();
-        await OptionsSavedAsync("map");
+        await OptionsSavedAsync("");
+        await map.ClickAsync();
+        await CheckAsync(async () => await markers.CountAsync() == 2, "the map can be opened again");
         await page.ReloadAsync();
         await ReadyAsync();
         await CheckAsync(async () => await markers.CountAsync() == 2, "the map stays when the page is loaded again");
@@ -287,13 +288,13 @@ public sealed partial class BrowserTest
         await Place("Place of death").SelectOptionAsync(new SelectOptionValue { Label = "Ogdenville" });
         await SettleAsync();
         await SaveAsync(anna);
-        await GoAsync($"family/{anna}");
+        await GoAsync("map");
         var (births, deaths) = (page.GetByLabel("Births", new() { Exact = true }), page.GetByLabel("Deaths", new() { Exact = true }));
         var ogdenville = page.Locator(".map-place[title=Ogdenville]");
         await CheckAsync(async () => await ogdenville.TextContentAsync() == "2", "the map counts births and deaths");
         await births.UncheckAsync();
         await CheckAsync(async () => await markers.CountAsync() == 1 && await ogdenville.TextContentAsync() == "1", "without 'Births' only the place of death is left");
-        await OptionsSavedAsync("map.births-hidden");
+        await OptionsSavedAsync("births-hidden");
         await page.ReloadAsync();
         await ReadyAsync();
         await CheckAsync(async () => !await births.IsCheckedAsync() && await markers.CountAsync() == 1, "the choice stays when the page is loaded again");
@@ -301,12 +302,12 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await markers.CountAsync() == 0 && await page.GetByText("None of the chosen places are recorded for these people.").IsVisibleAsync(), "without 'Deaths' too the map is empty and says so");
         await births.CheckAsync();
         await CheckAsync(async () => await markers.CountAsync() == 2, "'Births' brings them back");
-        await OptionsSavedAsync("map.deaths-hidden");
+        await OptionsSavedAsync("deaths-hidden");
 
         await GoAsync($"person/{ben}/edit");
         await TypeNewPlaceAsync("Place of birth", "Nowhere");
         await SaveAsync(ben);
-        await GoAsync($"family/{ben}");
+        await GoAsync("map");
         await CheckAsync(async () => await markers.CountAsync() == 1 && await page.Locator(".map-places li", new() { HasTextString = "Nowhere" }).GetByText("place not found").CountAsync() == 1,
             "a place that is not found is listed below the map");
         var set = page.GetByRole(AriaRole.Button, new() { Name = "Set position" });
@@ -321,8 +322,8 @@ public sealed partial class BrowserTest
         await page.Locator(".undo-buttons .undo").ClickAsync();
         await CheckAsync(async () => await markers.CountAsync() == 1 && await set.CountAsync() == 1, "undo takes that back");
 
-        await view.ClickAsync();
-        await CheckAsync(async () => await page.Locator(".graph-card").CountAsync() == 2 && await page.Locator(".family-map").CountAsync() == 0, "the same button brings the tree back");
+        await page.Locator(".header nav a[href=family]").ClickAsync();
+        await CheckAsync(async () => await page.Locator(".graph-card").CountAsync() == 2 && await page.Locator(".family-map").CountAsync() == 0, "'Family tree' in the title bar leaves the map for the tree");
     }
 
     /// <summary>Waits until the choices of the family view are in their cookie, so that they are still there after the page is loaded again.</summary>

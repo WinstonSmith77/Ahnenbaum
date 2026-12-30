@@ -42,7 +42,7 @@ public static class ReadmePictures
             await ShootAsync("tree", "standard", $"family/{id}", 900),
             await ShootAsync("person", "standard", $"person/{id}", 900),
             await ShootAsync("gothic", "gothic", $"family/{id}", 940),
-            await ShootAsync("map", "standard", $"family/{id}", 900, "map", OpenPlaceAsync),
+            await ShootAsync("map", "standard", "map", 900, "", OpenPlaceAsync),
         ];
 
         async Task<string> ShootAsync(string name, string style, string path, int height, string view = "relations", Func<IPage, Task>? prepare = null)

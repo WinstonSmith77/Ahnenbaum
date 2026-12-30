@@ -223,6 +223,23 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
+    public async Task An_import_never_overwrites_a_photo_of_the_copy_saved_before()
+    {
+        // Written by hand, without the times that usually tell the photos apart.
+        byte[] first = [.. TestJpeg.Small, 1], second = [.. TestJpeg.Small, 2];
+        await target.Dumps.ImportAsync((await Read(WithPhoto(first)))!);
+
+        var copy = await target.Dumps.ImportAsync((await Read(WithPhoto(second)))!);
+
+        var before = Assert.Single(PhotoFiles.NamesUsedBy(Path.Combine(directory, copy!)));
+        Assert.Equal(first, await PhotoFiles.ReadAsync(Path.Combine(directory, PhotoFiles.FolderName), before));
+        Assert.Equal(second, (await target.People.GetMainPhotoAsync(Assert.Single(await target.People.GetAllAsync()).Id))?.Data);
+
+        static byte[] WithPhoto(byte[] jpeg) => Encoding.UTF8.GetBytes(
+            $$$"""{"format":"ahnenbaum","version":8,"people":[{"firstNames":["Jane"],"photos":[{"data":"{{{Convert.ToBase64String(jpeg)}}}"}]}]}""");
+    }
+
+    [Fact]
     public async Task Import_backs_up_the_database_first()
     {
         await Add(target.People, "Someone else");

@@ -267,7 +267,6 @@
   <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Wähle als Geschlecht männlich oder weiblich, um Kinder hinzuzufügen.</value></data>
   <data name="Sex" xml:space="preserve"><value>Geschlecht</value></data>
   <data name="Show the family tree, at first with nobody selected" xml:space="preserve"><value>Den Familienbaum anzeigen, zunächst ohne ausgewählte Person</value></data>
-  <data name="Show family tree" xml:space="preserve"><value>Familienbaum anzeigen</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Zeigen, wie alle mit {0} verwandt sind, mit dem Verwandtschaftsgrad</value></data>
   <data name="Show people" xml:space="preserve"><value>Personen anzeigen</value></data>
   <data name="Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on" xml:space="preserve"><value>Die ganze Familie von {0} zeigen, nur die Eltern, Großeltern usw. oder nur die Kinder, Enkel usw.</value></data>

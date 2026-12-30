@@ -34,17 +34,6 @@ public class FamilyViewOptionsTests
         Assert.Equal(part, loaded.Part);
     }
 
-    [Fact]
-    public void Keeps_the_map()
-    {
-        var loaded = new FamilyViewOptions();
-        loaded.Load(new FamilyViewOptions { ShowMap = true }.Save());
-        Assert.True(loaded.ShowMap);
-        Assert.Equal([PlaceKind.Birth, PlaceKind.Marriage, PlaceKind.Death], loaded.MapKinds);
-        loaded.Load("relations");
-        Assert.False(loaded.ShowMap);
-    }
-
     [Theory]
     [InlineData(true, false, false, PlaceKind.Marriage, PlaceKind.Death)]
     [InlineData(false, true, false, PlaceKind.Birth, PlaceKind.Death)]

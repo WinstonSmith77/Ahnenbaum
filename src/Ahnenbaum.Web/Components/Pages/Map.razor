@@ -1,0 +1,61 @@
+@page "/map"
+@inject PersonService People
+@inject FamilyViewOptions Options
+@inject LastView LastView
+@inject IJSRuntime JS
+
+<PageTitle>@L["Map"] – Ahnenbaum</PageTitle>
+
+@if (people is null)
+{
+    <p>@L["Loading …"]</p>
+}
+else if (people.Count == 0)
+{
+    <h1>@L["Map"]</h1>
+    <p>@L["No people yet."] <a href="">@L["Back to the list of people"]</a></p>
+}
+else
+{
+    @* It shows everyone, whoever is selected in the tree. As large as the tree (app.css). *@
+    <div class="family-page">
+        <div class="title-row">
+            <h1>@L["Map"]</h1>
+            <div class="actions no-print">
+                <div class="view-options map-kinds" role="group" aria-label="@L["Which places are shown"]">
+                    <label class="checkbox">
+                        <input type="checkbox" checked="@(!Options.HideBirths)" @onchange="e => ChooseAsync(() => Options.HideBirths = e.Value is false)" /> @L["Births"]
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" checked="@(!Options.HideMarriages)" @onchange="e => ChooseAsync(() => Options.HideMarriages = e.Value is false)" /> @L["Marriages"]
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" checked="@(!Options.HideDeaths)" @onchange="e => ChooseAsync(() => Options.HideDeaths = e.Value is false)" /> @L["Deaths"]
+                    </label>
+                </div>
+                @* With the person selected before, unlike the link in the title bar. *@
+                <a class="button view-switch" href="@LastView.Tree" title="@L["Show the family tree again"]">🌳 @L["Tree"]</a>
+            </div>
+        </div>
+        <FamilyMap People="people" Marriages="marriages" Kinds="Options.MapKinds" />
+        <p class="muted print-only">@L["Printed on {0}", DateTime.Now.ToString("d")] – Ahnenbaum</p>
+    </div>
+}
+
+@code {
+    private List<Person>? people;
+    private List<Marriage> marriages = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        marriages = await People.GetAllMarriagesAsync();
+        people = await People.GetAllAsync();
+    }
+
+    /// <summary>Chooses which places are shown. If it cannot be kept, it still applies until the page is loaded again.</summary>
+    private Task ChooseAsync(Action choose)
+    {
+        choose();
+        return JS.TryInvokeAsync("ahnenbaumSaveFamilyOptions", FamilyViewOptions.CookieName, Options.Save());
+    }
+}

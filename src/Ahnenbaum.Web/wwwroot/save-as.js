@@ -13,9 +13,10 @@ document.addEventListener('click', async e => {
         return;
     e.preventDefault();
     const url = link.href;
+    let file = null;
     try {
         // The browser remembers the folder last used for this id.
-        const file = await window.showSaveFilePicker({ id: 'ahnenbaum', suggestedName: link.download });
+        file = await window.showSaveFilePicker({ id: 'ahnenbaum', suggestedName: link.download });
         const response = await fetch(url);
         if (!response.ok)
             throw new Error(`HTTP ${response.status}`);
@@ -23,6 +24,13 @@ document.addEventListener('click', async e => {
         await response.body.pipeTo(await file.createWritable());
         await window.saveAs.listener?.invokeMethodAsync('FileSaved', file.name);
     } catch (error) {
+        // The dialog creates a new file at once, still empty. An existing one keeps its contents and stays.
+        try {
+            if (file && (await file.getFile()).size === 0)
+                await file.remove();
+        } catch {
+            // It only stays there empty.
+        }
         // AbortError: the dialog was cancelled.
         if (error.name !== 'AbortError')
             await window.saveAs.listener?.invokeMethodAsync('FileNotSaved', error.message);

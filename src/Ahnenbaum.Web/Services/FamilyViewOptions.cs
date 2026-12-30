@@ -28,7 +28,7 @@ public enum AncestorSide
 }
 
 /// <summary>
-/// Choices in the family view. They stay while the user moves around in the app, and in a cookie also when the page is
+/// Choices in the family view and on the map. They stay while the user moves around in the app, and in a cookie also when the page is
 /// loaded again, e.g. after changing the language: App.razor reads it and Routes.razor hands it over to the new page.
 /// </summary>
 public class FamilyViewOptions
@@ -41,7 +41,6 @@ public class FamilyViewOptions
     private const string ChildrenOnly = "children-only";
     private const string MaternalOnly = "maternal-only";
     private const string PaternalOnly = "paternal-only";
-    private const string MapShown = "map";
     private const string BirthsHidden = "births-hidden";
     private const string MarriagesHidden = "marriages-hidden";
     private const string DeathsHidden = "deaths-hidden";
@@ -69,9 +68,7 @@ public class FamilyViewOptions
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
 
-    /// <summary>Whether a map of the places is shown instead of the tree.</summary>
-    public bool ShowMap { get; set; }
-
+    // Which places the map does not show.
     public bool HideBirths { get; set; }
 
     public bool HideMarriages { get; set; }
@@ -97,7 +94,6 @@ public class FamilyViewOptions
     {
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
-        ShowMap ? MapShown : null,
         HideBirths ? BirthsHidden : null,
         HideMarriages ? MarriagesHidden : null,
         HideDeaths ? DeathsHidden : null,
@@ -113,7 +109,6 @@ public class FamilyViewOptions
         var words = (cookie ?? "").Split('.');
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
-        ShowMap = words.Contains(MapShown);
         HideBirths = words.Contains(BirthsHidden);
         HideMarriages = words.Contains(MarriagesHidden);
         HideDeaths = words.Contains(DeathsHidden);

@@ -267,7 +267,6 @@
   <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Angiv kønnet som mand eller kvinde for at tilføje børn.</value></data>
   <data name="Sex" xml:space="preserve"><value>Køn</value></data>
   <data name="Show the family tree, at first with nobody selected" xml:space="preserve"><value>Vis stamtræet, i første omgang uden en valgt person</value></data>
-  <data name="Show family tree" xml:space="preserve"><value>Vis stamtræ</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Vis, hvordan alle er beslægtet med {0}, med slægtskabsgrad</value></data>
   <data name="Show people" xml:space="preserve"><value>Vis personer</value></data>
   <data name="Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on" xml:space="preserve"><value>Vis hele familien til {0}, kun forældre, bedsteforældre osv. eller kun børn, børnebørn osv.</value></data>

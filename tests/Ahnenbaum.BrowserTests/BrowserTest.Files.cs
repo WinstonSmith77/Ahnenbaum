@@ -9,12 +9,16 @@ public sealed partial class BrowserTest
     private const string SaveDialog = """
         window.__cancel = false;
         window.__saved = null;
+        window.__removed = 0;
         window.showSaveFilePicker = async options => {
             if (window.__cancel)
                 throw new DOMException('Cancelled', 'AbortError');
             const chunks = [];
             return {
                 name: options.suggestedName,
+                // The real dialog creates an empty file at once.
+                getFile: async () => new Blob(window.__existing ? ['older'] : []),
+                remove: async () => { window.__removed++; },
                 createWritable: async () => new WritableStream({
                     write(chunk) { chunks.push(chunk); },
                     async close() {
@@ -65,6 +69,11 @@ public sealed partial class BrowserTest
         await ExportAsync("Export JSON", "Folder …");
         await message.WaitForAsync();
         await CheckAsync(async () => (await message.InnerTextAsync()).Contains("could not be saved", StringComparison.Ordinal), "says when a file could not be saved");
+        await CheckAsync(async () => await page.EvaluateAsync<int>("window.__removed") == 1, "and leaves no empty file behind");
+        await page.EvaluateAsync("window.__existing = true");
+        await ExportAsync("Export JSON", "Folder …");
+        await SettleAsync();
+        await CheckAsync(async () => await page.EvaluateAsync<int>("window.__removed") == 1, "but keeps an existing file that was to be replaced");
         await page.UnrouteAsync("**/export/json");
 
         await GoAsync("");

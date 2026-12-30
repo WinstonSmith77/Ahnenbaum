@@ -94,14 +94,23 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             UpdatedAt = Utc(p.UpdatedAt),
             Position = dump.MarriagePhotos.Take(i).Count(q => q.MarriageId == p.MarriageId),
         }).ToList();
-        var files = photos.Zip(dump.Photos, (photo, source) => (photo.FileName, source.Data))
-            .Concat(marriagePhotos.Zip(dump.MarriagePhotos, (photo, source) => (photo.FileName, source.Data))).ToList();
+        var files = photos.Zip(dump.Photos, (photo, source) => (Photo: (IPhoto)photo, source.Data))
+            .Concat(marriagePhotos.Zip(dump.MarriagePhotos, (photo, source) => (Photo: (IPhoto)photo, source.Data))).ToList();
         if (files.Count > 0)
         {
             var folder = PhotoFiles.FolderOf(db) ?? throw new InvalidOperationException("Photos need a database stored in a file.");
-            foreach (var (name, data) in files)
+            var written = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var (photo, data) in files)
             {
-                await PhotoFiles.WriteAsync(folder, name, data);
+                // Another picture can have the same name, e.g. if the file was written by hand without the times: it is kept, as the copy just made needs it.
+                while (written.Contains(photo.FileName)
+                    || await PhotoFiles.ReadAsync(folder, photo.FileName) is { } existing && !existing.AsSpan().SequenceEqual(data))
+                {
+                    photo.UpdatedAt = photo.UpdatedAt.AddTicks(1);
+                }
+
+                written.Add(photo.FileName);
+                await PhotoFiles.WriteAsync(folder, photo.FileName, data);
             }
         }
 

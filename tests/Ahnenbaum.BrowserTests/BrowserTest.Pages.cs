@@ -19,6 +19,18 @@ public sealed partial class BrowserTest
         await GoAsync("");
         await ChooseAsync("de");
         await CheckAsync(async () => await page.Locator("h1").InnerTextAsync() == "Personen", "the language picker shows the page in German");
+        // The longest texts with the widest letters, right above and below the width where the title bar gets a second line (app.css).
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'gothic'");
+        foreach (var width in new[] { 1000, 1200, 1201 })
+        {
+            await page.SetViewportSizeAsync(width, 720);
+            await SettleAsync();
+            Check(await page.EvaluateAsync<bool>("(h => h.scrollWidth <= h.clientWidth && [...h.querySelectorAll('nav a, summary, .brand, .version')].every(e => e.getClientRects().length === 1))(document.querySelector('.header'))"),
+                $"the German title bar fits into a window {width} pixels wide");
+        }
+
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'standard'");
+        await page.SetViewportSizeAsync(1280, 720);
         await GoAsync($"person/{ben}/edit");
         await page.GetByLabel("Geburtsdatum", new() { Exact = true }).And(page.Locator("input")).FillAsync("um 1850");
         await SaveAsync(ben);

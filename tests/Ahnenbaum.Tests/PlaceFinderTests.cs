@@ -66,6 +66,16 @@ public sealed class PlaceFinderTests : IDisposable
     }
 
     [Fact]
+    public async Task Keeps_nothing_without_an_answer_in_time()
+    {
+        answers.Never = true;
+        http.Timeout = TimeSpan.FromMilliseconds(50);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => finder.FindAsync("Springfield", "en"));
+        Assert.Empty(await finder.GetAllAsync());
+    }
+
+    [Fact]
     public async Task Setting_a_position_can_be_undone()
     {
         using var history = new ChangeHistory(factory);
@@ -83,12 +93,18 @@ public sealed class PlaceFinderTests : IDisposable
     {
         public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
         public string Next { get; set; } = "";
+        public bool Never { get; set; }
         public List<string> Asked { get; } = [];
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Asked.Add(request.RequestUri!.AbsoluteUri);
-            return Task.FromResult(new HttpResponseMessage(Status) { Content = new StringContent(Next) });
+            if (Never)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            return new HttpResponseMessage(Status) { Content = new StringContent(Next) };
         }
     }
 }

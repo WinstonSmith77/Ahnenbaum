@@ -20,7 +20,7 @@ paths:
 - Exports, imports, backup and restore are in the "Import / Export" menu of the title bar (`Components/ImportExportMenu.razor`, a `<details class="menu">` closed by `wwwroot/menus.js`).
   It offers exports and the backup only when there are people, so that an empty backup never replaces a good one.
   Each export (GEDCOM, JSON, database backup) has two targets. "Folder …" is a link with `data-save-as`: `wwwroot/save-as.js` opens the browser's save dialog (`showSaveFilePicker`,
-  Chrome and Edge only; elsewhere the link is an ordinary download) and reports back to the menu. "OneDrive" writes `ahnenbaum.ged`/`.json`/`.zip` to the OneDrive folder, replacing the last one
+  Chrome and Edge only; elsewhere the link is an ordinary download), removes the empty file that the dialog made if saving fails, and reports back to the menu. "OneDrive" writes `ahnenbaum.ged`/`.json`/`.zip` to the OneDrive folder, replacing the last one
   (`BackupService.WriteToOneDriveAsync`). Only without such a folder, or when that fails, the file is downloaded instead.
   The pages `/import` and `/restore` each take a file from a folder (sent by the browser) or the one in OneDrive.
 - JSON dump of all data: `GET /export/json`, nested by ancestors (`Services/JsonTree.cs` with `.Writing.cs` and `.Reading.cs`, format version 8):

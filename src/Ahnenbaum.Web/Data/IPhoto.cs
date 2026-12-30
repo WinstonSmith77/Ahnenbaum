@@ -4,7 +4,7 @@ namespace Ahnenbaum.Web.Data;
 public interface IPhoto
 {
     int Id { get; }
-    DateTime UpdatedAt { get; }
+    DateTime UpdatedAt { get; set; }
     int Position { get; set; }
 
     /// <summary>The name of its file in the folder of the photos.</summary>

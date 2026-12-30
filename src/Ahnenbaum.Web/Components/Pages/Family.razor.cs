@@ -77,20 +77,6 @@ public partial class Family
         return SaveOptionsAsync();
     }
 
-    private async Task SwitchViewAsync()
-    {
-        Options.ShowMap = !Options.ShowMap;
-        // The tree is new when it comes back, so nothing has to fade in.
-        layoutVersion = 0;
-        await FilterChangedAsync();
-    }
-
-    private Task ChooseKindAsync(Action choose)
-    {
-        choose();
-        return SaveOptionsAsync();
-    }
-
     /// <summary>E.g. "Uncle · 3"; null if the relationships are not shown.</summary>
     private string? RelationText(Person p) => !ShowRelations || !relations.TryGetValue(p.Id, out var relation) ? null
         : relation.Degree is int degree ? $"{relation.Text(L)} · {degree}" : relation.Text(L);
