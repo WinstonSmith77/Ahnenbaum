@@ -262,7 +262,7 @@
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="Save the file in your OneDrive folder, replacing the last one" xml:space="preserve"><value>Die Datei im OneDrive-Ordner speichern; die letzte wird ersetzt</value></data>
   <data name="Scanned {0}" xml:space="preserve"><value>Gescannt {0}</value></data>
-  <data name="Search by name or place …" xml:space="preserve"><value>Suchen nach Name oder Ort …</value></data>
+  <data name="Search by name, place, male or female …" xml:space="preserve"><value>Suchen nach Name, Ort, männlich oder weiblich …</value></data>
   <data name="Sections" xml:space="preserve"><value>Bereiche</value></data>
   <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Wähle als Geschlecht männlich oder weiblich, um Kinder hinzuzufügen.</value></data>
   <data name="Sex" xml:space="preserve"><value>Geschlecht</value></data>
@@ -499,4 +499,5 @@
   <data name="Restore a backup" xml:space="preserve"><value>Sicherung wiederherstellen</value></data>
   <data name="Create a new database" xml:space="preserve"><value>Neue Datenbank anlegen</value></data>
   <data name="Most frequent last names" xml:space="preserve"><value>Häufigste Nachnamen</value></data>
+  <data name="Most frequent places" xml:space="preserve"><value>Häufigste Orte</value></data>
 </root>

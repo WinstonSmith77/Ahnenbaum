@@ -262,7 +262,7 @@
   <data name="Save" xml:space="preserve"><value>Gem</value></data>
   <data name="Save the file in your OneDrive folder, replacing the last one" xml:space="preserve"><value>Gem filen i din OneDrive-mappe; den seneste bliver erstattet</value></data>
   <data name="Scanned {0}" xml:space="preserve"><value>Scannet {0}</value></data>
-  <data name="Search by name or place …" xml:space="preserve"><value>Søg efter navn eller sted …</value></data>
+  <data name="Search by name, place, male or female …" xml:space="preserve"><value>Søg efter navn, sted, mand eller kvinde …</value></data>
   <data name="Sections" xml:space="preserve"><value>Afsnit</value></data>
   <data name="Set the sex to male or female to add children." xml:space="preserve"><value>Angiv kønnet som mand eller kvinde for at tilføje børn.</value></data>
   <data name="Sex" xml:space="preserve"><value>Køn</value></data>
@@ -499,4 +499,5 @@
   <data name="Restore a backup" xml:space="preserve"><value>Gendan en sikkerhedskopi</value></data>
   <data name="Create a new database" xml:space="preserve"><value>Opret en ny database</value></data>
   <data name="Most frequent last names" xml:space="preserve"><value>Hyppigste efternavne</value></data>
+  <data name="Most frequent places" xml:space="preserve"><value>Hyppigste steder</value></data>
 </root>

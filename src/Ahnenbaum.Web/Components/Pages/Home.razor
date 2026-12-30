@@ -85,17 +85,22 @@ else
         <MissingPlacesAssistant Missing="missing" OnSaved="LoadAsync" OnClose="() => asking = false" />
     }
 
-    <input class="search" type="search" placeholder="@L["Search by name or place …"]" @bind="search" @bind:event="oninput" />
-    @if (frequentNames.Count > 0)
-    {
-        <div class="frequent-names" role="group" aria-label="@L["Most frequent last names"]">
-            @foreach (var name in frequentNames)
-            {
-                var chosen = IsSearched(name);
-                <button type="button" class="chip" aria-pressed="@(chosen ? "true" : "false")" @onclick="@(() => search = chosen ? "" : name)">@name</button>
-            }
-        </div>
-    }
+    <input class="search" type="search" placeholder="@L["Search by name, place, male or female …"]" @bind="search" @bind:event="oninput" />
+    var searched = Searched;
+    <div class="filters">
+        <span class="sexes" role="group" aria-label="@L["Sex"]">
+            <button type="button" class="chip" aria-pressed="@(searched.Male ? "true" : "false")" @onclick="() => Search(searched with { Male = !searched.Male, Female = false })">♂ @L["male"]</button>
+            <button type="button" class="chip" aria-pressed="@(searched.Female ? "true" : "false")" @onclick="() => Search(searched with { Male = false, Female = !searched.Female })">♀ @L["female"]</button>
+        </span>
+        @if (frequentNames.Count > 0)
+        {
+            <span class="frequent-names" role="group" aria-label="@L["Most frequent last names"]">@TextButtons(frequentNames)</span>
+        }
+        @if (frequentPlaces.Count > 0)
+        {
+            <div class="frequent-places" role="group" aria-label="@L["Most frequent places"]">@TextButtons(frequentPlaces)</div>
+        }
+    </div>
 
     <table class="table">
         <thead>
@@ -122,9 +127,11 @@ else
     private Dictionary<int, Person> byId = [];
     private string search = "";
 
-    /// <summary>The most frequent last names (birth names count too), offered in alphabetical order as buttons for the search.</summary>
-    private List<string> frequentNames = [];
-    private const int FrequentNames = 5;
+    /// <summary>The most frequent last names, offered as buttons for the search, with the number of people who have them as last name or birth name.</summary>
+    private List<KeyValuePair<string, int>> frequentNames = [];
+
+    /// <summary>The most frequent places, with the number of people who were born or died there: the places the search looks at.</summary>
+    private List<KeyValuePair<string, int>> frequentPlaces = [];
     private List<UnclearDate> unclear = [];
     private List<MissingPhoto> withMissingPhotos = [];
     private List<Contradiction> contradictions = [];
@@ -137,8 +144,8 @@ else
     {
         all = await People.GetAllAsync();
         byId = all.ToDictionary(p => p.Id);
-        frequentNames = (await People.GetLastNamesAsync()).Take(FrequentNames).Select(n => n.Name)
-            .Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        frequentNames = MostFrequent(all, p => [p.LastName?.Name, p.BirthName?.Name]);
+        frequentPlaces = MostFrequent(all, p => [p.BirthPlace, p.DeathPlace]);
         unclear = await People.GetUnclearDatesAsync(all);
         withMissingPhotos = await People.GetMissingPhotosAsync();
         var marriages = await People.GetAllMarriagesAsync();
@@ -146,12 +153,26 @@ else
         missing = MissingPlace.Find(all, marriages);
     }
 
-    private IEnumerable<Person> Filtered => string.IsNullOrWhiteSpace(search)
-        ? all!
-        : all!.Where(p => new[] { p.FullName, p.BirthName?.Name, p.BirthPlace, p.DeathPlace }
-            .Any(s => s?.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase) == true));
+    private IEnumerable<Person> Filtered => all!.Where(Searched.Finds);
 
-    private bool IsSearched(string name) => search.Trim().Equals(name, StringComparison.CurrentCultureIgnoreCase);
+    /// <summary>What the text in the search field means; the buttons change that text (<see cref="Search"/>).</summary>
+    private PeopleSearch Searched => PeopleSearch.Parse(search, L["male"], L["female"]);
+
+    /// <summary>The five most frequent texts with the number of people who have them; someone who has the same one twice counts once.</summary>
+    private static List<KeyValuePair<string, int>> MostFrequent(List<Person> people, Func<Person, string?[]> texts) =>
+        people.SelectMany(p => texts(p).OfType<string>().Distinct()).CountBy(text => text)
+            .OrderByDescending(t => t.Value).ThenBy(t => t.Key, StringComparer.CurrentCultureIgnoreCase).Take(5).ToList();
+
+    /// <summary>A button for each name or place, which puts it into the search field or takes it out again.</summary>
+    private RenderFragment TextButtons(List<KeyValuePair<string, int>> texts) => @<text>
+        @foreach (var (text, count) in texts)
+        {
+            var chosen = Searched.Text.Equals(text, StringComparison.CurrentCultureIgnoreCase);
+            <button type="button" class="chip" aria-pressed="@(chosen ? "true" : "false")" @onclick="@(() => Search(Searched with { Text = chosen ? "" : text }))">@text (@count)</button>
+        }
+    </text>;
+
+    private void Search(PeopleSearch wanted) => search = wanted.Write(L["male"], L["female"]);
 
     private string ParentsText(Person p)
     {

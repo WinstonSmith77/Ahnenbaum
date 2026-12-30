@@ -64,7 +64,7 @@ public sealed partial class BrowserTest
         await miller.ClickAsync();
         await CheckAsync(async () => await rows.CountAsync() == 2 && string.IsNullOrEmpty(await search.InputValueAsync()), "another click shows everyone again");
 
-        // Miller is more frequent, but Baker comes first in the alphabet. Only birth names, as the checks after this one expect the name "Anna".
+        // Miller is more frequent, although Baker comes first in the alphabet. Only birth names, as the checks after this one expect the name "Anna".
         await GoAsync($"person/{anna}/edit");
         await page.GetByLabel("Birth name", new() { Exact = true }).SelectOptionAsync(new SelectOptionValue { Label = "Miller" });
         await SettleAsync();
@@ -75,7 +75,7 @@ public sealed partial class BrowserTest
         await SettleAsync();
         await SaveAsync(ben);
         await GoAsync("");
-        await CheckAsync(async () => (await page.Locator(".frequent-names button").AllInnerTextsAsync()).SequenceEqual(["Baker", "Miller"]), "the buttons are in alphabetical order");
+        await CheckAsync(async () => (await page.Locator(".frequent-names button").AllInnerTextsAsync()).SequenceEqual(["Miller (2)", "Baker (1)"]), "the buttons start with the most frequent name and show how many people have it");
         await miller.ClickAsync();
         await CheckAsync(async () => await rows.CountAsync() == 2 && await miller.GetAttributeAsync("aria-pressed") == "true", "a button also finds those who had the name at birth");
         await search.PressAsync("End");
@@ -85,6 +85,36 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await miller.GetAttributeAsync("aria-pressed") == "true", "and is chosen again when its name is typed");
         await search.FillAsync("bake");
         await CheckAsync(async () => await rows.CountAsync() == 1 && await rows.Locator($"a[href='person/{ben}']").CountAsync() == 1, "and so does typing it");
+
+        var male = page.GetByRole(AriaRole.Group, new() { Name = "Sex" }).GetByRole(AriaRole.Button, new() { Name = "♂ male" });
+        var female = page.GetByRole(AriaRole.Group, new() { Name = "Sex" }).GetByRole(AriaRole.Button, new() { Name = "♀ female" });
+        await search.FillAsync("");
+        foreach (var (button, other, id, word) in new[] { (male, female, ben, "male"), (female, male, anna, "female") })
+        {
+            await button.ClickAsync();
+            await CheckAsync(async () => await rows.CountAsync() == 1 && await rows.Locator($"a[href='person/{id}']").CountAsync() == 1 && await search.InputValueAsync() == word
+                && await button.GetAttributeAsync("aria-pressed") == "true" && await other.GetAttributeAsync("aria-pressed") == "false", $"the button for {word} writes that into the search and lists only them");
+        }
+
+        await miller.ClickAsync();
+        await CheckAsync(async () => await search.InputValueAsync() == "female Miller" && await rows.CountAsync() == 1 && await female.GetAttributeAsync("aria-pressed") == "true"
+            && await miller.GetAttributeAsync("aria-pressed") == "true", "sex and last name can be chosen together");
+        await female.ClickAsync();
+        await CheckAsync(async () => await search.InputValueAsync() == "Miller" && await rows.CountAsync() == 2 && await female.GetAttributeAsync("aria-pressed") == "false", "another click takes only the sex out of the search");
+        await search.FillAsync("MALE bake");
+        await CheckAsync(async () => await male.GetAttributeAsync("aria-pressed") == "true" && await rows.CountAsync() == 1 && await rows.Locator($"a[href='person/{ben}']").CountAsync() == 1,
+            "typing the word chooses the button");
+        await search.FillAsync("mal");
+        await CheckAsync(async () => await male.GetAttributeAsync("aria-pressed") == "false" && await rows.CountAsync() == 0, "part of the word does not");
+
+        var place = page.GetByRole(AriaRole.Group, new() { Name = "Most frequent places" }).GetByRole(AriaRole.Button, new() { Name = "Ogdenville (1)" });
+        await search.FillAsync("female Miller");
+        await place.ClickAsync();
+        await CheckAsync(async () => await search.InputValueAsync() == "female Ogdenville" && await rows.CountAsync() == 1 && await rows.Locator($"a[href='person/{anna}']").CountAsync() == 1
+            && await place.GetAttributeAsync("aria-pressed") == "true" && await miller.GetAttributeAsync("aria-pressed") == "false", "the button of a place searches for it instead of the name and keeps the sex");
+        await place.ClickAsync();
+        await CheckAsync(async () => await search.InputValueAsync() == "female" && await place.GetAttributeAsync("aria-pressed") == "false", "another click takes the place out again");
+        Check((await place.BoundingBoxAsync())!.Y > (await miller.BoundingBoxAsync())!.Y + 10, "the places are in a row below the names");
     }
 
     /// <summary>Zoom, printing and the names of the relationships in the family tree of Ben and his wife Anna.</summary>

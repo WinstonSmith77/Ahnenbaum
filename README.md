@@ -40,7 +40,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 - People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos (chosen, or dragged from a folder into the form). Couples have photos too, e.g. of their wedding.
 - A level of certainty for each first name and every other detail: sure, spelling doubts or doubts.
 - Parents, spouses (with marriage and divorce) and children.
-- The list of people can be searched by name or place; buttons offer the five most frequent last names.
+- The list of people can be searched by name or place; buttons offer the five most frequent last names and places and show only men or only women.
 - The start page lists details that do not fit together, e.g. a child born before its mother.
 - An assistant above the list of people asks for missing places one by one.
 - The person page lists all ancestors, numbered by the Ahnentafel system.
