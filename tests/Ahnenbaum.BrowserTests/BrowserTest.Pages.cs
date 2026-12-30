@@ -78,6 +78,11 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => (await page.Locator(".frequent-names button").AllInnerTextsAsync()).SequenceEqual(["Baker", "Miller"]), "the buttons are in alphabetical order");
         await miller.ClickAsync();
         await CheckAsync(async () => await rows.CountAsync() == 2 && await miller.GetAttributeAsync("aria-pressed") == "true", "a button also finds those who had the name at birth");
+        await search.PressAsync("End");
+        await search.PressAsync("Backspace");
+        await CheckAsync(async () => await search.InputValueAsync() == "Mille" && await miller.GetAttributeAsync("aria-pressed") == "false", "the button is no longer chosen when the text is changed");
+        await search.PressSequentiallyAsync("r");
+        await CheckAsync(async () => await miller.GetAttributeAsync("aria-pressed") == "true", "and is chosen again when its name is typed");
         await search.FillAsync("bake");
         await CheckAsync(async () => await rows.CountAsync() == 1 && await rows.Locator($"a[href='person/{ben}']").CountAsync() == 1, "and so does typing it");
     }
