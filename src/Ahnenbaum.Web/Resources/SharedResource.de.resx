@@ -494,4 +494,8 @@
   <data name="divorced before the wedding" xml:space="preserve"><value>Scheidung vor der Hochzeit</value></data>
   <data name="Photo files of these people are missing, also in new backups. Please add the photos again or remove them:" xml:space="preserve"><value>Fotodateien dieser Personen fehlen, auch in neuen Sicherungen. Bitte füge die Fotos wieder hinzu oder entferne sie:</value></data>
   <data name="Photos of these people are missing in the backup: {0}. Everything else can be restored." xml:space="preserve"><value>In der Sicherung fehlen Fotos dieser Personen: {0}. Alles andere kann wiederhergestellt werden.</value></data>
+  <data name="There is no data in the folder {0} yet." xml:space="preserve"><value>Im Ordner {0} sind noch keine Daten.</value></data>
+  <data name="Do you want to restore a backup (zip file) or start with a new, empty database?" xml:space="preserve"><value>Möchtest du eine Sicherung (Zip-Datei) wiederherstellen oder mit einer neuen, leeren Datenbank beginnen?</value></data>
+  <data name="Restore a backup" xml:space="preserve"><value>Sicherung wiederherstellen</value></data>
+  <data name="Create a new database" xml:space="preserve"><value>Neue Datenbank anlegen</value></data>
 </root>

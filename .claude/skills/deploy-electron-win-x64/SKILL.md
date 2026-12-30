@@ -18,4 +18,4 @@ Create the Electron package for Windows. Only build and report; do not change an
    - On Windows that it was tried out (saving, printing and choosing files in the real dialogs is not part of that); elsewhere that it is only built and untested.
    - For a failure: the error, the place as `file:line` if there is one, and the likely cause in one sentence. Offer to fix it, but wait for the answer.
 4. Tell how to start it on Windows: unpack the whole zip, double-click `Ahnenbaum.exe` in the folder `Ahnenbaum`. SmartScreen may warn, as the app is not signed: "More info" → "Run anyway".
-   The package holds no family data: the app uses `~/ahnenbaum/ahnenbaum.abdb` on that computer.
+   The package holds no family data: the app uses `~/Ahnenbaum/ahnenbaum.abdb` on that computer.

@@ -4,6 +4,7 @@ paths:
   - "src/Ahnenbaum.Web/Components/Pages/Import.razor"
   - "src/Ahnenbaum.Web/Components/Pages/Restore.razor"
   - "src/Ahnenbaum.Web/Services/BackupService.cs"
+  - "src/Ahnenbaum.Web/Services/FirstStart.cs"
   - "src/Ahnenbaum.Web/Services/Json*.cs"
   - "src/Ahnenbaum.Web/Services/Gedcom*.cs"
   - "src/Ahnenbaum.Web/Endpoints.cs"
@@ -35,4 +36,6 @@ paths:
   where it is looked for: always set it to a test folder when trying this out, so that no test data lands in the real OneDrive.
 - "Restore database" (page `/restore`) checks such a zip (integrity, known migrations; people whose photo file is missing are named, but do not stop it) and brings it up to the current schema in a temporary folder
   (older zips with the photos inside the database get them written out there), copies the photo files that are new into `images`, then replaces the contents of the live database after keeping it as e.g. `ahnenbaum.before-Restore-2026-12-23-153000.abdb`.
+- If the folder of the database was missing or empty as the app started (`Services/FirstStart.cs`, looked at in `Program.cs` before anything is created there; `.DS_Store` and the like do not count),
+  the start page asks whether to restore a backup (`/restore`) or to create a new database, as long as there are no people and nothing was chosen. An unanswered question is not asked again after a restart, as the folder has a database then.
 - GEDCOM 5.5.1 export of all people: `GET /export/gedcom` (`Services/GedcomExporter.cs`); typed dates are parsed by `Data/GedcomDate.cs`; a level of certainty becomes a `NOTE` below its name or event. There is no import yet.

@@ -129,6 +129,45 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await page.Locator(".import-summary").CountAsync() == 0, "/restore refuses a file that is no backup");
     }
 
+    /// <summary>Two apps of their own, whose database folder does not exist yet.</summary>
+    private async Task FirstStartAsync()
+    {
+        await GoAsync("");
+        var question = page.Locator(".first-start");
+        await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == 2 && await question.CountAsync() == 0, "with people the start page does not ask for a backup");
+        var backup = Path.Combine(directory, "first-start.zip");
+        using (var http = new HttpClient())
+        {
+            await File.WriteAllBytesAsync(backup, await http.GetByteArrayAsync(new Uri(baseUrl, "export/database")));
+        }
+
+        var database = Path.Combine("new", "test.abdb");
+        await using var forNew = await TestApp.StartAsync(database);
+        await using var forBackup = await TestApp.StartAsync(database);
+
+        var empty = new BrowserTest(page, forNew.Url, forNew.Directory);
+        await empty.GoAsync("");
+        await CheckAsync(async () => (await question.InnerTextAsync()).Contains(Path.Combine(forNew.Directory, "new"), StringComparison.Ordinal), "without a database folder the start page asks and names the folder");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Create a new database" }).ClickAsync();
+        await CheckAsync(async () => await question.CountAsync() == 0 && await page.GetByText("Add the first person").IsVisibleAsync(), "'Create a new database' goes on with the first person");
+        await empty.GoAsync("");
+        await CheckAsync(async () => await page.GetByText("Add the first person").IsVisibleAsync() && await question.CountAsync() == 0, "and it is not asked again");
+
+        await new BrowserTest(page, forBackup.Url, forBackup.Directory).GoAsync("");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Restore a backup" }).ClickAsync();
+        await page.WaitForURLAsync(new Uri(forBackup.Url, "restore").ToString());
+        await SettleAsync();
+        await page.Locator("input[type=file]").SetInputFilesAsync(backup);
+        await page.Locator(".import-summary").WaitForAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Restore", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Show people" }).ClickAsync();
+        await CheckAsync(async () => await page.Locator("table tbody tr").CountAsync() == 2 && await question.CountAsync() == 0, "'Restore a backup' brings back its people");
+        Check(forNew.Errors().Count == 0 && forBackup.Errors().Count == 0, "neither app logged an error");
+
+        // Away from the app before it is stopped, as the page would report the lost connection.
+        await GoAsync("");
+    }
+
     private async Task ExportAsync(string export, string target)
     {
         await page.Locator("details.menu summary").First.ClickAsync();

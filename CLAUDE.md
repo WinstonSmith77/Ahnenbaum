@@ -58,7 +58,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 ## Data
 
 - People are added in the UI and stored via EF Core in SQLite,
-  by default `~/ahnenbaum/ahnenbaum.abdb` in the user's home folder, outside the repo (setting `Database:Path`); its backups are saved next to it.
+  by default `~/Ahnenbaum/ahnenbaum.abdb` in the user's home folder, outside the repo (setting `Database:Path`); its backups are saved next to it.
   Up to 1.0.42 the extension was `.db`: at startup `Data/DatabaseFile.cs` renames such a file if there is no `.abdb` one yet, and a restore accepts both names in the zip.
 - Every schema change needs a new migration; never edit an applied one. Real data exists.
 - Keep `src/Ahnenbaum.Web/Data/DatabaseDescription.md` up to date whenever the format of the `.abdb` file changes, also if only the meaning of stored values does:

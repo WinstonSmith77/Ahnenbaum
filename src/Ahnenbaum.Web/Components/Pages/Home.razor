@@ -1,5 +1,6 @@
 @page "/"
 @inject PersonService People
+@inject FirstStart FirstStart
 
 <PageTitle>@L["People"] – Ahnenbaum</PageTitle>
 
@@ -17,6 +18,17 @@
 @if (all is null)
 {
     <p>@L["Loading …"]</p>
+}
+else if (all.Count == 0 && FirstStart.IsAsking)
+{
+    <div class="empty first-start">
+        <p><strong>@L["There is no data in the folder {0} yet.", FirstStart.Folder]</strong></p>
+        <p>@L["Do you want to restore a backup (zip file) or start with a new, empty database?"]</p>
+        <div class="actions">
+            <a class="button primary" href="restore">@L["Restore a backup"]</a>
+            <button type="button" class="button" @onclick="FirstStart.Answered">@L["Create a new database"]</button>
+        </div>
+    </div>
 }
 else if (all.Count == 0)
 {

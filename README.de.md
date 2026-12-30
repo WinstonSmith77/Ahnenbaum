@@ -51,7 +51,7 @@ Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fenster
 
 ## Daten
 
-Alles wird lokal gespeichert, im Ordner `ahnenbaum` in deinem Benutzerordner:
+Alles wird lokal gespeichert, im Ordner `Ahnenbaum` in deinem Benutzerordner:
 
 - `ahnenbaum.abdb`: die SQLite-Datenbank.
 - `ahnenbaum.abdb.md`: eine Beschreibung des Datenbankformats (auf Englisch), um die Daten mit anderen Programmen oder einem KI-Assistenten zu lesen. Sie ist auch in den Sicherungen.
@@ -67,6 +67,7 @@ Nur die Karte nutzt das Internet: Solange sie offen ist, erhält OpenStreetMap d
 **Datenbank-Sicherung** im Menü „Import / Export“ speichert die Datenbank mit ihren Fotos als eine Zip-Datei: mit **Ordner …** in einem Ordner deiner Wahl,
 mit **OneDrive** als `ahnenbaum.zip` in deinem OneDrive-Ordner, wobei die letzte ersetzt wird (gibt es keinen solchen Ordner, wird sie heruntergeladen).
 **Datenbank wiederherstellen** holt eine Sicherung von beiden Orten zurück, nachdem die aktuellen Daten als Sicherheitskopie behalten wurden.
+Fehlt der Ordner `Ahnenbaum` beim Start der App oder ist er leer, fragt sie, ob eine Sicherung wiederhergestellt oder eine neue Datenbank angelegt werden soll.
 
 ## Export und Import
 

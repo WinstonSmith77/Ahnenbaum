@@ -494,4 +494,8 @@
   <data name="divorced before the wedding" xml:space="preserve"><value>skilt før vielsen</value></data>
   <data name="Photo files of these people are missing, also in new backups. Please add the photos again or remove them:" xml:space="preserve"><value>Fotofiler for disse personer mangler, også i nye sikkerhedskopier. Tilføj fotoene igen, eller fjern dem:</value></data>
   <data name="Photos of these people are missing in the backup: {0}. Everything else can be restored." xml:space="preserve"><value>I sikkerhedskopien mangler fotos af disse personer: {0}. Alt andet kan gendannes.</value></data>
+  <data name="There is no data in the folder {0} yet." xml:space="preserve"><value>Der er endnu ingen data i mappen {0}.</value></data>
+  <data name="Do you want to restore a backup (zip file) or start with a new, empty database?" xml:space="preserve"><value>Vil du gendanne en sikkerhedskopi (zip-fil) eller begynde med en ny, tom database?</value></data>
+  <data name="Restore a backup" xml:space="preserve"><value>Gendan en sikkerhedskopi</value></data>
+  <data name="Create a new database" xml:space="preserve"><value>Opret en ny database</value></data>
 </root>

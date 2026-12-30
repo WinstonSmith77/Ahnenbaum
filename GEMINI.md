@@ -15,5 +15,5 @@ change them there, not here. If your tool does not load the two files below by i
 
 ## Real family data
 
-The real database and photos are in `~/ahnenbaum`, outside this repository. Do not read, change or send anything from there unless the user asks for it.
+The real database and photos are in `~/Ahnenbaum`, outside this repository. Do not read, change or send anything from there unless the user asks for it.
 For trying something out, start the app with a database of its own (`--Database:Path=…`) and `Backup:OneDrivePath` set to a test folder.

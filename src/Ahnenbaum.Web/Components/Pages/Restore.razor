@@ -3,6 +3,7 @@
 @inject PersonService People
 @inject BackupService Backup
 @inject ChangeHistory History
+@inject FirstStart FirstStart
 @inject ILogger<Restore> Logger
 
 <PageTitle>@L["Restore database"] – Ahnenbaum</PageTitle>
@@ -200,6 +201,10 @@ else
             if (restored is null)
             {
                 found = null;
+            }
+            else
+            {
+                FirstStart.Answered();
             }
         }
         finally

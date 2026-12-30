@@ -3,7 +3,7 @@ name: start
 description: Start Ahnenbaum directly as a .NET server (without Electron) at http://localhost:5096 and open it in the default browser. Use when the user types /start or asks to start, run or open the app.
 ---
 
-Start the app from the source code and open it in the browser. Do not change any code. It works with the real database, `~/ahnenbaum/ahnenbaum.abdb`.
+Start the app from the source code and open it in the browser. Do not change any code. It works with the real database, `~/Ahnenbaum/ahnenbaum.abdb`.
 
 1. Look whether it runs already: `curl -s -o /dev/null -w "%{http_code}" http://localhost:5096`
    - 200: go on with step 4; it may be an older build, so say that it was running already.

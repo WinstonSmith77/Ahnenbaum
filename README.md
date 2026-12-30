@@ -51,7 +51,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 
 ## Data
 
-Everything is stored locally, in the folder `ahnenbaum` in your home folder:
+Everything is stored locally, in the folder `Ahnenbaum` in your home folder:
 
 - `ahnenbaum.abdb`: the SQLite database.
 - `ahnenbaum.abdb.md`: a description of the database format, for reading the data with other programs or an AI assistant. It is in the backups too.
@@ -67,6 +67,7 @@ Only the map uses the internet: while it is open, OpenStreetMap receives the nam
 **Database backup** in the "Import / Export" menu saves the database and its photos as one zip file: with **Folder …** in a folder you choose,
 with **OneDrive** as `ahnenbaum.zip` in your OneDrive folder, replacing the last one (it is downloaded if there is no such folder).
 **Restore database** brings a backup back from either place, after keeping the current data as a safety copy.
+If the folder `Ahnenbaum` is missing or empty when the app starts, it asks whether to restore a backup or to create a new database.
 
 ## Export and import
 

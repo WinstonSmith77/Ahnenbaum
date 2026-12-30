@@ -19,4 +19,4 @@ Create the Electron package. Only build and report; do not change any code, comm
    - For a failure: the error, the place as `file:line` if there is one, and the likely cause in one sentence. Offer to fix it, but wait for the answer.
 4. Tell how to start it on a Mac: unpack the `.tar.gz`, move `Ahnenbaum.app` to Applications,
    once in the Terminal `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` (the app is not notarized), then double-click it.
-   The package holds no family data: the app uses `~/ahnenbaum/ahnenbaum.abdb` on that computer.
+   The package holds no family data: the app uses `~/Ahnenbaum/ahnenbaum.abdb` on that computer.

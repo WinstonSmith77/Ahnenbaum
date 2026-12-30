@@ -51,7 +51,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 
 ## Data
 
-Alt gemmes lokalt i mappen `ahnenbaum` i din hjemmemappe:
+Alt gemmes lokalt i mappen `Ahnenbaum` i din hjemmemappe:
 
 - `ahnenbaum.abdb`: SQLite-databasen.
 - `ahnenbaum.abdb.md`: en beskrivelse af databaseformatet (på engelsk), så dataene kan læses med andre programmer eller en AI-assistent. Den er også med i sikkerhedskopierne.
@@ -67,6 +67,7 @@ Kun kortet bruger internettet: Mens det er åbent, får OpenStreetMap navnene p�
 **Sikkerhedskopi af databasen** i menuen “Import / eksport” gemmer databasen og dens fotos som én zip-fil: med **Mappe …** i en mappe, du vælger,
 med **OneDrive** som `ahnenbaum.zip` i din OneDrive-mappe, hvor den seneste bliver erstattet (findes der ingen sådan mappe, downloades den).
 **Gendan database** henter en sikkerhedskopi tilbage fra et af de to steder, efter at de nuværende data er bevaret som sikkerhedskopi.
+Hvis mappen `Ahnenbaum` mangler eller er tom, når appen starter, spørger den, om en sikkerhedskopi skal gendannes, eller om der skal oprettes en ny database.
 
 ## Eksport og import
 

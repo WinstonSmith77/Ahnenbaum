@@ -75,6 +75,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.DeleteAndUndoAsync(anna, ben);
                 await test.NoSuchPageAsync();
             }),
+            RunGroupAsync(browser, "First start", (test, _, _) => test.FirstStartAsync()),
             RunGroupAsync(browser, "Refused save and addresses", (test, anna, ben) => test.RefusedSaveAsync(anna, ben)));
 
         var failed = results.Sum(r => r.Failures);
