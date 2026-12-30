@@ -47,7 +47,7 @@ else
             <ul>
                 @foreach (var u in unclear)
                 {
-                    <li><a href="@u.EditUrl">@u.Who</a> – @L[u.Field]: „@u.Value“</li>
+                    <li><a href="@u.EditUrl">@u.Who</a> – @L[u.Field]: @QuotedText.Quote(u.Value)</li>
                 }
             </ul>
             <p class="muted">@L["Write dates like 12 Mar 1850, Mar 1850, 1850, about 1850, before 1850 or between 1850 and 1860."]</p>

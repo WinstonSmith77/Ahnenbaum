@@ -1,9 +1,16 @@
+using System.Globalization;
 using Ahnenbaum.Web.Data;
 
 namespace Ahnenbaum.Tests;
 
-public class PersonNameTests
+public sealed class PersonNameTests : IDisposable
 {
+    private readonly CultureInfo previous = CultureInfo.CurrentUICulture;
+
+    public PersonNameTests() => CultureInfo.CurrentUICulture = new CultureInfo("en");
+
+    public void Dispose() => CultureInfo.CurrentUICulture = previous;
+
     [Theory]
     [InlineData(null, "Johann Doe")]
     [InlineData("Georg", "Georg Doe")]
@@ -14,12 +21,12 @@ public class PersonNameTests
 
         Assert.Equal(expected, person.ShortName);
         Assert.Equal("Johann Georg Doe", person.FullName);
-        Assert.Equal("Johann Georg „Opa“ Doe", person.FullNameWith("Opa"));
+        Assert.Equal("Johann Georg “Opa” Doe", person.FullNameWith("Opa"));
     }
 
     [Theory]
-    [InlineData(" Opa ", "Doe", "Sven „Opa“ Doe")]
-    [InlineData("Opa", null, "Sven „Opa“")]
+    [InlineData(" Opa ", "Doe", "Sven “Opa” Doe")]
+    [InlineData("Opa", null, "Sven “Opa”")]
     [InlineData(" ", "Doe", "Sven Doe")]
     [InlineData(null, "Doe", "Sven Doe")]
     public void A_nickname_goes_between_first_and_last_name(string? nickname, string? lastName, string expected)
@@ -28,5 +35,16 @@ public class PersonNameTests
 
         Assert.Equal(expected, person.ShortNameWith(nickname));
         Assert.Equal(expected, new Person { FirstNames = ["Sven"], LastName = person.LastName }.FullNameWith(nickname));
+    }
+
+    [Theory]
+    [InlineData("en", "Sven “Opa” Doe")]
+    [InlineData("de", "Sven „Opa“ Doe")]
+    [InlineData("da", "Sven “Opa” Doe")]
+    public void A_nickname_is_in_the_quotation_marks_of_the_language(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+
+        Assert.Equal(expected, new Person { FirstNames = ["Sven"], LastName = new LastName { Name = "Doe" } }.ShortNameWith("Opa"));
     }
 }

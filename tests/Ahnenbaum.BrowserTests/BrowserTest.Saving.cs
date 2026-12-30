@@ -111,6 +111,22 @@ public sealed partial class BrowserTest
         await tab.Locator("button[type=submit]").First.ClickAsync();
         await tab.Locator("p.error").WaitForAsync();
         await CheckAsync(async () => (await tab.Locator("p.error").InnerTextAsync()).StartsWith("The data was changed in another window or tab", StringComparison.Ordinal), "neither does the marriage form");
+
+        // The refused form shows another spouse than the stored marriage, which is the one that is removed.
+        var otto = await tab.GetByLabel("married to").Locator("option", new() { HasTextString = "Otto" }).GetAttributeAsync("value");
+        await tab.GetByLabel("married to").SelectOptionAsync(otto!);
+        await tab.Locator("button[type=submit]").First.ClickAsync();
+        await other.SettleAsync();
+        await tab.GetByRole(AriaRole.Button, new() { Name = "Remove marriage" }).ClickAsync();
+        await tab.GetByRole(AriaRole.Button, new() { Name = "Yes, remove" }).ClickAsync();
+        await tab.WaitForURLAsync(new Regex("/person/[0-9]+$"));
+        await other.ReadyAsync();
+        await tab.EvaluateAsync("document.activeElement.blur()");
+        await tab.Keyboard.PressAsync("Control+z");
+        await tab.Locator(".toast").WaitForAsync();
+        var undone = await tab.Locator(".toast").InnerTextAsync();
+        Check(undone.StartsWith("Undone: Remove the marriage of", StringComparison.Ordinal) && undone.Contains("Ben", StringComparison.Ordinal) && !undone.Contains("Otto", StringComparison.Ordinal),
+            "removing a marriage after a refused save names the stored couple");
         await anotherTab.GoAsync($"person/{anna}");
         await CheckAsync(async () => (await third.Locator(".spouse").InnerTextAsync()).Contains("married 12 May 1875", StringComparison.Ordinal), "the newer date of marriage is kept");
 
@@ -242,6 +258,7 @@ public sealed partial class BrowserTest
         await other.GoAsync(edit!);
         await tab.Locator(add).SelectOptionAsync(Id(ben));
         await other.SettleAsync();
+        await CheckAsync(other.AsksBeforeClosingAsync, "the browser asks before the tab is closed with only a member chosen");
         await tab.Locator("button[type=submit]").First.ClickAsync();
         await tab.WaitForURLAsync(new Regex("/groups$"));
         await tab.CloseAsync();

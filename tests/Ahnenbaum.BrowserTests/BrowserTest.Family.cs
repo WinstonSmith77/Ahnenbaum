@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 
 namespace Ahnenbaum.BrowserTests;
 
-/// <summary>The family view: cards, options, map, and the two styles.</summary>
+/// <summary>The family view: cards, options, map, and the styles.</summary>
 public sealed partial class BrowserTest
 {
     private async Task CardsAsync(int anna, int ben)

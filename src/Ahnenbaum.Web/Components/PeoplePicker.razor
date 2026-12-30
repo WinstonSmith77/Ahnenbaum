@@ -67,7 +67,8 @@ else
     /// <summary>When set, the dropdown to add more is hidden once this many people are chosen.</summary>
     [Parameter] public int? Max { get; set; }
 
-    [Parameter] public EventCallback SelectedChanged { get; set; }
+    /// <summary>Called after a choice, so that the form renders again and knows of its unsaved changes.</summary>
+    [Parameter, EditorRequired] public EventCallback SelectedChanged { get; set; }
 
     /// <summary>When set, "+ New person…" opens a small form; the draft becomes a person to save later.</summary>
     [Parameter] public Func<NewPersonDraft, Person>? CreateDraft { get; set; }

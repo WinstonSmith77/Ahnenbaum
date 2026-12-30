@@ -135,7 +135,7 @@ public partial class LocalizationTests
     public void Names_and_words_from_the_code_are_translated(string culture)
     {
         var texts = Enumerable.Range(2, 30).Select(n => Pedigree.Relationship(n))
-            .Concat(GenealogyDate.TextKeys).Concat(Contradiction.TextKeys).Concat(ChangeHistory.TextKeys)
+            .Append(QuotedText.TextKey).Concat(GenealogyDate.TextKeys).Concat(Contradiction.TextKeys).Concat(ChangeHistory.TextKeys)
             .Concat(WeddingJubilee.All.Select(j => j.Name))
             .Concat(new FieldCertainties().All().Select(f => f.Field))
             // Those of unclear dates.

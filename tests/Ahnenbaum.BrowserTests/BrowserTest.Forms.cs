@@ -18,10 +18,12 @@ public sealed partial class BrowserTest
         await SettleAsync();
         await CheckAsync(async () => await add.CountAsync() == 0, "hides the dropdown once a spouse is chosen");
         await CheckAsync(async () => await page.Locator("legend", new() { HasTextString = "Spouse" }).First.InnerTextAsync() == "Spouse", "calls the box 'Spouse'");
+        await CheckAsync(AsksBeforeClosingAsync, "the browser asks before the tab is closed with only a spouse chosen");
 
         await page.Locator("button.remove[aria-label^='Remove Anna']").ClickAsync();
         await SettleAsync();
         await CheckAsync(async () => await add.CountAsync() == 1, "shows the dropdown again after removing the spouse");
+        await CheckAsync(async () => !await AsksBeforeClosingAsync(), "and closing the tab asks no longer, as nothing is changed then");
 
         await add.SelectOptionAsync(Id(anna));
         await SettleAsync();
@@ -224,7 +226,7 @@ public sealed partial class BrowserTest
         await GoAsync($"person/{ben}/edit");
         await CheckAsync(async () => await field.InputValueAsync() == "Opa", "saves the nickname and shows it again");
         await GoAsync("groups");
-        await CheckAsync(async () => await page.GetByText("„Opa“").CountAsync() == 1, "lists the nickname on the Groups page");
+        await CheckAsync(async () => await page.GetByText("“Opa”").CountAsync() == 1, "lists the nickname on the Groups page");
     }
 
     private async Task InlineMarriageAsync(int anna, int ben)

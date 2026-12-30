@@ -48,7 +48,7 @@ else
                     }
                     @foreach (var (personId, nickname) in called.Where(c => byId.ContainsKey(c.Key)).OrderBy(c => c.Value, StringComparer.CurrentCultureIgnoreCase))
                     {
-                        <div><strong>„@nickname“</strong> – <a href="person/@personId/edit">@byId[personId].FullName</a></div>
+                        <div><strong>@QuotedText.Quote(nickname)</strong> – <a href="person/@personId/edit">@byId[personId].FullName</a></div>
                     }
                 </dd>
             </dl>

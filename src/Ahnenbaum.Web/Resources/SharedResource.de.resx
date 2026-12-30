@@ -53,7 +53,7 @@
   <data name="Child" xml:space="preserve"><value>Kind</value></data>
   <data name="Child-in-law" xml:space="preserve"><value>Schwiegerkind</value></data>
   <data name="Children" xml:space="preserve"><value>Kinder</value></data>
-  <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Wähle eine von Ahnenbaum exportierte JSON-Datei. Der Import ersetzt alle Personen, Nachnamen, Ehen und Fotos.</value></data>
+  <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages, groups and photos." xml:space="preserve"><value>Wähle eine von Ahnenbaum exportierte JSON-Datei. Der Import ersetzt alle Personen, Nachnamen, Ehen, Gruppen und Fotos.</value></data>
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Wähle eine Sicherung (Zip-Datei) von Ahnenbaum. Das Wiederherstellen ersetzt die ganze Datenbank.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Einen Ordner wählen und die Datei dort speichern</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
@@ -157,7 +157,7 @@
   <data name="Loading …" xml:space="preserve"><value>Lade …</value></data>
   <data name="Look" xml:space="preserve"><value>Darstellung</value></data>
   <data name="Main name, shown in the family tree" xml:space="preserve"><value>Rufname, wird im Familienbaum angezeigt</value></data>
-  <data name="Main photo, shown in the family tree" xml:space="preserve"><value>Hauptfoto, im Stammbaum gezeigt</value></data>
+  <data name="Main photo, shown in the family tree" xml:space="preserve"><value>Hauptfoto, im Familienbaum gezeigt</value></data>
   <data name="Marriage" xml:space="preserve"><value>Ehe</value></data>
   <data name="Married" xml:space="preserve"><value>Verheiratet</value></data>
   <data name="Media" xml:space="preserve"><value>Medien</value></data>
@@ -412,7 +412,7 @@
   <data name="Don't use it" xml:space="preserve"><value>Nicht verwenden</value></data>
   <data name="Groups" xml:space="preserve"><value>Gruppen</value></data>
   <data name="+ New group" xml:space="preserve"><value>+ Neue Gruppe</value></data>
-  <data name="A group, such as the grandchildren, can call people by nicknames like “Grandpa”. Enter the nicknames in the form of each person; the family tree of a member shows them." xml:space="preserve"><value>Eine Gruppe, etwa die Enkel, kann Personen mit Spitznamen wie „Opa“ nennen. Die Spitznamen werden im Formular der jeweiligen Person eingetragen; der Stammbaum eines Mitglieds zeigt sie.</value></data>
+  <data name="A group, such as the grandchildren, can call people by nicknames like “Grandpa”. Enter the nicknames in the form of each person; the family tree of a member shows them." xml:space="preserve"><value>Eine Gruppe, etwa die Enkel, kann Personen mit Spitznamen wie „Opa“ nennen. Die Spitznamen werden im Formular der jeweiligen Person eingetragen; der Familienbaum eines Mitglieds zeigt sie.</value></data>
   <data name="No groups yet." xml:space="preserve"><value>Noch keine Gruppen.</value></data>
   <data name="Members" xml:space="preserve"><value>Mitglieder</value></data>
   <data name="No members yet." xml:space="preserve"><value>Noch keine Mitglieder.</value></data>
@@ -500,4 +500,5 @@
   <data name="Create a new database" xml:space="preserve"><value>Neue Datenbank anlegen</value></data>
   <data name="Most frequent last names" xml:space="preserve"><value>Häufigste Nachnamen</value></data>
   <data name="Most frequent places" xml:space="preserve"><value>Häufigste Orte</value></data>
+  <data name="“{0}”" xml:space="preserve"><value>„{0}“</value></data>
 </root>

@@ -13,7 +13,7 @@ public class Marriage
     public int Person2Id { get; set; }
     public Person? Person2 { get; set; }
 
-    /// <summary>Free text, like the dates of a person.</summary>
+    /// <summary>A GEDCOM date value, like the dates of a person.</summary>
     [MaxLength(100)]
     public string? Date { get; set; }
 

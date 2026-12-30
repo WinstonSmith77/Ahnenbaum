@@ -110,7 +110,7 @@ public class Person
 
     public Sex Sex { get; set; }
 
-    /// <summary>Free text, so that vague dates like "about 1850" are possible.</summary>
+    /// <summary>A GEDCOM date value like "12 MAR 1850" or "ABT 1850", see <see cref="GenealogyDate"/>. An unclear older one is kept as it was typed.</summary>
     [MaxLength(100)]
     public string? BirthDate { get; set; }
 
@@ -142,15 +142,15 @@ public class Person
     /// <summary>The main first name and the last name, as shown in the family view.</summary>
     public string ShortName => LastName is null ? CallName : $"{CallName} {LastName.Name}";
 
-    /// <summary>The <see cref="ShortName"/> with a nickname between the names, e.g. Sven „Opa“ Meyer.</summary>
+    /// <summary>The <see cref="ShortName"/> with a nickname between the names, e.g. Sven “Opa” Meyer, in the quotation marks of the UI language.</summary>
     public string ShortNameWith(string? nickname) => WithNickname(CallName, nickname);
 
-    /// <summary>The <see cref="FullName"/> with a nickname between the names, e.g. Sven Karl „Opa“ Meyer.</summary>
+    /// <summary>The <see cref="FullName"/> with a nickname between the names, e.g. Sven Karl “Opa” Meyer.</summary>
     public string FullNameWith(string? nickname) => WithNickname(FirstName, nickname);
 
     private string WithNickname(string firstNames, string? nickname) => string.IsNullOrWhiteSpace(nickname)
         ? LastName is null ? firstNames : $"{firstNames} {LastName.Name}"
-        : string.Join(' ', new[] { firstNames, $"„{nickname.Trim()}“", LastName?.Name }.OfType<string>());
+        : string.Join(' ', new[] { firstNames, QuotedText.Quote(nickname.Trim()), LastName?.Name }.OfType<string>());
 
     public string LifeDates
     {

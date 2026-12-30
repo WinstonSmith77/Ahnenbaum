@@ -238,6 +238,9 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
 
     private Task SettleAsync() => page.WaitForTimeoutAsync(400);
 
+    /// <summary>Whether the browser would ask before the tab is closed or reloaded.</summary>
+    private Task<bool> AsksBeforeClosingAsync() => page.EvaluateAsync<bool>("!window.dispatchEvent(new Event('beforeunload', { cancelable: true }))");
+
     private Task<int> AskedAsync() => page.EvaluateAsync<int>("window.__asked");
 
     private bool IsEditPage() => page.Url.EndsWith("/edit", StringComparison.Ordinal);

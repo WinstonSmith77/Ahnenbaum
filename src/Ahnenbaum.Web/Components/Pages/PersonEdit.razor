@@ -113,7 +113,7 @@ else
                 <div class="two-columns boxes">
                     <fieldset>
                         <legend>@(spouses.Count > 1 ? L["Spouses"] : L["Spouse"])</legend>
-                        <PeoplePicker Selected="spouses" Candidates="possibleSpouses.Where(p => p.Id != person.Id)" Max="1"
+                        <PeoplePicker Selected="spouses" SelectedChanged="StateHasChanged" Candidates="possibleSpouses.Where(p => p.Id != person.Id)" Max="1"
                                       AddText="@L["+ Add spouse…"]" EmptyText="@L["No spouse recorded."]"
                                       CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New spouse"]"
                                       NewDefaultSex="@(person.Sex == Sex.Male ? Sex.Female : person.Sex == Sex.Female ? Sex.Male : Sex.Unknown)">
@@ -129,7 +129,7 @@ else
                     </fieldset>
                     <fieldset>
                         <legend>@L["Children"]</legend>
-                        <PeoplePicker Selected="children" Candidates="PossibleChildren"
+                        <PeoplePicker Selected="children" SelectedChanged="StateHasChanged" Candidates="PossibleChildren"
                                       AddText="@L["+ Add child…"]" EmptyText="@L["No children recorded."]"
                                       CreateDraft="CreateDraft" LastNames="lastNames" NewTitle="@L["New child"]"
                                       NewDefaultLastNameId="@(person.Sex == Sex.Male ? person.LastNameId : null)"

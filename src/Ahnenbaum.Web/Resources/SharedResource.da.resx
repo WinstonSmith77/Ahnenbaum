@@ -53,7 +53,7 @@
   <data name="Child" xml:space="preserve"><value>Barn</value></data>
   <data name="Child-in-law" xml:space="preserve"><value>Svigerbarn</value></data>
   <data name="Children" xml:space="preserve"><value>Børn</value></data>
-  <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages and photos." xml:space="preserve"><value>Vælg en JSON-fil, der er eksporteret fra Ahnenbaum. Importen erstatter alle personer, efternavne, ægteskaber og fotos.</value></data>
+  <data name="Choose a JSON file exported by Ahnenbaum. Importing it replaces all people, last names, marriages, groups and photos." xml:space="preserve"><value>Vælg en JSON-fil, der er eksporteret fra Ahnenbaum. Importen erstatter alle personer, efternavne, ægteskaber, grupper og fotos.</value></data>
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Vælg en sikkerhedskopi (zip-fil) fra Ahnenbaum. Gendannelsen erstatter hele databasen.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Vælg en mappe, og gem filen der</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Vælg “+ Ny person …” for at tilføje en, der ikke er registreret endnu.</value></data>
@@ -500,4 +500,5 @@
   <data name="Create a new database" xml:space="preserve"><value>Opret en ny database</value></data>
   <data name="Most frequent last names" xml:space="preserve"><value>Hyppigste efternavne</value></data>
   <data name="Most frequent places" xml:space="preserve"><value>Hyppigste steder</value></data>
+  <data name="“{0}”" xml:space="preserve"><value>“{0}”</value></data>
 </root>

@@ -16,7 +16,8 @@ public static partial class GenealogyDate
     /// <summary>Translations of the words around a date; the keys are English, like all UI texts.</summary>
     public static readonly string[] TextKeys = ["about {0}", "estimated {0}", "before {0}", "after {0}", "between {0} and {1}"];
 
-    private static readonly IStringLocalizer Texts =
+    /// <summary>The translations, for texts made by the data classes.</summary>
+    internal static readonly IStringLocalizer Texts =
         new ResourceManagerStringLocalizerFactory(
                 Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)
             .Create(typeof(SharedResource));

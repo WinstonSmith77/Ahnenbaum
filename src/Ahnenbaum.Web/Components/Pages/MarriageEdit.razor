@@ -188,7 +188,7 @@ else
             marriage.Person1Id = spouseId;
         }
 
-        await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddMarriage : ChangeHistory.EditMarriage, CoupleAsync,
+        await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddMarriage : ChangeHistory.EditMarriage, () => CoupleAsync(marriage),
             async () => (error = await CheckStoredAsync() ?? await People.SaveMarriageAsync(marriage) ?? await photo.SaveOfMarriageAsync(People, marriage.Id)) is null);
         if (error is not null && Id is null)
         {
@@ -208,15 +208,17 @@ else
 
     private async Task DeleteAsync()
     {
-        await History.RecordAsync(ChangeHistory.RemoveMarriage, CoupleAsync,
-            () => People.DeleteMarriageAsync(Id!.Value));
+        // Not the one of the form: after a refused save it can have another spouse.
+        var stored = await People.FindMarriageAsync(Id!.Value) ?? marriage!;
+        await History.RecordAsync(ChangeHistory.RemoveMarriage, () => CoupleAsync(stored),
+            () => People.DeleteMarriageAsync(Id.Value));
         Leave(BackUrl);
     }
 
     /// <summary>The names of both spouses, e.g. "John Doe &amp; Jane Roe".</summary>
-    private async Task<string> CoupleAsync() => string.Join(" & ", new[]
+    private async Task<string> CoupleAsync(Marriage couple) => string.Join(" & ", new[]
     {
-        (await People.FindAsync(marriage!.Person1Id))?.FullName,
-        (await People.FindAsync(marriage.Person2Id))?.FullName,
+        (await People.FindAsync(couple.Person1Id))?.FullName,
+        (await People.FindAsync(couple.Person2Id))?.FullName,
     });
 }

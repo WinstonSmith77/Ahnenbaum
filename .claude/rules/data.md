@@ -45,13 +45,16 @@ paths:
   (`Components/PlaceSelect.razor`, `PersonService.GetPlacesAsync`) with "+ New place…" for new ones, right below "– none –"; a place no longer used by anyone disappears from it.
   "Ask for missing places" above the list of people (`Components/MissingPlacesAssistant.razor`) asks for them one by one (`Services/MissingPlace.cs`): births, deaths with a date, then marriages.
   Each answer is saved and can be undone on its own; the questions are those of when it was opened, so skipped ones come again only after opening it anew.
+- The list of people is searched by one text (`Services/PeopleSearch.cs`): part of a name, birth name or place, and the word for a sex. The buttons below it (male, female, and the five most frequent last names and places
+  with their numbers of people) only change this text and are pressed only while it says exactly that, so that both always agree.
 - Spouses: `Marriage` links `Person1Id` and `Person2Id` (with date, place, divorce, and photos, see `photos.md`); it is deleted together with either spouse.
   In the GEDCOM export a marriage joins the `FAM` of the couple's children, or gets a `FAM` of its own.
 - Groups (`PersonGroup`, table `Groups`, unique name ignoring case) have members (`GroupMember`) and give people nicknames (`Nickname`, at most one per group and person,
   e.g. the grandchildren call Hans "Opa"); both are deleted with their group or person (`Services/GroupService.cs`, nicknames in `GroupService.Nicknames.cs`). The page `/groups` lists them,
   `/groups/new` and `/groups/{id}/edit` edit name and members; the nicknames are entered in the person form, one field per group (`Components/NicknamesInput.razor`).
   The family view uses the nicknames of the groups the selected person belongs to (`GroupService.GetNicknamesUsedByAsync`, joined by " / " if they differ),
-  between main first name and last name on the cards: Sven „Opa“ Meyer (`Person.ShortNameWith`).
+  between main first name and last name on the cards: Sven “Opa” Meyer (`Person.ShortNameWith`).
+  Quotation marks follow the UI language („Opa“ in German): put a nickname or typed text into them with `QuotedText.Quote`, never into fixed ones.
   The person form refuses different nicknames from two groups that share a member (`GroupService.FindNicknameConflictAsync`, the same one ignoring case is fine),
   the group form refuses new members who would see two different nicknames that way (`FindMemberConflictAsync`; members already in the group are not checked).
 - Undo and redo (`Components/UndoButtons.razor` in the title bar, `wwwroot/undo.js` for Ctrl/⌘ + Z) take back saved changes, one press of Save or Delete at a time.

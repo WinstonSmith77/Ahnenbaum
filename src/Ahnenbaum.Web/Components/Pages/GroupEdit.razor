@@ -27,7 +27,7 @@ else
 
         <fieldset>
             <legend>@L["Members"]</legend>
-            <PeoplePicker Selected="members" Candidates="everyone" AddText="@L["+ Add member…"]" EmptyText="@L["No members yet."]" />
+            <PeoplePicker Selected="members" SelectedChanged="StateHasChanged" Candidates="everyone" AddText="@L["+ Add member…"]" EmptyText="@L["No members yet."]" />
             <p class="muted">@L["The nicknames this group uses are entered in the form of each person."]</p>
         </fieldset>
 
