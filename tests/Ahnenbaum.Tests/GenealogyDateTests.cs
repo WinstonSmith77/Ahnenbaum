@@ -78,6 +78,16 @@ public class GenealogyDateTests
     public void Dates_outside_the_calendar_have_no_range(string stored) =>
         Assert.Equal((null, null), GenealogyDate.Range(stored));
 
+    [Theory]
+    [InlineData("12 1850")]
+    [InlineData("ABT 12 1850")]
+    public void A_day_without_a_month_is_unclear_and_shown_as_it_is(string stored)
+    {
+        Assert.False(GenealogyDate.IsValid(stored));
+        Assert.Equal(stored, GenealogyDate.Format(stored));
+        Assert.Equal((null, null), GenealogyDate.Range(stored));
+    }
+
     [Fact]
     public void Blank_is_no_date()
     {

@@ -176,7 +176,7 @@ public static partial class GenealogyDate
     [GeneratedRegex(@"\s+")]
     private static partial Regex Whitespace();
 
-    [GeneratedRegex(@"^((?<day>[0-9]{1,2}) )?((?<month>JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) )?(?<year>[0-9]{3,4})$")]
+    [GeneratedRegex(@"^(((?<day>[0-9]{1,2}) )?(?<month>JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) )?(?<year>[0-9]{3,4})$")]
     private static partial Regex SingleValue();
 
     [GeneratedRegex(@"^(?<keyword>ABT|EST|BEF|AFT) (?<date>.+)$")]

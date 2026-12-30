@@ -276,6 +276,41 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Restores_the_photo_of_the_backup_if_another_picture_has_its_name_now()
+    {
+        Directory.CreateDirectory(oneDrive);
+        var people = new PersonService(factory);
+        byte[] second = [.. TestJpeg.Small, 2];
+        Assert.Null(await people.SetPhotosAsync(1, [new(null, TestJpeg.Small), new(null, second)]));
+        // Right after each other, so that the next name is taken too.
+        await using (var db = factory.CreateDbContext())
+        {
+            var photos = await db.Photos.OrderBy(p => p.Position).ToListAsync();
+            var folder = Path.Combine(directory, PhotoFiles.FolderName);
+            File.Move(Path.Combine(folder, photos[1].FileName), Path.Combine(folder, PhotoFiles.FileName(1, photos[0].UpdatedAt.AddTicks(1))), overwrite: true);
+            photos[1].UpdatedAt = photos[0].UpdatedAt.AddTicks(1);
+            await db.SaveChangesAsync();
+        }
+
+        await BackUpToOneDriveAsync();
+        var file = Path.Combine(directory, PhotoFiles.FolderName, PhotoFiles.FileName(1, (await people.GetPhotosAsync(1))[0].UpdatedAt));
+        byte[] other = [.. TestJpeg.Small, 9];
+        await File.WriteAllBytesAsync(file, other);
+
+        // The second time the file written by the first one is used again.
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Null((await RestoreFromOneDriveAsync()).Error);
+            var restored = await people.GetPhotosAsync(1);
+            Assert.Equal([TestJpeg.Small, second], await Task.WhenAll(restored.Select(async p => (await people.GetPhotoAsync(p.Id))!.Data)));
+        }
+
+        // Kept for the copies of the database from before.
+        Assert.Equal(other, await File.ReadAllBytesAsync(file));
+        Assert.Equal(3, Directory.GetFiles(Path.Combine(directory, PhotoFiles.FolderName)).Length);
+    }
+
+    [Fact]
     public async Task The_backup_holds_the_photos_of_marriages_too()
     {
         Directory.CreateDirectory(oneDrive);

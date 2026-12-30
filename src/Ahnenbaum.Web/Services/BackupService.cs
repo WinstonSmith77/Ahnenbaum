@@ -148,7 +148,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             previous = DatabaseMigrator.BackUp(live, $"Restore-{DateTime.Now:yyyy-MM-dd-HHmmss}")
                 ?? throw new InvalidOperationException("The database is not stored in a file.");
             // The photos first; the ones of now stay, as the copy just made still points to them.
-            CopyPhotos(PhotoFiles.FolderOf(backup)!, PhotoFiles.FolderOf(live)!);
+            CopyPhotos(backup, PhotoFiles.FolderOf(live)!);
             DatabaseMigrator.CopyInto(backup, live);
         });
         return (restored, error is null ? Path.GetFileName(previous) : null, error);
@@ -221,7 +221,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
             {
                 use(live, backup);
             }
-            catch (Exception e) when (e is SqliteException or IOException or UnauthorizedAccessException)
+            catch (Exception e) when (e is SqliteException or DbUpdateException or IOException or UnauthorizedAccessException)
             {
                 // E.g. a full disk, or another program using the database. It is replaced in one step, so nothing of it changed.
                 logger.LogError(e, "The backup could not be restored.");
@@ -241,19 +241,49 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         }
     }
 
-    /// <summary>Copies the photo files that are not in <paramref name="to"/> yet; a file with the same name is the same picture.</summary>
-    private static void CopyPhotos(string from, string to)
+    /// <summary>
+    /// Copies the photo files of <paramref name="backup"/> that are not in <paramref name="to"/> yet. A file there with the same name can be another picture,
+    /// e.g. after an import without the times, or damaged: it is kept for the copies of the database, and the photo of the backup gets another name.
+    /// </summary>
+    private static void CopyPhotos(FamilyTreeDbContext backup, string to)
     {
         Directory.CreateDirectory(to);
-        foreach (var file in Directory.EnumerateFiles(from).Where(f => PhotoFiles.IsPhotoFileName(Path.GetFileName(f))))
+        var from = PhotoFiles.FolderOf(backup)!;
+        List<IPhoto> photos = [.. backup.Photos, .. backup.MarriagePhotos];
+        var names = photos.Select(p => p.FileName).ToHashSet(StringComparer.Ordinal);
+        foreach (var photo in photos)
         {
-            var target = Path.Combine(to, Path.GetFileName(file));
+            var file = Path.Combine(from, photo.FileName);
+            if (!File.Exists(file))
+            {
+                continue;
+            }
+
+            if (IsAnotherPicture(photo.FileName))
+            {
+                do
+                {
+                    photo.UpdatedAt = photo.UpdatedAt.AddTicks(1);
+                }
+                while (names.Contains(photo.FileName) || IsAnotherPicture(photo.FileName));
+                names.Add(photo.FileName);
+            }
+
+            var target = Path.Combine(to, photo.FileName);
             if (!File.Exists(target))
             {
                 File.Copy(file, target + ".tmp", overwrite: true);
                 File.Move(target + ".tmp", target);
             }
+
+            bool IsAnotherPicture(string name)
+            {
+                var existing = new FileInfo(Path.Combine(to, name));
+                return existing.Exists && (existing.Length != new FileInfo(file).Length || !File.ReadAllBytes(existing.FullName).AsSpan().SequenceEqual(File.ReadAllBytes(file)));
+            }
         }
+
+        backup.SaveChanges();
     }
 
     /// <summary>The OneDrive folder: the setting "Backup:OneDrivePath", else where Windows or macOS keep it.</summary>
