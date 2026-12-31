@@ -29,6 +29,8 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+    <!-- Small versions of the photos (Services/SmallPhotos.cs); has its native library for Windows and macOS. -->
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
   </ItemGroup>
 
   <!-- Written next to the database and into the backups (Data/DatabaseDescription.cs). -->

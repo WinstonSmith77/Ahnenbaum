@@ -29,6 +29,8 @@ paths:
   Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (checked by the JPEG signature; above 5 MB with a warning, `PersonService.LargePhotoBytes`; above 20 MB refused, `MaxPhotoBytes`),
   chosen or dropped on the photo box (`wwwroot/photo-drop.js` hands them to the file input; holding them over the Media tab opens it; while files are read the input is disabled, as another choice would lose those not read yet),
   removed with ×, reordered with ← →, the star moves one to the front as main photo. Served by `GET /photos/{photoId}?v=<ticks>` (`PhotoInfo.Url`).
+  The tree, its box with several photos and the miniatures of the person page use `PhotoInfo.SmallUrl` (`&small=true`): a version that covers 400 × 500 px, made with SkiaSharp and turned as the EXIF data says,
+  kept only in memory (`Services/SmallPhotos.cs`); the original is served if it is small already or cannot be read. Large views and the forms use the original.
   The person page shows the main photo large and, if there are several, miniatures of all below it; a click on one shows it large.
   The family view cards show the main photo as a miniature (64 × 80 px, almost as high as the card), which grows on hover (`PersonService.GetPhotosOfAllAsync`);
   if there are several, a box shows all of them instead, in their order from the left with their dates, smaller if there are many (`data-hover-photos`, `wwwroot/hover-text.js`).

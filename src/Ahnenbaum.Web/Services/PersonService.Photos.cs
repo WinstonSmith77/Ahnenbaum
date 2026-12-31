@@ -11,6 +11,9 @@ public record PhotoInfo(int Id, int OwnerId, DateTime UpdatedAt, DateOnly? Creat
 {
     /// <summary>Where the browser gets it; the time makes a new address for a different picture under the same id (after an import).</summary>
     public string Url => $"photos/{(OfMarriage ? "marriage/" : "")}{Id}?v={UpdatedAt.Ticks}";
+
+    /// <summary>The same picture made smaller, for the family tree and miniatures (see <see cref="SmallPhotos"/>).</summary>
+    public string SmallUrl => $"{Url}&small=true";
 }
 
 /// <summary>The size of a photo file in bytes and what the file says about itself.</summary>
@@ -38,24 +41,31 @@ public partial class PersonService
     public static bool IsJpeg(ReadOnlySpan<byte> data) =>
         data.Length > 3 && data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF;
 
-    /// <summary>The photo with when it was added, or null if there is no such photo (or its file is missing).</summary>
-    public async Task<PhotoContent?> GetPhotoAsync(int photoId)
+    /// <summary>The photo with when it was added, or null if there is no such photo (or its file is missing). <paramref name="small"/>: made smaller, if it is large.</summary>
+    public async Task<PhotoContent?> GetPhotoAsync(int photoId, bool small = false)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await ContentAsync(db, await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == photoId));
+        return await ContentAsync(db, await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == photoId), small);
     }
 
     /// <summary>Like <see cref="GetPhotoAsync"/>, for a photo of a marriage.</summary>
-    public async Task<PhotoContent?> GetMarriagePhotoAsync(int photoId)
+    public async Task<PhotoContent?> GetMarriagePhotoAsync(int photoId, bool small = false)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await ContentAsync(db, await db.MarriagePhotos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == photoId));
+        return await ContentAsync(db, await db.MarriagePhotos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == photoId), small);
     }
 
-    private static async Task<PhotoContent?> ContentAsync(FamilyTreeDbContext db, IPhoto? photo) =>
-        photo is not null && PhotoFiles.FolderOf(db) is { } folder && await PhotoFiles.ReadAsync(folder, photo.FileName) is { } data
-            ? new PhotoContent(data, photo.UpdatedAt)
-            : null;
+    private async Task<PhotoContent?> ContentAsync(FamilyTreeDbContext db, IPhoto? photo, bool small)
+    {
+        if (photo is null || PhotoFiles.FolderOf(db) is not { } folder)
+        {
+            return null;
+        }
+
+        Task<byte[]?> ReadAsync() => PhotoFiles.ReadAsync(folder, photo.FileName);
+        var data = (small && smallPhotos is not null ? await smallPhotos.GetAsync(photo.FileName, ReadAsync) : null) ?? await ReadAsync();
+        return data is null ? null : new PhotoContent(data, photo.UpdatedAt);
+    }
 
     /// <summary>The person's photos in their order, the main one first. Reads only the beginning of images not read before.</summary>
     public async Task<List<PhotoInfo>> GetPhotosAsync(int personId)

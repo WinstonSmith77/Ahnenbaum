@@ -10,8 +10,9 @@ public static class Endpoints
     public static void MapPhotos(this WebApplication app)
     {
         // A photo by its id. Pages add "?v=<time it was added>" (PhotoInfo.Url), so another picture under the same id gets a new address.
-        app.MapGet("/photos/{photoId:int}", async (int photoId, PersonService people, HttpContext context) => Photo(await people.GetPhotoAsync(photoId), context));
-        app.MapGet("/photos/marriage/{photoId:int}", async (int photoId, PersonService people, HttpContext context) => Photo(await people.GetMarriagePhotoAsync(photoId), context));
+        // With "&small=true" (PhotoInfo.SmallUrl) it is made smaller.
+        app.MapGet("/photos/{photoId:int}", async (int photoId, bool? small, PersonService people, HttpContext context) => Photo(await people.GetPhotoAsync(photoId, small ?? false), context));
+        app.MapGet("/photos/marriage/{photoId:int}", async (int photoId, bool? small, PersonService people, HttpContext context) => Photo(await people.GetMarriagePhotoAsync(photoId, small ?? false), context));
     }
 
     private static IResult Photo(PhotoContent? photo, HttpContext context)

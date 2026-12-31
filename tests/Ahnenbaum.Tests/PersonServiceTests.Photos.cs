@@ -176,6 +176,9 @@ public sealed partial class PersonServiceTests
         Assert.Equal((640, 480), ((await service.GetMarriagePhotoDetailsAsync(marriage))[photo.Id].Metadata.Width, (await service.GetMarriagePhotoDetailsAsync(marriage))[photo.Id].Metadata.Height));
         Assert.True(photo.OfMarriage);
         Assert.StartsWith($"photos/marriage/{photo.Id}?v=", photo.Url, StringComparison.Ordinal);
+        // One that cannot be made smaller is shown as it is.
+        using var small = new SmallPhotos();
+        Assert.Equal((await service.GetMarriagePhotoAsync(photo.Id))!.Data, (await new PersonService(factory, smallPhotos: small).GetMarriagePhotoAsync(photo.Id, small: true))!.Data);
     }
 
     [Fact]

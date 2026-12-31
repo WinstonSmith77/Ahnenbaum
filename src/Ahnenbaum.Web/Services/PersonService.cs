@@ -8,7 +8,7 @@ namespace Ahnenbaum.Web.Services;
 public record UnclearDate(string Who, string Field, string Value, string EditUrl);
 
 /// <summary>Reads and writes the people. The parts for photos, marriages, and last names and places are in files of their own.</summary>
-public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, PhotoDateCache? photoDates = null)
+public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFactory, PhotoDateCache? photoDates = null, SmallPhotos? smallPhotos = null)
 {
     /// <summary>Whether anyone is recorded yet.</summary>
     public async Task<bool> AnyAsync()

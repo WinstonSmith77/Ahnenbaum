@@ -142,7 +142,7 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await page.Locator("img.portrait").GetAttributeAsync("src") == first, "a click on a miniature shows that photo large");
 
         await GoAsync($"family/{ben}");
-        await CheckAsync(async () => await page.Locator($".graph-card[data-edit-url='person/{ben}/edit'] img.thumb").GetAttributeAsync("src") == main,
+        await CheckAsync(async () => await page.Locator($".graph-card[data-edit-url='person/{ben}/edit'] img.thumb").GetAttributeAsync("src") == main + "&small=true",
             "the family view shows the main photo");
         await CheckAsync(async () => await page.Locator($".graph-card[data-edit-url='person/{ben}/edit']").EvaluateAsync<bool>("""
             card => {
@@ -153,7 +153,7 @@ public sealed partial class BrowserTest
         await page.Locator($".graph-card[data-edit-url='person/{ben}/edit'] .thumb-box").HoverAsync();
         await SettleAsync();
         var all = page.Locator(".hover-photos img");
-        await CheckAsync(async () => await all.CountAsync() == 2 && await all.Nth(0).GetAttributeAsync("src") == main && await all.Nth(1).GetAttributeAsync("src") == first
+        await CheckAsync(async () => await all.CountAsync() == 2 && await all.Nth(0).GetAttributeAsync("src") == main + "&small=true" && await all.Nth(1).GetAttributeAsync("src") == first + "&small=true"
             && (await all.Nth(0).BoundingBoxAsync())!.X < (await all.Nth(1).BoundingBoxAsync())!.X, "hovering over it shows all photos of the person, the main one at the left");
         await CheckAsync(async () => (await page.Locator(".hover-photos p").InnerTextAsync()).EndsWith("\n* Ogdenville", StringComparison.Ordinal),
             "with the place of birth on a line of its own below the name");

@@ -174,8 +174,8 @@ else
                     {
                         @* Below the rings, on the line to the children; beside them where cards or the edge would be in the way. *@
                         <g class="ring-photo" transform="translate(@Num(ring.SideBySide ? ring.X : ring.X - 42) @Num(ring.SideBySide ? ring.Y + 31 : ring.Y))"
-                           data-hover="@CoupleText(ofCouple, ring.Marriage)" data-hover-photos="@PhotoList(ofCouple)" data-hover-large>
-                            <image href="@ofCouple[0].Url" x="-20" y="-15" width="40" height="30" preserveAspectRatio="xMidYMid slice" role="img" aria-label="@CoupleText(ofCouple, ring.Marriage)" />
+                           data-hover="@CoupleText(ofCouple, ring.Marriage)" data-hover-photos="@PhotoList(ofCouple, large: true)" data-hover-large>
+                            <image href="@ofCouple[0].SmallUrl" x="-20" y="-15" width="40" height="30" preserveAspectRatio="xMidYMid slice" role="img" aria-label="@CoupleText(ofCouple, ring.Marriage)" />
                             <rect x="-20" y="-15" width="40" height="30" />
                         </g>
                     }
@@ -196,7 +196,7 @@ else
                         @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
                         <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below data-hover-photos="@SeveralPhotos(ofPerson!)"
                               data-hover="@PhotoText(ofPerson!, card.Person)">
-                            <img class="thumb" src="@ofPerson![0].Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
+                            <img class="thumb" src="@ofPerson![0].SmallUrl" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                         </span>
                     }
                     @if (ShowRelations && relation is not null)

@@ -93,7 +93,7 @@ else
                         {
                             <button type="button" class="portrait-thumb @(p == large ? "shown" : "")" @onclick="() => shown = p.Url"
                                     data-hover="@PhotoText(p)">
-                                <img src="@p.Url" alt="@PhotoText(p)" loading="lazy" />
+                                <img src="@p.SmallUrl" alt="@PhotoText(p)" loading="lazy" />
                             </button>
                         }
                     </div>

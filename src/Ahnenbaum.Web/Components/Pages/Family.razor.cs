@@ -227,6 +227,6 @@ public partial class Family
     private string CoupleText(List<PhotoInfo> ofCouple, Marriage m) =>
         L[ofCouple.Count > 1 ? "Photos of {0}" : "Photo of {0}", PersonText.Couple(byId[m.Person1Id], byId[m.Person2Id])];
 
-    private static string PhotoList(List<PhotoInfo> list) => JsonSerializer.Serialize(
-        list.Select(p => new { url = p.Url, text = p.Created is { } created ? PersonHoverText.Day(created) : "" }));
+    private static string PhotoList(List<PhotoInfo> list, bool large = false) => JsonSerializer.Serialize(
+        list.Select(p => new { url = large ? p.Url : p.SmallUrl, text = p.Created is { } created ? PersonHoverText.Day(created) : "" }));
 }
