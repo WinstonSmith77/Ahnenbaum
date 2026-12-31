@@ -70,3 +70,7 @@ ahnenbaum*.zip
 
 # Electron
 node_modules/
+
+# Local helper scripts and the log of the work on the real data: they name real people.
+/scripts/
+/log.txt

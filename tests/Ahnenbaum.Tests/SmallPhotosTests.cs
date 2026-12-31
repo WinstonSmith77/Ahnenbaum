@@ -27,9 +27,9 @@ public sealed class SmallPhotosTests : IDisposable
     }
 
     [Theory]
-    [InlineData(4000, 3000, 667, 500)]
-    [InlineData(3000, 4000, 400, 533)]
-    [InlineData(1000, 5000, 400, 2000)]
+    [InlineData(4000, 3000, 1000, 750)]
+    [InlineData(3000, 4000, 600, 800)]
+    [InlineData(1000, 5000, 600, 3000)]
     public void Covers_the_area_and_keeps_the_proportions(int width, int height, int smallWidth, int smallHeight)
     {
         var original = Jpeg(width, height);

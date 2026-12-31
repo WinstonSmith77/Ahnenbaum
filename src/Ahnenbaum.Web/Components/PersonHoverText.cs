@@ -89,9 +89,6 @@ public static class PersonHoverText
         ? L["Photo of {0}, created {1}", PersonText.Couple(spouse1, spouse2), Day(date)]
         : L["Photo of {0}", PersonText.Couple(spouse1, spouse2)];
 
-    /// <summary>E.g. "created 14 July 1985", the second line below the enlarged picture in the family view.</summary>
-    public static string PhotoCreatedText(DateOnly created, IStringLocalizer L) => L["created {0}", Day(created)];
-
     /// <summary>The day in the same form as the dates of the people.</summary>
     public static string Day(DateOnly date) =>
         GenealogyDate.Format(date.ToString("d MMM yyyy", CultureInfo.InvariantCulture).ToUpperInvariant())!;

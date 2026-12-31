@@ -193,8 +193,8 @@ else
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(layout.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     @if (hasPhoto)
                     {
-                        @* Grows downwards in the upper half of the graph and upwards in the lower half, so that it stays visible. *@
-                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "grow-down" : "grow-up")" data-hover-below data-hover-photos="@SeveralPhotos(ofPerson!)"
+                        @* The box with the large photos opens downwards in the upper half of the graph and upwards in the lower half. *@
+                        <span class="thumb-box @(card.Y + FamilyGraph.CardHeight / 2 < layout.Height / 2 ? "" : "grow-up")" data-hover-at-once data-hover-photos="@PhotoList(ofPerson!)"
                               data-hover="@PhotoText(ofPerson!, card.Person)">
                             <img class="thumb" src="@ofPerson![0].SmallUrl" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                         </span>

@@ -214,7 +214,8 @@ public sealed partial class BrowserTest
         var compact = page.GetByLabel("Compact", new() { Exact = true });
         var shown = await cards.CountAsync();
         await compact.CheckAsync();
-        await SettleAsync();
+        // Kept in a cookie once the tree is laid out, which takes a while on a busy computer.
+        await page.WaitForFunctionAsync("document.cookie.includes('compact')");
         await page.ReloadAsync();
         await ReadyAsync();
         await CheckAsync(async () => await compact.IsCheckedAsync() && await cards.CountAsync() == shown && await line.CountAsync() == 1,

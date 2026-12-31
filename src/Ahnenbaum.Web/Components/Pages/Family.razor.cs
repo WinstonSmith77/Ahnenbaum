@@ -208,7 +208,7 @@ public partial class Family
         _ => "",
     };
 
-    /// <summary>The caption of the only photo, or the title above several: whose they are, their birth, and when the only one was taken.</summary>
+    /// <summary>The title above the large photos: whose they are and their birth.</summary>
     private string PhotoText(List<PhotoInfo> ofPerson, Person p)
     {
         var name = p.FullNameWith(nicknames.GetValueOrDefault(p.Id));
@@ -216,17 +216,14 @@ public partial class Family
         {
             ofPerson.Count > 1 ? L["Photos of {0}", name] : L["Photo of {0}", name],
             PersonHoverText.BirthText(p, L),
-            ofPerson is [{ Created: { } created }] ? PersonHoverText.PhotoCreatedText(created, L) : null,
         }.OfType<string>());
     }
-
-    /// <summary>All photos in their order with their dates, for hover-text.js; null if there is only one.</summary>
-    private static string? SeveralPhotos(List<PhotoInfo> ofPerson) => ofPerson.Count == 1 ? null : PhotoList(ofPerson);
 
     /// <summary>The title above the photos of a couple.</summary>
     private string CoupleText(List<PhotoInfo> ofCouple, Marriage m) =>
         L[ofCouple.Count > 1 ? "Photos of {0}" : "Photo of {0}", PersonText.Couple(byId[m.Person1Id], byId[m.Person2Id])];
 
+    /// <summary>All photos in their order with their dates, for hover-text.js.</summary>
     private static string PhotoList(List<PhotoInfo> list, bool large = false) => JsonSerializer.Serialize(
         list.Select(p => new { url = large ? p.Url : p.SmallUrl, text = p.Created is { } created ? PersonHoverText.Day(created) : "" }));
 }

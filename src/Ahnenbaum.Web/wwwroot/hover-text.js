@@ -1,6 +1,6 @@
 // Shows the text in data-hover while the mouse is on an element: larger than the browser's own tooltips, whose size is fixed.
-// With data-hover-below it appears at once, right below the picture inside, which grows by --grow; else after a moment at the mouse.
-// With data-hover-photos (JSON: url and text of each) these pictures appear in a box instead, below the text as their title;
+// It appears after a moment at the mouse, with data-hover-at-once without waiting.
+// With data-hover-photos (JSON: url and text of each) these pictures appear in a box instead, --grow times as large as the element, below the text as their title;
 // large and uncropped with data-hover-large.
 (() => {
     const delay = 500, gap = 8;
@@ -25,15 +25,10 @@
         box.style.left = box.style.top = '0';
         document.body.append(box);
 
-        let left = x + gap, top = y + 2.5 * gap;
-        if (current.dataset.hoverBelow !== undefined) {
-            const picture = current.getBoundingClientRect();
-            const grow = parseFloat(getComputedStyle(current).getPropertyValue('--grow')) || 1;
-            left = picture.left;
-            top = current.classList.contains('grow-up') ? picture.bottom : picture.top + picture.height * grow;
-        }
+        const left = x + gap;
+        let top = y + 2.5 * gap;
         const { offsetWidth: width, offsetHeight: height } = box;
-        if (current.dataset.hoverBelow === undefined && top + height > innerHeight - gap) {
+        if (top + height > innerHeight - gap) {
             // Above the mouse, so that it never lies under it.
             top = y - height - gap;
         }
@@ -42,7 +37,7 @@
     };
 
     // In their order, the first one at the left where the picture is, unless the box has to move to stay in the window.
-    // As large as a grown picture, or smaller if they do not fit.
+    // Smaller if they do not fit.
     const showPhotos = () => {
         panel = Object.assign(document.createElement('div'), { className: 'hover-photos' });
         panel.setAttribute('aria-hidden', 'true');
@@ -60,9 +55,10 @@
 
         const picture = current.getBoundingClientRect();
         const grow = parseFloat(getComputedStyle(current).getPropertyValue('--grow')) || 1;
-        let size = large ? 400 : Math.max(110, picture.width * grow);
+        let size = large ? 800 : Math.max(220, picture.width * grow);
         do {
-            panel.style.setProperty('--photo-width', `${size}px`);
+            // Whole pixels: the width of the box below is rounded, and the last picture would not fit into its row.
+            panel.style.setProperty('--photo-width', `${Math.floor(size)}px`);
             panel.classList.toggle('small', size < 100);
             size *= .92;
         } while (size > 30 && (panel.offsetHeight > innerHeight - 2 * gap || panel.scrollWidth > panel.clientWidth));
@@ -82,7 +78,7 @@
         hide();
         current = target;
         if (target)
-            timer = setTimeout(show, target.dataset.hoverBelow !== undefined ? 0 : delay);
+            timer = setTimeout(show, target.dataset.hoverAtOnce !== undefined ? 0 : delay);
     });
     document.addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; }, { capture: true, passive: true });
     document.documentElement.addEventListener('mouseleave', () => { hide(); current = null; });

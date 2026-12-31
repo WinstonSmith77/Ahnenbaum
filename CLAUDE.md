@@ -83,4 +83,5 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 - Browser tests must not open save or file dialogs on the user's screen. Before clicking an export or backup button, block the download in the page
   (`navigation.addEventListener('navigate', e => { if (new URL(e.destination.url).pathname.startsWith('/export/')) e.preventDefault(); })`,
   again after each page load) and check the file itself with `curl`. Replace `window.showSaveFilePicker` too, as `BrowserTest.SaveDialog` does. Give file inputs their file directly instead of clicking them.
+- Keep helper scripts in `scripts/`, not in a temporary folder, and add what was done to `log.txt` (date and time, what changed, the safety copy, test results). Both name real people and are ignored by git: never commit them.
 - Never commit real family data, especially of living people. Use made-up data for tests.

@@ -51,7 +51,7 @@ public sealed partial class BrowserTest
         await photo.HoverAsync();
         await SettleAsync();
         await CheckAsync(async () => await page.Locator(".hover-photos.large img").EvaluateAllAsync<bool>(
-            "l => l.length === 2 && l.every(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 150 && i.getBoundingClientRect().bottom <= innerHeight && i.getBoundingClientRect().right <= innerWidth)"),
+            "l => l.length === 2 && l.every(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 400 && i.getBoundingClientRect().bottom <= innerHeight && i.getBoundingClientRect().right <= innerWidth)"),
             "hovering over it shows all of them large");
         await page.Mouse.MoveAsync(0, 0);
 
@@ -157,8 +157,8 @@ public sealed partial class BrowserTest
             && (await all.Nth(0).BoundingBoxAsync())!.X < (await all.Nth(1).BoundingBoxAsync())!.X, "hovering over it shows all photos of the person, the main one at the left");
         await CheckAsync(async () => (await page.Locator(".hover-photos p").InnerTextAsync()).EndsWith("\n* Ogdenville", StringComparison.Ordinal),
             "with the place of birth on a line of its own below the name");
-        await CheckAsync(async () => await all.EvaluateAllAsync<bool>("l => l.every(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 60"
-            + " && i.getBoundingClientRect().bottom <= innerHeight && i.getBoundingClientRect().right <= innerWidth)"), "all of them fit into the window");
+        await CheckAsync(async () => await all.EvaluateAllAsync<bool>("l => l.every(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 215"
+            + " && i.getBoundingClientRect().bottom <= innerHeight && i.getBoundingClientRect().right <= innerWidth)"), "all of them are large and fit into the window");
         await page.Mouse.MoveAsync(0, 0);
         await SettleAsync();
         await CheckAsync(async () => await page.Locator(".hover-text").CountAsync() == 0 && await all.CountAsync() == 0, "and hides it again");
@@ -167,6 +167,15 @@ public sealed partial class BrowserTest
         await MediaTabAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).First.ClickAsync();
         await SettleAsync();
+        await SaveAsync(ben);
+        await GoAsync($"family/{ben}");
+        await page.Locator($".graph-card[data-edit-url='person/{ben}/edit'] .thumb-box").HoverAsync();
+        await SettleAsync();
+        await CheckAsync(async () => await all.EvaluateAllAsync<bool>("l => l.length === 1 && l[0].naturalWidth > 0 && l[0].getBoundingClientRect().width >= 215"
+            + " && l[0].getBoundingClientRect().bottom <= innerHeight && l[0].getBoundingClientRect().right <= innerWidth"), "a single photo is shown as large");
+
+        await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Remove photo" }).First.ClickAsync();
         await SettleAsync();
         await CheckAsync(async () => await listed.CountAsync() == 0, "'Remove photo' takes each photo out of the list");

@@ -29,14 +29,14 @@ paths:
   Edited in the person form (`Components/PhotoInput.razor`, its state in `PhotoChoice`; applied on Save): several files at once (checked by the JPEG signature; above 5 MB with a warning, `PersonService.LargePhotoBytes`; above 20 MB refused, `MaxPhotoBytes`),
   chosen or dropped on the photo box (`wwwroot/photo-drop.js` hands them to the file input; holding them over the Media tab opens it; while files are read the input is disabled, as another choice would lose those not read yet),
   removed with ×, reordered with ← →, the star moves one to the front as main photo. Served by `GET /photos/{photoId}?v=<ticks>` (`PhotoInfo.Url`).
-  The tree, its box with several photos and the miniatures of the person page use `PhotoInfo.SmallUrl` (`&small=true`): a version that covers 400 × 500 px, made with SkiaSharp and turned as the EXIF data says,
+  The tree, its box with the large photos and the miniatures of the person page use `PhotoInfo.SmallUrl` (`&small=true`): a version that covers 600 × 750 px, made with SkiaSharp and turned as the EXIF data says,
   kept only in memory (`Services/SmallPhotos.cs`); the original is served if it is small already or cannot be read. Large views and the forms use the original.
   The person page shows the main photo large and, if there are several, miniatures of all below it; a click on one shows it large.
-  The family view cards show the main photo as a miniature (64 × 80 px, almost as high as the card), which grows on hover (`PersonService.GetPhotosOfAllAsync`);
-  if there are several, a box shows all of them instead, in their order from the left with their dates, smaller if there are many (`data-hover-photos`, `wwwroot/hover-text.js`).
+  The family view cards show the main photo as a miniature (64 × 80 px, almost as high as the card; `PersonService.GetPhotosOfAllAsync`);
+  hovering over it opens a box with all photos of the person, 4.5 times as large (`--grow`), in their order from the left with their dates, smaller if they do not fit into the window (`data-hover-photos`, `wwwroot/hover-text.js`).
   When a photo was taken (or else scanned) is read from its EXIF data (`Services/JpegDate.cs`), not stored in the database but kept in memory per photo file (`Services/PhotoDateCache.cs`),
   part of `PhotoInfo.Created`, and shown when hovering over the picture,
-  apart from the text of the person: in the family view as a caption right below the enlarged picture (with date and place of birth, also in the title above several photos), on the person page at the mouse.
+  apart from the text of the person: in the family view as a caption right below each large picture (date and place of birth are in the title above them), on the person page at the mouse.
   On the Media tab hovering over a photo shows what its file says about itself (`Components/PhotoMetadataText.cs`, in `data-hover`): when taken (with time) or scanned, camera,
   software, GPS position (0/0 means none), size in pixels (turned by the EXIF orientation) and bytes; read by `Services/JpegMetadata.cs`
   (which `JpegDate` also uses) from new photos directly and from saved ones by `PersonService.GetPhotoDetailsAsync`.
