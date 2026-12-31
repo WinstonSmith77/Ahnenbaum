@@ -8,6 +8,46 @@ namespace Ahnenbaum.Web.Services;
 /// </summary>
 public static partial class FamilyGraph
 {
+    /// <summary>The cost of two siblings who changed sides, in cards: so much that it only happens if nothing else is possible.</summary>
+    private const double TurnedSiblings = 10;
+
+    /// <summary>The cards of each row from left to right, their left edges and what they are connected to.</summary>
+    private sealed record Tree(List<List<List<int>>> Rows, Dictionary<int, double> X, Links Links);
+
+    /// <summary>
+    /// The order of the whole family, whoever of it is selected: it is found from the person entered first, with cards of the usual width
+    /// (nicknames, and with them the width, depend on who is selected). Otherwise siblings would change sides when another one is selected.
+    /// </summary>
+    private static (Dictionary<int, int> Generations, List<List<List<int>>> Rows, Dictionary<int, double> X) OrderOfEveryone(
+        IReadOnlyCollection<Person> everyone, IReadOnlyCollection<Marriage> marriages, int rootId)
+    {
+        var generations = Connected(everyone, marriages, Connected(everyone, marriages, rootId).Keys.Min());
+        var byId = everyone.Where(p => generations.ContainsKey(p.Id)).ToDictionary(p => p.Id);
+        var shown = marriages.Where(m => byId.ContainsKey(m.Person1Id) && byId.ContainsKey(m.Person2Id)).ToList();
+        var (rows, x, _) = Usual(byId, StartingRows(byId, shown, generations), CardWidth);
+        return (generations, rows, x);
+    }
+
+    /// <summary>Which of two siblings is on the left in the tree of the whole family (<paramref name="usual"/>).</summary>
+    private sealed class SiblingOrder(Dictionary<int, Person> byId, Dictionary<int, double> usual)
+    {
+        private readonly List<(int Left, int Right)> pairs = byId.Values
+            .Select(p => (p.Id, Parents: ParentsOf(p, byId))).Where(p => p.Parents.Count > 0)
+            .GroupBy(p => FamilyKey(p.Parents), p => p.Id)
+            .Select(family => family.OrderBy(id => usual[id]).ToList())
+            .SelectMany(family => family.SelectMany((left, i) => family.Skip(i + 1).Select(right => (left, right))))
+            .ToList();
+
+        /// <summary>How many pairs of siblings in the same row changed sides, and how many did not.</summary>
+        public (int Turned, int Kept) Count(List<List<List<int>>> rows, Dictionary<int, double> x)
+        {
+            var rowOf = rows.SelectMany((row, r) => row.SelectMany(cluster => cluster).Select(id => (id, r))).ToDictionary(t => t.id, t => t.r);
+            var sameRow = pairs.Where(p => rowOf[p.Left] == rowOf[p.Right]).ToList();
+            var turned = sameRow.Count(p => x[p.Left] > x[p.Right]);
+            return (turned, sameRow.Count - turned);
+        }
+    }
+
     /// <summary>One row per generation, the oldest first, in the order in which the people are found from the person in the middle.</summary>
     private static List<List<List<int>>> StartingRows(Dictionary<int, Person> byId, List<Marriage> shown, Dictionary<int, int> generations)
     {
@@ -127,9 +167,10 @@ public static partial class FamilyGraph
 
     /// <summary>
     /// Finds an order of the rows with short lines, and the left edge of everyone.
-    /// <paramref name="pull"/> (0 to 1) draws all families to the middle of the tree, which makes it less wide, but the lines less straight. <paramref name="quick"/> tries fewer orders, as the compact tree is arranged many times.
+    /// <paramref name="pull"/> (0 to 1) draws all families to the middle of the tree, which makes it less wide, but the lines less straight.
+    /// <paramref name="quick"/> tries fewer orders, as the compact tree is arranged many times. Siblings stay in the order of <paramref name="siblings"/> if possible.
     /// </summary>
-    private sealed class Arrangement(Links links, double cardWidth, double pull = 0, bool quick = false)
+    private sealed class Arrangement(Links links, double cardWidth, SiblingOrder? siblings = null, double pull = 0, bool quick = false)
     {
         private const int Sweeps = 4;
         /// <summary>How often the rows are moved together in the end; more hardly changes anything.</summary>
@@ -149,21 +190,29 @@ public static partial class FamilyGraph
         /// Where the families end up depends on the order they start in. So several are tried, always the same ones,
         /// and the one with the shortest lines and the least width is taken.
         /// </summary>
-        public (List<List<List<int>>> Rows, Dictionary<int, double> X) Best(List<List<List<int>>> rows)
+        /// <param name="rows">The order to start from.</param>
+        /// <param name="places">If given, this order is tried as it is too, with these left edges (for cards of the usual width): it keeps all siblings on their sides.</param>
+        public (List<List<List<int>>> Rows, Dictionary<int, double> X) Best(List<List<List<int>>> rows, Dictionary<int, double>? places = null)
         {
+            var known = rows.ConvertAll(row => row.ConvertAll(cluster => cluster.ToList()));
             var x = Arrange(rows);
             var tries = Math.Clamp(PeopleArranged / links.Above.Count, 1, quick ? QuickTries : MostTries);
-            var (start, best) = (rows, Cost(x));
+            var (start, best) = (rows, Cost(rows, x));
             for (var attempt = 1; attempt < tries; attempt++)
             {
                 var otherRows = start.Select((row, r) => Shuffled(row, attempt * 31 + r)).ToList();
                 var otherX = Arrange(otherRows);
-                var cost = Cost(otherX);
+                var cost = Cost(otherRows, otherX);
                 // Clearly better, not just by rounding.
                 if (cost < best - 1)
                 {
                     (rows, x, best) = (otherRows, otherX, cost);
                 }
+            }
+
+            if (places is not null && Settled(known, places) is var knownX && Cost(known, knownX) < best)
+            {
+                return (known, knownX);
             }
 
             return (rows, x);
@@ -183,24 +232,59 @@ public static partial class FamilyGraph
             {
                 for (var r = rows.Count - 2; r >= 0; r--)
                 {
-                    Place(rows[r], x, ChildrenCenter);
+                    Place(rows[r], x, cluster => ChildrenCenter(cluster, x));
                 }
 
                 for (var r = 1; r < rows.Count; r++)
                 {
                     foreach (var cluster in rows[r])
                     {
-                        if (cluster.Count > 1 && ParentsCenter([cluster[0]]) > ParentsCenter([cluster[^1]]))
+                        if (cluster.Count > 1 && ParentsCenter([cluster[0]], x) > ParentsCenter([cluster[^1]], x))
                         {
                             cluster.Reverse();
                         }
                     }
 
-                    Place(rows[r], x, ParentsCenter);
+                    Place(rows[r], x, cluster => ParentsCenter(cluster, x));
                 }
             }
 
-            // So far each row only followed the one above it. Now that the order is found, each family moves between its parents and its children, which closes gaps.
+            Settle(rows, x);
+            if (siblings?.Count(rows, x) is var (turned, kept) && turned > kept)
+            {
+                Mirror(rows, x);
+            }
+
+            return x;
+        }
+
+        /// <summary>The left edges for rows whose order is final, from those they had with cards of the usual width.</summary>
+        public Dictionary<int, double> Settled(List<List<List<int>>> rows, Dictionary<int, double> usual)
+        {
+            var x = usual.ToDictionary(p => p.Key, p => p.Value * (cardWidth + HorizontalGap) / (CardWidth + HorizontalGap));
+            Settle(rows, x);
+            return x;
+        }
+
+        private void Mirror(List<List<List<int>>> rows, Dictionary<int, double> x)
+        {
+            foreach (var row in rows)
+            {
+                row.Reverse();
+                row.ForEach(cluster => cluster.Reverse());
+            }
+
+            foreach (var id in x.Keys.ToList())
+            {
+                x[id] = -x[id] - Width(id);
+            }
+        }
+
+        /// <summary>
+        /// While the order is sought each row only follows the one above it. Once it is found, each family moves between its parents and its children, which closes gaps.
+        /// </summary>
+        private void Settle(List<List<List<int>>> rows, Dictionary<int, double> x)
+        {
             for (var sweep = 0; sweep < SettlingSweeps; sweep++)
             {
                 var middle = (x.Values.Min() + x.Values.Max() + cardWidth) / 2;
@@ -210,18 +294,19 @@ public static partial class FamilyGraph
                 }
             }
 
-            return x;
-
-            // The middle of the cards, not their left edges: otherwise each pass moves the families sideways, away from those without such relatives.
-            double? ParentsCenter(List<int> cluster) => Average(cluster.SelectMany(id =>
-                links.Above[id].Select(p => x[p] + Width(p) / 2)));
-            double? ChildrenCenter(List<int> cluster) => Average(cluster.SelectMany(id => links.Below[id]).Distinct().Select(c => x[c] + Width(c) / 2));
-            double? RelativesCenter(List<int> cluster) => Average(new[] { ParentsCenter(cluster), ChildrenCenter(cluster) }.OfType<double>());
+            double? RelativesCenter(List<int> cluster) => Average(new[] { ParentsCenter(cluster, x), ChildrenCenter(cluster, x) }.OfType<double>());
         }
 
-        /// <summary>The width of the tree and how far all children are to the side of their parents.</summary>
-        private double Cost(Dictionary<int, double> x) => x.Values.Max() - x.Values.Min()
-            + links.Above.Sum(l => Average(l.Value.Select(id => x[id] + Width(id) / 2)) is double parents ? Math.Abs(parents - x[l.Key] - Width(l.Key) / 2) : 0);
+        // The middle of the cards, not their left edges: otherwise each pass moves the families sideways, away from those without such relatives.
+        private double? ParentsCenter(List<int> cluster, Dictionary<int, double> x) => Average(cluster.SelectMany(id => links.Above[id].Select(p => x[p] + Width(p) / 2)));
+
+        private double? ChildrenCenter(List<int> cluster, Dictionary<int, double> x) =>
+            Average(cluster.SelectMany(id => links.Below[id]).Distinct().Select(c => x[c] + Width(c) / 2));
+
+        /// <summary>The width of the tree, how far all children are to the side of their parents, and whether siblings changed sides.</summary>
+        private double Cost(List<List<List<int>>> rows, Dictionary<int, double> x) => x.Values.Max() - x.Values.Min()
+            + links.Above.Sum(l => Average(l.Value.Select(id => x[id] + Width(id) / 2)) is double parents ? Math.Abs(parents - x[l.Key] - Width(l.Key) / 2) : 0)
+            + (siblings?.Count(rows, x).Turned ?? 0) * TurnedSiblings * cardWidth;
 
         /// <summary>
         /// Sorts the clusters of a row by their desired center (keeping the current place where there is none)

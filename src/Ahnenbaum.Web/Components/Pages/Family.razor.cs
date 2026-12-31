@@ -123,7 +123,7 @@ public partial class Family
         var width = FamilyGraph.CardWidthFor(
             shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))),
             shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t.Text, photos.ContainsKey(p.Id)))));
-        layout = FamilyGraph.Build(shown, marriages, treeOf, width, Roundness, Options.Compact);
+        layout = FamilyGraph.Build(shown, marriages, treeOf, width, Roundness, Options.Compact, people);
     }
 
     private double Roundness => (double)Options.Roundness / FamilyViewOptions.DefaultRoundness;

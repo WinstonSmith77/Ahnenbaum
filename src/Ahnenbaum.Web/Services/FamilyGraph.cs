@@ -53,8 +53,10 @@ public static partial class FamilyGraph
     /// <param name="cardWidth">The width of all cards, see <see cref="CardWidthFor"/>.</param>
     /// <param name="roundness">How round the lines are: from 0 (right angles) over 1 (curves) to 2 (the softest curves). The cards stay where they are.</param>
     /// <param name="compact">Whether people may leave the row of their generation, so that the tree gets less wide.</param>
+    /// <param name="everyone">Also those who are hidden, so that siblings keep their order whoever is hidden; <paramref name="people"/> if left out.</param>
     public static FamilyGraphLayout Build(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId,
-        double cardWidth = CardWidth, double roundness = 1, bool compact = false)
+        double cardWidth = CardWidth, double roundness = 1, bool compact = false,
+        IReadOnlyCollection<Person>? everyone = null)
     {
         var generations = Connected(people, marriages, rootId);
         if (generations.Count == 0)
@@ -64,8 +66,28 @@ public static partial class FamilyGraph
 
         var byId = people.Where(p => generations.ContainsKey(p.Id)).ToDictionary(p => p.Id);
         var shown = marriages.Where(m => byId.ContainsKey(m.Person1Id) && byId.ContainsKey(m.Person2Id)).ToList();
-        var start = StartingRows(byId, shown, generations);
-        var (rows, x, links) = compact ? Compacted(byId, start, cardWidth) : Usual(byId, start, cardWidth);
+        var order = OrderOfEveryone(everyone ?? people, marriages, rootId);
+        var siblings = new SiblingOrder(byId, order.X);
+        List<List<List<int>>> start;
+        Tree usual;
+        if (order.X.Count == byId.Count)
+        {
+            // The whole family: the same tree whoever is selected.
+            generations = order.Generations.ToDictionary(g => g.Key, g => g.Value - order.Generations[rootId]);
+            start = order.Rows;
+            var direct = DirectLinks(byId);
+            usual = new Tree(start, new Arrangement(direct, cardWidth, siblings).Settled(start, order.X), direct);
+        }
+        else
+        {
+            var places = byId.Keys.ToDictionary(id => id, id => order.X[id]);
+            start = StartingRows(byId, shown, generations).ConvertAll(row => row
+                .Select(cluster => places[cluster[0]] > places[cluster[^1]] ? cluster.AsEnumerable().Reverse().ToList() : cluster)
+                .OrderBy(cluster => cluster.Average(id => places[id])).ToList());
+            usual = Usual(byId, start, cardWidth, siblings, places);
+        }
+
+        var (rows, x, links) = compact ? Compacted(byId, start, cardWidth, siblings, usual) : usual;
 
         return Draw(new Placed(byId, shown, generations, rows, x, links), cardWidth, roundness);
     }

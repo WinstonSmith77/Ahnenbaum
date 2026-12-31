@@ -31,20 +31,19 @@ public static partial class FamilyGraph
     private static Links DirectLinks(Dictionary<int, Person> byId) => new(byId.Values.ToDictionary(p => p.Id, p => ParentsOf(p, byId)), []);
 
     /// <summary>The tree with a row for each generation.</summary>
-    private static (List<List<List<int>>> Rows, Dictionary<int, double> X, Links Links) Usual(
-        Dictionary<int, Person> byId, List<List<List<int>>> generations, double cardWidth)
+    private static Tree Usual(Dictionary<int, Person> byId, List<List<List<int>>> generations, double cardWidth,
+        SiblingOrder? siblings = null, Dictionary<int, double>? places = null)
     {
         var links = DirectLinks(byId);
-        var (rows, x) = new Arrangement(links, cardWidth).Best(generations);
-        return (rows, x, links);
+        var (rows, x) = new Arrangement(links, cardWidth, siblings).Best(generations, places);
+        return new Tree(rows, x, links);
     }
 
     /// <summary>
     /// Tries rows of different lengths, and families closer together or not, and takes the tree that can be shown largest in a usual window.
-    /// The usual tree is one of them, so that it never gets smaller.
+    /// The <paramref name="usual"/> tree is one of them, so that it never gets smaller.
     /// </summary>
-    private static (List<List<List<int>>> Rows, Dictionary<int, double> X, Links Links) Compacted(
-        Dictionary<int, Person> byId, List<List<List<int>>> generations, double cardWidth)
+    private static Tree Compacted(Dictionary<int, Person> byId, List<List<List<int>>> generations, double cardWidth, SiblingOrder siblings, Tree usual)
     {
         const int MostLengths = 10;
         const int Finalists = 4;
@@ -64,19 +63,19 @@ public static partial class FamilyGraph
             }
 
             var (start, links) = WithTrunks(byId, spread);
-            candidates.AddRange(pulls.Select(pull => (start, links, pull, Size(start.Count, new Arrangement(links, cardWidth, pull).Arrange(Copy(start))))));
+            candidates.AddRange(pulls.Select(pull => (start, links, pull, FirstSize(start, links, pull))));
         }
 
         // Trying several orders takes long, so only for those that look best with the first one.
-        var best = Usual(byId, generations, cardWidth);
-        var bestSize = Size(best.Rows.Count, best.X);
+        var best = usual;
+        var bestSize = Size(best.Rows, best.X);
         foreach (var (start, links, pull, _) in candidates.OrderBy(c => c.Estimate).Take(Finalists))
         {
-            var (rows, x) = new Arrangement(links, cardWidth, pull, quick: true).Best(Copy(start));
-            var size = Size(rows.Count, x);
+            var (rows, x) = new Arrangement(links, cardWidth, siblings, pull, quick: true).Best(Copy(start));
+            var size = Size(rows, x);
             if (size < bestSize)
             {
-                (best, bestSize) = ((rows, x, links), size);
+                (best, bestSize) = (new Tree(rows, x, links), size);
             }
         }
 
@@ -85,14 +84,21 @@ public static partial class FamilyGraph
         // Arranging changes the order in the rows.
         static List<List<List<int>>> Copy(List<List<List<int>>> rows) => rows.ConvertAll(row => row.ConvertAll(cluster => cluster.ToList()));
 
-        double Size(int rows, Dictionary<int, double> x)
+        double FirstSize(List<List<List<int>>> start, Links links, double pull)
+        {
+            var rows = Copy(start);
+            var x = new Arrangement(links, cardWidth, siblings, pull).Arrange(rows);
+            return Size(rows, x);
+        }
+
+        double Size(List<List<List<int>>> rows, Dictionary<int, double> x)
         {
             // How many times wider than high the window with the tree is, about.
             const double WindowRatio = 2.5;
             var width = x.Values.Max() - x.Values.Min() + cardWidth;
-            var height = rows * (CardHeight + VerticalGap);
+            var height = rows.Count * (CardHeight + VerticalGap);
             // The larger one decides how small the tree has to be shown; the other one only between nearly equal trees.
-            return Math.Max(width, height * WindowRatio) + (width + height) * .05;
+            return Math.Max(width, height * WindowRatio) + (width + height) * .05 + siblings.Count(rows, x).Turned * TurnedSiblings * cardWidth;
         }
     }
 

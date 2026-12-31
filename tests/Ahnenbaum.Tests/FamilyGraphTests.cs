@@ -358,6 +358,41 @@ public class FamilyGraphTests
             point.X > c.X + 1 && point.X < c.X + layout.CardWidth - 1 && point.Y > c.Y + 1 && point.Y < c.Y + FamilyGraph.CardHeight - 1)));
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void Siblings_do_not_change_sides_when_another_person_is_selected(bool compact, bool hideInLaws)
+    {
+        var siblings = LargeFamily.Where(p => p.ParentIds.Any()).GroupBy(p => string.Join(',', p.ParentIds), p => p.Id).Where(g => g.Count() > 1).ToList();
+        var orders = new Dictionary<string, string>();
+        foreach (var root in LargeFamily.Select(p => p.Id))
+        {
+            var shown = hideInLaws ? FamilyGraph.WithoutInLaws(LargeFamily, LargeFamilyMarriages, root) : [.. LargeFamily];
+            // Nicknames, and with them the width of the cards, depend on who is selected.
+            var card = FamilyGraph.Build(shown, LargeFamilyMarriages, root, root % 2 == 0 ? 280 : 300, compact: compact, everyone: LargeFamily)
+                .Cards.ToDictionary(c => c.Person.Id);
+            // In the compact tree siblings may be in different rows, where nobody is beside the other.
+            foreach (var family in siblings.Where(f => f.All(card.ContainsKey) && f.Select(id => card[id].Y).Distinct().Count() == 1))
+            {
+                var order = string.Join(',', family.OrderBy(id => card[id].X));
+                Assert.Equal(orders.GetValueOrDefault(family.Key, order), order);
+                orders[family.Key] = order;
+            }
+        }
+
+        Assert.NotEmpty(orders);
+    }
+
+    [Fact]
+    public void Selecting_another_person_moves_nobody()
+    {
+        var places = LargeFamily.Select(root => FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root.Id).Cards.OrderBy(c => c.Person.Id).Select(c => (c.X, c.Y)).ToList()).ToList();
+
+        Assert.All(places, p => Assert.Equal(places[0], p));
+    }
+
     [Fact]
     public void The_compact_tree_spreads_many_children_over_several_rows()
     {

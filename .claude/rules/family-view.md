@@ -33,6 +33,8 @@ paths:
   laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side), with parts for who is shown (`.Members.cs`), the order of the cards (`.Rows.cs`), the lines (`.Lines.cs`) and the compact tree (`.Compact.cs`).
   It tries several starting orders, always the same ones, and takes the one with the shortest lines and the least width; in the end each family settles between its parents and its children,
   so that no needless gaps make the tree wide (`FamilyGraphTests.Large_families_stay_close_together`).
+  The order does not depend on who is selected (`FamilyGraph.OrderOfEveryone`, found from the person entered first): selecting another one moves nobody in the whole tree,
+  and siblings keep their sides also in the compact tree and while in-laws are hidden (`SiblingOrder`).
   All cards share one width, wide enough for the longest bold name with its nickname and the smaller lines (170 to 352 px, estimated from the letters by `FamilyGraph.CardWidthFor`).
   No text on them is smaller than 12 px. Birth and death have a line each: taller cards cost less than wider ones, as "Fit" makes a wide tree smaller.
   When the layout changes, the cards (keyed by person) move and change their width with a CSS transition; lines and rings are drawn anew and fade in afterwards.
