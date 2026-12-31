@@ -5,6 +5,7 @@
 @inject ChangeHistory History
 @inject IConfiguration Configuration
 @inject IJSRuntime JS
+@inject ILogger<FamilyMap> Logger
 
 @* Blazor must not put anything into this element: its content belongs to the map. *@
 <div class="family-map @(placing is null ? "" : "placing")" @ref="element"></div>
@@ -21,6 +22,11 @@
     else if (failed)
     {
         <p class="error">@L["OpenStreetMap could not be reached, so places are missing on the map."] <button type="button" class="button" @onclick="RetryAsync">@L["Try again"]</button></p>
+    }
+
+    @if (error is not null)
+    {
+        <p class="error" role="alert">@L[error]</p>
     }
 
     @if (places.Count == 0)
@@ -80,6 +86,7 @@
     private string? searching;
     private bool failed;
     private string? placing;
+    private string? error;
 
     protected override void OnInitialized() => stop = closed.Token;
 
@@ -186,6 +193,7 @@
     private async Task StartPlacingAsync(string name)
     {
         placing = name;
+        error = null;
         await JS.TryInvokeAsync("ahnenbaumPlaceOnMap", element, true);
     }
 
@@ -205,7 +213,18 @@
         }
 
         await StopPlacingAsync();
-        await History.RecordAsync(ChangeHistory.MovePlace, () => Task.FromResult(name), () => Finder.SetAsync(name, latitude, longitude));
+        try
+        {
+            await History.RecordAsync(ChangeHistory.MovePlace, () => Task.FromResult(name), () => Finder.SetAsync(name, latitude, longitude));
+        }
+        catch (Exception e) when (StorageFailure.Is(e))
+        {
+            Logger.LogError(e, "The position could not be saved.");
+            error = StorageFailure.NotSaved;
+            StateHasChanged();
+            return;
+        }
+
         positions = await Finder.GetAllAsync();
         await DrawAsync(fit: false);
         StateHasChanged();

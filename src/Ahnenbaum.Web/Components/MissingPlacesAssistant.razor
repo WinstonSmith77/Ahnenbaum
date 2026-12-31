@@ -2,6 +2,7 @@
 @inject PersonService People
 @inject ChangeHistory History
 @inject PendingInput Pending
+@inject ILogger<MissingPlacesAssistant> Logger
 @implements IDisposable
 
 <UnsavedChangesGuard @ref="guard" HasChanges="HasChanges" Question="@L["This place has not been saved. Go on without saving it?"]" />
@@ -123,15 +124,23 @@
         busy = true;
         try
         {
-            if (question.Kind == PlaceKind.Marriage)
+            try
             {
-                await History.RecordAsync(ChangeHistory.EditMarriage, () => Task.FromResult(PersonText.Couple(question.Person, question.Spouse!)),
-                    async () => error = await SaveMarriageAsync(question.Marriage!.Id));
+                if (question.Kind == PlaceKind.Marriage)
+                {
+                    await History.RecordAsync(ChangeHistory.EditMarriage, () => Task.FromResult(PersonText.Couple(question.Person, question.Spouse!)),
+                        async () => error = await SaveMarriageAsync(question.Marriage!.Id));
+                }
+                else
+                {
+                    await History.RecordAsync(ChangeHistory.EditPerson, () => Task.FromResult(question.Person.FullName),
+                        async () => error = await SavePersonAsync(question));
+                }
             }
-            else
+            catch (Exception e) when (StorageFailure.Is(e))
             {
-                await History.RecordAsync(ChangeHistory.EditPerson, () => Task.FromResult(question.Person.FullName),
-                    async () => error = await SavePersonAsync(question));
+                Logger.LogError(e, "The place could not be saved.");
+                error = StorageFailure.NotSaved;
             }
 
             if (error is null)

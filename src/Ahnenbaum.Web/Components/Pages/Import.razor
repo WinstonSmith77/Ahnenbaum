@@ -1,6 +1,4 @@
 @page "/import"
-@using System.Data.Common
-@using Microsoft.EntityFrameworkCore
 @inject PersonService People
 @inject JsonDumpService Dumps
 @inject BackupService Backup
@@ -152,7 +150,7 @@ else
             imported = dump;
             LastView.Forget();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or DbException or DbUpdateException)
+        catch (Exception e) when (StorageFailure.Is(e))
         {
             // All in one transaction, so nothing of it is stored.
             Logger.LogError(e, "The data could not be imported.");

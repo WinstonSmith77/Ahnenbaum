@@ -4,6 +4,7 @@
 @inject PersonService People
 @inject NavigationManager Navigation
 @inject PendingInput Pending
+@inject ILogger<UndoButtons> Logger
 
 <div class="undo-buttons">
     <button type="button" class="undo" disabled="@(busy || InForm || History.NextUndo is null)" @onclick="() => MoveAsync(back: true)"
@@ -71,6 +72,15 @@
             failed = error is not null;
             message = error is not null ? L[error] : L[back ? "Undone: {0}" : "Redone: {0}", L[change.Text, change.Name].Value];
             messageNumber++;
+        }
+        catch (Exception e) when (StorageFailure.Is(e))
+        {
+            // The change stays the next one, so it can be tried again.
+            Logger.LogError(e, "The change could not be undone or redone.");
+            failed = true;
+            message = L[StorageFailure.NotSaved];
+            messageNumber++;
+            return;
         }
         finally
         {

@@ -1,6 +1,8 @@
 using Ahnenbaum.Web.Components;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
@@ -31,6 +33,13 @@ public sealed class SmallPartsTests
         Assert.Equal((true, 3), (pending.Any, raised));
         pending.Set(b, false);
         Assert.Equal((false, 4), (pending.Any, raised));
+    }
+
+    [Fact]
+    public void Tells_errors_of_the_disk_and_the_database_from_mistakes_in_the_code()
+    {
+        Assert.All(new Exception[] { new IOException(), new UnauthorizedAccessException(), new SqliteException("full", 13), new DbUpdateException() }, e => Assert.True(StorageFailure.Is(e)));
+        Assert.All(new Exception[] { new InvalidOperationException(), new ArgumentException("made up") }, e => Assert.False(StorageFailure.Is(e)));
     }
 
     [Fact]

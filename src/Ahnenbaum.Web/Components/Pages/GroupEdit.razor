@@ -4,6 +4,7 @@
 @inject PersonService People
 @inject ChangeHistory History
 @inject NavigationManager Navigation
+@inject ILogger<GroupEdit> Logger
 
 <PageTitle>@Heading – Ahnenbaum</PageTitle>
 
@@ -120,8 +121,19 @@ else
             return;
         }
 
-        await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()),
-            async () => (error = await SaveAllAsync()) is null);
+        try
+        {
+            await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()),
+                async () => (error = await SaveAllAsync()) is null);
+        }
+        catch (Exception e) when (StorageFailure.Is(e))
+        {
+            Logger.LogError(e, "The form could not be saved.");
+            error = StorageFailure.NotSaved;
+            // Taken back, so the next Save has to add a new group again.
+            group!.Id = Id ?? 0;
+        }
+
         if (error is null)
         {
             Leave();
@@ -147,8 +159,18 @@ else
 
     private async Task DeleteAsync()
     {
-        await History.RecordAsync(ChangeHistory.DeleteGroup, () => Task.FromResult(storedName),
-            () => Groups.DeleteAsync(Id!.Value));
+        try
+        {
+            await History.RecordAsync(ChangeHistory.DeleteGroup, () => Task.FromResult(storedName),
+                () => Groups.DeleteAsync(Id!.Value));
+        }
+        catch (Exception e) when (StorageFailure.Is(e))
+        {
+            Logger.LogError(e, "The group could not be deleted.");
+            error = StorageFailure.NotSaved;
+            return;
+        }
+
         Leave();
     }
 }

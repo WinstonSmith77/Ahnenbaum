@@ -131,7 +131,7 @@ public static partial class FamilyGraph
             rings.Add(new GraphRing(m, ringX, ringY, drawing.Adjacent(m.Person1Id, m.Person2Id)));
         }
 
-        lines.AddRange(drawing.ChildLines());
+        lines.AddRange(drawing.ChildLines(shown));
 
         var width = x.Max(p => p.Value + (IsTrunk(p.Key) ? 0 : cardWidth)) - minX + 2 * Margin;
         var height = cards.Max(c => c.Y) + CardHeight + Margin;

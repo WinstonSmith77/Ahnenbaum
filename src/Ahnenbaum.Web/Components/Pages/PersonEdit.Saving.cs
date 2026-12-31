@@ -25,18 +25,28 @@ public partial class PersonEdit
 
         string? next = null;
         var restore = Remember();
-        await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddPerson : ChangeHistory.EditPerson,
-            async () => (await People.FindAsync(person!.Id))?.FullName ?? person.FullName,
-            async () =>
-            {
-                next = await SaveAllAsync();
-                if (next is not null)
+        try
+        {
+            await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddPerson : ChangeHistory.EditPerson,
+                async () => (await People.FindAsync(person!.Id))?.FullName ?? person.FullName,
+                async () =>
                 {
-                    await People.DeleteUnusedLastNamesAsync();
-                }
+                    next = await SaveAllAsync();
+                    if (next is not null)
+                    {
+                        await People.DeleteUnusedLastNamesAsync();
+                    }
 
-                return next is not null;
-            });
+                    return next is not null;
+                });
+        }
+        catch (Exception e) when (StorageFailure.Is(e))
+        {
+            Logger.LogError(e, "The form could not be saved.");
+            error = StorageFailure.NotSaved;
+            next = null;
+        }
+
         if (next is not null)
         {
             Leave(next);
@@ -201,8 +211,18 @@ public partial class PersonEdit
     {
         // The name as saved, not as changed in the form.
         var name = (await People.FindAsync(Id!.Value))?.FullName ?? "";
-        await History.RecordAsync(ChangeHistory.DeletePerson, () => Task.FromResult(name),
-            () => People.DeleteAsync(Id!.Value));
+        try
+        {
+            await History.RecordAsync(ChangeHistory.DeletePerson, () => Task.FromResult(name),
+                () => People.DeleteAsync(Id!.Value));
+        }
+        catch (Exception e) when (StorageFailure.Is(e))
+        {
+            Logger.LogError(e, "The person could not be deleted.");
+            error = StorageFailure.NotSaved;
+            return;
+        }
+
         Leave(LastView.AfterDeleting(Id!.Value));
     }
 

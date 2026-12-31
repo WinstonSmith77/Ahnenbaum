@@ -44,6 +44,57 @@ public sealed partial class BrowserTest
         Check(redirect.Status == 302 && redirect.Headers["location"] == "/", "the language picker leads to pages of the app only");
     }
 
+    /// <summary>A photo that cannot be written, as on a full disk, leaves the form open with everything typed, and it can be saved later.</summary>
+    private async Task FailedSaveAsync(int anna, int ben)
+    {
+        expectedErrors.Add("The form could not be saved.");
+        var error = page.Locator("p.error").First;
+        async Task RefusesAsync(string form, Func<Task<bool>> kept)
+        {
+            // A file where the folder for the photos belongs.
+            var folder = Path.Combine(directory, "images");
+            var existed = Directory.Exists(folder);
+            if (existed)
+            {
+                Directory.Move(folder, folder + ".away");
+            }
+
+            await File.WriteAllTextAsync(folder, "");
+            await page.Locator("button[type=submit]").First.ClickAsync();
+            await CheckAsync(async () => await error.CountAsync() == 1 && (await error.InnerTextAsync()).StartsWith("The data could not be saved.", StringComparison.Ordinal) && await kept(),
+                $"{form} says when the data could not be saved, and keeps what was typed");
+            File.Delete(folder);
+            if (existed)
+            {
+                Directory.Move(folder + ".away", folder);
+            }
+        }
+
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Last name", new() { Exact = true }).SelectOptionAsync("new");
+        await page.GetByPlaceholder("Type the new last name").First.FillAsync("Miller");
+        await Field("Date of birth").FillAsync("1850");
+        await MediaTabAsync();
+        await page.Locator("#panel-media input[type=file]").SetInputFilesAsync(Photo("dated.jpg"));
+        await page.Locator("#panel-media .photo-item").WaitForAsync();
+        await RefusesAsync("the person form", async () => await Field("Date of birth").InputValueAsync() == "1850"
+            && await page.GetByPlaceholder("Type the new last name").First.InputValueAsync() == "Miller" && await page.Locator("#panel-media .photo-item").CountAsync() == 1);
+        await SaveAsync(ben);
+        await CheckAsync(async () => (await page.Locator("h1").InnerTextAsync()).EndsWith("Ben Miller", StringComparison.Ordinal) && await page.Locator("img.portrait").CountAsync() == 1, "the second try saves the person");
+
+        await GoAsync($"marriage/new?personId={anna}");
+        await page.GetByLabel("married to").SelectOptionAsync(Id(ben));
+        await page.GetByLabel("Date of marriage").FillAsync("1875");
+        await page.Locator("input[type=file]").SetInputFilesAsync(Photo("dated.jpg"));
+        await page.Locator(".photo-item").WaitForAsync();
+        await RefusesAsync("the marriage form", async () => await page.GetByLabel("Date of marriage").InputValueAsync() == "1875" && await page.Locator(".photo-item").CountAsync() == 1);
+        await page.Locator("button[type=submit]").First.ClickAsync();
+        await page.WaitForURLAsync(url => !url.Contains("/marriage/", StringComparison.Ordinal));
+        await GoAsync($"person/{anna}");
+        await CheckAsync(async () => await page.Locator(".spouse").CountAsync() == 1 && (await page.Locator(".spouse").InnerTextAsync()).Contains("married 1875", StringComparison.Ordinal),
+            "the second try saves the marriage once");
+    }
+
     /// <summary>Save refuses while photos are read or a new person is typed in but not added, and never overwrites what was changed in another tab.</summary>
     private async Task NothingLostAsync(int anna, int ben)
     {

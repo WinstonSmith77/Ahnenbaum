@@ -45,10 +45,11 @@ public static partial class FamilyGraph
             return ($"M {N(centerA)} {N(middleA)} {Curve(centerA, middleA, centerB, middleB, roundness)}", (centerA + centerB) / 2, (middleA + middleB) / 2);
         }
 
-        /// <summary>The lines from all parents to their children.</summary>
-        public List<GraphLine> ChildLines()
+        /// <summary>The lines from all parents to their children, and between parents side by side who are not among the <paramref name="marriages"/>.</summary>
+        public List<GraphLine> ChildLines(IEnumerable<Marriage> marriages)
         {
             var lines = new List<GraphLine>();
+            var married = marriages.SelectMany(m => new[] { (m.Person1Id, m.Person2Id), (m.Person2Id, m.Person1Id) }).ToHashSet();
 
             // Children drawn as a family: below their parents' row, from the middle of the couple (or the single parent). In the compact tree the line may
             // go on to further rows, through the trunks of the family: then there is a part for each gap between two rows. Ends are where it leads in the next row.
@@ -68,6 +69,12 @@ public static partial class FamilyGraph
                 {
                     if (!families.ContainsKey((key, places[parents[0]].Row + 1)))
                     {
+                        if (parents.Count == 2 && !married.Contains((parents[0], parents[1])))
+                        {
+                            // The line to the children would start in the empty gap between them.
+                            lines.Add(new GraphLine(SpousePath(parents[0], parents[1]).Path, false, false));
+                        }
+
                         var part = (StartX: parents.Average(p => x[p] + cardWidth / 2),
                             StartY: parents.Count == 2 ? y[parents[0]] + CardHeight / 2 : y[parents[0]] + CardHeight,
                             Row: places[parents[0]].Row + 1, Top: y[parents[0]] + CardHeight + VerticalGap, Ends: new List<double>());

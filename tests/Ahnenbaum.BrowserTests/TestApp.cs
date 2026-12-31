@@ -225,13 +225,17 @@ public sealed class TestApp : IAsyncDisposable
 
     private static void Delete(string folder)
     {
-        try
+        // The files stay locked for a moment after the app was stopped.
+        for (var attempt = 0; attempt < 20 && System.IO.Directory.Exists(folder); attempt++)
         {
-            System.IO.Directory.Delete(folder, recursive: true);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            // Still locked for a moment; it is only a temporary folder.
+            try
+            {
+                System.IO.Directory.Delete(folder, recursive: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(100);
+            }
         }
     }
 

@@ -128,6 +128,13 @@
             Logger.LogError(e, "The file could not be saved in OneDrive.");
             Show(L["The file could not be saved in OneDrive and is being downloaded instead: {0}", e.Message], isError: true);
         }
+        catch (Exception e) when (StorageFailure.Is(e))
+        {
+            // An error of the database: the download would fail too, and leave the page that is open.
+            Logger.LogError(e, "The file could not be created.");
+            Show(L["The file could not be saved: {0}", e.Message], isError: true);
+            return;
+        }
         finally
         {
             saving = false;

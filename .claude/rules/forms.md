@@ -22,6 +22,8 @@ paths:
   `PersonEdit` keeps them per spouse (`SpouseDetails`) and writes them on Save after `SetSpousesAsync` (`SaveMarriagesAsync`). The marriage form stays for the links from the person page and the start page.
 - Save of the person form is all or nothing: after an error `History.RecordOrRevertAsync` takes back what was written, and `PersonEdit.Remember` puts the form back,
   so that it does not refer to people or names no longer stored.
+- A full disk or a locked database must not end the page, as what was typed would be lost with it: every Save with typed input catches `StorageFailure.Is` (`Components/StorageFailure.cs`), shows `StorageFailure.NotSaved` and keeps the form.
+  Deleting, undo and redo, and setting a position on the map show it too.
 - Save refuses, with everything typed kept, what would lose input or data: while chosen photos are still being read or undated ones are undecided (`PhotoChoice.Unfinished`), while an inline
   `NewPersonForm` holds input that was not added (`PendingInput`), and when the person, marriage or group was changed in another tab since the form was opened (`PersonService.GetPersonStateAsync` / `GetMarriageStateAsync`, `GroupService.GetStateAsync`:
   all that the form writes, compared inside `RecordOrRevertAsync`). What a form newly writes must be added there.

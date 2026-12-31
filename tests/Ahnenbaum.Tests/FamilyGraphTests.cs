@@ -278,6 +278,22 @@ public class FamilyGraphTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Parents_without_a_marriage_are_joined_by_a_line_too(bool compact)
+    {
+        // Otherwise the line to their two children would start in the empty gap between them.
+        var layout = FamilyGraph.Build([P(1, sex: Sex.Male), P(2, sex: Sex.Female), P(3, 1, 2), P(4, 1, 2)], [], 3, compact: compact);
+
+        Assert.Empty(layout.Rings);
+        Assert.DoesNotContain(layout.Lines, l => l.IsSpouse || l.Dashed);
+        var parents = layout.Cards.Where(c => c.Person.Id <= 2).OrderBy(c => c.X).ToList();
+        var between = FormattableString.Invariant($"M {parents[0].X + layout.CardWidth:0.#####} {parents[0].Y + FamilyGraph.CardHeight / 2:0.#####} H {parents[1].X:0.#####}");
+        Assert.Single(layout.Lines, l => l.Path == between);
+        Assert.Equal(3, layout.Lines.Count);
+    }
+
     [Fact]
     public void Draws_spouse_and_child_lines_with_divorce_dashed()
     {
