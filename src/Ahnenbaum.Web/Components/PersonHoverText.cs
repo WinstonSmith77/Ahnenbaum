@@ -12,16 +12,22 @@ public static class PersonHoverText
     public const int NotesLength = 160;
 
     /// <summary>
-    /// What is shown when hovering over a person in a tree, one fact per line: name and birth name, birth, death,
+    /// What is shown when hovering over a person in a tree, one fact per line: name and birth name,
+    /// <paramref name="relation"/> (to the selected person, e.g. "Uncle · 3"), birth, death,
     /// what is not sure about these, marriages, the beginning of the notes, and last <paramref name="hint"/> (what a click does).
     /// </summary>
     public static string Build(Person p, IEnumerable<Marriage> marriages, IReadOnlyDictionary<int, Person> people,
-        IStringLocalizer L, string? hint = null)
+        IStringLocalizer L, string? hint = null, string? relation = null)
     {
         var lines = new List<string>
         {
             p.OtherBirthName is { } birthName ? $"{p.FullName} {L["née {0}", birthName.Name]}" : p.FullName,
         };
+
+        if (relation is not null)
+        {
+            lines.Add($"{L["Relationship"]}: {relation}");
+        }
 
         if (BirthText(p, L) is { } birth)
         {

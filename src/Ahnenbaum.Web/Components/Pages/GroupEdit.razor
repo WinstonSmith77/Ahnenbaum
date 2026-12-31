@@ -114,6 +114,12 @@ else
 
     private async Task SaveAsync()
     {
+        // Saved already: the second click of a double click can arrive only now, while the form is still open.
+        if (leaving)
+        {
+            return;
+        }
+
         await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddGroup : ChangeHistory.EditGroup, () => Task.FromResult((group!.Name ?? "").Trim()),
             async () => (error = await SaveAllAsync()) is null);
         if (error is null)

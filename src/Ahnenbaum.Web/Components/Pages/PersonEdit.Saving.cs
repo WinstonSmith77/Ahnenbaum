@@ -17,6 +17,12 @@ public partial class PersonEdit
 
     private async Task SaveAsync()
     {
+        // Saved already: the second click of a double click can arrive only now, while the form is still open.
+        if (leaving)
+        {
+            return;
+        }
+
         string? next = null;
         var restore = Remember();
         await History.RecordOrRevertAsync(Id is null ? ChangeHistory.AddPerson : ChangeHistory.EditPerson,

@@ -181,10 +181,11 @@ else
             {
                 var hasPhoto = photos.TryGetValue(card.Person.Id, out var ofPerson);
                 var selected = card.Person.Id == root?.Id;
+                var relation = RelationText(card.Person);
                 @* Keyed by person, so that a card moves and changes its width with a transition instead of being replaced. *@
                 <a @key="card.Person.Id" class="card graph-card @CssClass(card.Person) @(selected ? "root" : "") @(hasPhoto ? "with-photo" : "")"
                    href="@(selected ? "family" : $"family/{card.Person.Id}")" data-edit-url="person/@card.Person.Id/edit"
-                   data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, selected ? L["Click to select nobody, double-click to edit."] : L["Click to show their family, double-click to edit."])"
+                   data-hover="@PersonHoverText.Build(card.Person, marriages, byId, L, selected ? L["Click to select nobody, double-click to edit."] : L["Click to show their family, double-click to edit."], relation)"
                    style="left: @Px(card.X); top: @Px(card.Y); width: @Px(layout.CardWidth); height: @Px(FamilyGraph.CardHeight)">
                     @if (hasPhoto)
                     {
@@ -194,7 +195,7 @@ else
                             <img class="thumb" src="@ofPerson![0].Url" alt="@L["Photo of {0}", card.Person.FullName]" loading="lazy" />
                         </span>
                     }
-                    @if (RelationText(card.Person) is { } relation)
+                    @if (ShowRelations && relation is not null)
                     {
                         <span class="relation">@relation</span>
                     }

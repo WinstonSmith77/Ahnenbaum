@@ -276,7 +276,8 @@ span.jubilee {
 .graph-card .thumb-box:not([data-hover-photos]):hover .thumb { transform: scale(var(--grow)); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
 .graph-card:has(.thumb-box:hover) { z-index: 10; }
 .graph-card:has(.thumb-box:hover) .relation { visibility: hidden; }
-.graph-card.root { box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 4px var(--accent); }
+/* The selected person: tinted, with a thick frame and a glow, so that they are found at once also in a tree zoomed out. */
+.graph-card.root { background: var(--accent-light); box-shadow: 0 0 0 5px var(--accent), 0 0 16px 8px color-mix(in srgb, var(--accent) 55%, transparent); }
 
 /* Last name and place picker */
 .form label .new-name { margin-top: .3rem; }

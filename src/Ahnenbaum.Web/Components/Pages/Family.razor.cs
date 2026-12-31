@@ -77,8 +77,8 @@ public partial class Family
         return SaveOptionsAsync();
     }
 
-    /// <summary>E.g. "Uncle · 3"; null if the relationships are not shown.</summary>
-    private string? RelationText(Person p) => !ShowRelations || !relations.TryGetValue(p.Id, out var relation) ? null
+    /// <summary>E.g. "Uncle · 3"; null for the selected person, and for everyone if nobody is selected.</summary>
+    private string? RelationText(Person p) => !relations.TryGetValue(p.Id, out var relation) ? null
         : relation.Degree is int degree ? $"{relation.Text(L)} · {degree}" : relation.Text(L);
 
     private async Task ToggleInLaws(ChangeEventArgs e)

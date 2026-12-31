@@ -48,7 +48,7 @@ paths:
   "Line Width" (`FamilyViewOptions.LineWidth`, the CSS variable `--line-width`) sets the width of all lines. Options that only change the look, like these sliders, belong into the menu "Look" (`.look-menu`).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.
-- A click on a card selects the person, a click on the selected one selects nobody (its link is `/family`). Without a selected person the choices that depend on one (part, side, "In-laws", "Relationship")
+- A click on a card selects the person, a click on the selected one selects nobody (its link is `/family`). The selected card (`.graph-card.root`) is tinted, with a thick frame and a glow. Without a selected person the choices that depend on one (part, side, "In-laws", "Relationship")
   are disabled and do not apply, but `FamilyViewOptions` keeps them for the next person (`Family.Part`, `HideInLaws`, `ShowRelations` are what applies).
 - The page `/map` ("Map" in the title bar, next to "Family tree"; `Pages/Map.razor`) shows the places of the births, marriages and deaths of everyone on a map, whoever is selected in the tree and whatever its filters hide. Its button "Tree" returns to the tree as it was (`LastView.TreeAmong`; with nobody selected if that person is gone, or after an import or restore; a session cookie keeps the person, so that this also works after loading the map again). The map itself is `Components/FamilyMap.razor`, drawn by `wwwroot/family-map.js`
   with Leaflet, whose files are in `wwwroot/leaflet`: a marker with their number per place, listed after a click (a name there opens the page of the person; `Services/MapPlaces.cs`). Nothing connects the places: the user wants no lines or arrows between them.
@@ -60,7 +60,7 @@ paths:
 - The family view zooms (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the level is a CSS variable on `<html>`
   (`--zoom-family`), so re-rendering never resets it. The tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
 - While the tree is larger than its window it can be dragged with the mouse, also from a card (`wwwroot/pan.js`, which scrolls `.graph-scroll`); from 5 px on it is a drag, and the click after it is swallowed before `tree-clicks.js` sees it.
-- In the family view hovering over a person shows birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`).
+- In the family view hovering over a person shows the relationship to the selected one (also while "Relationship" is off), birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`).
   These texts, those of the rings and of the pictures are in `data-hover`, shown large by `wwwroot/hover-text.js`: the size of a `title` tooltip cannot be changed.
 - In the family view a double click on a person opens their edit form: cards carry `data-edit-url`,
   handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart. A double click on the rings opens the form of the marriage in the same way.

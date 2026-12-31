@@ -1,8 +1,10 @@
 @* Asks before leaving a form with unsaved changes: in the app by a dialog with our text,
    when closing or reloading the tab by the browser's own question. *@
+@implements IAsyncDisposable
 @inject IJSRuntime JS
 
-<NavigationLock OnBeforeInternalNavigation="ConfirmAsync" ConfirmExternalNavigation="@HasChanges()" />
+@* Not with its ConfirmExternalNavigation: when the page is gone before the browser answers, that fails a minute later as an unhandled error. *@
+<NavigationLock OnBeforeInternalNavigation="ConfirmAsync" />
 
 @code {
     /// <summary>Whether the form has changes that would be lost.</summary>
@@ -10,6 +12,27 @@
 
     /// <summary>Asked instead of the usual question about leaving the page.</summary>
     [Parameter] public string? Question { get; set; }
+
+    // Tells the guards of a page apart (unsaved-changes.js), and whether the browser was told to ask for this one.
+    private readonly string id = Guid.NewGuid().ToString("N");
+    private bool browserAsks;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => LetBrowserAskAsync(HasChanges());
+
+    public async ValueTask DisposeAsync()
+    {
+        await LetBrowserAskAsync(false);
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task LetBrowserAskAsync(bool ask)
+    {
+        if (ask != browserAsks)
+        {
+            browserAsks = ask;
+            await JS.TryInvokeAsync("ahnenbaumAskBeforeClosing", id, ask);
+        }
+    }
 
     private async Task ConfirmAsync(LocationChangingContext context)
     {

@@ -141,6 +141,11 @@ public sealed partial class BrowserTest
         await page.GetByLabel("Relationship", new() { Exact = true }).CheckAsync();
         await CheckAsync(async () => await page.Locator($".graph-card[data-edit-url='person/{anna}/edit'] .relation").CountAsync() == 1
             && (await page.Locator($".graph-card[data-edit-url='person/{anna}/edit'] .relation").InnerTextAsync()).Contains("Wife", StringComparison.Ordinal), "'Relationship' names it on the cards");
+        await page.GetByLabel("Relationship", new() { Exact = true }).UncheckAsync();
+        await CheckAsync(async () => await page.Locator(".relation").CountAsync() == 0
+            && await page.Locator($".graph-card[data-edit-url='person/{anna}/edit'][data-hover*='Relationship: Wife']").CountAsync() == 1
+            && await page.Locator(".graph-card.root:not([data-hover*='Relationship:'])").CountAsync() == 1,
+            "the hover text names it also without that, but not for the selected person");
 
         async Task<double> ZoomAsync() => double.Parse(await page.EvaluateAsync<string>("document.documentElement.style.getPropertyValue('--zoom-family')"), CultureInfo.InvariantCulture);
         var fitted = await ZoomAsync();

@@ -25,7 +25,7 @@ paths:
 - Save refuses, with everything typed kept, what would lose input or data: while chosen photos are still being read or undated ones are undecided (`PhotoChoice.Unfinished`), while an inline
   `NewPersonForm` holds input that was not added (`PendingInput`), and when the person, marriage or group was changed in another tab since the form was opened (`PersonService.GetPersonStateAsync` / `GetMarriageStateAsync`, `GroupService.GetStateAsync`:
   all that the form writes, compared inside `RecordOrRevertAsync`). What a form newly writes must be added there.
-- Save runs only once at a time (`Components/OneAtATime.cs`): a double click would add a second step for undo.
+- Save runs only once at a time (`Components/OneAtATime.cs`): a double click would add a second step for undo. The second click can also arrive after the first one has saved, while the form is still open: `SaveAsync` does nothing once the form is `leaving`.
   The question about unsaved changes (`UnsavedChangesGuard`) has no time limit: Blazor ends other calls to the browser after a minute, and the form would be lost with them.
 - Calls to JavaScript that the page can do without go through `JS.TryInvokeAsync` (`Components/BrowserCalls.cs`).
 - The inline form for a new relative (`NewPersonForm`) is filled with defaults from the person around it (a new father gets the birth name, if there is one).
@@ -37,7 +37,7 @@ paths:
   (that of the father and that of the mother can be open at the same time; choosing someone else in the dropdown closes it).
   The dropdowns offer only parents whose sex fits, but always the one recorded already, so that a wrong one can be removed.
   The new people are drafts with negative ids in `PersonEdit` until Save, which creates them first (`SaveDraftsAsync`).
-- The person, marriage and group forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`):
+- The person, marriage and group forms ask before leaving with unsaved changes (`Components/UnsavedChangesGuard.razor`, a `NavigationLock`; the browser's own question when closing the tab is in `wwwroot/unsaved-changes.js`, as that of `NavigationLock` logs an error when the page is already gone):
   each form compares `State()` with the state it was opened with, and leaves through `Leave(url)` after saving or deleting.
   Escape clicks the Cancel button marked `data-cancel` (`wwwroot/cancel.js`): that of an inline `NewPersonForm` the focus is in, else the page's;
   an open menu takes Escape first (`menus.js` calls `preventDefault`).

@@ -166,6 +166,12 @@ else
 
     private async Task SaveAsync()
     {
+        // Saved already: the second click of a double click can arrive only now, while the form is still open.
+        if (leaving)
+        {
+            return;
+        }
+
         if (spouseId == 0)
         {
             error = "Please choose a spouse.";

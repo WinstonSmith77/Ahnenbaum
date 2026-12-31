@@ -13,7 +13,7 @@ public sealed class PersonHoverTextTests : IDisposable
 {
     private readonly CultureInfo previousCulture = CultureInfo.CurrentCulture;
     private readonly CultureInfo previousUiCulture = CultureInfo.CurrentUICulture;
-    private readonly IStringLocalizer localizer = new StringLocalizer<SharedResource>(new ResourceManagerStringLocalizerFactory(
+    private readonly StringLocalizer<SharedResource> localizer = new(new ResourceManagerStringLocalizerFactory(
         Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance));
 
     public PersonHoverTextTests() => CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo("en");
@@ -81,6 +81,19 @@ public sealed class PersonHoverTextTests : IDisposable
             Click me.
             """.ReplaceLineEndings("\n"),
             text);
+    }
+
+    [Theory]
+    [InlineData("en", "Relationship: Uncle · 3")]
+    [InlineData("de", "Beziehung: Onkel · 3")]
+    [InlineData("da", "Slægtskab: Onkel · 3")]
+    public void Tells_the_relationship_right_below_the_name(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        var max = P(1, "Max", "Doe");
+        max.BirthDate = "1850";
+        Assert.Equal($"Max Doe\n{expected}\n* 1850",
+            PersonHoverText.Build(max, [], new Dictionary<int, Person>(), localizer, relation: $"{localizer["Uncle"]} · 3"));
     }
 
     [Fact]
