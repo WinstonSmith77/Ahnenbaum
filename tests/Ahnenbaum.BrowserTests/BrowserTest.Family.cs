@@ -213,17 +213,18 @@ public sealed partial class BrowserTest
 
         var compact = page.GetByLabel("Compact", new() { Exact = true });
         var shown = await cards.CountAsync();
-        await compact.CheckAsync();
+        await CheckAsync(() => compact.IsCheckedAsync(), "the tree is compact at the start");
+        await compact.UncheckAsync();
         // Kept in a cookie once the tree is laid out, which takes a while on a busy computer.
-        await page.WaitForFunctionAsync("document.cookie.includes('compact')");
+        await page.WaitForFunctionAsync("document.cookie.includes('generation-rows')");
         await page.ReloadAsync();
         await ReadyAsync();
-        await CheckAsync(async () => await compact.IsCheckedAsync() && await cards.CountAsync() == shown && await line.CountAsync() == 1,
-            "'Compact' shows the same people, also when the page is loaded again");
+        await CheckAsync(async () => !await compact.IsCheckedAsync() && await cards.CountAsync() == shown && await line.CountAsync() == 1,
+            "without 'Compact' it shows the same people, also when the page is loaded again");
         await menu.ClickAsync();
-        await compact.UncheckAsync();
+        await compact.CheckAsync();
         await SettleAsync();
-        await CheckAsync(async () => await page.Locator(".graph").GetAttributeAsync("style") == size, "and without it the tree is as before");
+        await CheckAsync(async () => await page.Locator(".graph").GetAttributeAsync("style") == size, "and with it the tree is as before");
 
         var width = page.GetByLabel("Line Width", new() { Exact = true });
         Task<string> DrawnAsync() => line.EvaluateAsync<string>("e => getComputedStyle(e).strokeWidth");

@@ -115,11 +115,13 @@ public class FamilyViewOptionsTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("something else")]
-    public void Starts_with_nothing_switched_on(string? cookie)
+    public void Starts_with_everyone_in_a_compact_tree(string? cookie)
     {
         var options = new FamilyViewOptions();
+        Assert.True(options.Compact);
         options.Load(cookie);
 
+        Assert.True(options.Compact);
         Assert.False(options.HideInLaws);
         Assert.False(options.ShowRelations);
         Assert.Equal(FamilyPart.Everyone, options.Part);

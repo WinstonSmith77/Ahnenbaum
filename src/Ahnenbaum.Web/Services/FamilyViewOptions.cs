@@ -44,7 +44,7 @@ public class FamilyViewOptions
     private const string BirthsHidden = "births-hidden";
     private const string MarriagesHidden = "marriages-hidden";
     private const string DeathsHidden = "deaths-hidden";
-    private const string CompactTree = "compact";
+    private const string GenerationRows = "generation-rows";
     private const string RoundnessIs = "roundness-";
     private const string LineWidthIs = "line-width-";
 
@@ -69,8 +69,8 @@ public class FamilyViewOptions
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
 
-    /// <summary>Whether people may leave the row of their generation, so that the tree gets less wide.</summary>
-    public bool Compact { get; set; }
+    /// <summary>Whether people may leave the row of their generation, so that the tree gets less wide. The usual tree.</summary>
+    public bool Compact { get; set; } = true;
 
     // Which places the map does not show.
     public bool HideBirths { get; set; }
@@ -98,7 +98,7 @@ public class FamilyViewOptions
     {
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
-        Compact ? CompactTree : null,
+        Compact ? null : GenerationRows,
         HideBirths ? BirthsHidden : null,
         HideMarriages ? MarriagesHidden : null,
         HideDeaths ? DeathsHidden : null,
@@ -108,13 +108,13 @@ public class FamilyViewOptions
         LineWidth != DefaultLineWidth ? string.Create(CultureInfo.InvariantCulture, $"{LineWidthIs}{LineWidth}") : null,
     }.OfType<string>());
 
-    /// <summary>Takes over the value of the cookie. Without one, or for unknown words in it, nothing is switched on.</summary>
+    /// <summary>Takes over the value of the cookie. Without one, or for unknown words in it, everything is as at the start.</summary>
     public void Load(string? cookie)
     {
         var words = (cookie ?? "").Split('.');
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
-        Compact = words.Contains(CompactTree);
+        Compact = !words.Contains(GenerationRows);
         HideBirths = words.Contains(BirthsHidden);
         HideMarriages = words.Contains(MarriagesHidden);
         HideDeaths = words.Contains(DeathsHidden);

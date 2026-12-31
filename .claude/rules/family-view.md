@@ -47,7 +47,7 @@ paths:
   "Relationship" labels each card with the relationship to the selected person and its degree, e.g. "Uncle · 3" (`Services/Kinship.cs`; the names are resource keys).
   Grandparents are keys like "Mother's father", for Danish only (farfar, farmor, morfar, mormor); English and German say grandfather and grandmother. The list of ancestors does the same (`Pedigree.Relationship`).
   These choices (`Services/FamilyViewOptions.cs`, scoped to the circuit) are also kept in a session cookie, so that they survive a reload such as a change of language.
-  "Compact" (`FamilyViewOptions.Compact`, in the menu "Look") gives up the rows of the generations (`FamilyGraph.Compact.cs`): crowded generations are spread over several rows and partners move to where there is room,
+  "Compact" (`FamilyViewOptions.Compact`, in the menu "Look", on by default; the cookie only notes when it is off) gives up the rows of the generations (`FamilyGraph.Compact.cs`): crowded generations are spread over several rows and partners move to where there is room,
   but children stay below their parents. Of many such trees it takes the one shown largest in a usual window, the usual one if none is better. A line that passes a row has a place of its own there (a trunk, with a negative id among the cards of the row), so that it crosses no card.
   "Line Width" (`FamilyViewOptions.LineWidth`, the CSS variable `--line-width`) sets the width of all lines. Options that only change the look, like these sliders, belong into the menu "Look" (`.look-menu`).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
