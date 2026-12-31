@@ -172,6 +172,7 @@ public class FamilyGraphTests
         Assert.Equal(usual.Cards, other.Cards);
         Assert.Equal((usual.Width, usual.Height), (other.Width, other.Height));
         Assert.NotEqual(usual.Lines, other.Lines);
+        Assert.Equal(other.Lines, usual.WithRoundness(roundness).Lines);
     }
 
     /// <summary>
@@ -329,6 +330,113 @@ public class FamilyGraphTests
     }
 
     // Two made-up families joined by the marriage of 7 and 23: his has many cousins, hers goes back one more generation.
+    private static readonly Person[] LargeFamily =
+    [
+        P(1), P(2), P(3, 1, 2), P(4, 1, 2), P(5, 1, 2), P(6), P(7, 3, 6), P(8, 3, 6), P(9), P(10, 4, 9), P(11, 5), P(12, 11),
+        P(13), P(14), P(15, 13, 14), P(16), P(17), P(18, 16, 17), P(19, 15, 18), P(20), P(21), P(22, 20, 21), P(23, 19, 22), P(24, 19, 22),
+        P(25, 7, 23), P(26, 7, 23), P(27), P(28, 24, 27), P(29),
+    ];
+    private static readonly Marriage[] LargeFamilyMarriages = [M(1, 7, 23), M(2, 8, 29)];
+
+    [Theory]
+    [InlineData(25, 1)]
+    [InlineData(7, 0)]
+    [InlineData(12, 2)]
+    [InlineData(13, .5)]
+    public void The_compact_tree_is_shown_larger_and_no_line_crosses_a_card(int root, double roundness)
+    {
+        // As wide as cards with photos often are.
+        var usual = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root, cardWidth: 280);
+        var layout = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root, cardWidth: 280, roundness, compact: true);
+
+        Assert.Equal(LargeFamily.Length, layout.Cards.Count);
+        // As much as fits into a window 2.5 times wider than high.
+        static double Size(FamilyGraphLayout l) => Math.Max(l.Width, l.Height * 2.5);
+        Assert.True(Size(layout) < Size(usual) * .95, $"{layout.Width} × {layout.Height} instead of {usual.Width} × {usual.Height}");
+        CheckCompact(layout);
+        Assert.All(layout.Lines.Where(l => !l.IsSpouse), line => Assert.All(PointsOf(line.Path), point => Assert.DoesNotContain(layout.Cards, c =>
+            point.X > c.X + 1 && point.X < c.X + layout.CardWidth - 1 && point.Y > c.Y + 1 && point.Y < c.Y + FamilyGraph.CardHeight - 1)));
+    }
+
+    [Fact]
+    public void The_compact_tree_spreads_many_children_over_several_rows()
+    {
+        Person[] people = [P(1), P(2), .. Enumerable.Range(3, 12).Select(id => P(id, 1, 2)), P(20, 5)];
+        var layout = FamilyGraph.Build(people, [M(1, 1, 2)], 1, compact: true);
+
+        CheckCompact(layout);
+        Assert.True(layout.Width < FamilyGraph.Build(people, [M(1, 1, 2)], 1).Width * .7);
+        Assert.True(layout.Cards.Where(c => c.Person.FatherId == 1).Select(c => c.Y).Distinct().Count() > 1);
+        // The generation is still that of the family, not the row.
+        Assert.All(layout.Cards.Where(c => c.Person.FatherId == 1), c => Assert.Equal(1, c.Generation));
+    }
+
+    [Fact]
+    public void The_compact_tree_survives_marriages_between_generations_and_loops()
+    {
+        // 5 marries his niece 6; 8 and 9 are each other's parents.
+        Person[] people = [P(1), P(2), P(3, 1, 2), P(4), P(5, 1, 2), P(6, 3, 4), P(7, 5, 6), P(8, 9), P(9, 8), P(10, 8, 7)];
+        var layout = FamilyGraph.Build(people, [M(1, 1, 2), M(2, 5, 6)], 7, compact: true);
+
+        Assert.Equal(people.Length, layout.Cards.Count);
+        Assert.Equal(people.Length, layout.Cards.Select(c => (c.X, c.Y)).Distinct().Count());
+        Assert.Single(FamilyGraph.Build([P(1)], [], 1, compact: true).Cards);
+    }
+
+    /// <summary>Children below their parents, no card on another one or outside, and couples side by side.</summary>
+    private static void CheckCompact(FamilyGraphLayout layout)
+    {
+        var card = layout.Cards.ToDictionary(c => c.Person.Id);
+        Assert.All(layout.Cards, c => Assert.All(c.Person.ParentIds, p => Assert.True(card[p].Y < c.Y)));
+        Assert.All(layout.Cards.GroupBy(c => c.Y).Select(r => r.Select(c => c.X).Order().ToList()),
+            xs => Assert.All(xs.Zip(xs.Skip(1)), pair => Assert.True(pair.Second - pair.First >= layout.CardWidth + FamilyGraph.HorizontalGap - .01)));
+        Assert.All(layout.Cards, c => Assert.True(c.X >= 0 && c.X + layout.CardWidth <= layout.Width && c.Y + FamilyGraph.CardHeight <= layout.Height));
+        Assert.All(layout.Rings, r => Assert.True(r.SideBySide));
+    }
+
+    /// <summary>Points along a line, close together.</summary>
+    private static List<(double X, double Y)> PointsOf(string path)
+    {
+        var words = path.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var points = new List<(double X, double Y)>();
+        var at = (X: 0.0, Y: 0.0);
+        for (var i = 0; i < words.Length;)
+        {
+            var command = words[i++];
+            double Next() => double.Parse(words[i++], System.Globalization.CultureInfo.InvariantCulture);
+            var from = at;
+            (double X, double Y) a, b;
+            switch (command)
+            {
+                case "V":
+                    at = (at.X, Next());
+                    (a, b) = (from, at);
+                    break;
+                case "H":
+                    at = (Next(), at.Y);
+                    (a, b) = (from, at);
+                    break;
+                case "C":
+                    (a, b, at) = ((Next(), Next()), (Next(), Next()), (Next(), Next()));
+                    break;
+                default:
+                    at = (Next(), Next());
+                    (a, b) = (command == "M" ? at : from, at);
+                    from = a;
+                    break;
+            }
+
+            for (var t = 0.0; t <= 1; t += .02)
+            {
+                var u = 1 - t;
+                points.Add((u * u * u * from.X + 3 * u * u * t * a.X + 3 * u * t * t * b.X + t * t * t * at.X,
+                    u * u * u * from.Y + 3 * u * u * t * a.Y + 3 * u * t * t * b.Y + t * t * t * at.Y));
+            }
+        }
+
+        return points;
+    }
+
     [Theory]
     [InlineData(25)]
     [InlineData(7)]
@@ -336,17 +444,9 @@ public class FamilyGraphTests
     [InlineData(13)]
     public void Large_families_stay_close_together(int root)
     {
-        Person[] people =
-        [
-            P(1), P(2), P(3, 1, 2), P(4, 1, 2), P(5, 1, 2), P(6), P(7, 3, 6), P(8, 3, 6), P(9), P(10, 4, 9), P(11, 5), P(12, 11),
-            P(13), P(14), P(15, 13, 14), P(16), P(17), P(18, 16, 17), P(19, 15, 18), P(20), P(21), P(22, 20, 21), P(23, 19, 22), P(24, 19, 22),
-            P(25, 7, 23), P(26, 7, 23), P(27), P(28, 24, 27), P(29),
-        ];
-        Marriage[] marriages = [M(1, 7, 23), M(2, 8, 29)];
+        var layout = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root);
 
-        var layout = FamilyGraph.Build(people, marriages, root);
-
-        Assert.Equal(people.Length, layout.Cards.Count);
+        Assert.Equal(LargeFamily.Length, layout.Cards.Count);
         const double Step = FamilyGraph.CardWidth + FamilyGraph.HorizontalGap;
         var rows = layout.Cards.GroupBy(c => c.Y).Select(r => r.Select(c => c.X).Order().ToList()).ToList();
         Assert.All(rows, xs => Assert.All(xs.Zip(xs.Skip(1)), pair => Assert.True(pair.Second - pair.First >= Step - .01)));

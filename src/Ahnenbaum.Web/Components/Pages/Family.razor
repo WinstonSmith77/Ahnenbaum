@@ -57,6 +57,10 @@ else
             <details class="menu look-menu">
                 <summary class="button" title="@L["Look"]" aria-label="@L["Look"]">⚙︎</summary>
                 <div class="menu-items">
+                    <label title="@L["People may leave the row of their generation, so that the tree gets less wide and is shown larger. Children stay below their parents."]">
+                        @L["Compact"]
+                        <input type="checkbox" @bind="Options.Compact" @bind:after="FilterChangedAsync" />
+                    </label>
                     @* The lines follow while it is moved; saved once it is let go. *@
                     <label title="@L["How sharp the lines are: soft curves on the left, right angles on the right"]">
                         @L["Line Sharpness"]

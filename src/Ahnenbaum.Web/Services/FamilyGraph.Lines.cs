@@ -7,7 +7,8 @@ namespace Ahnenbaum.Web.Services;
 public static partial class FamilyGraph
 {
     /// <summary>Draws the lines between cards whose places are known: the row and the position in it from the start, the pixels by <see cref="Place"/>.</summary>
-    private sealed class Drawing(Dictionary<int, Person> byId, Dictionary<int, (int Row, int Position)> places, double cardWidth, double roundness)
+    private sealed class Drawing(Dictionary<int, Person> byId, Dictionary<int, (int Row, int Position)> places,
+        Dictionary<string, List<int>> trunks, double cardWidth, double roundness)
     {
         // The top-left corners of the cards.
         private readonly Dictionary<int, double> x = [];
@@ -49,28 +50,37 @@ public static partial class FamilyGraph
         {
             var lines = new List<GraphLine>();
 
-            // Children drawn as a family: below their parents' row, from the middle of the couple (or the single parent).
-            var families = new Dictionary<string, (double StartX, double StartY, int Row, List<int> Children)>();
+            // Children drawn as a family: below their parents' row, from the middle of the couple (or the single parent). In the compact tree the line may
+            // go on to further rows, through the trunks of the family: then there is a part for each gap between two rows. Ends are where it leads in the next row.
+            var families = new Dictionary<(string Key, int Row), (double StartX, double StartY, int Row, double Top, List<double> Ends)>();
             foreach (var child in byId.Values)
             {
-                var parents = child.ParentIds.Where(byId.ContainsKey).Distinct().Order().ToList();
+                var parents = ParentsOf(child, byId);
                 if (parents.Count == 0)
                 {
                     continue;
                 }
 
-                var aboveChild = parents.All(p => places[p].Row == places[child.Id].Row - 1);
-                if (aboveChild && (parents.Count == 1 || Adjacent(parents[0], parents[1])))
+                var key = FamilyKey(parents);
+                var trunk = trunks.GetValueOrDefault(key, []);
+                var rowsBelow = places[child.Id].Row - places[parents[0]].Row;
+                if (rowsBelow >= 1 && rowsBelow <= trunk.Count + 1 && (parents.Count == 1 || Adjacent(parents[0], parents[1])))
                 {
-                    var key = string.Join(',', parents);
-                    if (!families.TryGetValue(key, out var family))
+                    if (!families.ContainsKey((key, places[parents[0]].Row + 1)))
                     {
-                        family = (parents.Average(p => x[p] + cardWidth / 2),
-                            parents.Count == 2 ? y[parents[0]] + CardHeight / 2 : y[parents[0]] + CardHeight,
-                            places[child.Id].Row, []);
-                        families[key] = family;
+                        var part = (StartX: parents.Average(p => x[p] + cardWidth / 2),
+                            StartY: parents.Count == 2 ? y[parents[0]] + CardHeight / 2 : y[parents[0]] + CardHeight,
+                            Row: places[parents[0]].Row + 1, Top: y[parents[0]] + CardHeight + VerticalGap, Ends: new List<double>());
+                        families[(key, part.Row)] = part;
+                        foreach (var id in trunk)
+                        {
+                            part.Ends.Add(x[id]);
+                            part = (x[id], y[id], part.Row + 1, y[id] + CardHeight + VerticalGap, []);
+                            families[(key, part.Row)] = part;
+                        }
                     }
-                    family.Children.Add(child.Id);
+
+                    families[(key, places[child.Id].Row)].Ends.Add(x[child.Id] + cardWidth / 2);
                 }
                 else
                 {
@@ -89,7 +99,7 @@ public static partial class FamilyGraph
                 var spans = row
                     .Select(f =>
                     {
-                        var centers = f.Children.Select(c => x[c] + cardWidth / 2).Append(f.StartX).ToList();
+                        var centers = f.Ends.Append(f.StartX).ToList();
                         return (Family: f, From: centers.Min(), To: centers.Max());
                     })
                     .OrderBy(s => s.From)
@@ -116,13 +126,13 @@ public static partial class FamilyGraph
                 for (var i = 0; i < spans.Count; i++)
                 {
                     var (family, _, _) = spans[i];
-                    var childTop = y[family.Children[0]];
+                    var childTop = family.Top;
                     var middleY = childTop - VerticalGap / 2 + (lanes[i] - (laneEnds.Count - 1) / 2.0) * spacing;
-                    foreach (var c in family.Children)
+                    foreach (var end in family.Ends)
                     {
                         // Straight down between the couple, and curved only in the gap below, so that no card is crossed.
                         lines.Add(new GraphLine(
-                            $"M {N(family.StartX)} {N(family.StartY)} {Bend(family.StartX, childTop - VerticalGap, x[c] + cardWidth / 2, childTop, middleY, roundness)}", false, false));
+                            $"M {N(family.StartX)} {N(family.StartY)} {Bend(family.StartX, childTop - VerticalGap, end, childTop, middleY, roundness)}", false, false));
                     }
                 }
             }

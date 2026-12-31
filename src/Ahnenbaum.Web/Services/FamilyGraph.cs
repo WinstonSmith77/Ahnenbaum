@@ -5,7 +5,7 @@ namespace Ahnenbaum.Web.Services;
 /// <summary>
 /// Lays out everyone connected to a person through parents, children and marriages:
 /// one row per generation (oldest at the top), couples side by side, children below their parents.
-/// Who is shown is in FamilyGraph.Members.cs, the order of the cards in FamilyGraph.Rows.cs, the lines in FamilyGraph.Lines.cs.
+/// The compact tree does without these rows, see FamilyGraph.Compact.cs. Who is shown is in FamilyGraph.Members.cs, the order of the cards in FamilyGraph.Rows.cs, the lines in FamilyGraph.Lines.cs.
 /// </summary>
 public static partial class FamilyGraph
 {
@@ -52,8 +52,9 @@ public static partial class FamilyGraph
     /// <param name="rootId">The person in the middle; only those connected to them are placed.</param>
     /// <param name="cardWidth">The width of all cards, see <see cref="CardWidthFor"/>.</param>
     /// <param name="roundness">How round the lines are: from 0 (right angles) over 1 (curves) to 2 (the softest curves). The cards stay where they are.</param>
+    /// <param name="compact">Whether people may leave the row of their generation, so that the tree gets less wide.</param>
     public static FamilyGraphLayout Build(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId,
-        double cardWidth = CardWidth, double roundness = 1)
+        double cardWidth = CardWidth, double roundness = 1, bool compact = false)
     {
         var generations = Connected(people, marriages, rootId);
         if (generations.Count == 0)
@@ -63,12 +64,24 @@ public static partial class FamilyGraph
 
         var byId = people.Where(p => generations.ContainsKey(p.Id)).ToDictionary(p => p.Id);
         var shown = marriages.Where(m => byId.ContainsKey(m.Person1Id) && byId.ContainsKey(m.Person2Id)).ToList();
-        var (rows, x) = new Arrangement(byId, cardWidth).Best(StartingRows(byId, shown, generations));
+        var start = StartingRows(byId, shown, generations);
+        var (rows, x, links) = compact ? Compacted(byId, start, cardWidth) : Usual(byId, start, cardWidth);
+
+        return Draw(new Placed(byId, shown, generations, rows, x, links), cardWidth, roundness);
+    }
+
+    /// <summary>Everyone with their row and left edge; what is left to do is to draw it.</summary>
+    private sealed record Placed(Dictionary<int, Person> ById, List<Marriage> Shown, Dictionary<int, int> Generations,
+        List<List<List<int>>> Rows, Dictionary<int, double> X, Links Links);
+
+    private static FamilyGraphLayout Draw(Placed placed, double cardWidth, double roundness)
+    {
+        var (byId, shown, generations, rows, x, links) = placed;
 
         // The cards of each row from left to right.
         var ordered = rows.ConvertAll(row => row.SelectMany(cluster => cluster).ToList());
         var places = ordered.SelectMany((row, r) => row.Select((id, i) => (id, Place: (Row: r, Position: i)))).ToDictionary(t => t.id, t => t.Place);
-        var drawing = new Drawing(byId, places, cardWidth, roundness);
+        var drawing = new Drawing(byId, places, links.Trunks, cardWidth, roundness);
 
         // An arc above the first row, with its rings, needs room there.
         var top = shown.Any(m => places[m.Person1Id].Row == 0 && places[m.Person2Id].Row == 0 && !drawing.Adjacent(m.Person1Id, m.Person2Id)) ? Margin + 20 : Margin;
@@ -78,9 +91,12 @@ public static partial class FamilyGraph
         {
             foreach (var id in ordered[r])
             {
-                var card = new GraphCard(byId[id], generations[id], x[id] - minX + Margin, top + r * (CardHeight + VerticalGap));
-                drawing.Place(id, card.X, card.Y);
-                cards.Add(card);
+                var (left, cardTop) = (x[id] - minX + Margin, top + r * (CardHeight + VerticalGap));
+                drawing.Place(id, left, cardTop);
+                if (!IsTrunk(id))
+                {
+                    cards.Add(new GraphCard(byId[id], generations[id], left, cardTop));
+                }
             }
         }
 
@@ -95,8 +111,8 @@ public static partial class FamilyGraph
 
         lines.AddRange(drawing.ChildLines());
 
-        var width = cards.Max(c => c.X) + cardWidth + Margin;
+        var width = x.Max(p => p.Value + (IsTrunk(p.Key) ? 0 : cardWidth)) - minX + 2 * Margin;
         var height = cards.Max(c => c.Y) + CardHeight + Margin;
-        return new FamilyGraphLayout(cards, lines, rings, width, height, cardWidth);
+        return new FamilyGraphLayout(cards, lines, rings, width, height, cardWidth) { Redraw = other => Draw(placed, cardWidth, other) };
     }
 }

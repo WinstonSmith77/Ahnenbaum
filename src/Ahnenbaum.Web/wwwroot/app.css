@@ -199,7 +199,7 @@ input, select, textarea {
 .view-options .not-now { visibility: hidden; }
 .look-menu summary { cursor: pointer; }
 .look-menu label { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .45rem .7rem; white-space: nowrap; }
-.look-menu input { width: 12rem; padding: 0; accent-color: var(--accent); }
+.look-menu input[type=range] { width: 12rem; padding: 0; accent-color: var(--accent); }
 .actions label.checkbox:has(input:disabled) { color: var(--muted); }
 .form label.checkbox { flex-direction: row; align-items: center; gap: .4rem; color: var(--text); }
 

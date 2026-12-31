@@ -13,7 +13,9 @@ Start the app from the source code and open it in the browser. Do not change any
    Both would work on the same database, and undo in one does not know the changes of the other: ask the user to close it first.
 3. Start the server from the repository root as a background task:
 
-   `dotnet run --project src/Ahnenbaum.Web --launch-profile http`
+   `dotnet run --project src/Ahnenbaum.Web --launch-profile http -c Release`
+
+   Release has an output folder of its own, so the running app does not block the Debug builds and tests.
 
    Wait until http://localhost:5096 answers with 200, at most 90 seconds (it is built first). If the task ends or does not answer in time,
    report the error from its output with the likely cause, and do not open the browser.

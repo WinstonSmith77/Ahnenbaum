@@ -44,6 +44,7 @@ public class FamilyViewOptions
     private const string BirthsHidden = "births-hidden";
     private const string MarriagesHidden = "marriages-hidden";
     private const string DeathsHidden = "deaths-hidden";
+    private const string CompactTree = "compact";
     private const string RoundnessIs = "roundness-";
     private const string LineWidthIs = "line-width-";
 
@@ -67,6 +68,9 @@ public class FamilyViewOptions
 
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
+
+    /// <summary>Whether people may leave the row of their generation, so that the tree gets less wide.</summary>
+    public bool Compact { get; set; }
 
     // Which places the map does not show.
     public bool HideBirths { get; set; }
@@ -94,6 +98,7 @@ public class FamilyViewOptions
     {
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
+        Compact ? CompactTree : null,
         HideBirths ? BirthsHidden : null,
         HideMarriages ? MarriagesHidden : null,
         HideDeaths ? DeathsHidden : null,
@@ -109,6 +114,7 @@ public class FamilyViewOptions
         var words = (cookie ?? "").Split('.');
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
+        Compact = words.Contains(CompactTree);
         HideBirths = words.Contains(BirthsHidden);
         HideMarriages = words.Contains(MarriagesHidden);
         HideDeaths = words.Contains(DeathsHidden);

@@ -107,6 +107,8 @@ public sealed partial class BrowserTest
         await GoAsync($"person/{ben}");
         await page.Locator("a[href^='marriage/']").First.ClickAsync();
         await page.WaitForURLAsync(new Regex("/marriage/"));
+        // The address changes before the form is there, and the page before it looks ready too.
+        await page.Locator("[data-cancel]").WaitForAsync();
         await ReadyAsync();
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForURLAsync(PersonPage(ben));

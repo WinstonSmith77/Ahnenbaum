@@ -30,6 +30,8 @@
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Vis også familierne til dem, der er gift ind i familien</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Der opstod en fejl under behandlingen af din anmodning.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Der opstod en uventet fejl.</value></data>
+  <data name="Compact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="People may leave the row of their generation, so that the tree gets less wide and is shown larger. Children stay below their parents." xml:space="preserve"><value>Personer må forlade rækken for deres generation, så træet bliver smallere og vises større. Børn bliver under deres forældre.</value></data>
   <data name="Which ancestors are shown" xml:space="preserve"><value>Hvilke forfædre der vises</value></data>
   <data name="With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Ved “Kun forfædre”: vis kun moren med hendes forfædre, kun faren med hans eller begge</value></data>
   <data name="Maternal only" xml:space="preserve"><value>Kun mors side</value></data>

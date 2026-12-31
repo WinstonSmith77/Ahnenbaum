@@ -15,5 +15,10 @@ public record FamilyGraphLayout(
     IReadOnlyList<GraphCard> Cards, IReadOnlyList<GraphLine> Lines, IReadOnlyList<GraphRing> Rings, double Width, double Height,
     double CardWidth)
 {
+    internal Func<double, FamilyGraphLayout>? Redraw { get; init; }
+
+    /// <summary>The same places with rounder or sharper lines (see <see cref="FamilyGraph.Build"/>), which is much faster than finding the places again.</summary>
+    public FamilyGraphLayout WithRoundness(double roundness) => Redraw?.Invoke(roundness) ?? this;
+
     public static readonly FamilyGraphLayout Empty = new([], [], [], 0, 0, FamilyGraph.CardWidth);
 }

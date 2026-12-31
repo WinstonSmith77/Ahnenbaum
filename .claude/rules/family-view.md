@@ -30,7 +30,7 @@ paths:
 # Family view, ancestors and wedding jubilees
 
 - Family view `/family/{id}` (`/family`, linked in the title bar = nobody selected, with the tree of the largest group of connected people, `FamilyGraph.LargestFamily`): everyone connected via parents, children and marriages,
-  laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side), with parts for who is shown (`.Members.cs`), the order of the cards (`.Rows.cs`) and the lines (`.Lines.cs`).
+  laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side), with parts for who is shown (`.Members.cs`), the order of the cards (`.Rows.cs`), the lines (`.Lines.cs`) and the compact tree (`.Compact.cs`).
   It tries several starting orders, always the same ones, and takes the one with the shortest lines and the least width; in the end each family settles between its parents and its children,
   so that no needless gaps make the tree wide (`FamilyGraphTests.Large_families_stay_close_together`).
   All cards share one width, wide enough for the longest bold name with its nickname and the smaller lines (170 to 352 px, estimated from the letters by `FamilyGraph.CardWidthFor`).
@@ -45,6 +45,8 @@ paths:
   "Relationship" labels each card with the relationship to the selected person and its degree, e.g. "Uncle · 3" (`Services/Kinship.cs`; the names are resource keys).
   Grandparents are keys like "Mother's father", for Danish only (farfar, farmor, morfar, mormor); English and German say grandfather and grandmother. The list of ancestors does the same (`Pedigree.Relationship`).
   These choices (`Services/FamilyViewOptions.cs`, scoped to the circuit) are also kept in a session cookie, so that they survive a reload such as a change of language.
+  "Compact" (`FamilyViewOptions.Compact`, in the menu "Look") gives up the rows of the generations (`FamilyGraph.Compact.cs`): crowded generations are spread over several rows and partners move to where there is room,
+  but children stay below their parents. Of many such trees it takes the one shown largest in a usual window, the usual one if none is better. A line that passes a row has a place of its own there (a trunk, with a negative id among the cards of the row), so that it crosses no card.
   "Line Width" (`FamilyViewOptions.LineWidth`, the CSS variable `--line-width`) sets the width of all lines. Options that only change the look, like these sliders, belong into the menu "Look" (`.look-menu`).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.

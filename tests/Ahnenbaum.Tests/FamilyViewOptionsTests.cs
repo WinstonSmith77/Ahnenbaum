@@ -35,6 +35,18 @@ public class FamilyViewOptionsTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Keeps_the_compact_tree(bool compact)
+    {
+        var loaded = new FamilyViewOptions { Compact = !compact };
+        loaded.Load(new FamilyViewOptions { Compact = compact, ShowRelations = true }.Save());
+
+        Assert.Equal(compact, loaded.Compact);
+        Assert.True(loaded.ShowRelations);
+    }
+
+    [Theory]
     [InlineData(true, false, false, PlaceKind.Marriage, PlaceKind.Death)]
     [InlineData(false, true, false, PlaceKind.Birth, PlaceKind.Death)]
     [InlineData(false, false, true, PlaceKind.Birth, PlaceKind.Marriage)]

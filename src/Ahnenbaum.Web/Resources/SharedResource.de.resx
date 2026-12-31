@@ -30,6 +30,8 @@
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Auch die Familien der Eingeheirateten anzeigen</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Es ist ein Fehler aufgetreten.</value></data>
+  <data name="Compact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="People may leave the row of their generation, so that the tree gets less wide and is shown larger. Children stay below their parents." xml:space="preserve"><value>Personen dürfen die Zeile ihrer Generation verlassen, damit der Baum schmaler wird und größer zu sehen ist. Kinder bleiben unter ihren Eltern.</value></data>
   <data name="Which ancestors are shown" xml:space="preserve"><value>Welche Vorfahren gezeigt werden</value></data>
   <data name="With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Bei „Nur Vorfahren“: nur die Mutter mit ihren Vorfahren, nur den Vater mit seinen oder beide zeigen</value></data>
   <data name="Maternal only" xml:space="preserve"><value>Nur mütterlich</value></data>

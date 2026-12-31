@@ -92,8 +92,7 @@ public partial class Family
     {
         Options.Roundness = FamilyViewOptions.MaxRoundness - int.Parse(e.Value!.ToString()!, CultureInfo.InvariantCulture);
         // The cards stay: the lines change their shape at once instead of fading in again.
-        layoutVersion--;
-        BuildLayout();
+        layout = layout.WithRoundness(Roundness);
     }
 
     private async Task FilterChangedAsync()
@@ -124,8 +123,10 @@ public partial class Family
         var width = FamilyGraph.CardWidthFor(
             shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))),
             shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t.Text, photos.ContainsKey(p.Id)))));
-        layout = FamilyGraph.Build(shown, marriages, treeOf, width, (double)Options.Roundness / FamilyViewOptions.DefaultRoundness);
+        layout = FamilyGraph.Build(shown, marriages, treeOf, width, Roundness, Options.Compact);
     }
+
+    private double Roundness => (double)Options.Roundness / FamilyViewOptions.DefaultRoundness;
 
     private string CardName(Person p) => p.ShortNameWith(nicknames.GetValueOrDefault(p.Id));
 
@@ -178,8 +179,10 @@ public partial class Family
         };
     }
 
-    /// <summary>Tells the zoom which part of the family is shown, so that it is fitted again when that changes.</summary>
-    private string Filter => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side}" : Part == FamilyPart.Children ? "children" : HideInLaws ? "without in-laws" : "";
+    /// <summary>Tells the zoom what is shown and how, so that it is fitted again when that changes.</summary>
+    private string Filter => (Options.Compact ? "compact " : "") + PartShown;
+
+    private string PartShown => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side}" : Part == FamilyPart.Children ? "children" : HideInLaws ? "without in-laws" : "";
 
     private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 
