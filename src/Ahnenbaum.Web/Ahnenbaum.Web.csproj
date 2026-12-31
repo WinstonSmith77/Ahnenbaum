@@ -57,5 +57,11 @@
   <ItemGroup Condition="'$(DesktopApp)' == 'true'">
     <RuntimeHostConfigurationOption Include="Ahnenbaum.Desktop" Value="true" />
   </ItemGroup>
+  <!-- DebugType leaves out only our own debug symbols, not those of the packages (libSkiaSharp.pdb has almost 100 MB). -->
+  <Target Name="LeaveOutDebugSymbols" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(DesktopApp)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 
 </Project>
