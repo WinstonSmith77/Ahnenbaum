@@ -1,1 +1,10 @@
-{ "worktree": { "bgIsolation": "none" } }
+{
+  "worktree": {
+    "bgIsolation": "none"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "pwsh -NoProfile -File \"$CLAUDE_PROJECT_DIR/.claude/statusline.ps1\"",
+    "refreshInterval": 30
+  }
+}

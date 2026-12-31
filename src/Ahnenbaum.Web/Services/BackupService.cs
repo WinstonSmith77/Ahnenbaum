@@ -259,7 +259,16 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                 continue;
             }
 
-            if (IsAnotherPicture(photo.FileName))
+            if (photo.SavedName is { } saved && IsAnotherPicture(saved))
+            {
+                // The same name with another index, or the one an earlier restore of this picture has given it.
+                var stem = Path.GetFileNameWithoutExtension(saved);
+                var index = stem.LastIndexOf('_');
+                stem = index > 0 && stem[(index + 1)..].All(char.IsAsciiDigit) ? stem[..index] : stem;
+                photo.SavedName = PhotoNames.Free(to, stem, other => PhotoNames.Same(other, file), names);
+                names.Add(photo.FileName);
+            }
+            else if (IsAnotherPicture(photo.FileName))
             {
                 do
                 {

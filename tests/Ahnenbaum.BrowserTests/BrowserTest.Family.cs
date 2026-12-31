@@ -225,6 +225,19 @@ public sealed partial class BrowserTest
         await compact.CheckAsync();
         await SettleAsync();
         await CheckAsync(async () => await page.Locator(".graph").GetAttributeAsync("style") == size, "and with it the tree is as before");
+        var extra = page.GetByLabel("Extra compact", new() { Exact = true });
+        await extra.CheckAsync();
+        await page.WaitForFunctionAsync("document.cookie.includes('extra-compact')");
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(async () => await extra.IsCheckedAsync() && await cards.CountAsync() == shown && await line.CountAsync() == 1,
+            "'Extra compact' shows the same people, also when the page is loaded again");
+        await menu.ClickAsync();
+        await compact.UncheckAsync();
+        await CheckAsync(() => extra.IsDisabledAsync(), "without 'Compact' it cannot be chosen");
+        await compact.CheckAsync();
+        await extra.UncheckAsync();
+        await SettleAsync();
 
         var width = page.GetByLabel("Line Width", new() { Exact = true });
         Task<string> DrawnAsync() => line.EvaluateAsync<string>("e => getComputedStyle(e).strokeWidth");

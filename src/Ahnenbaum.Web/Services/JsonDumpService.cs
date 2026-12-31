@@ -101,18 +101,29 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         if (files.Count > 0)
         {
             var folder = PhotoFiles.FolderOf(db) ?? throw new InvalidOperationException("Photos need a database stored in a file.");
-            var written = new HashSet<string>(StringComparer.Ordinal);
+            var lastNames = dump.LastNames.ToDictionary(n => n.Id, n => n.Name.Trim());
+            var nameOf = dump.People.ToDictionary(p => p.Id, p => PhotoNames.Of(new Person
+            {
+                FirstNames = p.FirstNames,
+                MainFirstName = p.MainFirstName,
+                LastName = p.LastNameId is int id ? new LastName { Name = lastNames[id] } : null,
+            }));
+            var couples = dump.Marriages.ToDictionary(m => m.Id, m => $"{nameOf[m.Person1Id]}_{nameOf[m.Person2Id]}");
+            var claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var times = new HashSet<(bool, int, DateTime)>();
             foreach (var (photo, data) in files)
             {
-                // Another picture can have the same name, e.g. if the file was written by hand without the times: one of this file,
-                // or one from before, which is kept, as the copy just made needs it.
-                while (written.Contains(photo.FileName)
-                    || await PhotoFiles.ReadAsync(folder, photo.FileName) is { } existing && !existing.AsSpan().SequenceEqual(data))
+                var (ofCouple, owner) = photo is MarriagePhoto m ? (true, m.MarriageId) : (false, ((PersonPhoto)photo).PersonId);
+                // Owner and time are unique, also if the file was written by hand without the times.
+                while (!times.Add((ofCouple, owner, photo.UpdatedAt)))
                 {
                     photo.UpdatedAt = photo.UpdatedAt.AddTicks(1);
                 }
 
-                written.Add(photo.FileName);
+                // A file from before is kept, as the copy just made needs it; one with the same picture is used again.
+                photo.SavedName = PhotoNames.Free(folder, (ofCouple ? couples : nameOf)[owner],
+                    file => new FileInfo(file).Length == data.Length && File.ReadAllBytes(file).AsSpan().SequenceEqual(data), claimed);
+                claimed.Add(photo.FileName);
                 await PhotoFiles.WriteAsync(folder, photo.FileName, data);
             }
         }

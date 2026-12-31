@@ -8,7 +8,7 @@ public static partial class FamilyGraph
 {
     /// <summary>Draws the lines between cards whose places are known: the row and the position in it from the start, the pixels by <see cref="Place"/>.</summary>
     private sealed class Drawing(Dictionary<int, Person> byId, Dictionary<int, (int Row, int Position)> places,
-        Dictionary<string, List<int>> trunks, double cardWidth, double roundness)
+        Dictionary<string, List<int>> trunks, Dictionary<(string Key, int Row), (double Top, double Bottom)>? rooms, double cardWidth, double roundness)
     {
         // The top-left corners of the cards.
         private readonly Dictionary<int, double> x = [];
@@ -51,62 +51,54 @@ public static partial class FamilyGraph
             var lines = new List<GraphLine>();
             var married = marriages.SelectMany(m => new[] { (m.Person1Id, m.Person2Id), (m.Person2Id, m.Person1Id) }).ToHashSet();
 
-            // Children drawn as a family: below their parents' row, from the middle of the couple (or the single parent). In the compact tree the line may
-            // go on to further rows, through the trunks of the family: then there is a part for each gap between two rows. Ends are where it leads in the next row.
-            var families = new Dictionary<(string Key, int Row), (double StartX, double StartY, int Row, double Top, List<double> Ends)>();
-            foreach (var child in byId.Values)
+            // Children drawn as a family: below their parents, from the middle of the couple (or the single parent). In the compact tree the line may
+            // go on to further rows, through the trunks of the family: then there is a part for each gap between two rows.
+            var (parts, loose) = FamilyParts(byId, places, trunks, x, cardWidth);
+            foreach (var (child, parents) in loose)
             {
-                var parents = ParentsOf(child, byId);
-                if (parents.Count == 0)
+                var childCenter = x[child.Id] + cardWidth / 2;
+                foreach (var p in parents)
                 {
-                    continue;
-                }
-
-                var key = FamilyKey(parents);
-                var trunk = trunks.GetValueOrDefault(key, []);
-                var rowsBelow = places[child.Id].Row - places[parents[0]].Row;
-                if (rowsBelow >= 1 && rowsBelow <= trunk.Count + 1 && (parents.Count == 1 || Adjacent(parents[0], parents[1])))
-                {
-                    if (!families.ContainsKey((key, places[parents[0]].Row + 1)))
-                    {
-                        if (parents.Count == 2 && !married.Contains((parents[0], parents[1])))
-                        {
-                            // The line to the children would start in the empty gap between them.
-                            lines.Add(new GraphLine(SpousePath(parents[0], parents[1]).Path, false, false));
-                        }
-
-                        var part = (StartX: parents.Average(p => x[p] + cardWidth / 2),
-                            StartY: parents.Count == 2 ? y[parents[0]] + CardHeight / 2 : y[parents[0]] + CardHeight,
-                            Row: places[parents[0]].Row + 1, Top: y[parents[0]] + CardHeight + VerticalGap, Ends: new List<double>());
-                        families[(key, part.Row)] = part;
-                        foreach (var id in trunk)
-                        {
-                            part.Ends.Add(x[id]);
-                            part = (x[id], y[id], part.Row + 1, y[id] + CardHeight + VerticalGap, []);
-                            families[(key, part.Row)] = part;
-                        }
-                    }
-
-                    families[(key, places[child.Id].Row)].Ends.Add(x[child.Id] + cardWidth / 2);
-                }
-                else
-                {
-                    var childCenter = x[child.Id] + cardWidth / 2;
-                    foreach (var p in parents)
-                    {
-                        lines.Add(new GraphLine(
-                            $"M {N(x[p] + cardWidth / 2)} {N(y[p] + CardHeight)} {Curve(x[p] + cardWidth / 2, y[p] + CardHeight, childCenter, y[child.Id], roundness)}", false, false));
-                    }
+                    lines.Add(new GraphLine(
+                        $"M {N(x[p] + cardWidth / 2)} {N(y[p] + CardHeight)} {Curve(x[p] + cardWidth / 2, y[p] + CardHeight, childCenter, y[child.Id], roundness)}", false, false));
                 }
             }
 
-            foreach (var row in families.Values.GroupBy(f => f.Row))
+            // Where the lines bend: usually in the whole gap above the row they lead to.
+            (double Top, double Bottom) RoomOf(string key, int row, List<int> parents)
+            {
+                if (rooms is not null)
+                {
+                    return rooms[(key, row)];
+                }
+
+                var top = y[parents[0]] + CardHeight + (row - 1 - places[parents[0]].Row) * (CardHeight + VerticalGap);
+                return (top, top + VerticalGap);
+            }
+
+            var families = new List<(double StartX, double StartY, int Row, double Top, double Bottom, List<(double X, double Y)> Ends)>();
+            foreach (var part in parts)
+            {
+                var (top, bottom) = RoomOf(part.Key, part.Row, part.Parents);
+                var first = part.Row == places[part.Parents[0]].Row + 1;
+                if (first && part.Parents.Count == 2 && !married.Contains((part.Parents[0], part.Parents[1])))
+                {
+                    // The line to the children would start in the empty gap between them.
+                    lines.Add(new GraphLine(SpousePath(part.Parents[0], part.Parents[1]).Path, false, false));
+                }
+
+                // The next part goes on where the one above it ends.
+                var startY = !first ? RoomOf(part.Key, part.Row - 1, part.Parents).Bottom : y[part.Parents[0]] + (part.Parents.Count == 2 ? CardHeight / 2 : CardHeight);
+                families.Add((part.StartX, startY, part.Row, top, bottom, part.Ends.ConvertAll(id => (MiddleOf(id, x, cardWidth), IsTrunk(id) ? bottom : y[id]))));
+            }
+
+            foreach (var row in families.GroupBy(f => (f.Row, f.Top)))
             {
                 // Families whose curves would overlap bend at different heights (lanes) in the gap between the rows.
                 var spans = row
                     .Select(f =>
                     {
-                        var centers = f.Ends.Append(f.StartX).ToList();
+                        var centers = f.Ends.Select(e => e.X).Append(f.StartX).ToList();
                         return (Family: f, From: centers.Min(), To: centers.Max());
                     })
                     .OrderBy(s => s.From)
@@ -133,13 +125,12 @@ public static partial class FamilyGraph
                 for (var i = 0; i < spans.Count; i++)
                 {
                     var (family, _, _) = spans[i];
-                    var childTop = family.Top;
-                    var middleY = childTop - VerticalGap / 2 + (lanes[i] - (laneEnds.Count - 1) / 2.0) * spacing;
-                    foreach (var end in family.Ends)
+                    var middleY = (family.Top + family.Bottom) / 2 + (lanes[i] - (laneEnds.Count - 1) / 2.0) * spacing;
+                    foreach (var (endX, endY) in family.Ends)
                     {
-                        // Straight down between the couple, and curved only in the gap below, so that no card is crossed.
+                        // Straight down between the couple, curved only in the room for it, and straight down again, so that no card is crossed.
                         lines.Add(new GraphLine(
-                            $"M {N(family.StartX)} {N(family.StartY)} {Bend(family.StartX, childTop - VerticalGap, end, childTop, middleY, roundness)}", false, false));
+                            $"M {N(family.StartX)} {N(family.StartY)} {Bend(family.StartX, family.Top, endX, family.Bottom, middleY, roundness)}{(endY > family.Bottom ? $" V {N(endY)}" : "")}", false, false));
                     }
                 }
             }

@@ -9,7 +9,7 @@ Ahnenbaum, an app for family trees, writes this file itself and replaces it when
 - It holds personal data, also of **living people**. Think about that before giving it to anyone or to an online service.
 - Other files named `….before-….abdb` are older safety copies. They can have an older format than the one described here.
 
-Version of the format described here: `20261228215651_AddMarriagePhotos`.
+Version of the format described here: `20261231214009_AddPhotoFileNames`.
 It fits a database whose newest `MigrationId` in the table `__EFMigrationsHistory` is the same.
 
 ## Tables
@@ -65,8 +65,10 @@ The pictures are not in the database, but JPEG files in the folder `images` next
 | `MarriageId` | the couple the photo shows → `Marriages` |
 | `Position` | the order of the photos of the person or couple; the lowest one is the main photo |
 | `UpdatedAt` | when the photo was added to the app (UTC), not when it was taken |
+| `FileName` | the name of its file in `images`; `NULL` for one named the old way (see below) |
 
-The file is named `<PersonId>-<ticks>.jpg`, that of a couple `m<MarriageId>-<ticks>.jpg`; the ticks are `UpdatedAt` in units of 100 nanoseconds since 0001-01-01 (see the example below).
+The file is named after the person, e.g. `Anna_Doe.jpg`, `Anna_Doe_2.jpg`, that of a couple after both, e.g. `Max_Doe_Anna_Doe.jpg`.
+Without a `FileName` it is `<PersonId>-<ticks>.jpg` or `m<MarriageId>-<ticks>.jpg`; the ticks are `UpdatedAt` in units of 100 nanoseconds since 0001-01-01 (see the example below).
 
 ### Groups, GroupMembers, Nicknames
 
@@ -131,8 +133,8 @@ The photo files of all people, the main photo first (for couples use `MarriagePh
 
 ```sql
 SELECT PersonId,
-       'images/' || PersonId || '-' || ((CAST(strftime('%s', substr(UpdatedAt, 1, 19)) AS INTEGER) + 62135596800) * 10000000
-           + CAST(substr(substr(UpdatedAt, 21) || '0000000', 1, 7) AS INTEGER)) || '.jpg' AS File
+       'images/' || COALESCE(FileName, PersonId || '-' || ((CAST(strftime('%s', substr(UpdatedAt, 1, 19)) AS INTEGER) + 62135596800) * 10000000
+           + CAST(substr(substr(UpdatedAt, 21) || '0000000', 1, 7) AS INTEGER)) || '.jpg') AS File
 FROM Photos
 ORDER BY PersonId, Position, Id;
 ```

@@ -47,11 +47,13 @@ public class FamilyTreeDbContext(DbContextOptions<FamilyTreeDbContext> options) 
         // The photos go together with their person. Person and time name the file, so they are unique.
         var photo = modelBuilder.Entity<PersonPhoto>();
         photo.ToTable("Photos");
+        photo.Property(p => p.SavedName).HasColumnName("FileName");
         photo.HasOne(p => p.Person).WithMany().HasForeignKey(p => p.PersonId).OnDelete(DeleteBehavior.Cascade);
         photo.HasIndex(p => new { p.PersonId, p.UpdatedAt }).IsUnique();
 
         var marriagePhoto = modelBuilder.Entity<MarriagePhoto>();
         marriagePhoto.ToTable("MarriagePhotos");
+        marriagePhoto.Property(p => p.SavedName).HasColumnName("FileName");
         marriagePhoto.HasOne(p => p.Marriage).WithMany().HasForeignKey(p => p.MarriageId).OnDelete(DeleteBehavior.Cascade);
         marriagePhoto.HasIndex(p => new { p.MarriageId, p.UpdatedAt }).IsUnique();
 

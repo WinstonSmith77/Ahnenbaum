@@ -171,6 +171,7 @@ public partial class PersonService
         return CheckNewPhotos(photos)
             ?? (!await db.People.AnyAsync(p => p.Id == personId) ? "This person does not exist." : null)
             ?? await SetPhotosAsync(db, await db.Photos.Where(p => p.PersonId == personId).ToListAsync(), photos,
+                () => PhotoNames.OfPersonAsync(db, personId),
                 (time, position) => new PersonPhoto { PersonId = personId, UpdatedAt = time, Position = position });
     }
 
@@ -181,6 +182,7 @@ public partial class PersonService
         return CheckNewPhotos(photos)
             ?? (!await db.Marriages.AnyAsync(m => m.Id == marriageId) ? "This marriage or person does not exist." : null)
             ?? await SetPhotosAsync(db, await db.MarriagePhotos.Where(p => p.MarriageId == marriageId).ToListAsync(), photos,
+                () => PhotoNames.OfMarriageAsync(db, marriageId),
                 (time, position) => new MarriagePhoto { MarriageId = marriageId, UpdatedAt = time, Position = position });
     }
 
@@ -192,14 +194,14 @@ public partial class PersonService
             : null;
     }
 
-    private static async Task<string?> SetPhotosAsync<T>(FamilyTreeDbContext db, List<T> before, IReadOnlyList<PhotoSlot> photos, Func<DateTime, int, T> create)
+    private static async Task<string?> SetPhotosAsync<T>(FamilyTreeDbContext db, List<T> before, IReadOnlyList<PhotoSlot> photos, Func<Task<string>> nameOf, Func<DateTime, int, T> create)
         where T : class, IPhoto
     {
         var saved = before.ToDictionary(p => p.Id);
         var folder = photos.All(p => p.Id is not null) ? null
             : PhotoFiles.FolderOf(db) ?? throw new InvalidOperationException("Photos need a database stored in a file.");
 
-        // New photos get new files, each with its own time, as owner and time name the file.
+        // New photos get new files, each with its own time, each named after its owner (see PhotoNames).
         // Removed ones only lose their row: the file stays for undo until the next start (see PhotoFiles).
         var time = DateTime.UtcNow;
         var times = before.Select(p => p.UpdatedAt).ToHashSet();
@@ -222,6 +224,7 @@ public partial class PersonService
             }
 
             var added = create(time, position++);
+            added.SavedName = PhotoNames.Free(folder!, await nameOf());
             await PhotoFiles.WriteAsync(folder!, added.FileName, slot.Data!);
             db.Add(added);
         }

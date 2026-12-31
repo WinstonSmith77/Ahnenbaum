@@ -61,6 +61,10 @@ else
                         @L["Compact"]
                         <input type="checkbox" @bind="Options.Compact" @bind:after="FilterChangedAsync" />
                     </label>
+                    <label title="@L["The cards may also move up or down on their own, so that the compact tree gets smaller still and is shown larger."]">
+                        @L["Extra compact"]
+                        <input type="checkbox" @bind="Options.ExtraCompact" @bind:after="FilterChangedAsync" disabled="@(!Options.Compact)" />
+                    </label>
                     @* The lines follow while it is moved; saved once it is let go. *@
                     <label title="@L["How sharp the lines are: soft curves on the left, right angles on the right"]">
                         @L["Line Sharpness"]

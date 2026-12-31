@@ -370,9 +370,60 @@ public class FamilyGraphTests
         static double Size(FamilyGraphLayout l) => Math.Max(l.Width, l.Height * 2.5);
         Assert.True(Size(layout) < Size(usual) * .95, $"{layout.Width} × {layout.Height} instead of {usual.Width} × {usual.Height}");
         CheckCompact(layout);
+        CheckLines(layout);
+    }
+
+    [Theory]
+    [InlineData(25, 1)]
+    [InlineData(7, 0)]
+    [InlineData(12, 2)]
+    [InlineData(13, .5)]
+    public void The_extra_compact_tree_is_shown_larger_still(int root, double roundness)
+    {
+        var compact = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root, cardWidth: 280, compact: true);
+        var layout = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root, cardWidth: 280, roundness, compact: true, extraCompact: true);
+
+        Assert.Equal(LargeFamily.Length, layout.Cards.Count);
+        static double Size(FamilyGraphLayout l) => Math.Max(l.Width, l.Height * 2.5);
+        Assert.True(Size(layout) < Size(compact) * .95, $"{layout.Width} × {layout.Height} instead of {compact.Width} × {compact.Height}");
+        CheckCompact(layout);
+        CheckLines(layout);
+        // The other lines keep the heights.
+        Assert.Equal(layout.Cards, layout.WithRoundness(1).Cards);
+        CheckLines(layout.WithRoundness(1));
+    }
+
+    [Fact]
+    public void Cards_leave_their_rows_in_the_extra_compact_tree()
+    {
+        // Not with every width of the cards: another one can lead to another tree.
+        var layouts = new[] { 170, 210, 250, 290, 330 }
+            .Select(width => FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25, width, compact: true, extraCompact: true)).ToList();
+
+        Assert.All(layouts, CheckCompact);
+        Assert.All(layouts, CheckLines);
+        // Closer below each other than a card is high: beside each other, but not in a row.
+        Assert.Contains(layouts, layout =>
+        {
+            var heights = layout.Cards.Select(c => c.Y).Distinct().Order().ToList();
+            return heights.Zip(heights.Skip(1)).Any(pair => pair.Second - pair.First < FamilyGraph.CardHeight);
+        });
+    }
+
+    [Fact]
+    public void Extra_compact_changes_nothing_without_compact()
+    {
+        var usual = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25);
+        var layout = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25, extraCompact: true);
+
+        Assert.Equal(usual.Cards, layout.Cards);
+        Assert.Equal(usual.Lines, layout.Lines);
+    }
+
+    /// <summary>No line to a child crosses a card.</summary>
+    private static void CheckLines(FamilyGraphLayout layout) =>
         Assert.All(layout.Lines.Where(l => !l.IsSpouse), line => Assert.All(PointsOf(line.Path), point => Assert.DoesNotContain(layout.Cards, c =>
             point.X > c.X + 1 && point.X < c.X + layout.CardWidth - 1 && point.Y > c.Y + 1 && point.Y < c.Y + FamilyGraph.CardHeight - 1)));
-    }
 
     [Theory]
     [InlineData(false, false)]
@@ -409,11 +460,13 @@ public class FamilyGraphTests
         Assert.All(places, p => Assert.Equal(places[0], p));
     }
 
-    [Fact]
-    public void The_compact_tree_spreads_many_children_over_several_rows()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_compact_tree_spreads_many_children_over_several_rows(bool extra)
     {
         Person[] people = [P(1), P(2), .. Enumerable.Range(3, 12).Select(id => P(id, 1, 2)), P(20, 5)];
-        var layout = FamilyGraph.Build(people, [M(1, 1, 2)], 1, compact: true);
+        var layout = FamilyGraph.Build(people, [M(1, 1, 2)], 1, compact: true, extraCompact: extra);
 
         CheckCompact(layout);
         Assert.True(layout.Width < FamilyGraph.Build(people, [M(1, 1, 2)], 1).Width * .7);
@@ -422,21 +475,25 @@ public class FamilyGraphTests
         Assert.All(layout.Cards.Where(c => c.Person.FatherId == 1), c => Assert.Equal(1, c.Generation));
     }
 
-    [Fact]
-    public void The_compact_tree_survives_marriages_between_generations_and_loops()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_compact_tree_survives_marriages_between_generations_and_loops(bool extra)
     {
         // 5 marries his niece 6; 8 and 9 are each other's parents.
         Person[] people = [P(1), P(2), P(3, 1, 2), P(4), P(5, 1, 2), P(6, 3, 4), P(7, 5, 6), P(8, 9), P(9, 8), P(10, 8, 7)];
-        var layout = FamilyGraph.Build(people, [M(1, 1, 2), M(2, 5, 6)], 7, compact: true);
+        var layout = FamilyGraph.Build(people, [M(1, 1, 2), M(2, 5, 6)], 7, compact: true, extraCompact: extra);
 
         Assert.Equal(people.Length, layout.Cards.Count);
         Assert.Equal(people.Length, layout.Cards.Select(c => (c.X, c.Y)).Distinct().Count());
-        Assert.Single(FamilyGraph.Build([P(1)], [], 1, compact: true).Cards);
+        Assert.Single(FamilyGraph.Build([P(1)], [], 1, compact: true, extraCompact: extra).Cards);
     }
 
     /// <summary>Children below their parents, no card on another one or outside, and couples side by side.</summary>
     private static void CheckCompact(FamilyGraphLayout layout)
     {
+        Assert.All(layout.Cards, a => Assert.DoesNotContain(layout.Cards, b =>
+            a != b && Math.Abs(a.X - b.X) < layout.CardWidth && Math.Abs(a.Y - b.Y) < FamilyGraph.CardHeight + 20));
         var card = layout.Cards.ToDictionary(c => c.Person.Id);
         Assert.All(layout.Cards, c => Assert.All(c.Person.ParentIds, p => Assert.True(card[p].Y < c.Y)));
         Assert.All(layout.Cards.GroupBy(c => c.Y).Select(r => r.Select(c => c.X).Order().ToList()),

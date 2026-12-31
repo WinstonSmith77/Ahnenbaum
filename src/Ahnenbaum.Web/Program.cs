@@ -85,6 +85,12 @@ using (var scope = app.Services.CreateScope())
         app.Logger.LogWarning(e, "The description of the database could not be written.");
     }
 
+    var named = await PhotoNames.ApplyAsync(db);
+    if (named > 0)
+    {
+        app.Logger.LogInformation("Named {Count} photo files after their people.", named);
+    }
+
     // Photos replaced or deleted in the last session, kept until now for undo.
     var unused = PhotoFiles.DeleteUnused(dbPath);
     if (unused > 0)

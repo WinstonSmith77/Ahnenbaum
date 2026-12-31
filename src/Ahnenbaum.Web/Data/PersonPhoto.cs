@@ -19,5 +19,8 @@ public class PersonPhoto : IPhoto
     /// <summary>The order of the person's photos; the first one is the main photo, shown in the family view.</summary>
     public int Position { get; set; }
 
-    public string FileName => PhotoFiles.FileName(PersonId, UpdatedAt);
+    /// <summary>The name of its file (see <see cref="PhotoNames"/>), or null for one still named after owner and time.</summary>
+    public string? SavedName { get; set; }
+
+    public string FileName => SavedName ?? PhotoFiles.FileName(PersonId, UpdatedAt);
 }

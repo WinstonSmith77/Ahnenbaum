@@ -16,7 +16,8 @@ paths:
 
 # Photos
 
-- Photos: any number of JPEGs per person, each a file in the folder `images` next to the database, named `<personId>-<UpdatedAt ticks>.jpg` (`Data/PhotoFiles.cs`);
+- Photos: any number of JPEGs per person, each a file in the folder `images` next to the database, named `Firstname_Lastname.jpg`, `Firstname_Lastname_2.jpg` … (`Data/PhotoNames.cs`, stored in the column `FileName`, property `SavedName`;
+  without one the old `<personId>-<UpdatedAt ticks>.jpg`, as in older safety copies). A renamed person's files are copied to the new name at the next start;
   the `Photos` table (`PersonPhoto`: `Id`, `PersonId`, `UpdatedAt`, `Position`; deleted with the person) holds no image. Person and `UpdatedAt` name the file and are unique;
   `PersonService.SetPhotosAsync` gives each new photo its own time. The photo with the lowest `Position` is the main one, shown in the family view.
   Files are never changed: a new photo gets a new file,

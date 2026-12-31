@@ -287,7 +287,10 @@ public sealed class BackupServiceTests : IDisposable
         {
             var photos = await db.Photos.OrderBy(p => p.Position).ToListAsync();
             var folder = Path.Combine(directory, PhotoFiles.FolderName);
+            // Named after their times, as before the names of people.
+            File.Move(Path.Combine(folder, photos[0].FileName), Path.Combine(folder, PhotoFiles.FileName(1, photos[0].UpdatedAt)));
             File.Move(Path.Combine(folder, photos[1].FileName), Path.Combine(folder, PhotoFiles.FileName(1, photos[0].UpdatedAt.AddTicks(1))), overwrite: true);
+            (photos[0].SavedName, photos[1].SavedName) = (null, null);
             photos[1].UpdatedAt = photos[0].UpdatedAt.AddTicks(1);
             await db.SaveChangesAsync();
         }

@@ -123,7 +123,7 @@ public partial class Family
         var width = FamilyGraph.CardWidthFor(
             shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))),
             shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t.Text, photos.ContainsKey(p.Id)))));
-        layout = FamilyGraph.Build(shown, marriages, treeOf, width, Roundness, Options.Compact, people);
+        layout = FamilyGraph.Build(shown, marriages, treeOf, width, Roundness, Options.Compact, Options.ExtraCompact, people);
     }
 
     private double Roundness => (double)Options.Roundness / FamilyViewOptions.DefaultRoundness;
@@ -180,7 +180,7 @@ public partial class Family
     }
 
     /// <summary>Tells the zoom what is shown and how, so that it is fitted again when that changes.</summary>
-    private string Filter => (Options.Compact ? "compact " : "") + PartShown;
+    private string Filter => (!Options.Compact ? "" : Options.ExtraCompact ? "extra-compact " : "compact ") + PartShown;
 
     private string PartShown => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side}" : Part == FamilyPart.Children ? "children" : HideInLaws ? "without in-laws" : "";
 

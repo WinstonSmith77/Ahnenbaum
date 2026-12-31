@@ -30,7 +30,7 @@ paths:
 # Family view, ancestors and wedding jubilees
 
 - Family view `/family/{id}` (`/family`, linked in the title bar = nobody selected, with the tree of the largest group of connected people, `FamilyGraph.LargestFamily`): everyone connected via parents, children and marriages,
-  laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side), with parts for who is shown (`.Members.cs`), the order of the cards (`.Rows.cs`), the lines (`.Lines.cs`) and the compact tree (`.Compact.cs`).
+  laid out by generation in `Services/FamilyGraph.cs` (barycenter ordering, couples side by side), with parts for who is shown (`.Members.cs`), the order of the cards (`.Rows.cs`), the lines (`.Lines.cs`) the compact tree (`.Compact.cs`) and the heights in the extra compact one (`.Heights.cs`).
   It tries several starting orders, always the same ones, and takes the one with the shortest lines and the least width; in the end each family settles between its parents and its children,
   so that no needless gaps make the tree wide (`FamilyGraphTests.Large_families_stay_close_together`).
   The order does not depend on who is selected (`FamilyGraph.OrderOfEveryone`, found from the person entered first): selecting another one moves nobody in the whole tree,
@@ -49,6 +49,8 @@ paths:
   These choices (`Services/FamilyViewOptions.cs`, scoped to the circuit) are also kept in a session cookie, so that they survive a reload such as a change of language.
   "Compact" (`FamilyViewOptions.Compact`, in the menu "Look", on by default; the cookie only notes when it is off) gives up the rows of the generations (`FamilyGraph.Compact.cs`): crowded generations are spread over several rows and partners move to where there is room,
   but children stay below their parents. Of many such trees it takes the one shown largest in a usual window, the usual one if none is better. A line that passes a row has a place of its own there (a trunk, with a negative id among the cards of the row), so that it crosses no card.
+  "Extra compact" (`FamilyViewOptions.ExtraCompact`, off by default, only with "Compact") also gives up the rows of the cards (`FamilyGraph.HeightsOf`): each couple or single card moves up until it meets another card or line, and the oldest of a family down to their children.
+  What is above something else in the rows stays above it where they overlap from left to right, and the lines bend only in a room of their own above the children, so that they still cross no card. It also tries trees squeezed to the width of the fullest row.
   "Line Width" (`FamilyViewOptions.LineWidth`, the CSS variable `--line-width`) sets the width of all lines. Options that only change the look, like these sliders, belong into the menu "Look" (`.look-menu`).
   "Print" (`wwwroot/print.js`) prints it landscape, scaled to the page width (`--print-scale`), without navigation (`@media print` in app.css).
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.

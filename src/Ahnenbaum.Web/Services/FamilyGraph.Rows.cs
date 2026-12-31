@@ -11,8 +11,8 @@ public static partial class FamilyGraph
     /// <summary>The cost of two siblings who changed sides, in cards: so much that it only happens if nothing else is possible.</summary>
     private const double TurnedSiblings = 10;
 
-    /// <summary>The cards of each row from left to right, their left edges and what they are connected to.</summary>
-    private sealed record Tree(List<List<List<int>>> Rows, Dictionary<int, double> X, Links Links);
+    /// <summary>The cards of each row from left to right, their left edges, what they are connected to and, in the extra compact tree, their heights.</summary>
+    private sealed record Tree(List<List<List<int>>> Rows, Dictionary<int, double> X, Links Links, Heights? Heights = null);
 
     /// <summary>
     /// The order of the whole family, whoever of it is selected: it is found from the person entered first, with cards of the usual width
@@ -24,7 +24,7 @@ public static partial class FamilyGraph
         var generations = Connected(everyone, marriages, Connected(everyone, marriages, rootId).Keys.Min());
         var byId = everyone.Where(p => generations.ContainsKey(p.Id)).ToDictionary(p => p.Id);
         var shown = marriages.Where(m => byId.ContainsKey(m.Person1Id) && byId.ContainsKey(m.Person2Id)).ToList();
-        var (rows, x, _) = Usual(byId, StartingRows(byId, shown, generations), CardWidth);
+        var (rows, x, _, _) = Usual(byId, StartingRows(byId, shown, generations), CardWidth);
         return (generations, rows, x);
     }
 
@@ -169,8 +169,9 @@ public static partial class FamilyGraph
     /// Finds an order of the rows with short lines, and the left edge of everyone.
     /// <paramref name="pull"/> (0 to 1) draws all families to the middle of the tree, which makes it less wide, but the lines less straight.
     /// <paramref name="quick"/> tries fewer orders, as the compact tree is arranged many times. Siblings stay in the order of <paramref name="siblings"/> if possible.
+    /// <paramref name="squeeze"/> keeps all rows within the width of the fullest one times this number; 0 lets them stick out as far as they like.
     /// </summary>
-    private sealed class Arrangement(Links links, double cardWidth, SiblingOrder? siblings = null, double pull = 0, bool quick = false)
+    private sealed class Arrangement(Links links, double cardWidth, SiblingOrder? siblings = null, double pull = 0, bool quick = false, double squeeze = 0)
     {
         private const int Sweeps = 4;
         /// <summary>How often the rows are moved together in the end; more hardly changes anything.</summary>
@@ -182,6 +183,10 @@ public static partial class FamilyGraph
         private const int PeopleArranged = 4000;
 
         private double Width(int id) => IsTrunk(id) ? 0 : cardWidth;
+
+        /// <summary>The width of a row without spare room.</summary>
+        private double WidthOf(List<List<int>> row) =>
+            row.Sum(cluster => cluster.Sum(Width) + (cluster.Count - 1) * HorizontalGap) + row.Zip(row.Skip(1), Gap).Sum();
 
         /// <summary>The room between two clusters that are side by side.</summary>
         private static double Gap(List<int> left, List<int> right) => IsTrunk(left[0]) || IsTrunk(right[0]) ? TrunkGap : HorizontalGap;
@@ -285,12 +290,15 @@ public static partial class FamilyGraph
         /// </summary>
         private void Settle(List<List<List<int>>> rows, Dictionary<int, double> x)
         {
+            var most = squeeze > 0 ? rows.Max(WidthOf) * squeeze : (double?)null;
+            var center = (x.Values.Min() + x.Values.Max() + cardWidth) / 2;
             for (var sweep = 0; sweep < SettlingSweeps; sweep++)
             {
                 var middle = (x.Values.Min() + x.Values.Max() + cardWidth) / 2;
                 foreach (var row in rows.AsEnumerable().Reverse().Concat(rows))
                 {
-                    Place(row, x, cluster => RelativesCenter(cluster) * (1 - pull) + middle * pull, keepOrder: true);
+                    Place(row, x, cluster => RelativesCenter(cluster) * (1 - pull) + middle * pull, keepOrder: true,
+                        most is double m ? (center - m / 2, center + m / 2) : null);
                 }
             }
 
@@ -312,9 +320,10 @@ public static partial class FamilyGraph
         /// Sorts the clusters of a row by their desired center (keeping the current place where there is none)
         /// and places them as close to these centers as possible without overlapping. Clusters in each other's way
         /// give way to both sides: pushed to the right only, the tree would get wider with each pass.
-        /// With <paramref name="keepOrder"/> they are not sorted.
+        /// With <paramref name="keepOrder"/> they are not sorted. If there are <paramref name="bounds"/>, all of them stay between these.
         /// </summary>
-        private void Place(List<List<int>> row, Dictionary<int, double> x, Func<List<int>, double?> desiredCenter, bool keepOrder = false)
+        private void Place(List<List<int>> row, Dictionary<int, double> x, Func<List<int>, double?> desiredCenter, bool keepOrder = false,
+            (double Left, double Right)? bounds = null)
         {
             // Those without a wish hardly count, so that they make room for the others.
             const double NoWish = .01;
@@ -354,7 +363,8 @@ public static partial class FamilyGraph
                 offset += width + (i + 1 < sorted.Count ? Gap(cluster, sorted[i + 1].Cluster) : 0);
             }
 
-            var shifts = blocks.SelectMany(b => Enumerable.Repeat(b.Shift, b.Count));
+            // Limited alike, the shifts still do not get smaller from left to right.
+            var shifts = blocks.SelectMany(b => Enumerable.Repeat(bounds is var (left, right) ? Math.Clamp(b.Shift, left, Math.Max(left, right - offset)) : b.Shift, b.Count));
             foreach (var ((cluster, start), shift) in row.Zip(offsets).Zip(shifts))
             {
                 for (var i = 0; i < cluster.Count; i++)

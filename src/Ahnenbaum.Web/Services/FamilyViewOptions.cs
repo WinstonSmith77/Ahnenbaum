@@ -45,6 +45,7 @@ public class FamilyViewOptions
     private const string MarriagesHidden = "marriages-hidden";
     private const string DeathsHidden = "deaths-hidden";
     private const string GenerationRows = "generation-rows";
+    private const string FreeHeights = "extra-compact";
     private const string RoundnessIs = "roundness-";
     private const string LineWidthIs = "line-width-";
 
@@ -71,6 +72,9 @@ public class FamilyViewOptions
 
     /// <summary>Whether people may leave the row of their generation, so that the tree gets less wide. The usual tree.</summary>
     public bool Compact { get; set; } = true;
+
+    /// <summary>Whether the cards of the compact tree may also move up or down on their own. Only makes a difference with <see cref="Compact"/>, but is kept for the next time.</summary>
+    public bool ExtraCompact { get; set; }
 
     // Which places the map does not show.
     public bool HideBirths { get; set; }
@@ -99,6 +103,7 @@ public class FamilyViewOptions
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
         Compact ? null : GenerationRows,
+        ExtraCompact ? FreeHeights : null,
         HideBirths ? BirthsHidden : null,
         HideMarriages ? MarriagesHidden : null,
         HideDeaths ? DeathsHidden : null,
@@ -115,6 +120,7 @@ public class FamilyViewOptions
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
         Compact = !words.Contains(GenerationRows);
+        ExtraCompact = words.Contains(FreeHeights);
         HideBirths = words.Contains(BirthsHidden);
         HideMarriages = words.Contains(MarriagesHidden);
         HideDeaths = words.Contains(DeathsHidden);

@@ -42,18 +42,21 @@ public static partial class FamilyGraph
     /// <summary>
     /// Tries rows of different lengths, and families closer together or not, and takes the tree that can be shown largest in a usual window.
     /// The <paramref name="usual"/> tree is one of them, so that it never gets smaller.
+    /// With <paramref name="heights"/>, which finds them for a tree, the cards may leave their rows.
     /// </summary>
-    private static Tree Compacted(Dictionary<int, Person> byId, List<List<List<int>>> generations, double cardWidth, SiblingOrder siblings, Tree usual)
+    private static Tree Compacted(Dictionary<int, Person> byId, List<List<List<int>>> generations, double cardWidth, SiblingOrder siblings, Tree usual,
+        Func<Tree, Heights>? heights = null)
     {
         const int MostLengths = 10;
         const int Finalists = 4;
-        double[] pulls = [0, .15, .35];
+        // Without rows a tree with more cards above each other gets hardly higher, so it is worth it to make it as narrow as its fullest row.
+        (double Pull, double Squeeze)[] ways = heights is null ? [(0, 0), (.15, 0), (.35, 0)] : [(0, 0), (.15, 0), (0, 1), (0, 1.05)];
 
         var shortest = generations.Max(row => row.Max(cluster => cluster.Count));
         var longest = generations.Max(row => row.Sum(cluster => cluster.Count));
         var step = Math.Max(1, (int)Math.Ceiling((longest - shortest) / (double)MostLengths));
         var tried = new HashSet<string>();
-        var candidates = new List<(List<List<List<int>>> Start, Links Links, double Pull, double Estimate)>();
+        var candidates = new List<(List<List<List<int>>> Start, Links Links, double Pull, double Squeeze, (double Size, double Turned) Estimate)>();
         for (var length = longest; length >= shortest; length -= step)
         {
             var spread = Spread(byId, generations, length);
@@ -63,19 +66,28 @@ public static partial class FamilyGraph
             }
 
             var (start, links) = WithTrunks(byId, spread);
-            candidates.AddRange(pulls.Select(pull => (start, links, pull, FirstSize(start, links, pull))));
+            candidates.AddRange(ways.Select(way => (start, links, way.Pull, way.Squeeze, FirstSize(start, links, way.Pull, way.Squeeze))));
         }
 
         // Trying several orders takes long, so only for those that look best with the first one.
-        var best = usual;
-        var bestSize = Size(best.Rows, best.X);
-        foreach (var (start, links, pull, _) in candidates.OrderBy(c => c.Estimate).Take(Finalists))
+        var best = usual with { Heights = heights?.Invoke(usual) };
+        var bestSize = Sum(Size(best));
+        var finalists = candidates.OrderBy(c => c.Estimate.Size + c.Estimate.Turned).Take(Finalists);
+        if (heights is not null)
         {
-            var (rows, x) = new Arrangement(links, cardWidth, siblings, pull, quick: true).Best(Copy(start));
-            var size = Size(rows, x);
+            // Another order may put the siblings back on their sides.
+            finalists = finalists.Union(candidates.OrderBy(c => c.Estimate.Size).Take(Finalists));
+        }
+
+        foreach (var (start, links, pull, squeeze, _) in finalists)
+        {
+            var (rows, x) = new Arrangement(links, cardWidth, siblings, pull, quick: true, squeeze).Best(Copy(start));
+            var tree = new Tree(rows, x, links);
+            tree = tree with { Heights = heights?.Invoke(tree) };
+            var size = Sum(Size(tree));
             if (size < bestSize)
             {
-                (best, bestSize) = (new Tree(rows, x, links), size);
+                (best, bestSize) = (tree, size);
             }
         }
 
@@ -84,21 +96,25 @@ public static partial class FamilyGraph
         // Arranging changes the order in the rows.
         static List<List<List<int>>> Copy(List<List<List<int>>> rows) => rows.ConvertAll(row => row.ConvertAll(cluster => cluster.ToList()));
 
-        double FirstSize(List<List<List<int>>> start, Links links, double pull)
+        static double Sum((double Size, double Turned) cost) => cost.Size + cost.Turned;
+
+        (double Size, double Turned) FirstSize(List<List<List<int>>> start, Links links, double pull, double squeeze)
         {
             var rows = Copy(start);
-            var x = new Arrangement(links, cardWidth, siblings, pull).Arrange(rows);
-            return Size(rows, x);
+            var x = new Arrangement(links, cardWidth, siblings, pull, squeeze: squeeze).Arrange(rows);
+            var tree = new Tree(rows, x, links);
+            return Size(tree with { Heights = heights?.Invoke(tree) });
         }
 
-        double Size(List<List<List<int>>> rows, Dictionary<int, double> x)
+        (double Size, double Turned) Size(Tree tree)
         {
+            var (rows, x, _, free) = tree;
             // How many times wider than high the window with the tree is, about.
             const double WindowRatio = 2.5;
             var width = x.Values.Max() - x.Values.Min() + cardWidth;
-            var height = rows.Count * (CardHeight + VerticalGap);
+            var height = free is null ? rows.Count * (CardHeight + VerticalGap) : free.Y.Values.Max() + CardHeight + 2 * Margin;
             // The larger one decides how small the tree has to be shown; the other one only between nearly equal trees.
-            return Math.Max(width, height * WindowRatio) + (width + height) * .05 + siblings.Count(rows, x).Turned * TurnedSiblings * cardWidth;
+            return (Math.Max(width, height * WindowRatio) + (width + height) * .05, siblings.Count(rows, x).Turned * TurnedSiblings * cardWidth);
         }
     }
 

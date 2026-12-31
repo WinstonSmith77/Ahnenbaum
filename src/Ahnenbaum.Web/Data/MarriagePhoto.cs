@@ -17,5 +17,8 @@ public class MarriagePhoto : IPhoto
     /// <summary>The order of the couple's photos; the first one is shown at the rings in the family view.</summary>
     public int Position { get; set; }
 
-    public string FileName => PhotoFiles.MarriageFileName(MarriageId, UpdatedAt);
+    /// <summary>The name of its file (see <see cref="PhotoNames"/>), or null for one still named after owner and time.</summary>
+    public string? SavedName { get; set; }
+
+    public string FileName => SavedName ?? PhotoFiles.MarriageFileName(MarriageId, UpdatedAt);
 }

@@ -180,5 +180,9 @@ public sealed class PhotoFilesTests : IDisposable
     [InlineData("m.jpg", false)]
     [InlineData(".jpg", false)]
     [InlineData("../17-639.jpg", false)]
+    [InlineData("Anna_Doe.jpg", true)]
+    [InlineData("Anna_Doe_2.jpg", true)]
+    [InlineData("../Anna_Doe.jpg", false)]
+    [InlineData("holiday.jpg", false)]
     public void Knows_its_file_names(string name, bool expected) => Assert.Equal(expected, PhotoFiles.IsPhotoFileName(name));
 }

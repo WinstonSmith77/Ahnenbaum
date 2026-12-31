@@ -53,9 +53,10 @@ public static partial class FamilyGraph
     /// <param name="cardWidth">The width of all cards, see <see cref="CardWidthFor"/>.</param>
     /// <param name="roundness">How round the lines are: from 0 (right angles) over 1 (curves) to 2 (the softest curves). The cards stay where they are.</param>
     /// <param name="compact">Whether people may leave the row of their generation, so that the tree gets less wide.</param>
+    /// <param name="extraCompact">Whether the cards of a compact tree may also leave the rows and move up or down on their own.</param>
     /// <param name="everyone">Also those who are hidden, so that siblings keep their order whoever is hidden; <paramref name="people"/> if left out.</param>
     public static FamilyGraphLayout Build(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId,
-        double cardWidth = CardWidth, double roundness = 1, bool compact = false,
+        double cardWidth = CardWidth, double roundness = 1, bool compact = false, bool extraCompact = false,
         IReadOnlyCollection<Person>? everyone = null)
     {
         var generations = Connected(people, marriages, rootId);
@@ -87,33 +88,32 @@ public static partial class FamilyGraph
             usual = Usual(byId, start, cardWidth, siblings, places);
         }
 
-        var (rows, x, links) = compact ? Compacted(byId, start, cardWidth, siblings, usual) : usual;
+        var tree = compact ? Compacted(byId, start, cardWidth, siblings, usual, extraCompact ? t => HeightsOf(byId, shown, t, cardWidth) : null) : usual;
 
-        return Draw(new Placed(byId, shown, generations, rows, x, links), cardWidth, roundness);
+        return Draw(new Placed(byId, shown, generations, tree), cardWidth, roundness);
     }
 
     /// <summary>Everyone with their row and left edge; what is left to do is to draw it.</summary>
-    private sealed record Placed(Dictionary<int, Person> ById, List<Marriage> Shown, Dictionary<int, int> Generations,
-        List<List<List<int>>> Rows, Dictionary<int, double> X, Links Links);
+    private sealed record Placed(Dictionary<int, Person> ById, List<Marriage> Shown, Dictionary<int, int> Generations, Tree Tree);
 
     private static FamilyGraphLayout Draw(Placed placed, double cardWidth, double roundness)
     {
-        var (byId, shown, generations, rows, x, links) = placed;
+        var (byId, shown, generations, (rows, x, links, heights)) = placed;
 
         // The cards of each row from left to right.
         var ordered = rows.ConvertAll(row => row.SelectMany(cluster => cluster).ToList());
-        var places = ordered.SelectMany((row, r) => row.Select((id, i) => (id, Place: (Row: r, Position: i)))).ToDictionary(t => t.id, t => t.Place);
-        var drawing = new Drawing(byId, places, links.Trunks, cardWidth, roundness);
+        var places = PlacesIn(rows);
 
         // An arc above the first row, with its rings, needs room there.
-        var top = shown.Any(m => places[m.Person1Id].Row == 0 && places[m.Person2Id].Row == 0 && !drawing.Adjacent(m.Person1Id, m.Person2Id)) ? Margin + 20 : Margin;
+        var top = shown.Any(m => places[m.Person1Id].Row == 0 && places[m.Person2Id].Row == 0 && Math.Abs(places[m.Person1Id].Position - places[m.Person2Id].Position) != 1) ? Margin + 20 : Margin;
+        var drawing = new Drawing(byId, places, links.Trunks, heights?.Rooms.ToDictionary(r => r.Key, r => (r.Value.Top + top, r.Value.Bottom + top)), cardWidth, roundness);
         var minX = x.Values.Min();
         var cards = new List<GraphCard>();
         for (var r = 0; r < ordered.Count; r++)
         {
             foreach (var id in ordered[r])
             {
-                var (left, cardTop) = (x[id] - minX + Margin, top + r * (CardHeight + VerticalGap));
+                var (left, cardTop) = (x[id] - minX + Margin, top + (heights is null || IsTrunk(id) ? r * (CardHeight + VerticalGap) : heights.Y[id]));
                 drawing.Place(id, left, cardTop);
                 if (!IsTrunk(id))
                 {

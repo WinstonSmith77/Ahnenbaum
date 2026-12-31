@@ -34,8 +34,10 @@ public static class PhotoFiles
 
     /// <summary>Whether <paramref name="name"/> looks like a photo file of this app (and nothing else, e.g. a path).</summary>
     public static bool IsPhotoFileName(string name) =>
-        name.EndsWith(".jpg", StringComparison.Ordinal) && name[(name[0] == 'm' ? 1 : 0)..^4].Split('-') is [var id, var ticks]
-        && id.Length > 0 && ticks.Length > 0 && id.All(char.IsAsciiDigit) && ticks.All(char.IsAsciiDigit);
+        name.EndsWith(".jpg", StringComparison.Ordinal) && name.AsSpan().IndexOfAny('/', '\\', ':') < 0
+        && (name[..^4].Contains('_', StringComparison.Ordinal)
+            || name[(name[0] == 'm' ? 1 : 0)..^4].Split('-') is [var id, var ticks]
+            && id.Length > 0 && ticks.Length > 0 && id.All(char.IsAsciiDigit) && ticks.All(char.IsAsciiDigit));
 
     /// <summary>Writes a photo, first to a temporary file, so that a failure never leaves half a picture.</summary>
     public static async Task WriteAsync(string folder, string name, byte[] jpeg)
@@ -169,11 +171,11 @@ public static class PhotoFiles
         connection.Open();
         return
         [
-            .. Read("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Photos'", "SELECT PersonId, UpdatedAt FROM Photos", FileName),
-            .. Read("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'MarriagePhotos'", "SELECT MarriageId, UpdatedAt FROM MarriagePhotos", MarriageFileName),
+            .. Read("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Photos'", "Photos", "PersonId", FileName),
+            .. Read("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'MarriagePhotos'", "MarriagePhotos", "MarriageId", MarriageFileName),
         ];
 
-        List<string> Read(string exists, string select, Func<int, DateTime, string> nameOf)
+        List<string> Read(string exists, string table, string owner, Func<int, DateTime, string> nameOf)
         {
             var names = new List<string>();
             using var command = connection.CreateCommand();
@@ -184,12 +186,14 @@ public static class PhotoFiles
                 return names;
             }
 
-            command.CommandText = select;
+            command.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('{table}') WHERE name = 'FileName'";
+            var stored = command.ExecuteScalar() is long and > 0 ? "FileName" : "NULL";
+            command.CommandText = $"SELECT {owner}, UpdatedAt, {stored} FROM {table}";
 #pragma warning restore CA2100
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
-                names.Add(nameOf(reader.GetInt32(0), reader.GetDateTime(1)));
+                names.Add(reader.IsDBNull(2) ? nameOf(reader.GetInt32(0), reader.GetDateTime(1)) : reader.GetString(2));
             }
 
             return names;

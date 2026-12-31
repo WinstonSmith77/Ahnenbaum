@@ -138,7 +138,7 @@ public sealed partial class PersonServiceTests
         using var db = factory.CreateDbContext();
         var without = db.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
             .Where(p => p.ClrType == typeof(string) && p.GetMaxLength() is null).Select(p => $"{p.DeclaringType.ClrType.Name}.{p.Name}");
-        // Has Person.MaxNotesLength instead of an attribute.
-        Assert.Equal(["Person.Notes"], without);
+        // Has Person.MaxNotesLength instead of an attribute; the names of photo files are made by the app.
+        Assert.Equal(["MarriagePhoto.SavedName", "Person.Notes", "PersonPhoto.SavedName"], without);
     }
 }
