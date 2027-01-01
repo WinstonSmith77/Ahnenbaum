@@ -132,7 +132,7 @@ public sealed class PersonHoverTextTests : IDisposable
     {
         var max = P(1, "Max", "Doe");
 
-        Assert.Equal("Photo of Max Doe, created 4 July 1985", PersonHoverText.PhotoText(max, new DateOnly(1985, 7, 4), localizer));
+        Assert.Equal("Photo of Max Doe, created 4 July 1985", PersonHoverText.PhotoText(max, "4 July 1985", localizer));
         Assert.Equal("Photo of Max Doe", PersonHoverText.PhotoText(max, null, localizer));
         Assert.Equal("Photo of Max “Opa” Doe", PersonHoverText.PhotoText(max, null, localizer, "Opa"));
     }
@@ -142,7 +142,7 @@ public sealed class PersonHoverTextTests : IDisposable
     {
         var (max, ann) = (P(1, "Max", "Doe"), P(2, "Ann", "Smith"));
 
-        Assert.Equal("Photo of Max Doe & Ann Smith, created 4 July 1985", PersonHoverText.PhotoText(max, ann, new DateOnly(1985, 7, 4), localizer));
+        Assert.Equal("Photo of Max Doe & Ann Smith, created 4 July 1985", PersonHoverText.PhotoText(max, ann, "4 July 1985", localizer));
         Assert.Equal("Photo of Max Doe & Ann Smith", PersonHoverText.PhotoText(max, ann, null, localizer));
     }
 

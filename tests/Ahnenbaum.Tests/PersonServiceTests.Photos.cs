@@ -61,6 +61,25 @@ public sealed partial class PersonServiceTests
     }
 
     [Fact]
+    public async Task Keeps_the_entered_date_of_a_photo_and_removes_it_again()
+    {
+        var john = await Add("John");
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(null, TestJpeg.Small, "ABT 1987")]));
+        var saved = Assert.Single(await service.GetPhotosAsync(john.Id));
+        Assert.Equal("ABT 1987", saved.Date);
+        var state = await service.GetPersonStateAsync(john.Id);
+
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(saved.Id, null, "JUL 1987")]));
+        Assert.Equal("JUL 1987", Assert.Single(await service.GetPhotosAsync(john.Id)).Date);
+        Assert.NotEqual(state, await service.GetPersonStateAsync(john.Id));
+
+        Assert.Null(await service.SetPhotosAsync(john.Id, [new(saved.Id, null)]));
+        Assert.Null(Assert.Single(await service.GetPhotosAsync(john.Id)).Date);
+
+        Assert.NotNull(await service.SetPhotosAsync(john.Id, [new(saved.Id, null, new string('1', Person.MaxDateLength + 1))]));
+    }
+
+    [Fact]
     public async Task Ignores_photos_of_someone_else()
     {
         var john = await Add("John");

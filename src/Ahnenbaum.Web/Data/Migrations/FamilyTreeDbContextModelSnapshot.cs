@@ -16,7 +16,7 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231214009_AddPhotoFileNames";
+    public override string LastMigrationId => "20270101092539_AddPhotoDates";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -106,6 +106,10 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
+
+                b.Property<string>("DateTaken")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("MarriageId")
                     .HasColumnType("INTEGER");
@@ -271,6 +275,10 @@ partial class FamilyTreeDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
+
+                b.Property<string>("DateTaken")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("PersonId")
                     .HasColumnType("INTEGER");

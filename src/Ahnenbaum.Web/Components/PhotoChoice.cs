@@ -1,3 +1,4 @@
+using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
 
 namespace Ahnenbaum.Web.Components;
@@ -17,6 +18,19 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionar
     {
         /// <summary>Whether to warn about the size: only for new photos, as a saved one was accepted already.</summary>
         public bool IsLarge => Data?.Length > PersonService.LargePhotoBytes;
+
+        /// <summary>The stored date of a saved photo, null if none was entered.</summary>
+        public string? StoredDate { get; init; }
+
+        /// <summary>The date as typed, in the language of the app; empty: what the file says.</summary>
+        public string Date { get; set; } = "";
+
+        public bool DateChanged => Date != (GenealogyDate.Format(StoredDate) ?? "");
+
+        /// <summary>The date to store. An untouched one stays as it is, also if it could not be typed like that.</summary>
+        public string? NewDate => !DateChanged ? StoredDate : GenealogyDate.TryNormalize(Date, out var value) ? value : Date;
+
+        public bool HasBadDate => DateChanged && !GenealogyDate.IsValid(Date);
     }
 
     /// <summary>A chosen photo without a date (EXIF), shown until the user decides whether to use it anyway.</summary>
@@ -29,7 +43,11 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionar
     {
     }
 
-    public List<Item> Items { get; } = saved.Select(p => new Item(p.Id, p.Id, null, p.Url, details?.GetValueOrDefault(p.Id))).ToList();
+    public List<Item> Items { get; } = saved.Select(p => new Item(p.Id, p.Id, null, p.Url, details?.GetValueOrDefault(p.Id))
+    {
+        StoredDate = p.Date,
+        Date = GenealogyDate.Format(p.Date) ?? "",
+    }).ToList();
 
     public List<Pending> Undated { get; } = [];
 
@@ -40,6 +58,7 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionar
     public string? Unfinished =>
         reading > 0 ? "Please wait until the photos are loaded, then save again."
         : Undated.Count > 0 ? "Please decide first whether to use the photos without a date."
+        : Items.Any(i => i.HasBadDate) ? "Please check the date of the photo. Write it like 12 Mar 1987, Mar 1987, 1987, about 1987, before 1987 or between 1980 and 1990."
         : null;
 
     /// <summary>Call this before reading chosen files, and <see cref="StopReading"/> afterwards, whatever became of them.</summary>
@@ -53,9 +72,9 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionar
     public string? Error { get; set; }
 
     /// <summary>For telling whether the form was changed.</summary>
-    public string State => string.Join(",", Items.Select(i => i.Key)) + $";{Undated.Count};{reading}";
+    public string State => string.Join(",", Items.Select(i => $"{i.Key}:{i.Date}")) + $";{Undated.Count};{reading}";
 
-    private bool Changed => !Items.Select(i => i.Key).SequenceEqual(savedIds);
+    private bool Changed => !Items.Select(i => i.Key).SequenceEqual(savedIds) || Items.Any(i => i.DateChanged);
 
     public void Add(byte[] jpeg) => Items.Add(new Item(--lastKey, null, jpeg, DataUrl(jpeg), PhotoDetails.Of(jpeg)));
 
@@ -105,7 +124,7 @@ public sealed class PhotoChoice(IEnumerable<PhotoInfo> saved, IReadOnlyDictionar
     public async Task<string?> SaveOfMarriageAsync(PersonService people, int id) =>
         Changed ? await people.SetMarriagePhotosAsync(id, Slots) : null;
 
-    private List<PhotoSlot> Slots => Items.Select(i => new PhotoSlot(i.SavedId, i.Data)).ToList();
+    private List<PhotoSlot> Slots => Items.Select(i => new PhotoSlot(i.SavedId, i.Data, i.NewDate)).ToList();
 
     private static string DataUrl(byte[] jpeg) => $"data:image/jpeg;base64,{Convert.ToBase64String(jpeg)}";
 }

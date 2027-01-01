@@ -123,6 +123,22 @@ public sealed partial class BrowserTest
         await SaveAsync(ben);
         await CheckAsync(async () => await page.Locator("img.portrait").CountAsync() == 1, "and stores it afterwards");
 
+        // A date entered for the photo goes before that of its file; one that is no date is refused.
+        await GoAsync($"person/{ben}/edit");
+        await MediaTabAsync();
+        var taken = page.GetByLabel("Date of photo 1");
+        await taken.FillAsync("sometime");
+        await taken.BlurAsync();
+        await SettleAsync();
+        await save.ClickAsync();
+        await error.WaitForAsync();
+        Check(IsEditPage() && (await error.InnerTextAsync()).StartsWith("Please check the date of the photo", StringComparison.Ordinal), "Save refuses a photo date that is none");
+        await taken.FillAsync("July 1987");
+        await taken.BlurAsync();
+        await SettleAsync();
+        await SaveAsync(ben);
+        await CheckAsync(async () => (await page.Locator("img.portrait").GetAttributeAsync("data-hover"))?.Contains("July 1987", StringComparison.Ordinal) == true, "the entered date of the photo is shown");
+
         await GoAsync($"person/{ben}/edit");
         await page.GetByLabel("Father").SelectOptionAsync("new");
         var inline = page.Locator(".new-person");

@@ -37,7 +37,7 @@ It opens in a window of its own (Electron); closing the window ends it.
 
 ## Features
 
-- People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos (chosen, or dragged from a folder into the form). Couples have photos too, e.g. of their wedding.
+- People with several first names, last and birth names, dates (also vague ones like "about 1850"), places, notes and photos (chosen, or dragged from a folder into the form; the date of each can be entered, if the file says none or a wrong one). Couples have photos too, e.g. of their wedding.
 - A level of certainty for each first name and every other detail: sure, spelling doubts or doubts.
 - Parents, spouses (with marriage and divorce) and children.
 - The list of people can be searched by name or place; buttons offer the five most frequent last names and places and show only men or only women.

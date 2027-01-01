@@ -80,9 +80,9 @@ public static partial class JsonTree
                 Notes = p.Notes,
                 Marriages = marriages[id].Any()
                     ? marriages[id].Select(m => new MarriageNode(keys[m.Person2Id], m.Date, m.Place, m.Divorced, m.DivorceDate,
-                        marriagePhotos[m.Id].Any() ? marriagePhotos[m.Id].Select(p => new Photo(p.UpdatedAt, p.Data)).ToList() : null)).ToList()
+                        marriagePhotos[m.Id].Any() ? marriagePhotos[m.Id].Select(p => new Photo(p.UpdatedAt, p.Data, p.Date)).ToList() : null)).ToList()
                     : null,
-                Photos = photos[id].Any() ? photos[id].Select(p => new Photo(p.UpdatedAt, p.Data)).ToList() : null,
+                Photos = photos[id].Any() ? photos[id].Select(p => new Photo(p.UpdatedAt, p.Data, p.Date)).ToList() : null,
                 Groups = memberships[id].Any() ? memberships[id].ToList() : null,
                 Nicknames = nicknames[id].Any() ? nicknames[id].ToDictionary(n => groupNames[n.GroupId], n => n.Name) : null,
                 Father = p.FatherId is int f ? Build(f) : null,

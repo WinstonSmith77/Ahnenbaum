@@ -19,6 +19,9 @@
                     {
                         <span class="photo-large">⚠ @PhotoMetadataText.Bytes(item.Data!.Length, L)</span>
                     }
+                    <input class="photo-date" @bind="item.Date" @bind:after="() => Changed.InvokeAsync()" maxlength="@Person.MaxDateLength"
+                           aria-label="@L["Date of photo {0}", index + 1]" title="@L["When the photo was taken, if its file does not say it or says it wrong."]"
+                           placeholder="@FileDate(item)" />
                     <div class="photo-actions">
                         @if (Choice.Items.Count > 1)
                         {
@@ -74,6 +77,10 @@
     [Parameter] public EventCallback Changed { get; set; }
 
     private int inputVersion;
+
+    /// <summary>What applies without an entered date: when the file says it was taken or scanned.</summary>
+    private static string? FileDate(PhotoChoice.Item item) =>
+        (item.Details?.Metadata.Taken ?? item.Details?.Metadata.Scanned) is { } date ? PersonHoverText.Day(date) : null;
 
     private async Task ChosenAsync(InputFileChangeEventArgs e)
     {

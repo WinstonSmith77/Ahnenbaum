@@ -49,8 +49,8 @@ public sealed class AllDataTests : IDisposable
         db.PlacePositions.Add(new PlacePosition { Name = "Springfield", Latitude = 39.8, Longitude = -89.6 });
         for (var i = 0; i < 2; i++)
         {
-            var (photo, ofCouple) = (new PersonPhoto { Id = i + 1, PersonId = 1, Position = i, UpdatedAt = time.AddDays(i), SavedName = i == 0 ? "Ann_Doe.jpg" : "Ann_Doe_2.jpg" },
-                new MarriagePhoto { Id = i + 1, MarriageId = 1, Position = i, UpdatedAt = time.AddDays(i), SavedName = i == 0 ? "John_Unknown_Mary_Unknown.jpg" : "John_Unknown_Mary_Unknown_2.jpg" });
+            var (photo, ofCouple) = (new PersonPhoto { Id = i + 1, PersonId = 1, Position = i, UpdatedAt = time.AddDays(i), DateTaken = "ABT 1987", SavedName = i == 0 ? "Ann_Doe.jpg" : "Ann_Doe_2.jpg" },
+                new MarriagePhoto { Id = i + 1, MarriageId = 1, Position = i, UpdatedAt = time.AddDays(i), DateTaken = "ABT 1987", SavedName = i == 0 ? "John_Unknown_Mary_Unknown.jpg" : "John_Unknown_Mary_Unknown_2.jpg" });
             db.Photos.Add(photo);
             db.MarriagePhotos.Add(ofCouple);
             foreach (var name in new[] { photo.FileName, ofCouple.FileName })

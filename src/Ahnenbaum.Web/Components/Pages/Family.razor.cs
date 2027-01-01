@@ -231,5 +231,5 @@ public partial class Family
 
     /// <summary>All photos in their order with their dates, for hover-text.js.</summary>
     private static string PhotoList(List<PhotoInfo> list, bool large = false) => JsonSerializer.Serialize(
-        list.Select(p => new { url = large ? p.Url : p.SmallUrl, text = p.Created is { } created ? PersonHoverText.Day(created) : "" }));
+        list.Select(p => new { url = large ? p.Url : p.SmallUrl, text = PersonHoverText.PhotoDay(p) ?? "" }));
 }

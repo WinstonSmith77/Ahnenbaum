@@ -76,17 +76,21 @@ public static class PersonHoverText
     public static string? BirthText(Person p, IStringLocalizer L) =>
         PersonText.DateAndPlace(p.BirthDate, p.BirthPlace, L) is { Length: > 0 } birth ? $"* {birth}" : null;
 
+    /// <summary>When a photo was taken, for showing: the entered date, else what its file says; null if neither.</summary>
+    public static string? PhotoDay(PhotoInfo photo) =>
+        photo.Date is not null ? GenealogyDate.Format(photo.Date) : photo.Created is { } created ? Day(created) : null;
+
     /// <summary>
     /// What is shown when hovering over the picture itself, e.g. "Photo of Max Doe, created 14 July 1985",
     /// or without the date if the file has none.
     /// </summary>
-    public static string PhotoText(Person p, DateOnly? created, IStringLocalizer L, string? nickname = null) => created is { } date
-        ? L["Photo of {0}, created {1}", p.FullNameWith(nickname), Day(date)]
+    public static string PhotoText(Person p, string? day, IStringLocalizer L, string? nickname = null) => day is { } date
+        ? L["Photo of {0}, created {1}", p.FullNameWith(nickname), date]
         : L["Photo of {0}", p.FullNameWith(nickname)];
 
     /// <summary>The same for a photo of a couple, e.g. "Photo of Max Doe &amp; Jane Roe, created 14 July 1985".</summary>
-    public static string PhotoText(Person spouse1, Person spouse2, DateOnly? created, IStringLocalizer L) => created is { } date
-        ? L["Photo of {0}, created {1}", PersonText.Couple(spouse1, spouse2), Day(date)]
+    public static string PhotoText(Person spouse1, Person spouse2, string? day, IStringLocalizer L) => day is { } date
+        ? L["Photo of {0}, created {1}", PersonText.Couple(spouse1, spouse2), date]
         : L["Photo of {0}", PersonText.Couple(spouse1, spouse2)];
 
     /// <summary>The day in the same form as the dates of the people.</summary>

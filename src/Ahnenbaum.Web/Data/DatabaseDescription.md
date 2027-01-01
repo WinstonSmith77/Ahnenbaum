@@ -9,7 +9,7 @@ Ahnenbaum, an app for family trees, writes this file itself and replaces it when
 - It holds personal data, also of **living people**. Think about that before giving it to anyone or to an online service.
 - Other files named `….before-….abdb` are older safety copies. They can have an older format than the one described here.
 
-Version of the format described here: `20261231214009_AddPhotoFileNames`.
+Version of the format described here: `20270101092539_AddPhotoDates`.
 It fits a database whose newest `MigrationId` in the table `__EFMigrationsHistory` is the same.
 
 ## Tables
@@ -66,6 +66,7 @@ The pictures are not in the database, but JPEG files in the folder `images` next
 | `Position` | the order of the photos of the person or couple; the lowest one is the main photo |
 | `UpdatedAt` | when the photo was added to the app (UTC), not when it was taken |
 | `FileName` | the name of its file in `images`; `NULL` for one named the old way (see below) |
+| `DateTaken` | when it was taken, as entered, a date like the others (see "Dates"); `NULL`: only the file may say it (EXIF) |
 
 The file is named after the person, e.g. `Anna_Doe.jpg`, `Anna_Doe_2.jpg`, that of a couple after both, e.g. `Max_Doe_Anna_Doe.jpg`.
 Without a `FileName` it is `<PersonId>-<ticks>.jpg` or `m<MarriageId>-<ticks>.jpg`; the ticks are `UpdatedAt` in units of 100 nanoseconds since 0001-01-01 (see the example below).

@@ -19,7 +19,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             // SQLite returns the times without a kind; they are stored as UTC. A missing file leaves the person without a photo.
             if (folder is not null && await PhotoFiles.ReadAsync(folder, p.FileName) is { } data)
             {
-                photos.Add(new DumpPhoto(p.PersonId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), data));
+                photos.Add(new DumpPhoto(p.PersonId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), data, p.DateTaken));
             }
         }
 
@@ -28,7 +28,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         {
             if (folder is not null && await PhotoFiles.ReadAsync(folder, p.FileName) is { } data)
             {
-                marriagePhotos.Add(new DumpMarriagePhoto(p.MarriageId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), data));
+                marriagePhotos.Add(new DumpMarriagePhoto(p.MarriageId, DateTime.SpecifyKind(p.UpdatedAt, DateTimeKind.Utc), data, p.DateTaken));
             }
         }
 
@@ -88,6 +88,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             PersonId = p.PersonId,
             UpdatedAt = Utc(p.UpdatedAt),
             Position = positions[i],
+            DateTaken = p.Date,
         }).ToList();
         var marriagePositions = Positions(dump.MarriagePhotos.Select(p => p.MarriageId));
         var marriagePhotos = dump.MarriagePhotos.Select((p, i) => new MarriagePhoto
@@ -95,6 +96,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             MarriageId = p.MarriageId,
             UpdatedAt = Utc(p.UpdatedAt),
             Position = marriagePositions[i],
+            DateTaken = p.Date,
         }).ToList();
         var files = photos.Zip(dump.Photos, (photo, source) => (Photo: (IPhoto)photo, source.Data))
             .Concat(marriagePhotos.Zip(dump.MarriagePhotos, (photo, source) => (Photo: (IPhoto)photo, source.Data))).ToList();

@@ -148,7 +148,7 @@ public static partial class JsonTree
                     return null;
                 }
 
-                photos.Add(new DumpPhoto(id, photo.UpdatedAt, photo.Data));
+                photos.Add(new DumpPhoto(id, photo.UpdatedAt, photo.Data, photo.Date));
             }
 
             foreach (var group in node.Groups ?? [])
@@ -210,7 +210,7 @@ public static partial class JsonTree
             }
 
             flatMarriages.Add(new DumpMarriage(flatMarriages.Count + 1, person1Id, spouseId, m.Date, m.Place, m.Divorced, m.DivorceDate));
-            marriagePhotos.AddRange((m.Photos ?? []).Select(p => new DumpMarriagePhoto(flatMarriages.Count, p.UpdatedAt, p.Data)));
+            marriagePhotos.AddRange((m.Photos ?? []).Select(p => new DumpMarriagePhoto(flatMarriages.Count, p.UpdatedAt, p.Data, p.Date)));
         }
 
         return new JsonDump

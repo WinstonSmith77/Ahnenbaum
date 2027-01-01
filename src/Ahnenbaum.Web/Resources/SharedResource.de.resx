@@ -215,7 +215,7 @@
   <data name="Person" xml:space="preserve"><value>Person</value></data>
   <data name="Photo of {0}" xml:space="preserve"><value>Foto von {0}</value></data>
   <data name="Photos of {0}" xml:space="preserve"><value>Fotos von {0}</value></data>
-  <data name="Photo of {0}, created {1}" xml:space="preserve"><value>Foto von {0}, erstellt am {1}</value></data>
+  <data name="Photo of {0}, created {1}" xml:space="preserve"><value>Foto von {0}, erstellt: {1}</value></data>
   <data name="Photo without a date" xml:space="preserve"><value>Foto ohne Datum</value></data>
   <data name="Photo {0}" xml:space="preserve"><value>Foto {0}</value></data>
   <data name="Photos" xml:space="preserve"><value>Fotos</value></data>
@@ -516,5 +516,14 @@
   </data>
   <data name="Their other spouses are shown too: {0}." xml:space="preserve">
     <value>Auch ihre weiteren Ehepartner werden angezeigt: {0}.</value>
+  </data>
+  <data name="Date of photo {0}" xml:space="preserve">
+    <value>Datum von Foto {0}</value>
+  </data>
+  <data name="When the photo was taken, if its file does not say it or says it wrong." xml:space="preserve">
+    <value>Wann das Foto aufgenommen wurde, falls die Datei es nicht oder falsch angibt.</value>
+  </data>
+  <data name="Please check the date of the photo. Write it like 12 Mar 1987, Mar 1987, 1987, about 1987, before 1987 or between 1980 and 1990." xml:space="preserve">
+    <value>Bitte das Datum des Fotos prüfen. Schreibe es etwa so: 12. März 1987, März 1987, 1987, um 1987, vor 1987 oder zwischen 1980 und 1990.</value>
   </data>
 </root>

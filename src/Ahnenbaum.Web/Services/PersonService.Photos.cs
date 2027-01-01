@@ -6,8 +6,8 @@ namespace Ahnenbaum.Web.Services;
 /// <summary>A photo as a JPEG, with when it was added.</summary>
 public record PhotoContent(byte[] Data, DateTime UpdatedAt);
 
-/// <summary>A saved photo of a person or, with <see cref="OfMarriage"/>, of a marriage (the owner), without its image: when it was added, and when it was taken or scanned, if it says so.</summary>
-public record PhotoInfo(int Id, int OwnerId, DateTime UpdatedAt, DateOnly? Created, bool OfMarriage = false)
+/// <summary>A saved photo of a person or, with <see cref="OfMarriage"/>, of a marriage (the owner), without its image: when it was added, when it was taken or scanned, if its file says so, and the date entered for it, which goes first.</summary>
+public record PhotoInfo(int Id, int OwnerId, DateTime UpdatedAt, DateOnly? Created, bool OfMarriage = false, string? Date = null)
 {
     /// <summary>Where the browser gets it; the time makes a new address for a different picture under the same id (after an import).</summary>
     public string Url => $"photos/{(OfMarriage ? "marriage/" : "")}{Id}?v={UpdatedAt.Ticks}";
@@ -23,7 +23,7 @@ public record PhotoDetails(long Bytes, JpegMetadata Metadata)
 }
 
 /// <summary>One of the photos given to <see cref="PersonService.SetPhotosAsync"/>: a saved one by its id, or a new one by its JPEG.</summary>
-public record PhotoSlot(int? Id, byte[]? Data);
+public record PhotoSlot(int? Id, byte[]? Data, string? Date = null);
 
 /// <summary>The photos of people and marriages.</summary>
 public partial class PersonService
@@ -155,7 +155,7 @@ public partial class PersonService
                 photoDates.Set(photo.FileName, created);
             }
 
-            result.Add(new PhotoInfo(photo.Id, ownerOf(photo), photo.UpdatedAt, created, photo is MarriagePhoto));
+            result.Add(new PhotoInfo(photo.Id, ownerOf(photo), photo.UpdatedAt, created, photo is MarriagePhoto, photo.DateTaken));
         }
 
         return result;
@@ -191,6 +191,7 @@ public partial class PersonService
         var added = photos.Where(p => p.Id is null).Select(p => p.Data ?? throw new ArgumentException("A new photo needs its image.", nameof(photos))).ToList();
         return added.Any(jpeg => !IsJpeg(jpeg)) ? "Please choose a JPEG image."
             : added.Any(jpeg => jpeg.Length > MaxPhotoBytes) ? "The photo is too large (at most 20 MB)."
+            : photos.Any(p => p.Date?.Length > Person.MaxDateLength) ? "Please check the date of the photo. Write it like 12 Mar 1987, Mar 1987, 1987, about 1987, before 1987 or between 1980 and 1990."
             : null;
     }
 
@@ -213,6 +214,7 @@ public partial class PersonService
                 if (saved.Remove(id, out var photo))
                 {
                     photo.Position = position++;
+                    photo.DateTaken = slot.Date;
                 }
 
                 continue;
@@ -224,6 +226,7 @@ public partial class PersonService
             }
 
             var added = create(time, position++);
+            added.DateTaken = slot.Date;
             added.SavedName = PhotoNames.Free(folder!, await nameOf());
             await PhotoFiles.WriteAsync(folder!, added.FileName, slot.Data!);
             db.Add(added);

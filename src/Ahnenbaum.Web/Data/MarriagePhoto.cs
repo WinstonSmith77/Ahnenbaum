@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Ahnenbaum.Web.Data;
 
 /// <summary>
@@ -19,6 +21,10 @@ public class MarriagePhoto : IPhoto
 
     /// <summary>The name of its file (see <see cref="PhotoNames"/>), or null for one still named after owner and time.</summary>
     public string? SavedName { get; set; }
+
+    /// <summary>When it was taken, as entered, e.g. "ABT 1987" (see <see cref="GenealogyDate"/>); null: what its file says.</summary>
+    [MaxLength(Person.MaxDateLength)]
+    public string? DateTaken { get; set; }
 
     public string FileName => SavedName ?? PhotoFiles.MarriageFileName(MarriageId, UpdatedAt);
 }

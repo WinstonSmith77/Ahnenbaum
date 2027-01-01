@@ -17,7 +17,7 @@ public partial class PersonService
         return await db.Marriages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id) is not { } marriage ? null : JsonSerializer.Serialize(new
         {
             marriage,
-            Photos = await db.MarriagePhotos.Where(p => p.MarriageId == id).OrderBy(p => p.Id).Select(p => new { p.Id, p.Position }).ToListAsync(),
+            Photos = await db.MarriagePhotos.Where(p => p.MarriageId == id).OrderBy(p => p.Id).Select(p => new { p.Id, p.Position, p.DateTaken }).ToListAsync(),
         });
     }
 

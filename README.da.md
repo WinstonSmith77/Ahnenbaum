@@ -37,7 +37,7 @@ Den åbner i sit eget vindue (Electron); når vinduet lukkes, afsluttes den.
 
 ## Funktioner
 
-- Personer med flere fornavne, efternavn og fødenavn, datoer (også omtrentlige som “omkring 1850”), steder, noter og fotos (valgt eller trukket fra en mappe ind i formularen). Par har også fotos, f.eks. fra deres bryllup.
+- Personer med flere fornavne, efternavn og fødenavn, datoer (også omtrentlige som “omkring 1850”), steder, noter og fotos (valgt eller trukket fra en mappe ind i formularen; datoen for hvert foto kan indtastes, hvis filen ikke oplyser nogen eller en forkert). Par har også fotos, f.eks. fra deres bryllup.
 - Et niveau af sikkerhed for hvert fornavn og alle andre oplysninger: sikker, stavemåde usikker eller tvivlsom.
 - Forældre, ægtefæller (med vielse og skilsmisse) og børn.
 - Listen over personer kan søges efter navn eller sted; knapper tilbyder de fem hyppigste efternavne og steder og viser kun mænd eller kun kvinder.

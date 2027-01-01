@@ -72,8 +72,8 @@ public static class JsonDumpCheck
         }
 
         var marriages = dump.Marriages.Select(m => m.Id).ToHashSet();
-        return dump.Photos.All(p => people.ContainsKey(p.PersonId) && IsPhoto(p.Data))
-            && dump.MarriagePhotos.All(p => marriages.Contains(p.MarriageId) && IsPhoto(p.Data))
+        return dump.Photos.All(p => people.ContainsKey(p.PersonId) && IsPhoto(p.Data) && !TooLong(p.Date, Person.MaxDateLength))
+            && dump.MarriagePhotos.All(p => marriages.Contains(p.MarriageId) && IsPhoto(p.Data) && !TooLong(p.Date, Person.MaxDateLength))
             && GroupsAreValid(dump, people);
     }
 

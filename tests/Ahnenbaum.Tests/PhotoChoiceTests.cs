@@ -99,6 +99,27 @@ public sealed class PhotoChoiceTests
     }
 
     [Fact]
+    public void Takes_a_typed_date_and_refuses_one_that_is_none()
+    {
+        var choice = new PhotoChoice([new PhotoInfo(1, 1, DateTime.UtcNow, null, Date: "ABT 1987")]);
+        var item = Assert.Single(choice.Items);
+        Assert.Equal("ABT 1987", item.NewDate);
+        var state = choice.State;
+
+        item.Date = "July 1987";
+        Assert.Equal("JUL 1987", item.NewDate);
+        Assert.NotEqual(state, choice.State);
+        Assert.Null(choice.Unfinished);
+
+        item.Date = "sometime";
+        Assert.NotNull(choice.Unfinished);
+
+        item.Date = "";
+        Assert.Null(item.NewDate);
+        Assert.Null(choice.Unfinished);
+    }
+
+    [Fact]
     public void New_photos_are_told_apart_in_the_state()
     {
         var choice = WithSaved();

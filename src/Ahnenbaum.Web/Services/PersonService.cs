@@ -159,10 +159,10 @@ public partial class PersonService(IDbContextFactory<FamilyTreeDbContext> dbFact
         return JsonSerializer.Serialize(new
         {
             person,
-            Photos = await db.Photos.Where(p => p.PersonId == id).OrderBy(p => p.Id).Select(p => new { p.Id, p.Position }).ToListAsync(),
+            Photos = await db.Photos.Where(p => p.PersonId == id).OrderBy(p => p.Id).Select(p => new { p.Id, p.Position, p.DateTaken }).ToListAsync(),
             Marriages = marriages,
             MarriagePhotos = await db.MarriagePhotos.Where(p => p.Marriage!.Person1Id == id || p.Marriage.Person2Id == id)
-                .OrderBy(p => p.Id).Select(p => new { p.Id, p.MarriageId, p.Position }).ToListAsync(),
+                .OrderBy(p => p.Id).Select(p => new { p.Id, p.MarriageId, p.Position, p.DateTaken }).ToListAsync(),
             Children = await db.People.Where(p => p.FatherId == id || p.MotherId == id).OrderBy(p => p.Id).Select(p => new { p.Id, p.FatherId, p.MotherId }).ToListAsync(),
             Nicknames = await db.Nicknames.Where(n => n.PersonId == id).OrderBy(n => n.Id).Select(n => new { n.GroupId, n.Name }).ToListAsync(),
         });

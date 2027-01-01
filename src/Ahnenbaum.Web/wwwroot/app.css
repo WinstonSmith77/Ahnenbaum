@@ -376,7 +376,8 @@ span.jubilee {
 .photo-item.main .portrait-preview { border: 2px solid var(--gold); }
 .photo-large { font-size: .85rem; font-weight: 600; color: #8a6500; }
 .photo-large-note { margin: 0 0 .6rem; padding: .4rem .6rem; border-left: 4px solid var(--gold); background: #fff8dc; font-size: .9rem; }
-.photo-item .photo-actions { display: flex; gap: .25rem; }
+.photo-item .photo-item .photo-date { width: 10rem; font-size: .85rem; }
+.photo-actions { display: flex; gap: .25rem; }
 .portrait-preview { width: 120px; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 .photo-warning .portrait-preview { width: 60px; height: 75px; float: left; margin-right: .6rem; }
 .photo-warning::after { content: ""; display: block; clear: both; }

@@ -172,8 +172,8 @@ else
 
     /// <summary>Whom a photo shows, the person or the couple, and when it was taken.</summary>
     private string PhotoText(PhotoInfo photo) => photo.OfMarriage
-        ? PersonHoverText.PhotoText(person!, spouses.First(s => s.Marriage.Id == photo.OwnerId).Person, photo.Created, L)
-        : PersonHoverText.PhotoText(person!, photo.Created, L, AllNicknames);
+        ? PersonHoverText.PhotoText(person!, spouses.First(s => s.Marriage.Id == photo.OwnerId).Person, PersonHoverText.PhotoDay(photo), L)
+        : PersonHoverText.PhotoText(person!, PersonHoverText.PhotoDay(photo), L, AllNicknames);
 
     /// <summary>The relationship in the current language; beyond the great-great-grandparents it is counted, e.g. "3× great-grandfather".</summary>
     private string Relationship(long number)
