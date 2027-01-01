@@ -19,9 +19,10 @@ public static class DatabaseFile
 
     /// <summary>
     /// Renames e.g. "ahnenbaum.db" to "ahnenbaum.abdb" when only the old file exists. Returns whether it did.
-    /// Fails without changing anything while another program, such as an older version of the app, has the file open.
+    /// Fails without changing anything while another program, such as an older version of the app, has the file open
+    /// for longer than <paramref name="timeout"/> seconds.
     /// </summary>
-    public static bool AdoptOldExtension(string path)
+    public static bool AdoptOldExtension(string path, int timeout = 5)
     {
         var oldPath = Path.ChangeExtension(path, Path.GetExtension(OldName));
         if (Path.GetExtension(path) != Path.GetExtension(Name) || File.Exists(path) || !File.Exists(oldPath))
@@ -30,15 +31,15 @@ public static class DatabaseFile
         }
 
         // Leaving WAL mode writes everything into the main file, removes the -wal and -shm files, and needs the file for itself.
-        SetJournalMode(oldPath, "delete");
+        SetJournalMode(oldPath, "delete", timeout);
         File.Move(oldPath, path);
-        SetJournalMode(path, "wal");
+        SetJournalMode(path, "wal", timeout);
         return true;
     }
 
-    private static void SetJournalMode(string path, string mode)
+    private static void SetJournalMode(string path, string mode, int timeout)
     {
-        using var connection = new SqliteConnection(ConnectionString(path, SqliteOpenMode.ReadWrite, timeout: 5));
+        using var connection = new SqliteConnection(ConnectionString(path, SqliteOpenMode.ReadWrite, timeout: timeout));
         connection.Open();
         using var command = connection.CreateCommand();
 #pragma warning disable CA2100 // Only the two constants above are passed.

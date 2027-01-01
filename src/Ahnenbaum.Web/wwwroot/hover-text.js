@@ -42,6 +42,9 @@
         panel = Object.assign(document.createElement('div'), { className: 'hover-photos' });
         panel.setAttribute('aria-hidden', 'true');
         panel.append(Object.assign(document.createElement('p'), { textContent: current.dataset.hover }));
+        // With the setting "razorHelper" also the name of the element (razor-helper.js).
+        if (window.ahnenbaumElementName)
+            panel.append(Object.assign(document.createElement('p'), { className: 'razor-at', textContent: window.ahnenbaumElementName() }));
         for (const { url, text } of JSON.parse(current.dataset.hoverPhotos)) {
             const figure = document.createElement('figure');
             const caption = document.createElement('figcaption');

@@ -93,7 +93,7 @@ public sealed class DatabaseFileTests : IDisposable
         using var other = Open(oldPath);
         Sql(other, "SELECT V FROM T");
 
-        Assert.ThrowsAny<Exception>(() => DatabaseFile.AdoptOldExtension(path));
+        Assert.ThrowsAny<Exception>(() => DatabaseFile.AdoptOldExtension(path, timeout: 1));
 
         Assert.False(File.Exists(path));
         Assert.Equal("in use", Value(oldPath));

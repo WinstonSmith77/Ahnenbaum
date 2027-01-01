@@ -29,6 +29,10 @@
         silenced = { element, own: element.getAttribute('title') };
         element.setAttribute('title', '');
         box.textContent = named.dataset.at;
+        // The box with the large pictures may stay while the mouse moves on within the small one.
+        const inPictures = document.querySelector('.hover-photos .razor-at');
+        if (inPictures)
+            inPictures.textContent = named.dataset.at;
         box.hidden = false;
         move(e);
     });
@@ -40,9 +44,11 @@
     document.documentElement.addEventListener('mouseleave', restore);
     document.body.append(box);
 
-    // Also no large hover texts and pictures (hover-text.js): only the name is to be seen.
+    // Also no large hover texts (hover-text.js): only the name is to be seen. The box with the large pictures shows the name itself.
+    window.ahnenbaumElementName = () => box.textContent;
     const style = document.createElement('style');
-    style.textContent = `.hover-text, .hover-photos { display: none !important; }
+    style.textContent = `.hover-text, body:has(.hover-photos) .razor-name { display: none !important; }
+        .hover-photos .razor-at { font: .85rem monospace; }
         .razor-name { position: fixed; z-index: 10000; pointer-events: none; padding: .15rem .45rem; border-radius: 4px; background: #222; color: #fff; font: .85rem monospace; }`;
     document.head.append(style);
 })();

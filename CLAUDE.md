@@ -35,7 +35,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
   No headless browser or test app may stay behind: `TestApp` stops its apps also when a run is interrupted, and the next run removes what a killed one left.
   After browser tests or screenshots, check that none of those started for them is still running, and stop only these (VS Code has a `--headless` process of its own).
 - For C# code, prefer the language server (LSP tool) over text search to find definitions and usages; it also finds usages in `.razor` files.
-- The setting `razorHelper` (off by default, on in the launch profiles) shows at the mouse only the unique name of the element under it, such as `Family:42` (no tooltips or hover texts then),
+- The setting `razorHelper` (off by default, on in the launch profiles) shows at the mouse only the unique name of the element under it, such as `Family:42` (no tooltips or hover texts then; the box with the large photos still opens and has the name in it),
   the line in the `.razor` file where it is written (`Family:42.2` for the second on a line): the user names elements that way. The line is that of the running build.
   `RazorNames.targets` adds the names by compiling copies of the `.razor` files from `obj/razor-names`; a compile error names the copy, fix the source.
 - Code is in English. The UI is translated: English (default), German and Danish.

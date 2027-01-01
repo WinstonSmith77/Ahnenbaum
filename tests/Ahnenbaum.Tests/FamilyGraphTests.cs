@@ -431,18 +431,14 @@ public class FamilyGraphTests
     [InlineData(true)]
     public void Lines_passing_a_row_swing_out_only_around_something(bool extra)
     {
-        var found = new List<string>();
-        for (var seed = 0; seed < 150 && found.Count < 8; seed++)
+        // The slowest test of all: several families at the same time, but not on all processors, as other tests run next to it.
+        var found = Enumerable.Range(0, 150).AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(Environment.ProcessorCount / 2, 1, 4)).SelectMany(seed =>
         {
             var (people, marriages) = RandomFamily(seed);
-            foreach (var width in new[] { 210, 290 })
-            {
-                if (Detours(FamilyGraph.Build(people, marriages, people.Length, width, compact: true, ultracompact: extra)) > 0)
-                {
-                    found.Add($"seed {seed}, {people.Length} people, width {width}");
-                }
-            }
-        }
+            return new[] { 210, 290 }
+                .Where(width => Detours(FamilyGraph.Build(people, marriages, people.Length, width, compact: true, ultracompact: extra)) > 0)
+                .Select(width => $"seed {seed}, {people.Length} people, width {width}");
+        });
 
         Assert.Empty(found);
     }

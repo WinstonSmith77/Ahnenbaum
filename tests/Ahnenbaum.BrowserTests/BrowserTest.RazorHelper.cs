@@ -58,6 +58,21 @@ public sealed partial class BrowserTest
         var ringName = await box.InnerTextAsync();
         Check(ElementName().IsMatch(ringName) && ringName.StartsWith("Family:", StringComparison.Ordinal), $"also the drawn rings have a name ({ringName})");
 
+        // The large pictures still show, with the name in their box instead of at the mouse.
+        await helped.GoAsync($"person/{ben}/edit");
+        await helped.MediaTabAsync();
+        await other.Locator("#panel-media input[type=file]").SetInputFilesAsync(Photo("dated.jpg"));
+        await other.Locator("#panel-media .photo-item").WaitForAsync();
+        await helped.SaveAsync(ben);
+        await helped.GoAsync($"family/{anna}");
+        await other.Locator(".thumb-box").HoverAsync(new() { Force = true });
+        var pictures = other.Locator(".hover-photos");
+        await CheckAsync(async () => await pictures.Locator("img").IsVisibleAsync() && ElementName().IsMatch(await pictures.Locator(".razor-at").InnerTextAsync())
+            && await box.IsHiddenAsync(), "hovering over a photo shows it large, with the name of the element in the same box");
+        await CheckAsync(async () => await pictures.EvaluateAsync<bool>("b => b.getBoundingClientRect().bottom <= innerHeight && b.scrollHeight <= b.clientHeight"), "which still fits into the window");
+        await other.Locator("h1").HoverAsync();
+        await CheckAsync(async () => await pictures.CountAsync() == 0 && await box.IsVisibleAsync(), "and elsewhere the name is at the mouse again");
+
         Check(app.Errors().Count == 0, "and the app logged no error");
         await other.CloseAsync();
     }
