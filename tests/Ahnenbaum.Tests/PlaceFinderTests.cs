@@ -1,6 +1,7 @@
 using System.Net;
 using Ahnenbaum.Web.Data;
 using Ahnenbaum.Web.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Tests;
 
@@ -74,6 +75,23 @@ public sealed class PlaceFinderTests : IDisposable
 
         await Assert.ThrowsAsync<HttpRequestException>(() => finder.FindAsync("Springfield", "en"));
         Assert.Empty(await finder.GetAllAsync());
+    }
+
+    [Fact]
+    public async Task Gives_a_position_that_cannot_be_stored_and_looks_it_up_again_later()
+    {
+        // As on a full disk.
+        await using (var db = factory.CreateDbContext())
+        {
+            await db.Database.ExecuteSqlRawAsync("CREATE TRIGGER Full BEFORE INSERT ON PlacePositions BEGIN SELECT RAISE(ABORT, 'full'); END");
+        }
+
+        answers.Next = """[{"lat":"39.8","lon":"-89.6"}]""";
+
+        Assert.Equal(39.8, (await finder.FindAsync("Springfield", "en")).Latitude);
+        Assert.Empty(await finder.GetAllAsync());
+        await finder.FindAsync("Springfield", "en");
+        Assert.Equal(2, answers.Asked.Count);
     }
 
     [Fact]

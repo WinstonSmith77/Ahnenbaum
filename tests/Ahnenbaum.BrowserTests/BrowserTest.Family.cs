@@ -291,6 +291,8 @@ public sealed partial class BrowserTest
                 return inside && box.height >= 320 && document.documentElement.scrollWidth <= innerWidth;
             }
             """), "both are in view");
+        await CheckAsync(async () => await page.Locator(".map-kinds input").EvaluateAllAsync<bool>("l => l.length === 3 && new Set(l.map(e => e.getBoundingClientRect().left)).size === 1"),
+            "the checkboxes for the places are right below each other");
 
         await page.Locator(".map-place[title=Springfield]").ClickAsync();
         await page.Locator(".map-popup a", new() { HasTextString = "Anna" }).ClickAsync();

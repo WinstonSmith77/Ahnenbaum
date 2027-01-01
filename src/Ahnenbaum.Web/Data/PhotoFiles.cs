@@ -98,7 +98,8 @@ public static class PhotoFiles
             return 0;
         }
 
-        var used = new HashSet<string>(StringComparer.Ordinal);
+        // Windows and macOS ignore the case of file names, so a used file may be written differently.
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var database in DatabasesNextTo(Path.GetFullPath(databasePath)))
         {
             if (!TryAddUsed(database, used))

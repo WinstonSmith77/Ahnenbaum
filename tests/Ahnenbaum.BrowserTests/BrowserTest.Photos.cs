@@ -120,6 +120,8 @@ public sealed partial class BrowserTest
         Check(savedMeta.Contains("No camera data", StringComparison.Ordinal) && savedMeta.Contains("KB", StringComparison.Ordinal),
             $"a saved photo has such a hover text too ({savedMeta.ReplaceLineEndings(" | ")})");
         await CheckAsync(async () => await page.Locator(".photo-meta").CountAsync() == 0, "shows no metadata below the pictures");
+        await CheckAsync(async () => await page.Locator(".photo-item .photo-date").EvaluateAllAsync<bool>("l => l.length === 2 && l.every(e => e.offsetWidth === 160 && e.scrollWidth <= e.clientWidth)"),
+            "the field for the date of a photo is hardly wider than the picture");
         await listed.Nth(1).HoverAsync();
         await SettleAsync();
         await CheckAsync(async () => (await page.Locator(".hover-text").InnerTextAsync()).Contains("Taken", StringComparison.Ordinal), "shows the metadata when hovering over the picture");

@@ -88,7 +88,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             PersonId = p.PersonId,
             UpdatedAt = Utc(p.UpdatedAt),
             Position = positions[i],
-            DateTaken = p.Date,
+            DateTaken = StoredDate(p.Date),
         }).ToList();
         var marriagePositions = Positions(dump.MarriagePhotos.Select(p => p.MarriageId));
         var marriagePhotos = dump.MarriagePhotos.Select((p, i) => new MarriagePhoto
@@ -96,7 +96,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
             MarriageId = p.MarriageId,
             UpdatedAt = Utc(p.UpdatedAt),
             Position = marriagePositions[i],
-            DateTaken = p.Date,
+            DateTaken = StoredDate(p.Date),
         }).ToList();
         var files = photos.Zip(dump.Photos, (photo, source) => (Photo: (IPhoto)photo, source.Data))
             .Concat(marriagePhotos.Zip(dump.MarriagePhotos, (photo, source) => (Photo: (IPhoto)photo, source.Data))).ToList();

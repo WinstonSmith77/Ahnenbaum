@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Globalization;
 using System.Text.Json;
 using Ahnenbaum.Web.Data;
@@ -51,7 +52,15 @@ public sealed class PlaceFinder(IDbContextFactory<FamilyTreeDbContext> dbFactory
             }
 
             db.PlacePositions.Add(position);
-            await db.SaveChangesAsync(stop);
+            try
+            {
+                await db.SaveChangesAsync(stop);
+            }
+            catch (Exception e) when (e is DbUpdateException or DbException)
+            {
+                // E.g. a full disk: the map can show the place all the same, and it is looked up again next time.
+            }
+
             return position;
         }
         finally

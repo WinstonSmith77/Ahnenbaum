@@ -203,6 +203,25 @@ public sealed class PhotoFilesTests : IDisposable
         Assert.Empty(Directory.GetFiles(folder));
     }
 
+    [Fact]
+    public void Keeps_a_used_file_whose_name_differs_only_in_case()
+    {
+        // Windows and macOS find it all the same, so the photo is shown.
+        var path = Path.Combine(directory, "family.abdb");
+        var folder = Directory.CreateDirectory(Path.Combine(directory, PhotoFiles.FolderName)).FullName;
+        using (var db = TestFactory.Migrated(path).CreateDbContext())
+        {
+            db.People.Add(new Person { Id = 1, FirstName = "Anna" });
+            db.Photos.Add(new PersonPhoto { PersonId = 1, SavedName = "Anna_Doe.jpg" });
+            db.SaveChanges();
+        }
+
+        File.WriteAllBytes(Path.Combine(folder, "anna_doe.jpg"), [0xFF, 0xD8, 0xFF, 0xE0]);
+
+        Assert.Equal(0, PhotoFiles.DeleteUnused(path));
+        Assert.Single(Directory.GetFiles(folder));
+    }
+
     [Theory]
     [InlineData("17-639.jpg", true)]
     [InlineData("m17-639.jpg", true)]

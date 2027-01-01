@@ -390,6 +390,20 @@ public sealed class JsonDumpTests : IDisposable
     }
 
     [Fact]
+    public async Task Imported_dates_of_photos_are_stored_like_typed_ones()
+    {
+        var photo = $$"""{"date":"about 1850","data":"{{Convert.ToBase64String(TestJpeg.Small)}}"}""";
+        var dump = await Read(Encoding.UTF8.GetBytes(
+            $$"""{"format":"ahnenbaum","version":9,"people":[{"firstNames":["Jane"],"photos":[{{photo}}],"marriages":[{"spouse":1,"photos":[{{photo}}]}]},{"key":1,"firstNames":["John"]}]}"""));
+        await target.Dumps.ImportAsync(dump!);
+
+        var jane = (await target.People.GetAllAsync()).Single(p => p.FirstName == "Jane");
+        Assert.Equal("ABT 1850", Assert.Single(await target.People.GetPhotosAsync(jane.Id)).Date);
+        var marriage = Assert.Single(await target.People.GetAllMarriagesAsync());
+        Assert.Equal("ABT 1850", Assert.Single(await target.People.GetMarriagePhotosAsync(marriage.Id)).Date);
+    }
+
+    [Fact]
     public async Task Imported_texts_are_stored_like_typed_ones()
     {
         var dump = await Read("""
