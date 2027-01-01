@@ -56,4 +56,4 @@ It rebuilds everything (`--no-incremental`, so warnings are never hidden), then 
 Its exit code is the number of failed steps. The build must have no warnings.
 
 If it says that the app on port 5096 was stopped, start it again as a background task, even after a failure:
-`dotnet run --project src/Ahnenbaum.Web --launch-profile http --no-build`. If it does not come up, say so.
+`dotnet run --project src/Ahnenbaum.Web --launch-profile http --no-build`, with ` -- --razorHelper=false` at the end if it ran without `razorHelper` before. If it does not come up, say so.

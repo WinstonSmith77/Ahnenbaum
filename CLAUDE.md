@@ -20,7 +20,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 - Browser tests (after `dotnet build`; needs Chrome): `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build`
   only one group of checks, to try out a change: `... --no-build -- map` (part of its name, see `BrowserTest.RunAsync`)
 - Pictures of the READMEs (`docs/pictures`, after `dotnet build`; needs Chrome): `dotnet run --project tests/Ahnenbaum.BrowserTests --no-build -- pictures`
-- Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096 (`/start` also opens the browser)
+- Run: `dotnet run --project src/Ahnenbaum.Web --launch-profile http` → http://localhost:5096 (`/start` also opens the browser, without `razorHelper`; `/start_helper` with it)
 - New migration after a model change: `dotnet ef migrations add <Name> --project src/Ahnenbaum.Web --output-dir Data/Migrations` (`dotnet tool restore` first)
 - With a separate DB: `... -- --Database:Path=/path/to/test.abdb`
 
