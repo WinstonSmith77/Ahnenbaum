@@ -21,7 +21,7 @@ public static partial class JsonTree
     /// <summary>
     /// Files since version 2 can be imported: that one had all first names in one text ("firstName"),
     /// version 3 no "mainFirstName", version 4 no groups, version 5 at most one "photo" instead of "photos",
-    /// version 6 no levels of certainty, version 7 no photos of marriages.
+    /// version 6 no levels of certainty, version 7 no photos of marriages, version 8 no dates of photos.
     /// </summary>
     private const int OldestVersion = 2;
 

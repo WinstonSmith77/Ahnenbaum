@@ -98,8 +98,8 @@ public static class PhotoFiles
             return 0;
         }
 
-        // Windows and macOS ignore the case of file names, so a used file may be written differently.
-        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // A used file may be written differently and is found all the same.
+        var used = new HashSet<string>(PhotoNames.Comparer);
         foreach (var database in DatabasesNextTo(Path.GetFullPath(databasePath)))
         {
             if (!TryAddUsed(database, used))
@@ -109,7 +109,7 @@ public static class PhotoFiles
             }
         }
 
-        var own = used.Concat(ownNames ?? []).Select(WithoutIndex).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var own = used.Concat(ownNames ?? []).Select(WithoutIndex).ToHashSet(PhotoNames.Comparer);
         var deleted = 0;
         foreach (var file in Directory.EnumerateFiles(folder))
         {

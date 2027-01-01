@@ -22,7 +22,8 @@ paths:
   `PersonService.SetPhotosAsync` gives each new photo its own time. The photo with the lowest `Position` is the main one, shown in the family view.
   Files are never changed: a new photo gets a new file,
   and a removed one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
-  that neither the database (whatever its extension) nor its safety copies nor any other `.abdb`/`.db` file next to it uses, whatever the case of its name (none if one of them cannot be read).
+  that neither the database (whatever its extension) nor its safety copies nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
+  File names are always compared with `PhotoNames.Comparer`: Windows and macOS ignore the case, and macOS takes `Strauß` and `Strauss`, or a composed and a decomposed `ü`, for the same file, so that one photo would overwrite the other.
   A name like `Anna_Doe_2.jpg` counts as the app's only if it is that of a person or couple, or of a used file: other files such as `IMG_2296.jpg` are never deleted
   (so the files of a deleted person stay).
   It opens them as `immutable`, as SQLite would otherwise leave a `-shm` and a `-wal` file next to each copy; only one with changes in a `-wal` or `-journal` file is opened as usual.

@@ -28,6 +28,14 @@ public static partial class FamilyGraph
             }
 
             var middle = y[a] + CardHeight / 2;
+            if (Adjacent(a, b) && y[a] != y[b])
+            {
+                // In the ultracompact tree neighbours can have different heights, if they are of different generations.
+                var (right, left, other) = (x[a] + cardWidth, x[b], y[b] + CardHeight / 2);
+                var between = (right + left) / 2;
+                return ($"M {N(right)} {N(middle)} C {N(between)} {N(middle)} {N(between)} {N(other)} {N(left)} {N(other)}", between, (middle + other) / 2);
+            }
+
             if (Adjacent(a, b))
             {
                 return ($"M {N(x[a] + cardWidth)} {N(middle)} H {N(x[b])}", (x[a] + cardWidth + x[b]) / 2, middle);
@@ -88,7 +96,7 @@ public static partial class FamilyGraph
                 }
 
                 // The next part goes on where the one above it ends.
-                var startY = !first ? RoomOf(part.Key, part.Row - 1, part.Parents).Bottom : y[part.Parents[0]] + (part.Parents.Count == 2 ? CardHeight / 2 : CardHeight);
+                var startY = !first ? RoomOf(part.Key, part.Row - 1, part.Parents).Bottom : part.Parents.Average(p => y[p]) + (part.Parents.Count == 2 ? CardHeight / 2 : CardHeight);
                 families.Add((part.StartX, startY, part.Row, top, bottom, part.Ends.ConvertAll(id => (MiddleOf(id, x, cardWidth), IsTrunk(id) ? bottom : y[id]))));
             }
 

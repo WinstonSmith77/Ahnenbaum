@@ -209,10 +209,10 @@ public partial class PersonEdit
 
     private async Task DeleteAsync()
     {
-        // The name as saved, not as changed in the form.
-        var name = (await People.FindAsync(Id!.Value))?.FullName ?? "";
         try
         {
+            // The name as saved, not as changed in the form.
+            var name = (await People.FindAsync(Id!.Value))?.FullName ?? "";
             await History.RecordAsync(ChangeHistory.DeletePerson, () => Task.FromResult(name),
                 () => People.DeleteAsync(Id!.Value));
         }

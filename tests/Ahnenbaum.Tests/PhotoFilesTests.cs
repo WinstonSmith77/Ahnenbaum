@@ -203,22 +203,25 @@ public sealed class PhotoFilesTests : IDisposable
         Assert.Empty(Directory.GetFiles(folder));
     }
 
-    [Fact]
-    public void Keeps_a_used_file_whose_name_differs_only_in_case()
+    [Theory]
+    [InlineData("Anna_Doe.jpg", "anna_doe.jpg")]
+    [InlineData("Hans_Strauss.jpg", "Hans_Strauß.jpg")]
+    [InlineData("J\u00FCrgen_Doe.jpg", "Ju\u0308rgen_Doe.jpg")]
+    public void Keeps_a_used_file_whose_name_is_only_written_differently(string stored, string onDisk)
     {
-        // Windows and macOS find it all the same, so the photo is shown.
+        // Windows ignores the case, macOS also the other differences: they find it all the same, so the photo is shown.
         var path = Path.Combine(directory, "family.abdb");
         var folder = Directory.CreateDirectory(Path.Combine(directory, PhotoFiles.FolderName)).FullName;
         using (var db = TestFactory.Migrated(path).CreateDbContext())
         {
             db.People.Add(new Person { Id = 1, FirstName = "Anna" });
-            db.Photos.Add(new PersonPhoto { PersonId = 1, SavedName = "Anna_Doe.jpg" });
+            db.Photos.Add(new PersonPhoto { PersonId = 1, SavedName = stored });
             db.SaveChanges();
         }
 
-        File.WriteAllBytes(Path.Combine(folder, "anna_doe.jpg"), [0xFF, 0xD8, 0xFF, 0xE0]);
+        File.WriteAllBytes(Path.Combine(folder, onDisk), [0xFF, 0xD8, 0xFF, 0xE0]);
 
-        Assert.Equal(0, PhotoFiles.DeleteUnused(path));
+        Assert.Equal(0, PhotoFiles.DeleteUnused(path, [onDisk]));
         Assert.Single(Directory.GetFiles(folder));
     }
 

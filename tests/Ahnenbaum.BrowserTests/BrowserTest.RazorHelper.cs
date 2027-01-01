@@ -16,7 +16,9 @@ public sealed partial class BrowserTest
 
         await using var app = await TestApp.StartAsync(razorHelper: true);
         var other = await page.Context.NewPageAsync();
-        await other.GotoAsync(app.Url.ToString());
+        var helped = new BrowserTest(other, app.Url, app.Directory);
+        // Waits until the page is interactive: a menu opened before that closes again.
+        await helped.GoAsync("");
         await CheckAsync(async () => await other.Locator(".header .razor-helper").IsVisibleAsync() && await page.Locator(".header .razor-helper").CountAsync() == 0,
             "the title bar says that it is on, and only then");
         var import = other.Locator(".header a[href='import']");
@@ -30,7 +32,6 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => !string.IsNullOrEmpty(await import.GetAttributeAsync("title")), "and its own tooltip is back once the mouse has left");
 
         // Also dropdowns and checkboxes, which only show with someone selected in the tree.
-        var helped = new BrowserTest(other, app.Url, app.Directory);
         var anna = await helped.NewPersonAsync("Anna", "Female");
         var names = new HashSet<string>();
         await helped.GoAsync($"family/{anna}");

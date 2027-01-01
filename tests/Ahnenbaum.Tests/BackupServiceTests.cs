@@ -392,6 +392,52 @@ public sealed class BackupServiceTests : IDisposable
         Assert.Empty((await InspectOneDriveAsync()).Backup!.WithMissingPhotos);
     }
 
+    /// <summary>A backup with these photos of Max, each with its stored name and its picture.</summary>
+    private async Task WriteZipWithPhotosAsync(params (string Name, byte[] Picture)[] photos)
+    {
+        var copy = Path.Combine(directory, $"{Guid.NewGuid()}.abdb");
+        using (var db = TestFactory.Migrated(copy).CreateDbContext())
+        {
+            db.People.Add(new Person { Id = 1, FirstName = "Max" });
+            db.Photos.AddRange(photos.Select((p, i) => new PersonPhoto { PersonId = 1, UpdatedAt = new DateTime(2026, 1, 1 + i), Position = i, SavedName = p.Name }));
+            await db.SaveChangesAsync();
+        }
+
+        Directory.CreateDirectory(oneDrive);
+        WriteZip("ahnenbaum.abdb", await File.ReadAllBytesAsync(copy));
+        await using var archive = await ZipFile.OpenAsync(Path.Combine(oneDrive, BackupService.OneDriveFileName), ZipArchiveMode.Update);
+        foreach (var (name, picture) in photos.Where(p => PhotoFiles.IsPhotoFileName(p.Name)))
+        {
+            await using var stream = await archive.CreateEntry($"images/{name}").OpenAsync();
+            await stream.WriteAsync(picture);
+        }
+    }
+
+    [Theory]
+    [InlineData("../secret_file.jpg")]
+    [InlineData("/secret_file.jpg")]
+    [InlineData("secret.txt")]
+    public async Task Refuses_a_backup_whose_photos_point_outside_their_folder(string name)
+    {
+        await WriteZipWithPhotosAsync((name, TestJpeg.Small));
+
+        Assert.Equal((null, "The backup is damaged or not from Ahnenbaum."), await InspectOneDriveAsync());
+        Assert.Equal((null, null, "The backup is damaged or not from Ahnenbaum."), await RestoreFromOneDriveAsync());
+        Assert.Empty(Directory.GetFiles(directory, "*.before-*"));
+    }
+
+    [Fact]
+    public async Task Restores_photos_from_Windows_whose_names_are_the_same_on_macOS()
+    {
+        byte[] second = [.. TestJpeg.Small, 2];
+        await WriteZipWithPhotosAsync(("Hans_Strauß.jpg", TestJpeg.Small), ("Hans_Strauss.jpg", second));
+
+        Assert.Null((await RestoreFromOneDriveAsync()).Error);
+
+        var people = new PersonService(factory);
+        Assert.Equal([TestJpeg.Small, second], await Task.WhenAll((await people.GetPhotosAsync(1)).Select(async p => (await people.GetPhotoAsync(p.Id))!.Data)));
+    }
+
     private void WriteZip(string name, byte[] data)
     {
         var zip = Path.Combine(oneDrive, BackupService.OneDriveFileName);

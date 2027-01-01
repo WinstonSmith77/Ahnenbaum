@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ahnenbaum.Web.Data;
@@ -9,6 +10,30 @@ namespace Ahnenbaum.Web.Data;
 public static class PhotoNames
 {
     private const string Unknown = "Unknown";
+
+    /// <summary>Takes two names for the same if any system does: Windows and macOS ignore the case, macOS also tells neither "ß" from "ss" nor "ü" from "u" with two dots.</summary>
+    public static IEqualityComparer<string> Comparer { get; } = new FileNameComparer();
+
+    private sealed class FileNameComparer : IEqualityComparer<string>
+    {
+        public bool Equals(string? x, string? y) => x is null || y is null ? ReferenceEquals(x, y) : Key(x) == Key(y);
+
+        public int GetHashCode(string obj) => Key(obj).GetHashCode(StringComparison.Ordinal);
+
+        private static string Key(string name)
+        {
+            try
+            {
+                name = name.Normalize(NormalizationForm.FormKC);
+            }
+            catch (ArgumentException)
+            {
+                // Half a sign, in the name of a file of another program.
+            }
+
+            return name.ToUpperInvariant().Replace("ß", "SS", StringComparison.Ordinal).Replace("ẞ", "SS", StringComparison.Ordinal);
+        }
+    }
 
     /// <summary>The name of a person without index and extension. The person needs its last name loaded.</summary>
     public static string Of(Person person) =>
@@ -29,17 +54,18 @@ public static class PhotoNames
         // The same signs are left out on every system, as a backup can move to another one.
         var part = new string([.. (name ?? "").Where(c => !char.IsControl(c) && !"<>:\"/\\|?*".Contains(c, StringComparison.Ordinal))])
             .Trim(' ', '.').Replace(' ', '_');
-        return part.Length == 0 ? Unknown : part.Length > 50 ? part[..50] : part;
+        // Not within a sign of two parts, such as an emoji.
+        return part.Length == 0 ? Unknown : part.Length > 50 ? part[..(char.IsHighSurrogate(part[49]) ? 49 : 50)] : part;
     }
 
     /// <summary>
-    /// The first of "name.jpg", "name_2.jpg" … that no file in the folder has, whatever its case. A file with the same picture
+    /// The first of "name.jpg", "name_2.jpg" … that no file in the folder has (see <see cref="Comparer"/>). A file with the same picture
     /// (<paramref name="same"/>) that no photo in <paramref name="claimed"/> has is used again.
     /// </summary>
     public static string Free(string folder, string name, Func<string, bool>? same = null, IReadOnlySet<string>? claimed = null)
     {
         var taken = Directory.Exists(folder)
-            ? Directory.EnumerateFiles(folder).Select(f => Path.GetFileName(f)).ToHashSet(StringComparer.OrdinalIgnoreCase)
+            ? Directory.EnumerateFiles(folder).Select(f => Path.GetFileName(f)).ToHashSet(Comparer)
             : [];
         var free = $"{name}.jpg";
         for (var i = 2; taken.Contains(free) && !(same is not null && claimed?.Contains(free) == false && same(Path.Combine(folder, free))); i++)
@@ -71,7 +97,7 @@ public static class PhotoNames
 
         var named = 0;
         var claimed = (await db.Photos.Select(p => p.SavedName).Concat(db.MarriagePhotos.Select(p => p.SavedName)).ToListAsync())
-            .OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .OfType<string>().ToHashSet(Comparer);
         foreach (var photo in await db.Photos.OrderBy(p => p.PersonId).ThenBy(p => p.Position).ThenBy(p => p.Id).ToListAsync())
         {
             var name = await OfPersonAsync(db, photo.PersonId);

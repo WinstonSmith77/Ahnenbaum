@@ -162,6 +162,8 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         {
             var copy = Path.Combine(folder.FullName, DatabaseFile.Name);
             BackupInfo info;
+            // Photos whose names this system takes for the same file, but the one of the backup did not.
+            var renamed = new Dictionary<string, string>();
             await using var backup = new FamilyTreeDbContext(new DbContextOptionsBuilder<FamilyTreeDbContext>()
                 .UseSqlite(DatabaseFile.ConnectionString(copy)).Options);
             try
@@ -182,7 +184,13 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
                         e.FullName.StartsWith(PhotoFiles.FolderName + "/", StringComparison.Ordinal) && PhotoFiles.IsPhotoFileName(e.Name)
                         && e.FullName.Length == PhotoFiles.FolderName.Length + 1 + e.Name.Length))
                     {
-                        await photo.ExtractToFileAsync(Path.Combine(photos, photo.Name));
+                        var name = photo.Name;
+                        if (File.Exists(Path.Combine(photos, name)))
+                        {
+                            renamed[name] = name = PhotoNames.Free(photos, Path.GetFileNameWithoutExtension(name));
+                        }
+
+                        await photo.ExtractToFileAsync(Path.Combine(photos, name));
                     }
                 }
 
@@ -200,6 +208,19 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
 
                 // Backups from before the photos became files have them in the database: the migration writes them out.
                 DatabaseMigrator.Migrate(backup);
+                List<IPhoto> saved = [.. await backup.Photos.ToListAsync(), .. await backup.MarriagePhotos.ToListAsync()];
+                // Names lead to files that are read and copied: none may point outside the folder.
+                if (saved.Exists(p => p.SavedName is { } name && !PhotoFiles.IsPhotoFileName(name)))
+                {
+                    return (null, "The backup is damaged or not from Ahnenbaum.");
+                }
+
+                foreach (var photo in saved.Where(p => p.SavedName is not null && renamed.ContainsKey(p.SavedName)))
+                {
+                    photo.SavedName = renamed[photo.SavedName!];
+                }
+
+                await backup.SaveChangesAsync();
                 await using var current = await factory.CreateDbContextAsync();
                 string[] folders = [PhotoFiles.FolderOf(backup)!, .. PhotoFiles.FolderOf(current) is { } own ? [own] : Array.Empty<string>()];
                 // A missing photo is no reason to refuse everything else.
@@ -250,7 +271,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
         Directory.CreateDirectory(to);
         var from = PhotoFiles.FolderOf(backup)!;
         List<IPhoto> photos = [.. backup.Photos, .. backup.MarriagePhotos];
-        var names = photos.Select(p => p.FileName).ToHashSet(StringComparer.Ordinal);
+        var names = photos.Select(p => p.FileName).ToHashSet(PhotoNames.Comparer);
         foreach (var photo in photos)
         {
             var file = Path.Combine(from, photo.FileName);

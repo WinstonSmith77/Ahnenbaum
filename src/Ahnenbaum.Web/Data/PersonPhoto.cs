@@ -14,7 +14,7 @@ public class PersonPhoto : IPhoto
     public Person? Person { get; set; }
 
     /// <summary>
-    /// When the photo was added: part of its file name (unique per person), and tells browsers that an old copy is out of date.
+    /// When the photo was added (unique per person): part of the file name of one without a <see cref="SavedName"/>, and tells browsers that an old copy is out of date.
     /// </summary>
     public DateTime UpdatedAt { get; set; }
 

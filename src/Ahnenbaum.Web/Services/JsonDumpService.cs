@@ -111,7 +111,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
                 LastName = p.LastNameId is int id ? new LastName { Name = lastNames[id] } : null,
             }));
             var couples = dump.Marriages.ToDictionary(m => m.Id, m => $"{nameOf[m.Person1Id]}_{nameOf[m.Person2Id]}");
-            var claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var claimed = new HashSet<string>(PhotoNames.Comparer);
             var times = new HashSet<(bool, int, DateTime)>();
             foreach (var (photo, data) in files)
             {
@@ -176,7 +176,7 @@ public class JsonDumpService(IDbContextFactory<FamilyTreeDbContext> dbFactory)
         return backup is null ? null : Path.GetFileName(backup);
     }
 
-    /// <summary>The date as the forms store it, e.g. "ABT 1850" for "about 1850"; an unclear one is kept and listed on the start page.</summary>
+    /// <summary>The date as the forms store it, e.g. "ABT 1850" for "about 1850"; an unclear one is kept; the start page lists those of people and marriages.</summary>
     private static string? StoredDate(string? text) => GenealogyDate.TryNormalize(text, out var value) ? value : text;
 
     /// <summary>For each photo, given by whose it is, how many of the same person or couple come before it.</summary>

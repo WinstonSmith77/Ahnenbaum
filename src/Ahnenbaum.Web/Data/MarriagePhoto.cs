@@ -13,7 +13,7 @@ public class MarriagePhoto : IPhoto
     public int MarriageId { get; set; }
     public Marriage? Marriage { get; set; }
 
-    /// <summary>When the photo was added: part of its file name (unique per marriage).</summary>
+    /// <summary>When the photo was added (unique per marriage): part of the file name of one without a <see cref="SavedName"/>.</summary>
     public DateTime UpdatedAt { get; set; }
 
     /// <summary>The order of the couple's photos; the first one is shown at the rings in the family view.</summary>

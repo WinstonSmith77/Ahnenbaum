@@ -53,6 +53,46 @@ public sealed class PhotoNamesTests : IDisposable
         Assert.Null(db.Photos.Single().SavedName);
     }
 
+    /// <summary>macOS takes these names for the same file: "ß" and "ss", and an umlaut in one or in two signs.</summary>
+    [Theory]
+    [InlineData("Hans_Strauß.jpg", "Hans_Strauss")]
+    [InlineData("Hans_Strauss.jpg", "Hans_STRAUẞ")]
+    [InlineData("J\u00FCrgen_Doe.jpg", "Ju\u0308rgen_Doe")]
+    public void A_name_is_taken_by_a_file_that_macOS_takes_for_the_same(string existing, string name)
+    {
+        File.WriteAllBytes(Path.Combine(directory, existing), [0xFF, 0xD8, 0xFF]);
+
+        Assert.Equal($"{name}_2.jpg", PhotoNames.Free(directory, name));
+    }
+
+    [Fact]
+    public async Task A_corrected_sharp_s_loses_no_photo()
+    {
+        var path = Path.Combine(directory, "family.abdb");
+        var folder = Path.Combine(directory, PhotoFiles.FolderName);
+        byte[] picture = [0xFF, 0xD8, 0xFF, 1];
+        await PhotoFiles.WriteAsync(folder, "Hans_Strauß.jpg", picture);
+        using var db = TestFactory.Migrated(path).CreateDbContext();
+        db.People.Add(new Person { Id = 1, FirstName = "Hans", LastName = new LastName { Name = "Strauss" } });
+        db.Photos.Add(new PersonPhoto { PersonId = 1, SavedName = "Hans_Strauß.jpg" });
+        await db.SaveChangesAsync();
+
+        // As at a start of the app.
+        var before = PhotoFiles.NamesUsedBy(path);
+        await PhotoNames.ApplyAsync(db);
+        PhotoFiles.DeleteUnused(path, [.. before, .. await PhotoNames.AllAsync(db)]);
+
+        Assert.Equal(picture, await PhotoFiles.ReadAsync(folder, db.Photos.Single().FileName));
+    }
+
+    [Fact]
+    public void A_long_name_is_not_cut_within_a_sign()
+    {
+        var name = PhotoNames.Of(new Person { FirstNames = [new string('a', 49) + "\U0001D50A"] });
+
+        Assert.Equal(new string('a', 49) + "_Unknown", name);
+    }
+
     [Theory]
     [InlineData(null, null, "Unknown_Unknown")]
     [InlineData("Anna Lena", "van Doe", "Anna_Lena_van_Doe")]

@@ -606,6 +606,43 @@ public class FamilyGraphTests
         Assert.All(layout.Rings, r => Assert.True(r.SideBySide));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_line_between_neighbours_ends_at_both_cards(bool ultracompact)
+    {
+        for (var seed = 0; seed < 150; seed++)
+        {
+            var (people, marriages) = RandomFamily(seed);
+#pragma warning disable CA5394 // Not for security.
+            var random = new Random(seed);
+            // Further marriages, also between generations and relatives.
+            List<Marriage> all = [.. marriages];
+            for (var i = 0; i < 3; i++)
+            {
+                var (a, b) = (random.Next(1, people.Length + 1), random.Next(1, people.Length + 1));
+                if (a != b && !all.Exists(m => (m.Person1Id == a && m.Person2Id == b) || (m.Person1Id == b && m.Person2Id == a)))
+                {
+                    all.Add(M(all.Count + 1, a, b));
+                }
+            }
+#pragma warning restore CA5394
+
+            var layout = FamilyGraph.Build(people, all, 1, compact: true, ultracompact: ultracompact);
+            var cards = layout.Cards.ToDictionary(c => c.Person.Id);
+            // Each marriage has its line and its rings at the same place in both lists. The points of a curve start and end a little inside it.
+            foreach (var (ring, line) in layout.Rings.Zip(layout.Lines).Where(p => p.First.SideBySide))
+            {
+                Assert.True(line.IsSpouse);
+                var couple = new[] { cards[ring.Marriage.Person1Id], cards[ring.Marriage.Person2Id] }.OrderBy(c => c.X).ToList();
+                var points = PointsOf(line.Path);
+                var expected = new[] { couple[0].X + layout.CardWidth, couple[0].Y + FamilyGraph.CardHeight / 2, couple[1].X, couple[1].Y + FamilyGraph.CardHeight / 2 };
+                Assert.All(expected.Zip([points[0].X, points[0].Y, points[^1].X, points[^1].Y]), p => Assert.Equal(p.First, p.Second, 3.0));
+                Assert.Contains(points, p => Math.Abs(p.X - ring.X) < 3 && Math.Abs(p.Y - ring.Y) < 10);
+            }
+        }
+    }
+
     /// <summary>Points along a line, close together.</summary>
     private static List<(double X, double Y)> PointsOf(string path)
     {
