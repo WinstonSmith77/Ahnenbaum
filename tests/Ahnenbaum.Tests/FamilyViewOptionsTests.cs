@@ -73,6 +73,17 @@ public class FamilyViewOptionsTests
         Assert.True(loaded.ShowRelations);
     }
 
+    [Fact]
+    public void Keeps_the_choice_of_other_spouses()
+    {
+        var loaded = new FamilyViewOptions();
+        loaded.Load(new FamilyViewOptions { ShowOtherSpouses = true }.Save());
+        Assert.True(loaded.ShowOtherSpouses);
+
+        loaded.Load(new FamilyViewOptions().Save());
+        Assert.False(loaded.ShowOtherSpouses);
+    }
+
     [Theory]
     [InlineData("roundness-")]
     [InlineData("roundness--5")]

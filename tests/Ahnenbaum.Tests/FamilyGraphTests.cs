@@ -90,6 +90,22 @@ public class FamilyGraphTests
     public void Shows_only_the_person_without_a_parent_on_that_side(AncestorSide side, int[] expected) =>
         Assert.Equal(expected, FamilyGraph.OnlyAncestors([P(1, 2), P(2)], 1, side).Select(p => p.Id).Order());
 
+    [Theory]
+    [InlineData(AncestorSide.Both, new[] { 1, 2, 3, 4, 5, 8, 9 })]
+    [InlineData(AncestorSide.Maternal, new[] { 1, 3, 8 })] // The father stays left out.
+    [InlineData(AncestorSide.Paternal, new[] { 1, 2, 4, 5, 9 })]
+    public void Shows_the_other_spouses_of_ancestors_if_wanted(AncestorSide side, int[] expected)
+    {
+        // The mother married 8 as well, the grandmother 5 married 9, and 10 is the wife of the person.
+        Person[] people = [P(1, 2, 3), P(2, 4, 5), P(3), P(4), P(5), P(8), P(9), P(10), P(11, 8, 3)];
+        Marriage[] marriages = [M(1, 2, 3), M(2, 3, 8), M(3, 5, 9), M(4, 4, 5), M(5, 1, 10)];
+
+        var shown = FamilyGraph.OnlyAncestors(people, 1, side, marriages);
+
+        Assert.Equal(expected, shown.Select(p => p.Id).Order());
+        Assert.Equal(expected, FamilyGraph.Build(shown, marriages, 1).Cards.Select(c => c.Person.Id).Order());
+    }
+
     [Fact]
     public void Only_ancestors_leaves_out_siblings_and_survives_a_loop() =>
         Assert.Equal([1, 2], FamilyGraph.OnlyAncestors([P(1, 2), P(2, 1), P(3, 2)], 1).Select(p => p.Id).Order());

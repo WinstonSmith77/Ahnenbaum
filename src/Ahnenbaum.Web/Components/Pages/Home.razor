@@ -89,8 +89,8 @@ else
     var searched = Searched;
     <div class="filters">
         <span class="sexes" role="group" aria-label="@L["Sex"]">
-            <button type="button" class="chip" aria-pressed="@(searched.Male ? "true" : "false")" @onclick="() => Search(searched with { Male = !searched.Male, Female = false })">♂ @L["male"]</button>
-            <button type="button" class="chip" aria-pressed="@(searched.Female ? "true" : "false")" @onclick="() => Search(searched with { Male = false, Female = !searched.Female })">♀ @L["female"]</button>
+            <button type="button" class="chip" aria-pressed="@(searched.Male ? "true" : "false")" @onclick="() => Search(Searched with { Male = !Searched.Male, Female = false })">♂ @L["male"]</button>
+            <button type="button" class="chip" aria-pressed="@(searched.Female ? "true" : "false")" @onclick="() => Search(Searched with { Male = false, Female = !Searched.Female })">♀ @L["female"]</button>
         </span>
         @if (frequentNames.Count > 0)
         {
@@ -163,12 +163,13 @@ else
         people.SelectMany(p => texts(p).OfType<string>().Distinct()).CountBy(text => text)
             .OrderByDescending(t => t.Value).ThenBy(t => t.Key, StringComparer.CurrentCultureIgnoreCase).Take(5).ToList();
 
-    /// <summary>A button for each name or place, which puts it into the search field or takes it out again.</summary>
+    /// <summary>A button for each name or place, which puts it into the search field or takes it out again.
+    /// Like those for the sex it reads the search when clicked, not when shown: a click can arrive before what was typed last is shown.</summary>
     private RenderFragment TextButtons(List<KeyValuePair<string, int>> texts) => @<text>
         @foreach (var (text, count) in texts)
         {
             var chosen = Searched.Text.Equals(text, StringComparison.CurrentCultureIgnoreCase);
-            <button type="button" class="chip" aria-pressed="@(chosen ? "true" : "false")" @onclick="@(() => Search(Searched with { Text = chosen ? "" : text }))">@text (@count)</button>
+            <button type="button" class="chip" aria-pressed="@(chosen ? "true" : "false")" @onclick="@(() => Search(Searched with { Text = Searched.Text.Equals(text, StringComparison.CurrentCultureIgnoreCase) ? "" : text }))">@text (@count)</button>
         }
     </text>;
 

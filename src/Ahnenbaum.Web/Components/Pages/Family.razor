@@ -44,6 +44,9 @@ else
                     <option value="@AncestorSide.Paternal">@L["Paternal only"]</option>
                     <option value="@AncestorSide.Both">@L["Both sides"]</option>
                 </select>
+                <label class="checkbox @(Part == FamilyPart.Ancestors ? null : "not-now")" title="@L["Also show whom the ancestors married besides the other parent"]">
+                    <input type="checkbox" @bind="Options.ShowOtherSpouses" @bind:after="FilterChangedAsync" /> @L["Other spouses"]
+                </label>
                 @* Always there, so that it does not seem to switch off for people without in-laws, such as a child of both families. *@
                 <label class="checkbox" title="@(root is null ? SelectFirst : L["Also show the families of the people who married in"])">
                     <input type="checkbox" checked="@(!HideInLaws)" disabled="@(root is null || Part != FamilyPart.Everyone)" @onchange="ToggleInLaws" /> @L["In-laws"]
@@ -90,7 +93,11 @@ else
             : L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, L.Count(connected, "{0} person", "{0} people")])
         @if (Part == FamilyPart.Ancestors)
         {
-            <span>@(" " + AncestorsText(layout.Cards.Count - 1))</span>
+            <span>@(" " + AncestorsText(layout.Cards.Count - 1 - otherSpouses))</span>
+            @if (otherSpouses > 0)
+            {
+                <span>@(" " + L["Their other spouses are shown too: {0}.", L.Count(otherSpouses, "{0} person", "{0} people")])</span>
+            }
         }
         else if (Part == FamilyPart.Children)
         {

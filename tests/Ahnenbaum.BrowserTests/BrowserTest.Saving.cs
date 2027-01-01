@@ -117,7 +117,8 @@ public sealed partial class BrowserTest
         // A second choice would make the browser forget the files of the first one that are not read yet.
         Check(await page.Locator("#panel-media input[type=file]").IsDisabledAsync(), "until then no other photos can be chosen");
         await page.EvaluateAsync("window.__release()");
-        await page.Locator("#panel-media .photo-item").WaitForAsync();
+        // 18 MB go to the server now, while the other groups of checks keep the computer busy: that can take more than the usual 10 s.
+        await page.Locator("#panel-media .photo-item").WaitForAsync(new() { Timeout = 60_000 });
         await CheckAsync(async () => await page.Locator("#panel-media input[type=file]").IsEnabledAsync(), "afterwards they can");
         await SaveAsync(ben);
         await CheckAsync(async () => await page.Locator("img.portrait").CountAsync() == 1, "and stores it afterwards");

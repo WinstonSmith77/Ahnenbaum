@@ -157,6 +157,15 @@ public sealed partial class BrowserTest
         await SettleAsync();
         await CheckAsync(async () => await cards.CountAsync() == 2, "'Ancestors only' shows the father");
         await CheckAsync(async () => await side.IsVisibleAsync() && await side.InputValueAsync() == "Both", "and lets choose the side, at first both");
+        var otherSpouses = page.GetByLabel("Other spouses");
+        await CheckAsync(async () => await otherSpouses.IsVisibleAsync() && !await otherSpouses.IsCheckedAsync(), "and whether to show other spouses, at first not");
+        await otherSpouses.CheckAsync();
+        await SettleAsync();
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(async () => await otherSpouses.IsCheckedAsync() && await cards.CountAsync() == 2, "the choice of other spouses stays after loading the page again");
+        await otherSpouses.UncheckAsync();
+        await SettleAsync();
         await CheckAsync(async () => await inLaws.BoundingBoxAsync() is { } now && (now.X, now.Y) == (place!.X, place.Y), "which moves nothing below it");
         await side.SelectOptionAsync("Maternal only");
         await SettleAsync();

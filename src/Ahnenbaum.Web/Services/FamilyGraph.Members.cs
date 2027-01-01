@@ -82,8 +82,10 @@ public static partial class FamilyGraph
     }
 
     /// <summary>The person and their ancestors: parents, grandparents and so on, without siblings, other spouses or descendants;
-    /// or only those of one <paramref name="side"/>: the mother or the father with all their ancestors.</summary>
-    public static List<Person> OnlyAncestors(IReadOnlyCollection<Person> people, int rootId, AncestorSide side = AncestorSide.Both)
+    /// or only those of one <paramref name="side"/>: the mother or the father with all their ancestors.
+    /// With <paramref name="otherSpouses"/> (all marriages) also whom these ancestors married besides the other parent, without their families.</summary>
+    public static List<Person> OnlyAncestors(IReadOnlyCollection<Person> people, int rootId, AncestorSide side = AncestorSide.Both,
+        IReadOnlyCollection<Marriage>? otherSpouses = null)
     {
         var byId = people.ToDictionary(p => p.Id);
         if (!byId.TryGetValue(rootId, out var root))
@@ -98,6 +100,14 @@ public static partial class FamilyGraph
             _ => rootId,
         };
         var shown = start is int id && byId.ContainsKey(id) ? AncestorsOf(id, byId) : [];
+        if (otherSpouses is not null)
+        {
+            var spouses = SpousesOf(otherSpouses, byId);
+            // Not those who are ancestors themselves: with one side only, the other parent stays left out.
+            var ancestors = AncestorsOf(rootId, byId);
+            shown.UnionWith(shown.Where(id => id != rootId).SelectMany(id => spouses[id]).Where(id => !ancestors.Contains(id)).ToList());
+        }
+
         shown.Add(rootId);
         return people.Where(p => shown.Contains(p.Id)).ToList();
     }

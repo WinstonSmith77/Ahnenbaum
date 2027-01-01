@@ -104,6 +104,9 @@ public partial class Family
     /// <summary>If it fails, they still apply until the page is loaded again.</summary>
     private Task SaveOptionsAsync() => JS.TryInvokeAsync("ahnenbaumSaveFamilyOptions", FamilyViewOptions.CookieName, Options.Save());
 
+    // How many of the people shown with "Ancestors only" are no ancestors.
+    private int otherSpouses;
+
     // Counts the layouts built; the first one is shown at once, later ones are animated.
     private int layoutVersion;
 
@@ -123,6 +126,9 @@ public partial class Family
         var width = FamilyGraph.CardWidthFor(
             shown.Select(p => (CardName(p), photos.ContainsKey(p.Id))),
             shown.SelectMany(p => SmallNames(p).Concat(Dates(p)).Select(t => (t.Text, photos.ContainsKey(p.Id)))));
+        otherSpouses = Part == FamilyPart.Ancestors && Options.ShowOtherSpouses
+            ? shown.Count - FamilyGraph.OnlyAncestors(people, treeOf, Options.Side).Count
+            : 0;
         layout = FamilyGraph.Build(shown, marriages, treeOf, width, Roundness, Options.Layout != TreeLayout.Normal, Options.Layout == TreeLayout.Ultracompact, people);
     }
 
@@ -162,7 +168,7 @@ public partial class Family
     }
 
     private List<Person> ShownPeople(int rootId) =>
-        Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId, Options.Side)
+        Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId, Options.Side, Options.ShowOtherSpouses ? marriages : null)
         : Part == FamilyPart.Children ? FamilyGraph.OnlyChildren(people, rootId)
         : HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
         : people;
@@ -182,7 +188,7 @@ public partial class Family
     /// <summary>Tells the zoom what is shown and how, so that it is fitted again when that changes.</summary>
     private string Filter => Options.Layout switch { TreeLayout.Compact => "compact ", TreeLayout.Ultracompact => "ultracompact ", _ => "" } + PartShown;
 
-    private string PartShown => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side}" : Part == FamilyPart.Children ? "children" : HideInLaws ? "without in-laws" : "";
+    private string PartShown => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side} {Options.ShowOtherSpouses}" : Part == FamilyPart.Children ? "children" : HideInLaws ? "without in-laws" : "";
 
     private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 

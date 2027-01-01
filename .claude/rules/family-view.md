@@ -44,6 +44,8 @@ paths:
   A dropdown (`FamilyPart`) chooses "Whole family", "Ancestors only" (the person with their parents, grandparents and so on, `FamilyGraph.OnlyAncestors`)
   or "Offspring only" (with their children, grandchildren and so on, without the spouses, `FamilyGraph.OnlyChildren`); "In-laws" is disabled for the last two.
   A second dropdown (`AncestorSide`), visible only with "Ancestors only" (its place stays empty otherwise), limits these to "Maternal only" (the mother with all her ancestors), "Paternal only" or "Both sides"; the choice is kept while another part is shown.
+  The checkbox "Other spouses" below it (`FamilyViewOptions.ShowOtherSpouses`, off at first) also shows whom these ancestors married besides the other parent, without those spouses' families
+  (never another ancestor, so that with one side the other parent stays left out); the text above the tree counts them apart.
   "Relationship" labels each card with the relationship to the selected person and its degree, e.g. "Uncle · 3" (`Services/Kinship.cs`; the names are resource keys).
   Grandparents are keys like "Mother's father", for Danish only (farfar, farmor, morfar, mormor); English and German say grandfather and grandmother. The list of ancestors does the same (`Pedigree.Relationship`).
   These choices (`Services/FamilyViewOptions.cs`, scoped to the circuit) are also kept in a session cookie, so that they survive a reload such as a change of language.

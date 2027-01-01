@@ -508,4 +508,13 @@
   <data name="Most frequent last names" xml:space="preserve"><value>Hyppigste efternavne</value></data>
   <data name="Most frequent places" xml:space="preserve"><value>Hyppigste steder</value></data>
   <data name="“{0}”" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="Also show whom the ancestors married besides the other parent" xml:space="preserve">
+    <value>Vis også dem, forfædrene har været gift med ud over den anden forælder</value>
+  </data>
+  <data name="Other spouses" xml:space="preserve">
+    <value>Andre ægtefæller</value>
+  </data>
+  <data name="Their other spouses are shown too: {0}." xml:space="preserve">
+    <value>Deres andre ægtefæller vises også: {0}.</value>
+  </data>
 </root>

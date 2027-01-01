@@ -54,6 +54,7 @@ public class FamilyViewOptions
     private const string ChildrenOnly = "children-only";
     private const string MaternalOnly = "maternal-only";
     private const string PaternalOnly = "paternal-only";
+    private const string OtherSpousesShown = "other-spouses";
     private const string BirthsHidden = "births-hidden";
     private const string MarriagesHidden = "marriages-hidden";
     private const string DeathsHidden = "deaths-hidden";
@@ -79,6 +80,9 @@ public class FamilyViewOptions
 
     /// <summary>Only makes a difference for <see cref="FamilyPart.Ancestors"/>, but is kept for the next time.</summary>
     public AncestorSide Side { get; set; }
+
+    /// <summary>Only for <see cref="FamilyPart.Ancestors"/>: whether the ancestors' other spouses are shown too; kept for the next time.</summary>
+    public bool ShowOtherSpouses { get; set; }
 
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
@@ -111,6 +115,7 @@ public class FamilyViewOptions
     {
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
+        ShowOtherSpouses ? OtherSpousesShown : null,
         Layout switch { TreeLayout.Normal => GenerationRows, TreeLayout.Ultracompact => FreeHeights, _ => null },
         HideBirths ? BirthsHidden : null,
         HideMarriages ? MarriagesHidden : null,
@@ -127,6 +132,7 @@ public class FamilyViewOptions
         var words = (cookie ?? "").Split('.');
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
+        ShowOtherSpouses = words.Contains(OtherSpousesShown);
         Layout = words.Contains(GenerationRows) ? TreeLayout.Normal
             : words.Contains(FreeHeights) ? TreeLayout.Ultracompact
             : TreeLayout.Compact;
