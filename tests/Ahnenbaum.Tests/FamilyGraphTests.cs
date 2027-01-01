@@ -524,6 +524,23 @@ public class FamilyGraphTests
     }
 
     [Fact]
+    public void Grandparents_stay_in_one_row_if_one_more_card_in_a_row_makes_that_possible()
+    {
+        // Numbered as in a pedigree: the parents of n are 2n and 2n + 1. Of the oldest two generations some are unknown.
+        int[] known = [.. Enumerable.Range(1, 31).Except([20, 21, 28]), 48, 49, 50, 51, 54, 55];
+        int? Known(int id) => known.Contains(id) ? id : null;
+        var people = known.Select(id => P(id, Known(2 * id), Known(2 * id + 1), id % 2 == 0 ? Sex.Male : Sex.Female)).ToList();
+        var marriages = known.Where(id => id % 2 == 0 && known.Contains(id + 1)).Select(id => M(id, id, id + 1)).ToList();
+
+        var layout = FamilyGraph.Build(people, marriages, 1, 313, compact: true, ultracompact: true);
+
+        CheckCompact(layout);
+        CheckLines(layout);
+        // All grandparents are in one row, below all their parents.
+        Assert.Single(layout.Cards.Where(c => c.Person.Id is >= 4 and < 8).Select(c => c.Y).Distinct());
+    }
+
+    [Fact]
     public void Ultracompact_changes_nothing_without_compact()
     {
         var usual = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25);

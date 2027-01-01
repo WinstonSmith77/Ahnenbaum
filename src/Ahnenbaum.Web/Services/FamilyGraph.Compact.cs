@@ -47,7 +47,8 @@ public static partial class FamilyGraph
     private static Tree Compacted(Dictionary<int, Person> byId, List<List<List<int>>> generations, double cardWidth, SiblingOrder siblings, Tree usual,
         Func<Tree, Heights>? heights = null)
     {
-        const int MostLengths = 10;
+        // Enough to try every length for usual families: one card more or less in a row can keep a generation together or tear it apart.
+        const int MostLengths = 20;
         const int Finalists = 4;
         // Without rows a tree with more cards above each other gets hardly higher, so it is worth it to make it as narrow as its fullest row.
         (double Pull, double Squeeze)[] ways = heights is null ? [(0, 0), (.15, 0), (.35, 0)] : [(0, 0), (.15, 0), (0, 1), (0, 1.05)];
