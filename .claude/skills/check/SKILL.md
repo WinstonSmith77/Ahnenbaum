@@ -52,7 +52,7 @@ Other skills do only this part. Run it from the repository root (it needs PowerS
 
 `pwsh -NoProfile -File .claude/skills/check/check.ps1`
 
-It rebuilds everything (`--no-incremental`, so warnings are never hidden), then runs the unit tests, the browser tests and the tests of the script of `/vs` (all skipped if the build fails), and measures each step.
+It rebuilds everything (`--no-incremental`, so warnings are never hidden), then runs the unit tests in parts at the same time, together with the tests of the script of `/vs`, and after them the browser tests on their own (all skipped if the build fails), and measures each step.
 Its exit code is the number of failed steps. The build must have no warnings.
 
 If it says that the app on port 5096 was stopped, start it again as a background task, even after a failure:

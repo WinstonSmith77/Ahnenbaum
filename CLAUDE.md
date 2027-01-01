@@ -81,6 +81,8 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 - Always work directly on `main`, see `.claude/rules/develop-on-main.md` (always loaded).
 - Commit and push always go together: ask the user once before committing, and on their go-ahead commit and push to `origin` right away.
   `/push_commit` does both, and typing it is the go-ahead. Follow its steps also when the user agrees to a commit in other words.
+- While working on a change, run only the tests it affects: `dotnet test --filter "FullyQualifiedName~<class>"` and the matching group of browser tests.
+  Run all of them once, when everything is finished and before it is committed ("Build and test" of `.claude/skills/check/SKILL.md`). Never run the browser tests next to other tests.
 - After each change to the app, once it is built and tested, restart the running app (http://localhost:5096) without asking, so that the user sees it right away.
 - Run git as plain commands, one per call, the way the user would type them (`git status`, `git add -A`, `git commit -m "..."`, `git push`):
   no `cd ... &&` in front, no chaining, pipes, redirects or heredocs, no scripts around them.

@@ -17,9 +17,10 @@ if ($listener) {
     }
 }
 
-# Runs the given steps one after the other and returns the exit code, time and output of each.
+# Runs the given steps at the same time and returns the exit code, time and output of each.
 function Invoke-Steps($steps) {
-    $steps | ForEach-Object {
+    $steps | ForEach-Object -ThrottleLimit 4 -Parallel {
+        Set-Location $using:root
         $arguments = $_.Arguments
         $command = $_.Command ?? 'dotnet'
         $watch = [Diagnostics.Stopwatch]::StartNew()
@@ -30,18 +31,27 @@ function Invoke-Steps($steps) {
 
 # A full rebuild, so that warnings of unchanged projects are shown too.
 $build = @{ Name = 'Build'; Arguments = @('build', '--no-incremental') }
-# Not at the same time: next to the unit tests the browser tests ran into their timeouts.
-$tests = @(
-    @{ Name = 'Unit tests'; Arguments = @('test', '--no-build') }
-    @{ Name = 'Browser tests'; Arguments = @('run', '--project', 'tests/Ahnenbaum.BrowserTests', '--no-build') }
-    @{ Name = 'Script tests'; Command = 'pwsh'; Arguments = @('-NoProfile', '-File', '.claude/skills/vs/vs.tests.ps1') }
+# The unit tests in parts that take about the same time. The last part is all that is in no other one, so that no test is left out.
+$parts = @(
+    , @('FamilyGraphTests')
+    , @('AllDataTests', 'BackupServiceTests', 'JsonDumpTests', 'DatabaseMigratorTests', 'ChangeHistoryTests')
 )
+$filters = @($parts | ForEach-Object { ($_ | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|' })
+$filters += ($parts | ForEach-Object { $_ } | ForEach-Object { "FullyQualifiedName!~.$_." }) -join '&'
+$quick = @(for ($i = 0; $i -lt $filters.Count; $i++) {
+    @{ Name = "Unit tests $($i + 1)/$($filters.Count)"; Arguments = @('test', '--no-build', '--filter', $filters[$i]) }
+})
+$quick += @{ Name = 'Script tests'; Command = 'pwsh'; Arguments = @('-NoProfile', '-File', '.claude/skills/vs/vs.tests.ps1') }
+# Not together with the others: next to the unit tests the browser tests ran into their timeouts.
+$browser = @{ Name = 'Browser tests'; Arguments = @('run', '--project', 'tests/Ahnenbaum.BrowserTests', '--no-build') }
+$tests = $quick + @($browser)
 
 $total = [Diagnostics.Stopwatch]::StartNew()
 $runs = @(Invoke-Steps @($build))
 $built = $runs.Count -eq 1 -and $runs[0].Code -eq 0
 if ($built) {
-    $runs += @(Invoke-Steps $tests)
+    $runs += @(Invoke-Steps $quick)
+    $runs += @(Invoke-Steps @($browser))
 }
 
 $total.Stop()
