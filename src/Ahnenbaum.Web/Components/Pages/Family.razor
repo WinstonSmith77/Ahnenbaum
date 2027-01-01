@@ -19,7 +19,7 @@ else if (!found)
 else
 {
     <div class="family-page">
-    <div class="title-row">
+    <div class="title-row tree-title">
         @if (root is null)
         {
             <h1>@L["Family tree"]</h1>
@@ -28,104 +28,104 @@ else
         {
             <h1>@L["Family of"] <a href="person/@root.Id">@root.FullName</a></h1>
         }
-        <div class="actions family-actions no-print">
-            <div class="view-options">
-                @* All of these depend on the selected person: without one they are hidden, with their space kept, and the choices stay for the next one. *@
-                <div class="view-row @(root is null ? "not-now" : null)">
-                    <select @bind:get="Part" @bind:set="ChoosePartAsync" disabled="@(root is null)" aria-label="@L["Which people are shown"]"
-                            title="@(root is null ? null : L["Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on", root.FullName].Value)">
-                        <option value="@FamilyPart.Everyone">@L["Whole family"]</option>
-                        <option value="@FamilyPart.Ancestors">@L["Ancestors only"]</option>
-                        <option value="@FamilyPart.Children">@L["Offspring only"]</option>
-                    </select>
-                    @if (Part == FamilyPart.Ancestors)
-                    {
-                        <select @bind="Options.Side" @bind:after="FilterChangedAsync" aria-label="@L["Which ancestors are shown"]"
-                                title="@L["With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both"]">
-                            <option value="@AncestorSide.Maternal">@L["Maternal only"]</option>
-                            <option value="@AncestorSide.Paternal">@L["Paternal only"]</option>
-                            <option value="@AncestorSide.Both">@L["Both sides"]</option>
-                        </select>
-                        <label class="checkbox" title="@L["Also show whom the ancestors married besides the other parent"]">
-                            <input type="checkbox" @bind="Options.ShowOtherSpouses" @bind:after="FilterChangedAsync" /> @L["Other spouses"]
-                        </label>
-                    }
-                    @* Always there, so that it does not seem to switch off for people without in-laws, such as a child of both families. *@
-                    <label class="checkbox" title="@L["Also show the families of the people who married in"]">
-                        <input type="checkbox" checked="@(!HideInLaws)" disabled="@(root is null || Part != FamilyPart.Everyone)" @onchange="ToggleInLaws" /> @L["In-laws"]
-                    </label>
-                    <label class="checkbox" title="@(root is null ? null : L["Show how everyone is related to {0}, with the degree of relationship", root.FullName].Value)">
-                        <input type="checkbox" @bind:get="ShowRelations" @bind:set="ChooseRelationsAsync" disabled="@(root is null)" /> @L["Relationship"]
-                    </label>
-                </div>
-            </div>
-            <div class="actions">
-                <ZoomControls PersonId="root?.Id" Filter="@Filter" />
-                @* What only changes the look, not who or what is shown. *@
-                <details class="menu look-menu">
-                    <summary class="button" title="@L["Look"]" aria-label="@L["Look"]">⚙︎</summary>
-                    <div class="menu-items">
-                        <label title="@L["Normal: a row for each generation. Compact: people may leave their row, so that the tree is shown larger. Ultracompact: the cards also move up or down on their own."]">
-                            @L["Layout"]
-                            <select @bind="Options.Layout" @bind:after="FilterChangedAsync" aria-label="@L["Layout"]">
-                                <option value="@TreeLayout.Normal">@L["Normal"]</option>
-                                <option value="@TreeLayout.Compact">@L["Compact"]</option>
-                                <option value="@TreeLayout.Ultracompact">@L["Ultracompact"]</option>
-                            </select>
-                        </label>
-                        @* The lines follow while it is moved; saved once it is let go. *@
-                        <label title="@L["How sharp the lines are: soft curves on the left, right angles on the right"]">
-                            @L["Line Sharpness"]
-                            <input type="range" min="0" max="@FamilyViewOptions.MaxRoundness" step="5" value="@(FamilyViewOptions.MaxRoundness - Options.Roundness)" @oninput="SharpnessMoved" @onchange="SaveOptionsAsync" />
-                        </label>
-                        <label>
-                            @L["Line Width"]
-                            <input type="range" min="@FamilyViewOptions.MinLineWidth" max="@FamilyViewOptions.MaxLineWidth" @bind="Options.LineWidth" @bind:event="oninput" @onchange="SaveOptionsAsync" />
-                        </label>
-                    </div>
-                </details>
-                @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
-                <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
-                @if (root is not null)
+        <div class="view-options no-print">
+            @* All of these depend on the selected person: without one they are hidden, with their space kept, and the choices stay for the next one. *@
+            <div class="view-row @(root is null ? "not-now" : null)">
+                <select @bind:get="Part" @bind:set="ChoosePartAsync" disabled="@(root is null)" aria-label="@L["Which people are shown"]"
+                        title="@(root is null ? null : L["Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on", root.FullName].Value)">
+                    <option value="@FamilyPart.Everyone">@L["Whole family"]</option>
+                    <option value="@FamilyPart.Ancestors">@L["Ancestors only"]</option>
+                    <option value="@FamilyPart.Children">@L["Offspring only"]</option>
+                </select>
+                @if (Part == FamilyPart.Ancestors)
                 {
-                    <a class="button" href="person/@root.Id">@L["Back to {0}", root.CallName]</a>
+                    <select @bind="Options.Side" @bind:after="FilterChangedAsync" aria-label="@L["Which ancestors are shown"]"
+                            title="@L["With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both"]">
+                        <option value="@AncestorSide.Maternal">@L["Maternal only"]</option>
+                        <option value="@AncestorSide.Paternal">@L["Paternal only"]</option>
+                        <option value="@AncestorSide.Both">@L["Both sides"]</option>
+                    </select>
+                    <label class="checkbox" title="@L["Also show whom the ancestors married besides the other parent"]">
+                        <input type="checkbox" @bind="Options.ShowOtherSpouses" @bind:after="FilterChangedAsync" /> @L["Other spouses"]
+                    </label>
                 }
+                @* Always there, so that it does not seem to switch off for people without in-laws, such as a child of both families. *@
+                <label class="checkbox" title="@L["Also show the families of the people who married in"]">
+                    <input type="checkbox" checked="@(!HideInLaws)" disabled="@(root is null || Part != FamilyPart.Everyone)" @onchange="ToggleInLaws" /> @L["In-laws"]
+                </label>
+                <label class="checkbox" title="@(root is null ? null : L["Show how everyone is related to {0}, with the degree of relationship", root.FullName].Value)">
+                    <input type="checkbox" @bind:get="ShowRelations" @bind:set="ChooseRelationsAsync" disabled="@(root is null)" /> @L["Relationship"]
+                </label>
             </div>
         </div>
     </div>
-    <p class="muted">
-        @(root is null
-            ? L["Everyone connected through parents, children and marriages: {0}.", L.Count(connected, "{0} person", "{0} people")]
-            : L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, L.Count(connected, "{0} person", "{0} people")])
-        @if (Part == FamilyPart.Ancestors)
-        {
-            <span>@(" " + AncestorsText(layout.Cards.Count - 1 - otherSpouses))</span>
-            @if (otherSpouses > 0)
+    <div class="title-row tree-tools">
+        <p class="muted">
+            @(root is null
+                ? L["Everyone connected through parents, children and marriages: {0}.", L.Count(connected, "{0} person", "{0} people")]
+                : L["Everyone connected to {0} through parents, children and marriages: {1}.", root.FullName, L.Count(connected, "{0} person", "{0} people")])
+            @if (Part == FamilyPart.Ancestors)
             {
-                <span>@(" " + L["Their other spouses are shown too: {0}.", L.Count(otherSpouses, "{0} person", "{0} people")])</span>
+                <span>@(" " + AncestorsText(layout.Cards.Count - 1 - otherSpouses))</span>
+                @if (otherSpouses > 0)
+                {
+                    <span>@(" " + L["Their other spouses are shown too: {0}.", L.Count(otherSpouses, "{0} person", "{0} people")])</span>
+                }
             }
-        }
-        else if (Part == FamilyPart.Children)
-        {
-            <span>@(" " + (layout.Cards.Count == 1 ? L["No children are recorded, so only this person is shown."] : L["Only the children, grandchildren and so on are shown: {0}.", L.Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
-        }
-        else if (HideInLaws)
-        {
-            <span>@(" " + (inLaws == 0 ? L["None of them are in-laws, so everyone is shown."] : L.Count(inLaws, "{0} in-law is hidden.", "{0} in-laws are hidden.")))</span>
-        }
-        @if (notConnected > 0)
-        {
-            <span>@(" " + L.Count(notConnected, "{0} person is not connected.", "{0} people are not connected."))</span>
-        }
-        @if (root is null && notConnected > 0)
-        {
-            <span>@(" " + L["This is the largest family."])</span>
-        }
-        @if (ShowRelations)
-        {
-            <span>@(" " + L["The number is the degree of relationship: the steps through parents and children."])</span>
-        }
-    </p>
+            else if (Part == FamilyPart.Children)
+            {
+                <span>@(" " + (layout.Cards.Count == 1 ? L["No children are recorded, so only this person is shown."] : L["Only the children, grandchildren and so on are shown: {0}.", L.Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
+            }
+            else if (HideInLaws)
+            {
+                <span>@(" " + (inLaws == 0 ? L["None of them are in-laws, so everyone is shown."] : L.Count(inLaws, "{0} in-law is hidden.", "{0} in-laws are hidden.")))</span>
+            }
+            @if (notConnected > 0)
+            {
+                <span>@(" " + L.Count(notConnected, "{0} person is not connected.", "{0} people are not connected."))</span>
+            }
+            @if (root is null && notConnected > 0)
+            {
+                <span>@(" " + L["This is the largest family."])</span>
+            }
+            @if (ShowRelations)
+            {
+                <span>@(" " + L["The number is the degree of relationship: the steps through parents and children."])</span>
+            }
+        </p>
+        <div class="actions no-print">
+            <ZoomControls PersonId="root?.Id" Filter="@Filter" />
+            @* What only changes the look, not who or what is shown. *@
+            <details class="menu look-menu">
+                <summary class="button" title="@L["Look"]" aria-label="@L["Look"]">⚙︎</summary>
+                <div class="menu-items">
+                    <label title="@L["Normal: a row for each generation. Compact: people may leave their row, so that the tree is shown larger. Ultracompact: the cards also move up or down on their own."]">
+                        @L["Layout"]
+                        <select @bind="Options.Layout" @bind:after="FilterChangedAsync" aria-label="@L["Layout"]">
+                            <option value="@TreeLayout.Normal">@L["Normal"]</option>
+                            <option value="@TreeLayout.Compact">@L["Compact"]</option>
+                            <option value="@TreeLayout.Ultracompact">@L["Ultracompact"]</option>
+                        </select>
+                    </label>
+                    @* The lines follow while it is moved; saved once it is let go. *@
+                    <label title="@L["How sharp the lines are: soft curves on the left, right angles on the right"]">
+                        @L["Line Sharpness"]
+                        <input type="range" min="0" max="@FamilyViewOptions.MaxRoundness" step="5" value="@(FamilyViewOptions.MaxRoundness - Options.Roundness)" @oninput="SharpnessMoved" @onchange="SaveOptionsAsync" />
+                    </label>
+                    <label>
+                        @L["Line Width"]
+                        <input type="range" min="@FamilyViewOptions.MinLineWidth" max="@FamilyViewOptions.MaxLineWidth" @bind="Options.LineWidth" @bind:event="oninput" @onchange="SaveOptionsAsync" />
+                    </label>
+                </div>
+            </details>
+            @* Plain JavaScript: the print dialog has to be opened by the browser itself. *@
+            <button type="button" class="button" onclick="ahnenbaumPrintFamily()" title="@L["Print the family tree on one page width"]">🖨 @L["Print"]</button>
+            @if (root is not null)
+            {
+                <a class="button" href="person/@root.Id">@L["Back to {0}", root.CallName]</a>
+            }
+        </div>
+    </div>
 
     <div class="graph-scroll">
         <div class="graph" style="width: @Px(layout.Width); height: @Px(layout.Height); --line-width: @Px(Options.LineWidth)">

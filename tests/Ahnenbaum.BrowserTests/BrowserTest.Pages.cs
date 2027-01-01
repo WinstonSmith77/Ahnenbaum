@@ -166,9 +166,9 @@ public sealed partial class BrowserTest
         }
 
         await CheckAsync(async () => await ZoomAsync() == 2.5, "up to 250%");
-        // So narrow that the tree of two cards can be scrolled, and not at its edge, where it could not follow the mouse.
+        // So small that the tree of two cards can be scrolled, and not at its edges, where it could not follow the mouse.
         await page.SetViewportSizeAsync(700, 600);
-        await page.EvaluateAsync("document.querySelector('.graph-scroll').scrollLeft = 200");
+        await page.EvaluateAsync("(a => { a.scrollLeft = 200; a.scrollTop = 60; })(document.querySelector('.graph-scroll'))");
         var area = (await page.Locator(".graph-scroll").BoundingBoxAsync())!;
         var (x, y) = (area.X + area.Width / 2, area.Y + area.Height / 2);
         // Where in the tree, at 100%, the mouse is.

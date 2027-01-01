@@ -282,11 +282,6 @@ public static class GedcomExporter
 
         // Every @ is written twice, so half the length always fits.
         var max = text.Contains('@') ? MaxNoteLength / 2 : MaxNoteLength;
-        if (text.Length <= max)
-        {
-            return text.Length;
-        }
-
         for (var i = max; i > 0; i--)
         {
             if (!char.IsWhiteSpace(text[i - 1]) && !char.IsWhiteSpace(text[i]) && !char.IsLowSurrogate(text[i]))

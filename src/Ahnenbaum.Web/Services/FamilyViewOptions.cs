@@ -78,7 +78,7 @@ public class FamilyViewOptions
     /// <summary>Which people are shown; <see cref="HideInLaws"/> only makes a difference for <see cref="FamilyPart.Everyone"/>.</summary>
     public FamilyPart Part { get; set; }
 
-    /// <summary>Only makes a difference for <see cref="FamilyPart.Ancestors"/>, but is kept for the next time.</summary>
+    /// <summary>Only makes a difference for <see cref="FamilyPart.Ancestors"/>; choosing another part sets it back to both.</summary>
     public AncestorSide Side { get; set; }
 
     /// <summary>Only for <see cref="FamilyPart.Ancestors"/>: whether the ancestors' other spouses are shown too; kept for the next time.</summary>

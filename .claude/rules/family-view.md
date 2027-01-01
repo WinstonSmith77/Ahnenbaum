@@ -43,7 +43,7 @@ paths:
   The "In-laws" checkbox hides the families of people who married in, but not these spouses themselves (`FamilyGraph.WithoutInLaws`), and fits the tree again.
   A dropdown (`FamilyPart`) chooses "Whole family", "Ancestors only" (the person with their parents, grandparents and so on, `FamilyGraph.OnlyAncestors`)
   or "Offspring only" (with their children, grandchildren and so on, without the spouses, `FamilyGraph.OnlyChildren`); "In-laws" is disabled for the last two.
-  A second dropdown (`AncestorSide`) beside it, only there with "Ancestors only", limits these to "Maternal only" (the mother with all her ancestors), "Paternal only" or "Both sides"; the choice is kept while another part is shown.
+  A second dropdown (`AncestorSide`) beside it, only there with "Ancestors only", limits these to "Maternal only" (the mother with all her ancestors), "Paternal only" or "Both sides"; choosing another part sets it back to both.
   The checkbox "Other spouses" beside it (`FamilyViewOptions.ShowOtherSpouses`, off at first) also shows whom these ancestors married besides the other parent, without those spouses' families
   (never another ancestor, so that with one side the other parent stays left out); the text above the tree counts them apart.
   "Relationship" labels each card with the relationship to the selected person and its degree, e.g. "Uncle · 3" (`Services/Kinship.cs`; the names are resource keys).
@@ -66,6 +66,7 @@ paths:
   at its search service Nominatim (`Map:SearchUrl`; at most one request per second, as its rules demand). Never send anything but the name of the place there, and keep the link to OpenStreetMap on the map.
   Positions are kept by name in the table `PlacePositions`, without coordinates if the place was not found; "Move" or "Set position" below the map and a click on it correct them (can be undone).
   They are in the database backup, but not in the JSON export, and an import leaves them alone. The browser tests use `FakeMapService` instead of OpenStreetMap. It also has the made-up places and the stored parts of the map (`Pictures/map`) for the pictures of the READMEs, which name the missing parts if the view changes.
+- Above the tree are two rows (`.tree-title`, `.tree-tools`): the title with who is shown, and the text about the tree on one line with zoom, look and print. In narrow windows the controls get lines of their own.
 - The family view zooms (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the level is a CSS variable on `<html>`
   (`--zoom-family`), so re-rendering never resets it. The tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
 - While the tree is larger than its window it can be dragged with the mouse, also from a card (`wwwroot/pan.js`, which scrolls `.graph-scroll`); from 5 px on it is a drag, and the click after it is swallowed before `tree-clicks.js` sees it.

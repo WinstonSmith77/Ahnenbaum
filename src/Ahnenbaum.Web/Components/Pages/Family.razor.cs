@@ -65,6 +65,8 @@ public partial class Family
     private Task ChoosePartAsync(FamilyPart part)
     {
         Options.Part = part;
+        // "Ancestors only" always starts with both sides.
+        Options.Side = AncestorSide.Both;
         return FilterChangedAsync();
     }
 

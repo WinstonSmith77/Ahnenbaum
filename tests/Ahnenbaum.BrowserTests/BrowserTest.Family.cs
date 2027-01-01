@@ -151,6 +151,14 @@ public sealed partial class BrowserTest
 
         await GoAsync($"family/{ben}");
         await CheckAsync(async () => await part.InputValueAsync() == "Everyone" && await cards.CountAsync() == 2 && !await side.IsVisibleAsync(), "the family view starts with the whole family, without a choice of the side");
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("""
+            () => {
+                // Where the letters stand: an empty box without height at the end of the text is on their line.
+                const line = e => { const mark = e.insertBefore(document.createElement('span'), e.firstChild); mark.style.display = 'inline-block'; const y = mark.getBoundingClientRect().bottom; mark.remove(); return y; };
+                const [text, zoom] = ['.family-page p.muted', '[data-zoom=out]'].map(s => document.querySelector(s));
+                return Math.abs(line(text) - line(zoom)) < 1 && text.getBoundingClientRect().right <= zoom.getBoundingClientRect().left;
+            }
+            """), "the text about the tree is on one line with the zoom buttons, left of them");
         var place = await inLaws.BoundingBoxAsync();
         await part.SelectOptionAsync("Offspring only");
         await SettleAsync();
@@ -183,6 +191,8 @@ public sealed partial class BrowserTest
         await cards.Filter(new() { HasTextString = "Carl" }).ClickAsync();
         await page.Locator(".graph-card.root", new() { HasTextString = "Carl" }).WaitForAsync();
         await CheckAsync(async () => await cards.CountAsync() == 1, "'Ancestors only' hides the son of the father");
+        await side.SelectOptionAsync("Paternal only");
+        await SettleAsync();
         await part.SelectOptionAsync("Offspring only");
         await SettleAsync();
         await page.ReloadAsync();
@@ -191,6 +201,11 @@ public sealed partial class BrowserTest
         await part.SelectOptionAsync("Whole family");
         await SettleAsync();
         await CheckAsync(async () => await inLaws.IsEnabledAsync(), "'Whole family' turns 'In-laws' on again");
+        await part.SelectOptionAsync("Ancestors only");
+        await SettleAsync();
+        await CheckAsync(async () => await side.InputValueAsync() == "Both", "after another choice 'Ancestors only' starts with both sides again");
+        await part.SelectOptionAsync("Whole family");
+        await SettleAsync();
 
         var line = page.Locator(".child-line").First;
         var slider = page.GetByLabel("Line Sharpness", new() { Exact = true });

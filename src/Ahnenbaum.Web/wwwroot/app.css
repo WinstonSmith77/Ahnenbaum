@@ -198,8 +198,12 @@ input, select, textarea {
 .small-link { font-size: .85rem; margin-left: .4rem; }
 .facts dd > .small-link { margin-left: 0; }
 .actions label.checkbox { display: inline-flex; align-items: center; gap: .4rem; }
-/* Two rows, both ending at the right: who is shown, and below it zoom, look and print. */
-.actions.family-actions { flex-direction: column; align-items: flex-end; }
+/* Two rows: the title and who is shown, and below it the text about the tree, on one line with zoom, look and print. In narrow windows the controls get lines of their own. */
+.tree-title, .tree-tools { flex-wrap: wrap; row-gap: .5rem; }
+.tree-title { margin-bottom: .5rem; }
+.tree-title h1 { flex: 1 1 14rem; }
+.tree-tools { align-items: baseline; }
+.tree-tools p { flex: 1 1 20rem; margin: 0; }
 .view-options { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
 .view-options.map-kinds { align-items: flex-start; margin-right: .5rem; }
 .view-options select { margin-bottom: .2rem; }
