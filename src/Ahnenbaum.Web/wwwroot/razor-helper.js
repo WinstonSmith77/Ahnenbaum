@@ -1,40 +1,48 @@
-// For development, loaded with the setting "razorHelper": the tooltip of each element also names the .razor file it is written in.
-// The build gives every element an attribute "rz-<name of the file>" (see the project file).
+// For development, loaded with the setting "razorHelper": at the mouse, only the unique name "<file>:<line>" of the element under it,
+// where it is written in the .razor files (the attribute "data-at", see RazorNames.targets). A box of its own, as drawings (SVG) have no "title".
 (() => {
-    const names = new Map(document.currentScript.dataset.names.split(',').map(name => [`rz-${name.toLowerCase()}`, `${name}.razor`]));
-    let shown = null; // The element that has our tooltip, with its own one from before.
-
-    function fileOf(element) {
-        // Elements made by scripts have none, and SVG shows no "title": both go up to an HTML element with one.
-        for (; element; element = element.parentElement) {
-            const attribute = element instanceof HTMLElement && [...element.attributes].find(a => names.has(a.name));
-            if (attribute)
-                return { element, file: names.get(attribute.name) };
-        }
-        return null;
-    }
+    const box = Object.assign(document.createElement('div'), { className: 'razor-name', hidden: true });
+    let silenced = null; // The element whose own tooltip is off, with it.
 
     function restore() {
         // Unless the page changed it in the meantime.
-        if (shown && shown.element.title === shown.text) {
-            if (shown.own === null)
-                shown.element.removeAttribute('title');
+        if (silenced && silenced.element.getAttribute('title') === '') {
+            if (silenced.own === null)
+                silenced.element.removeAttribute('title');
             else
-                shown.element.title = shown.own;
+                silenced.element.setAttribute('title', silenced.own);
         }
-        shown = null;
+        silenced = null;
+        box.hidden = true;
     }
 
     document.addEventListener('mouseover', e => {
         restore();
-        const found = fileOf(e.target);
-        if (!found)
+        // Elements made by scripts have no name of their own: they get that of the element around them.
+        const named = e.target.closest?.('[data-at]');
+        if (!named)
             return;
-        const { element, file } = found;
-        const own = element.getAttribute('title');
-        const above = element.closest('[title]')?.title;
-        element.title = above ? `${above}\n${file}` : file;
-        shown = { element, own, text: element.title };
+        // An empty "title" also keeps those of the elements around from showing.
+        let element = e.target;
+        while (!(element instanceof HTMLElement))
+            element = element.parentElement;
+        silenced = { element, own: element.getAttribute('title') };
+        element.setAttribute('title', '');
+        box.textContent = named.dataset.at;
+        box.hidden = false;
+        move(e);
     });
+    function move(e) {
+        box.style.left = `${Math.min(e.clientX + 12, innerWidth - box.offsetWidth - 4)}px`;
+        box.style.top = `${Math.min(e.clientY + 18, innerHeight - box.offsetHeight - 4)}px`;
+    }
+    document.addEventListener('mousemove', move);
     document.documentElement.addEventListener('mouseleave', restore);
+    document.body.append(box);
+
+    // Also no large hover texts and pictures (hover-text.js): only the name is to be seen.
+    const style = document.createElement('style');
+    style.textContent = `.hover-text, .hover-photos { display: none !important; }
+        .razor-name { position: fixed; z-index: 10000; pointer-events: none; padding: .15rem .45rem; border-radius: 4px; background: #222; color: #fff; font: .85rem monospace; }`;
+    document.head.append(style);
 })();

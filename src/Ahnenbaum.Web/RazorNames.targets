@@ -1,0 +1,57 @@
+<!-- Gives every element, also of drawings, the attribute data-at="<file>:<line>", a unique name that the setting "razorHelper" shows (wwwroot/razor-helper.js).
+     The build compiles copies of the .razor files from obj/razor-names, so that the sources stay as they are;
+     a compile error names the copy, with the same line as in the source. Not in the desktop packages and design-time builds. -->
+<Project>
+
+  <UsingTask TaskName="NameRazorElements" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="System.String[]" Required="true" />
+      <Folder ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        // HTML elements and the built-in components that pass attributes on. Not after a letter or a quote: generics and strings.
+        var tag = new Regex("(?<![\\w\"'])<(a|abbr|article|aside|b|body|br|button|datalist|dd|details|dialog|div|dl|dt|em|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|i|img|input|label|legend|li|main|nav|ol|optgroup|option|p|progress|section|select|small|span|strong|summary|table|tbody|td|textarea|tfoot|th|thead|tr|ul|svg|g|path|circle|image|rect|line|InputFile|NavLink)(?=[\\s/>]|$)");
+        foreach (var file in Files)
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            var lines = File.ReadAllText(file).Split('\n');
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var count = 0;
+                lines[i] = tag.Replace(lines[i], match => match.Value + " data-at=\"" + name + ":" + (i + 1) + (++count > 1 ? "." + count : "") + "\"");
+            }
+
+            var copy = Path.Combine(Folder, file);
+            var text = string.Join("\n", lines);
+            // Only if changed, so that the next build is not needlessly done again.
+            if (!File.Exists(copy) || File.ReadAllText(copy) != text)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(copy));
+                File.WriteAllText(copy, text, new System.Text.UTF8Encoding(true));
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <!-- After the scopes of the .razor.css files, which the copies take along. "Link" keeps their place and namespace. -->
+  <Target Name="UseNamedRazorElements" BeforeTargets="AssignRazorComponentTargetPaths" DependsOnTargets="ResolveRazorComponentInputs;ResolveCssScopes"
+          Condition="'$(DesktopApp)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_NamedComponent Include="@(RazorComponent)" />
+      <!-- A .razor.js file must stay beside its component. -->
+      <_NamedComponent Remove="@(_NamedComponent)" Condition="Exists('%(Identity).js')" />
+    </ItemGroup>
+    <NameRazorElements Files="@(_NamedComponent)" Folder="$(IntermediateOutputPath)razor-names" />
+    <ItemGroup>
+      <RazorComponent Remove="@(_NamedComponent)" />
+      <RazorComponent Include="@(_NamedComponent->'$(IntermediateOutputPath)razor-names\%(Identity)')">
+        <Link>%(Identity)</Link>
+      </RazorComponent>
+    </ItemGroup>
+  </Target>
+
+</Project>

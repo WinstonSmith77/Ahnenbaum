@@ -33,20 +33,7 @@
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
   </ItemGroup>
 
-  <!-- Every element carries the name of its .razor file as an attribute, shown with the setting "razorHelper" (wwwroot/razor-helper.js).
-       It is the scope of CSS isolation: a component with its own .razor.css needs the same one there. -->
-  <ItemGroup>
-    <None Update="Components/Layout/MainLayout.razor.css" CssScope="rz-MainLayout" />
-    <None Update="Components/Layout/ReconnectModal.razor.css" CssScope="rz-ReconnectModal" />
-  </ItemGroup>
-  <!-- In a target: the SDK collects the components only during the build. -->
-  <Target Name="NameRazorElements" BeforeTargets="AssignRazorComponentTargetPaths" DependsOnTargets="ResolveRazorComponentInputs;ResolveCssScopes">
-    <ItemGroup>
-      <RazorComponent Condition="'%(RazorComponent.CssScope)' == ''">
-        <CssScope>rz-%(Filename)</CssScope>
-      </RazorComponent>
-    </ItemGroup>
-  </Target>
+  <Import Project="RazorNames.targets" />
 
   <!-- Written next to the database and into the backups (Data/DatabaseDescription.cs). -->
   <ItemGroup>
