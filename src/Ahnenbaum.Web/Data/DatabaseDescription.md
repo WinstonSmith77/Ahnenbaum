@@ -129,7 +129,7 @@ WITH RECURSIVE Ancestors(Id, Generation) AS (
 SELECT a.Generation, p.* FROM Ancestors a JOIN People p ON p.Id = a.Id WHERE a.Generation > 0 ORDER BY a.Generation;
 ```
 
-The photo files of all people, the main photo first (for couples use `MarriagePhotos`, `MarriageId` and `images/m`):
+The photo files of all people, the main photo first (for couples use `MarriagePhotos` and `MarriageId`, and `'m' || MarriageId` in the name of one without a `FileName`):
 
 ```sql
 SELECT PersonId,

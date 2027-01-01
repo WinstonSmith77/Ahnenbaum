@@ -7,8 +7,8 @@ namespace Ahnenbaum.Web.Data;
 public record MissingPhoto(string Who, string EditUrl);
 
 /// <summary>
-/// The photos are JPEG files in the folder "images" next to the database, named after the person and when the photo was set,
-/// e.g. "17-639012345678901234.jpg", those of a couple after the marriage: "m5-639012345678901234.jpg". A file never changes once written: a new photo gets a new file, so that undo
+/// The photos are JPEG files in the folder "images" next to the database, named after the person or couple (see <see cref="PhotoNames"/>);
+/// one without a stored name is named after the id and when it was set, e.g. "17-639012345678901234.jpg" or "m5-639012345678901234.jpg". A file never changes once written: a new photo gets a new file, so that undo
 /// and the safety copies of the database (e.g. "ahnenbaum.before-Import-….abdb") still find the picture they point to.
 /// Files that no database in the folder uses any more are deleted at startup (<see cref="DeleteUnused"/>).
 /// </summary>
@@ -87,8 +87,10 @@ public static class PhotoFiles
     /// <summary>
     /// Deletes the photo files that no database next to <paramref name="databasePath"/> points to: neither the database itself
     /// nor its safety copies. Run at startup, when undo has forgotten everything. Returns how many files were deleted.
+    /// A file with a name like "Anna_Doe_2.jpg" is only deleted if it is named like one of <paramref name="ownNames"/> or like a used one,
+    /// as it could else be a file of the user, such as "IMG_2296.jpg".
     /// </summary>
-    public static int DeleteUnused(string databasePath)
+    public static int DeleteUnused(string databasePath, IEnumerable<string>? ownNames = null)
     {
         var folder = FolderNextTo(databasePath);
         if (folder is null || !Directory.Exists(folder))
@@ -106,11 +108,12 @@ public static class PhotoFiles
             }
         }
 
+        var own = used.Concat(ownNames ?? []).Select(WithoutIndex).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var deleted = 0;
         foreach (var file in Directory.EnumerateFiles(folder))
         {
             var name = Path.GetFileName(file);
-            if (!name.EndsWith(".jpg.tmp", StringComparison.Ordinal) && (!IsPhotoFileName(name) || used.Contains(name)))
+            if (!name.EndsWith(".jpg.tmp", StringComparison.Ordinal) && (!IsPhotoFileName(name) || used.Contains(name) || name.Contains('_', StringComparison.Ordinal) && !own.Contains(WithoutIndex(name))))
             {
                 continue;
             }
@@ -127,6 +130,14 @@ public static class PhotoFiles
         }
 
         return deleted;
+    }
+
+    /// <summary>"Anna_Doe_2.jpg" and "Anna_Doe.jpg" as "Anna_Doe".</summary>
+    private static string WithoutIndex(string fileName)
+    {
+        var name = Path.GetFileNameWithoutExtension(fileName);
+        var index = name.LastIndexOf('_');
+        return index > 0 && index < name.Length - 1 && name.AsSpan(index + 1).IndexOfAnyExceptInRange('0', '9') < 0 ? name[..index] : name;
     }
 
     /// <summary>The database itself, whatever its extension, its safety copies, and all others that look like one.</summary>

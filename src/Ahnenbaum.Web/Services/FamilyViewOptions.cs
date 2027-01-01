@@ -27,6 +27,19 @@ public enum AncestorSide
     Paternal,
 }
 
+/// <summary>How close together the family view draws the tree.</summary>
+public enum TreeLayout
+{
+    /// <summary>A row for each generation.</summary>
+    Normal,
+
+    /// <summary>People may leave the row of their generation, so that the tree gets less wide.</summary>
+    Compact,
+
+    /// <summary>As <see cref="Compact"/>, and the cards may also move up or down on their own.</summary>
+    Ultracompact,
+}
+
 /// <summary>
 /// Choices in the family view and on the map. They stay while the user moves around in the app, and in a cookie also when the page is
 /// loaded again, e.g. after changing the language: App.razor reads it and Routes.razor hands it over to the new page.
@@ -70,11 +83,7 @@ public class FamilyViewOptions
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
 
-    /// <summary>Whether people may leave the row of their generation, so that the tree gets less wide. The usual tree.</summary>
-    public bool Compact { get; set; } = true;
-
-    /// <summary>Whether the cards of the compact tree may also move up or down on their own. Only makes a difference with <see cref="Compact"/>, but is kept for the next time.</summary>
-    public bool ExtraCompact { get; set; }
+    public TreeLayout Layout { get; set; } = TreeLayout.Compact;
 
     // Which places the map does not show.
     public bool HideBirths { get; set; }
@@ -102,8 +111,7 @@ public class FamilyViewOptions
     {
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
-        Compact ? null : GenerationRows,
-        ExtraCompact ? FreeHeights : null,
+        Layout switch { TreeLayout.Normal => GenerationRows, TreeLayout.Ultracompact => FreeHeights, _ => null },
         HideBirths ? BirthsHidden : null,
         HideMarriages ? MarriagesHidden : null,
         HideDeaths ? DeathsHidden : null,
@@ -119,8 +127,9 @@ public class FamilyViewOptions
         var words = (cookie ?? "").Split('.');
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
-        Compact = !words.Contains(GenerationRows);
-        ExtraCompact = words.Contains(FreeHeights);
+        Layout = words.Contains(GenerationRows) ? TreeLayout.Normal
+            : words.Contains(FreeHeights) ? TreeLayout.Ultracompact
+            : TreeLayout.Compact;
         HideBirths = words.Contains(BirthsHidden);
         HideMarriages = words.Contains(MarriagesHidden);
         HideDeaths = words.Contains(DeathsHidden);

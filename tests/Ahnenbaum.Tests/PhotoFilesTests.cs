@@ -172,6 +172,37 @@ public sealed class PhotoFilesTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Deletes_no_files_of_the_user_in_the_folder_of_the_photos()
+    {
+        var path = Path.Combine(directory, "family.abdb");
+        var folder = Directory.CreateDirectory(Path.Combine(directory, PhotoFiles.FolderName)).FullName;
+        TestFactory.Migrated(path);
+        string[] names = ["IMG_2296.jpg", "summer_holiday.jpg", "summer_holiday_2.jpg"];
+        foreach (var name in names)
+        {
+            File.WriteAllBytes(Path.Combine(folder, name), [0xFF, 0xD8, 0xFF, 0xE0]);
+        }
+
+        Assert.Equal(0, PhotoFiles.DeleteUnused(path, ["Anna_Doe.jpg"]));
+        Assert.Equal(names, Directory.GetFiles(folder).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Deletes_unused_files_named_after_its_people()
+    {
+        var path = Path.Combine(directory, "family.abdb");
+        var folder = Directory.CreateDirectory(Path.Combine(directory, PhotoFiles.FolderName)).FullName;
+        TestFactory.Migrated(path);
+        foreach (var name in new[] { "Anna_Doe.jpg", "Anna_Doe_2.jpg", "Max_Roe_Anna_Doe.jpg" })
+        {
+            File.WriteAllBytes(Path.Combine(folder, name), [0xFF, 0xD8, 0xFF, 0xE0]);
+        }
+
+        Assert.Equal(3, PhotoFiles.DeleteUnused(path, ["Anna_Doe.jpg", "Max_Roe_Anna_Doe.jpg"]));
+        Assert.Empty(Directory.GetFiles(folder));
+    }
+
     [Theory]
     [InlineData("17-639.jpg", true)]
     [InlineData("m17-639.jpg", true)]

@@ -30,10 +30,11 @@
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Vis også familierne til dem, der er gift ind i familien</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Der opstod en fejl under behandlingen af din anmodning.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Der opstod en uventet fejl.</value></data>
+  <data name="Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Ultracompact" xml:space="preserve"><value>Ultrakompakt</value></data>
+  <data name="Normal: a row for each generation. Compact: people may leave their row, so that the tree is shown larger. Ultracompact: the cards also move up or down on their own." xml:space="preserve"><value>Normal: en række for hver generation. Kompakt: personer må forlade deres række, så træet vises større. Ultrakompakt: kortene rykker også op eller ned hver for sig.</value></data>
   <data name="Compact" xml:space="preserve"><value>Kompakt</value></data>
-  <data name="Extra compact" xml:space="preserve"><value>Ekstra kompakt</value></data>
-  <data name="The cards may also move up or down on their own, so that the compact tree gets smaller still and is shown larger." xml:space="preserve"><value>Kortene må også rykke op eller ned hver for sig, så det kompakte træ bliver endnu mindre og vises større.</value></data>
-  <data name="People may leave the row of their generation, so that the tree gets less wide and is shown larger. Children stay below their parents." xml:space="preserve"><value>Personer må forlade rækken for deres generation, så træet bliver smallere og vises større. Børn bliver under deres forældre.</value></data>
   <data name="Which ancestors are shown" xml:space="preserve"><value>Hvilke forfædre der vises</value></data>
   <data name="With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Ved “Kun forfædre”: vis kun moren med hendes forfædre, kun faren med hans eller begge</value></data>
   <data name="Maternal only" xml:space="preserve"><value>Kun mors side</value></data>

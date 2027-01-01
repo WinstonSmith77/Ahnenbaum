@@ -11,7 +11,7 @@ public static partial class FamilyGraph
     /// <summary>The cost of two siblings who changed sides, in cards: so much that it only happens if nothing else is possible.</summary>
     private const double TurnedSiblings = 10;
 
-    /// <summary>The cards of each row from left to right, their left edges, what they are connected to and, in the extra compact tree, their heights.</summary>
+    /// <summary>The cards of each row from left to right, their left edges, what they are connected to and, in the ultracompact tree, their heights.</summary>
     private sealed record Tree(List<List<List<int>>> Rows, Dictionary<int, double> X, Links Links, Heights? Heights = null);
 
     /// <summary>
@@ -302,7 +302,39 @@ public static partial class FamilyGraph
                 }
             }
 
+            Straighten(rows, x);
+
             double? RelativesCenter(List<int> cluster) => Average(new[] { ParentsCenter(cluster, x), ChildrenCenter(cluster, x) }.OfType<double>());
+        }
+
+        /// <summary>
+        /// A trunk needs no more than to lie between where its line comes from and where it goes. The pull to the middle, or the average of many children,
+        /// can leave it further out, where nothing is in its way: it moves back as far as its neighbours in the row allow, so that no card moves.
+        /// </summary>
+        private void Straighten(List<List<List<int>>> rows, Dictionary<int, double> x)
+        {
+            // A trunk may follow the next one of its line, and make room for its neighbour.
+            for (var sweep = 0; sweep < SettlingSweeps; sweep++)
+            {
+                foreach (var row in rows)
+                {
+                    for (var i = 0; i < row.Count; i++)
+                    {
+                        var id = row[i][0];
+                        if (!IsTrunk(id) || ParentsCenter(row[i], x) is not double from)
+                        {
+                            continue;
+                        }
+
+                        var to = links.Below[id].Select(c => x[c] + Width(c) / 2).ToList();
+                        var wanted = Math.Clamp(x[id], Math.Min(from, to.Min()), Math.Max(from, to.Max()));
+                        var least = i > 0 ? x[row[i - 1][^1]] + Width(row[i - 1][^1]) + TrunkGap : double.MinValue;
+                        var most = i + 1 < row.Count ? x[row[i + 1][0]] - TrunkGap : double.MaxValue;
+                        // The neighbours are just this far apart, apart from rounding.
+                        x[id] = Math.Clamp(wanted, least, Math.Max(least, most));
+                    }
+                }
+            }
         }
 
         // The middle of the cards, not their left edges: otherwise each pass moves the families sideways, away from those without such relatives.

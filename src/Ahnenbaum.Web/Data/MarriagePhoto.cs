@@ -2,7 +2,7 @@ namespace Ahnenbaum.Web.Data;
 
 /// <summary>
 /// A photo of a couple, e.g. of their wedding or their gravestone; a marriage can have several. Like <see cref="PersonPhoto"/>,
-/// but its file is named after the marriage (see <see cref="PhotoFiles"/>).
+/// but its file is named after both spouses (see <see cref="PhotoNames"/>).
 /// </summary>
 public class MarriagePhoto : IPhoto
 {

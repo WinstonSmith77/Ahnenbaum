@@ -53,10 +53,10 @@ public static partial class FamilyGraph
     /// <param name="cardWidth">The width of all cards, see <see cref="CardWidthFor"/>.</param>
     /// <param name="roundness">How round the lines are: from 0 (right angles) over 1 (curves) to 2 (the softest curves). The cards stay where they are.</param>
     /// <param name="compact">Whether people may leave the row of their generation, so that the tree gets less wide.</param>
-    /// <param name="extraCompact">Whether the cards of a compact tree may also leave the rows and move up or down on their own.</param>
+    /// <param name="ultracompact">Whether the cards of a compact tree may also leave the rows and move up or down on their own.</param>
     /// <param name="everyone">Also those who are hidden, so that siblings keep their order whoever is hidden; <paramref name="people"/> if left out.</param>
     public static FamilyGraphLayout Build(IReadOnlyCollection<Person> people, IReadOnlyCollection<Marriage> marriages, int rootId,
-        double cardWidth = CardWidth, double roundness = 1, bool compact = false, bool extraCompact = false,
+        double cardWidth = CardWidth, double roundness = 1, bool compact = false, bool ultracompact = false,
         IReadOnlyCollection<Person>? everyone = null)
     {
         var generations = Connected(people, marriages, rootId);
@@ -88,7 +88,7 @@ public static partial class FamilyGraph
             usual = Usual(byId, start, cardWidth, siblings, places);
         }
 
-        var tree = compact ? Compacted(byId, start, cardWidth, siblings, usual, extraCompact ? t => HeightsOf(byId, shown, t, cardWidth) : null) : usual;
+        var tree = compact ? Compacted(byId, start, cardWidth, siblings, usual, ultracompact ? t => HeightsOf(byId, shown, t, cardWidth) : null) : usual;
 
         return Draw(new Placed(byId, shown, generations, tree), cardWidth, roundness);
     }

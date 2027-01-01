@@ -211,32 +211,28 @@ public sealed partial class BrowserTest
         await slider.FillAsync("100");
         await SettleAsync();
 
-        var compact = page.GetByLabel("Compact", new() { Exact = true });
+        var layout = page.GetByLabel("Layout", new() { Exact = true });
         var shown = await cards.CountAsync();
-        await CheckAsync(() => compact.IsCheckedAsync(), "the tree is compact at the start");
-        await compact.UncheckAsync();
+        await CheckAsync(async () => await layout.InputValueAsync() == "Compact", "the tree is compact at the start");
+        await layout.SelectOptionAsync("Normal");
         // Kept in a cookie once the tree is laid out, which takes a while on a busy computer.
         await page.WaitForFunctionAsync("document.cookie.includes('generation-rows')");
         await page.ReloadAsync();
         await ReadyAsync();
-        await CheckAsync(async () => !await compact.IsCheckedAsync() && await cards.CountAsync() == shown && await line.CountAsync() == 1,
-            "without 'Compact' it shows the same people, also when the page is loaded again");
+        await CheckAsync(async () => await layout.InputValueAsync() == "Normal" && await cards.CountAsync() == shown && await line.CountAsync() == 1,
+            "'Normal' shows the same people, also when the page is loaded again");
         await menu.ClickAsync();
-        await compact.CheckAsync();
+        await layout.SelectOptionAsync("Compact");
         await SettleAsync();
-        await CheckAsync(async () => await page.Locator(".graph").GetAttributeAsync("style") == size, "and with it the tree is as before");
-        var extra = page.GetByLabel("Extra compact", new() { Exact = true });
-        await extra.CheckAsync();
+        await CheckAsync(async () => await page.Locator(".graph").GetAttributeAsync("style") == size, "and with 'Compact' the tree is as before");
+        await layout.SelectOptionAsync("Ultracompact");
         await page.WaitForFunctionAsync("document.cookie.includes('extra-compact')");
         await page.ReloadAsync();
         await ReadyAsync();
-        await CheckAsync(async () => await extra.IsCheckedAsync() && await cards.CountAsync() == shown && await line.CountAsync() == 1,
-            "'Extra compact' shows the same people, also when the page is loaded again");
+        await CheckAsync(async () => await layout.InputValueAsync() == "Ultracompact" && await cards.CountAsync() == shown && await line.CountAsync() == 1,
+            "'Ultracompact' shows the same people, also when the page is loaded again");
         await menu.ClickAsync();
-        await compact.UncheckAsync();
-        await CheckAsync(() => extra.IsDisabledAsync(), "without 'Compact' it cannot be chosen");
-        await compact.CheckAsync();
-        await extra.UncheckAsync();
+        await layout.SelectOptionAsync("Compact");
         await SettleAsync();
 
         var width = page.GetByLabel("Line Width", new() { Exact = true });

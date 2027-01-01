@@ -3,7 +3,7 @@ using Ahnenbaum.Web.Data;
 namespace Ahnenbaum.Web.Services;
 
 /// <summary>
-/// The extra compact tree: the cards keep their places from left to right and who is above whom, but not their rows. Each family moves up or down
+/// The ultracompact tree: the cards keep their places from left to right and who is above whom, but not their rows. Each family moves up or down
 /// until it meets another card or line, so that people who have nothing to do with each other need only a small gap between them.
 /// </summary>
 public static partial class FamilyGraph

@@ -57,13 +57,13 @@ else
             <details class="menu look-menu">
                 <summary class="button" title="@L["Look"]" aria-label="@L["Look"]">⚙︎</summary>
                 <div class="menu-items">
-                    <label title="@L["People may leave the row of their generation, so that the tree gets less wide and is shown larger. Children stay below their parents."]">
-                        @L["Compact"]
-                        <input type="checkbox" @bind="Options.Compact" @bind:after="FilterChangedAsync" />
-                    </label>
-                    <label title="@L["The cards may also move up or down on their own, so that the compact tree gets smaller still and is shown larger."]">
-                        @L["Extra compact"]
-                        <input type="checkbox" @bind="Options.ExtraCompact" @bind:after="FilterChangedAsync" disabled="@(!Options.Compact)" />
+                    <label title="@L["Normal: a row for each generation. Compact: people may leave their row, so that the tree is shown larger. Ultracompact: the cards also move up or down on their own."]">
+                        @L["Layout"]
+                        <select @bind="Options.Layout" @bind:after="FilterChangedAsync" aria-label="@L["Layout"]">
+                            <option value="@TreeLayout.Normal">@L["Normal"]</option>
+                            <option value="@TreeLayout.Compact">@L["Compact"]</option>
+                            <option value="@TreeLayout.Ultracompact">@L["Ultracompact"]</option>
+                        </select>
                     </label>
                     @* The lines follow while it is moved; saved once it is let go. *@
                     <label title="@L["How sharp the lines are: soft curves on the left, right angles on the right"]">

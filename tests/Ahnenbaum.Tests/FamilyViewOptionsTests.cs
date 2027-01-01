@@ -35,16 +35,15 @@ public class FamilyViewOptionsTests
     }
 
     [Theory]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    public void Keeps_the_compact_tree(bool compact, bool extra)
+    [InlineData(TreeLayout.Normal)]
+    [InlineData(TreeLayout.Compact)]
+    [InlineData(TreeLayout.Ultracompact)]
+    public void Keeps_the_layout_of_the_tree(TreeLayout layout)
     {
-        var loaded = new FamilyViewOptions { Compact = !compact, ExtraCompact = !extra };
-        loaded.Load(new FamilyViewOptions { Compact = compact, ExtraCompact = extra, ShowRelations = true }.Save());
+        var loaded = new FamilyViewOptions { Layout = layout == TreeLayout.Normal ? TreeLayout.Ultracompact : TreeLayout.Normal };
+        loaded.Load(new FamilyViewOptions { Layout = layout, ShowRelations = true }.Save());
 
-        Assert.Equal((compact, extra), (loaded.Compact, loaded.ExtraCompact));
+        Assert.Equal(layout, loaded.Layout);
         Assert.True(loaded.ShowRelations);
     }
 
@@ -120,11 +119,10 @@ public class FamilyViewOptionsTests
     public void Starts_with_everyone_in_a_compact_tree(string? cookie)
     {
         var options = new FamilyViewOptions();
-        Assert.True(options.Compact);
+        Assert.Equal(TreeLayout.Compact, options.Layout);
         options.Load(cookie);
 
-        Assert.True(options.Compact);
-        Assert.False(options.ExtraCompact);
+        Assert.Equal(TreeLayout.Compact, options.Layout);
         Assert.False(options.HideInLaws);
         Assert.False(options.ShowRelations);
         Assert.Equal(FamilyPart.Everyone, options.Part);

@@ -18,11 +18,13 @@ paths:
 
 - Photos: any number of JPEGs per person, each a file in the folder `images` next to the database, named `Firstname_Lastname.jpg`, `Firstname_Lastname_2.jpg` … (`Data/PhotoNames.cs`, stored in the column `FileName`, property `SavedName`;
   without one the old `<personId>-<UpdatedAt ticks>.jpg`, as in older safety copies). A renamed person's files are copied to the new name at the next start;
-  the `Photos` table (`PersonPhoto`: `Id`, `PersonId`, `UpdatedAt`, `Position`; deleted with the person) holds no image. Person and `UpdatedAt` name the file and are unique;
+  the `Photos` table (`PersonPhoto`: `Id`, `PersonId`, `UpdatedAt`, `Position`; deleted with the person) holds no image. Person and `UpdatedAt` are unique (and name the file of a photo without a `FileName`);
   `PersonService.SetPhotosAsync` gives each new photo its own time. The photo with the lowest `Position` is the main one, shown in the family view.
   Files are never changed: a new photo gets a new file,
   and a removed one stays until the next start, so that undo and the safety copies can point back to it. At startup `PhotoFiles.DeleteUnused` deletes the files
   that neither the database (whatever its extension) nor its safety copies nor any other `.abdb`/`.db` file next to it uses (none if one of them cannot be read).
+  A name like `Anna_Doe_2.jpg` counts as the app's only if it is that of a person or couple, or of a used file: other files such as `IMG_2296.jpg` are never deleted
+  (so the files of a deleted person stay).
   It opens them as `immutable`, as SQLite would otherwise leave a `-shm` and a `-wal` file next to each copy; only one with changes in a `-wal` or `-journal` file is opened as usual.
   People and couples with a photo whose file is missing are listed on the start page (`PhotoFiles.FindMissingAsync`).
   Up to 0.0.84 the photos were blobs in that table: before the migration `MovePhotosToFiles` drops the column, `DatabaseMigrator` writes them out as files;
@@ -42,6 +44,6 @@ paths:
   software, GPS position (0/0 means none), size in pixels (turned by the EXIF orientation) and bytes; read by `Services/JpegMetadata.cs`
   (which `JpegDate` also uses) from new photos directly and from saved ones by `PersonService.GetPhotoDetailsAsync`.
   Each chosen photo without such a date shows a warning in the person form and is only added after "Use it anyway"; Save refuses until each is decided.
-- Marriages have photos too (wedding, common gravestone …): table `MarriagePhotos` (`MarriagePhoto`, deleted with the marriage), files `m<marriageId>-<UpdatedAt ticks>.jpg`, `GET /photos/marriage/{photoId}`,
+- Marriages have photos too (wedding, common gravestone …): table `MarriagePhotos` (`MarriagePhoto`, deleted with the marriage), files named after both spouses (without a `FileName` `m<marriageId>-<UpdatedAt ticks>.jpg`), `GET /photos/marriage/{photoId}`,
   chosen in the marriage form, or below the spouse in the person form, with the same `PhotoInput`; `IPhoto` is what both kinds have in common, so files are read and deleted by `IPhoto.FileName`.
   The pages of both spouses show them after the person's own ones. In the family view the first one is at the rings (`.ring-photo`), and hovering over it shows all of them large and uncropped (`data-hover-large`).

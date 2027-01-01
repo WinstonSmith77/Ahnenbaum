@@ -34,6 +34,25 @@ public sealed class PhotoNamesTests : IDisposable
         Assert.Equal(["Anna_Doe.jpg", "Anna_Doe_2.jpg"], db.Photos.OrderBy(p => p.Position).Select(p => p.SavedName));
     }
 
+    [Fact]
+    public async Task A_file_that_cannot_be_copied_keeps_its_name()
+    {
+        var folder = Path.Combine(directory, PhotoFiles.FolderName);
+        var time = new DateTime(2026, 1, 1);
+        await PhotoFiles.WriteAsync(folder, PhotoFiles.FileName(1, time), [0xFF, 0xD8, 0xFF, 1]);
+        using var db = new TestFactory(Path.Combine(directory, "family.abdb")).CreateDbContext();
+        DatabaseMigrator.Migrate(db);
+        db.People.Add(new Person { Id = 1, FirstName = "Anna", LastName = new LastName { Name = "Doe" } });
+        db.Photos.Add(new PersonPhoto { PersonId = 1, UpdatedAt = time });
+        await db.SaveChangesAsync();
+
+        // A folder in the way of the copy stops it on every system.
+        Directory.CreateDirectory(Path.Combine(folder, "Anna_Doe.jpg.tmp"));
+
+        Assert.Equal(0, await PhotoNames.ApplyAsync(db));
+        Assert.Null(db.Photos.Single().SavedName);
+    }
+
     [Theory]
     [InlineData(null, null, "Unknown_Unknown")]
     [InlineData("Anna Lena", "van Doe", "Anna_Lena_van_Doe")]

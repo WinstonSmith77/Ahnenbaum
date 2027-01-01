@@ -85,6 +85,8 @@ using (var scope = app.Services.CreateScope())
         app.Logger.LogWarning(e, "The description of the database could not be written.");
     }
 
+    // Also the names from before the renaming, so that the files left over by it are known as the app's.
+    var namesBefore = PhotoFiles.NamesUsedBy(dbPath);
     var named = await PhotoNames.ApplyAsync(db);
     if (named > 0)
     {
@@ -92,7 +94,7 @@ using (var scope = app.Services.CreateScope())
     }
 
     // Photos replaced or deleted in the last session, kept until now for undo.
-    var unused = PhotoFiles.DeleteUnused(dbPath);
+    var unused = PhotoFiles.DeleteUnused(dbPath, [.. namesBefore, .. await PhotoNames.AllAsync(db)]);
     if (unused > 0)
     {
         app.Logger.LogInformation("Deleted {Count} photo files that are no longer used.", unused);

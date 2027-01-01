@@ -378,10 +378,10 @@ public class FamilyGraphTests
     [InlineData(7, 0)]
     [InlineData(12, 2)]
     [InlineData(13, .5)]
-    public void The_extra_compact_tree_is_shown_larger_still(int root, double roundness)
+    public void The_ultracompact_tree_is_shown_larger_still(int root, double roundness)
     {
         var compact = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root, cardWidth: 280, compact: true);
-        var layout = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root, cardWidth: 280, roundness, compact: true, extraCompact: true);
+        var layout = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, root, cardWidth: 280, roundness, compact: true, ultracompact: true);
 
         Assert.Equal(LargeFamily.Length, layout.Cards.Count);
         static double Size(FamilyGraphLayout l) => Math.Max(l.Width, l.Height * 2.5);
@@ -394,11 +394,11 @@ public class FamilyGraphTests
     }
 
     [Fact]
-    public void Cards_leave_their_rows_in_the_extra_compact_tree()
+    public void Cards_leave_their_rows_in_the_ultracompact_tree()
     {
         // Not with every width of the cards: another one can lead to another tree.
         var layouts = new[] { 170, 210, 250, 290, 330 }
-            .Select(width => FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25, width, compact: true, extraCompact: true)).ToList();
+            .Select(width => FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25, width, compact: true, ultracompact: true)).ToList();
 
         Assert.All(layouts, CheckCompact);
         Assert.All(layouts, CheckLines);
@@ -410,11 +410,99 @@ public class FamilyGraphTests
         });
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Lines_passing_a_row_swing_out_only_around_something(bool extra)
+    {
+        var found = new List<string>();
+        for (var seed = 0; seed < 150 && found.Count < 8; seed++)
+        {
+            var (people, marriages) = RandomFamily(seed);
+            foreach (var width in new[] { 210, 290 })
+            {
+                if (Detours(FamilyGraph.Build(people, marriages, people.Length, width, compact: true, ultracompact: extra)) > 0)
+                {
+                    found.Add($"seed {seed}, {people.Length} people, width {width}");
+                }
+            }
+        }
+
+        Assert.Empty(found);
+    }
+
+    /// <summary>A made-up family of four or five generations, always the same for a seed: some children marry, some of these partners have parents of their own.</summary>
+    private static (Person[] People, Marriage[] Marriages) RandomFamily(int seed)
+    {
+        // Not for security: the family has to be the same in every run.
+#pragma warning disable CA5394
+        var random = new Random(seed);
+        var people = new List<Person>();
+        var marriages = new List<Marriage>();
+        Person Add(int? father = null, int? mother = null)
+        {
+            people.Add(P(people.Count + 1, father, mother));
+            return people[^1];
+        }
+
+        (int, int) Couple(int first, int second)
+        {
+            marriages.Add(M(marriages.Count + 1, first, second));
+            return (first, second);
+        }
+
+        var couples = new List<(int, int)> { Couple(Add().Id, Add().Id) };
+        for (var generation = 0; generation < 4; generation++)
+        {
+            var next = new List<(int, int)>();
+            foreach (var (father, mother) in couples)
+            {
+                for (var children = random.Next(1, 4); children > 0; children--)
+                {
+                    var child = Add(father, mother);
+                    if (random.Next(2) == 0 && next.Count < 6)
+                    {
+                        var (first, second) = random.Next(2) == 0 ? Couple(Add().Id, Add().Id) : (0, 0);
+                        var partner = first == 0 ? Add() : Add(first, second);
+                        next.Add(Couple(child.Id, partner.Id));
+                    }
+                }
+            }
+
+            couples = next;
+        }
+
+#pragma warning restore CA5394
+        return ([.. people], [.. marriages]);
+    }
+
+    /// <summary>How often a line passing a row is further to the side than its two ends, with nothing next to it that it goes around.</summary>
+    private static int Detours(FamilyGraphLayout layout)
+    {
+        var lines = layout.Lines.Where(l => !l.IsSpouse).Select(l => PointsOf(l.Path).ToList()).ToList();
+        static bool Same((double X, double Y) a, (double X, double Y) b) => Math.Abs(a.X - b.X) < 1 && Math.Abs(a.Y - b.Y) < 1;
+        // A line passes a row where one ends and another one starts.
+        var joints = lines.Select(l => l[^1]).Distinct()
+            .Select(at => (At: at, From: lines.Where(l => Same(l[^1], at)).Select(l => l[0].X).First(), To: lines.Where(l => Same(l[0], at)).Select(l => l[^1].X).ToList()))
+            .Where(j => j.To.Count > 0).ToList();
+        return joints.Count(joint =>
+        {
+            var (at, from, to) = joint;
+            var nearest = Math.Clamp(at.X, Math.Min(from, to.Min()), Math.Max(from, to.Max()));
+            var side = Math.Sign(nearest - at.X);
+            // On its way back there must be a card or another such line right next to it (24: the room beside a line).
+            return Math.Abs(nearest - at.X) >= 1
+                && !layout.Cards.Any(c => at.Y < c.Y + FamilyGraph.CardHeight && at.Y + FamilyGraph.CardHeight > c.Y
+                    && Math.Abs((side > 0 ? c.X : c.X + layout.CardWidth) - at.X - side * 24) < 1)
+                && !joints.Any(other => Math.Abs(other.At.Y - at.Y) < 1 && Math.Abs(other.At.X - at.X - side * 24) < 1);
+        });
+    }
+
     [Fact]
-    public void Extra_compact_changes_nothing_without_compact()
+    public void Ultracompact_changes_nothing_without_compact()
     {
         var usual = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25);
-        var layout = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25, extraCompact: true);
+        var layout = FamilyGraph.Build(LargeFamily, LargeFamilyMarriages, 25, ultracompact: true);
 
         Assert.Equal(usual.Cards, layout.Cards);
         Assert.Equal(usual.Lines, layout.Lines);
@@ -466,7 +554,7 @@ public class FamilyGraphTests
     public void The_compact_tree_spreads_many_children_over_several_rows(bool extra)
     {
         Person[] people = [P(1), P(2), .. Enumerable.Range(3, 12).Select(id => P(id, 1, 2)), P(20, 5)];
-        var layout = FamilyGraph.Build(people, [M(1, 1, 2)], 1, compact: true, extraCompact: extra);
+        var layout = FamilyGraph.Build(people, [M(1, 1, 2)], 1, compact: true, ultracompact: extra);
 
         CheckCompact(layout);
         Assert.True(layout.Width < FamilyGraph.Build(people, [M(1, 1, 2)], 1).Width * .7);
@@ -482,11 +570,11 @@ public class FamilyGraphTests
     {
         // 5 marries his niece 6; 8 and 9 are each other's parents.
         Person[] people = [P(1), P(2), P(3, 1, 2), P(4), P(5, 1, 2), P(6, 3, 4), P(7, 5, 6), P(8, 9), P(9, 8), P(10, 8, 7)];
-        var layout = FamilyGraph.Build(people, [M(1, 1, 2), M(2, 5, 6)], 7, compact: true, extraCompact: extra);
+        var layout = FamilyGraph.Build(people, [M(1, 1, 2), M(2, 5, 6)], 7, compact: true, ultracompact: extra);
 
         Assert.Equal(people.Length, layout.Cards.Count);
         Assert.Equal(people.Length, layout.Cards.Select(c => (c.X, c.Y)).Distinct().Count());
-        Assert.Single(FamilyGraph.Build([P(1)], [], 1, compact: true, extraCompact: extra).Cards);
+        Assert.Single(FamilyGraph.Build([P(1)], [], 1, compact: true, ultracompact: extra).Cards);
     }
 
     /// <summary>Children below their parents, no card on another one or outside, and couples side by side.</summary>

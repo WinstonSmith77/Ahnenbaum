@@ -96,6 +96,14 @@ public static class PhotoNames
         return named;
     }
 
+    /// <summary>The names, each with ".jpg", that the photos of the people and couples in the database can have, apart from their index.</summary>
+    public static async Task<List<string>> AllAsync(FamilyTreeDbContext db)
+    {
+        var people = await db.People.AsNoTracking().Include(p => p.LastName).ToDictionaryAsync(p => p.Id, Of);
+        var couples = await db.Marriages.AsNoTracking().Select(m => ValueTuple.Create(m.Person1Id, m.Person2Id)).ToListAsync();
+        return [.. people.Values.Concat(couples.Select(c => $"{people[c.Item1]}_{people[c.Item2]}")).Select(name => $"{name}.jpg")];
+    }
+
     private static string? Copy(string folder, string from, string name, HashSet<string> claimed)
     {
         var source = Path.Combine(folder, from);
@@ -109,8 +117,16 @@ public static class PhotoNames
         var target = Path.Combine(folder, free);
         if (!File.Exists(target))
         {
-            File.Copy(source, target + ".tmp", overwrite: true);
-            File.Move(target + ".tmp", target);
+            try
+            {
+                File.Copy(source, target + ".tmp", overwrite: true);
+                File.Move(target + ".tmp", target);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Only the name is at stake: the app works with the old one, and the next start tries again.
+                return null;
+            }
         }
 
         return free;

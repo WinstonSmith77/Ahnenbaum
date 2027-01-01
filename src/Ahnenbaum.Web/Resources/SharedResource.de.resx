@@ -30,10 +30,11 @@
   <data name="Also show the families of the people who married in" xml:space="preserve"><value>Auch die Familien der Eingeheirateten anzeigen</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten.</value></data>
   <data name="An unhandled error has occurred." xml:space="preserve"><value>Es ist ein Fehler aufgetreten.</value></data>
+  <data name="Layout" xml:space="preserve"><value>Anordnung</value></data>
+  <data name="Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Ultracompact" xml:space="preserve"><value>Ultrakompakt</value></data>
+  <data name="Normal: a row for each generation. Compact: people may leave their row, so that the tree is shown larger. Ultracompact: the cards also move up or down on their own." xml:space="preserve"><value>Normal: eine Zeile je Generation. Kompakt: Personen dürfen ihre Zeile verlassen, damit der Baum größer zu sehen ist. Ultrakompakt: Die Karten rücken auch einzeln nach oben oder unten.</value></data>
   <data name="Compact" xml:space="preserve"><value>Kompakt</value></data>
-  <data name="Extra compact" xml:space="preserve"><value>Extra kompakt</value></data>
-  <data name="The cards may also move up or down on their own, so that the compact tree gets smaller still and is shown larger." xml:space="preserve"><value>Die Karten dürfen auch einzeln nach oben oder unten rücken, damit der kompakte Baum noch kleiner wird und größer dargestellt wird.</value></data>
-  <data name="People may leave the row of their generation, so that the tree gets less wide and is shown larger. Children stay below their parents." xml:space="preserve"><value>Personen dürfen die Zeile ihrer Generation verlassen, damit der Baum schmaler wird und größer zu sehen ist. Kinder bleiben unter ihren Eltern.</value></data>
   <data name="Which ancestors are shown" xml:space="preserve"><value>Welche Vorfahren gezeigt werden</value></data>
   <data name="With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Bei „Nur Vorfahren“: nur die Mutter mit ihren Vorfahren, nur den Vater mit seinen oder beide zeigen</value></data>
   <data name="Maternal only" xml:space="preserve"><value>Nur mütterlich</value></data>
