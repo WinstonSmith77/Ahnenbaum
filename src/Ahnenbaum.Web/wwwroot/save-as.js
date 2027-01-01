@@ -17,6 +17,7 @@ document.addEventListener('click', async e => {
     try {
         // The browser remembers the folder last used for this id.
         file = await window.showSaveFilePicker({ id: 'ahnenbaum', suggestedName: link.download });
+        await window.saveAs.listener?.invokeMethodAsync('FileSaving', file.name);
         const response = await fetch(url);
         if (!response.ok)
             throw new Error(`HTTP ${response.status}`);
@@ -31,8 +32,8 @@ document.addEventListener('click', async e => {
         } catch {
             // It only stays there empty.
         }
-        // AbortError: the dialog was cancelled.
-        if (error.name !== 'AbortError')
+        // AbortError without a file: the dialog was cancelled.
+        if (error.name !== 'AbortError' || file)
             await window.saveAs.listener?.invokeMethodAsync('FileNotSaved', error.message);
     }
 });

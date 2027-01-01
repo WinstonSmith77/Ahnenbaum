@@ -31,6 +31,10 @@
     </div>
 </details>
 
+@if (savingText is not null)
+{
+    <Busy Text="@savingText" Class="header-busy" />
+}
 @if (message is not null)
 {
     <p class="header-message @(failed ? "error" : "note")" role="status">
@@ -49,6 +53,8 @@
     private bool saving;
     private bool failed;
     private string? message;
+    /// <summary>What is being saved right now, or null.</summary>
+    private string? savingText;
 
     protected override async Task OnInitializedAsync()
     {
@@ -97,6 +103,15 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
+    /// <summary>Called by save-as.js once the place is chosen: the file is now being made and written.</summary>
+    [JSInvokable]
+    public void FileSaving(string name)
+    {
+        message = null;
+        savingText = L["Saving {0} …", name];
+        StateHasChanged();
+    }
+
     /// <summary>Called by save-as.js. The browser tells only the name of the file, not its folder.</summary>
     [JSInvokable]
     public void FileSaved(string name) => Show(L["The file was saved as {0}.", name], isError: false);
@@ -106,6 +121,7 @@
 
     private void Show(string text, bool isError)
     {
+        savingText = null;
         message = text;
         failed = isError;
         StateHasChanged();
@@ -115,9 +131,12 @@
     private async Task SaveInOneDriveAsync(Export export)
     {
         saving = true;
+        message = null;
+        savingText = L["Saving {0} …", export.OneDriveName];
         string? path = null;
         try
         {
+            await Task.Yield();
             path = await Backup.WriteToOneDriveAsync(export.OneDriveName, export.Create);
             Show(path is null
                 ? L["No OneDrive folder was found on this computer, so the file is being downloaded instead."]
@@ -138,6 +157,7 @@
         finally
         {
             saving = false;
+            savingText = null;
         }
 
         if (path is null)

@@ -30,7 +30,11 @@ else
 
     @if (reading)
     {
-        <p>@L["Loading …"]</p>
+        <Busy Text="@L["Reading the file …"]" />
+    }
+    @if (importing)
+    {
+        <Busy Text="@L["Importing …"]" />
     }
     @if (error is not null)
     {
@@ -117,6 +121,8 @@ else
         reading = true;
         try
         {
+            // Lets the page show the progress bar before work that may not pause by itself.
+            await Task.Yield();
             await using var file = File.OpenRead(path);
             (dump, error) = await JsonDumpService.ReadAsync(file);
         }
@@ -142,6 +148,7 @@ else
         error = null;
         try
         {
+            await Task.Yield();
             await History.ReplaceAllAsync(async () =>
             {
                 backup = await Dumps.ImportAsync(dump);

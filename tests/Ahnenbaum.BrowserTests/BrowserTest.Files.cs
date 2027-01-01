@@ -63,6 +63,23 @@ public sealed partial class BrowserTest
             await CheckAsync(async () => File.Exists(path) && (await message.InnerTextAsync()).Contains(path, StringComparison.Ordinal), $"'{export}' saves {Path.GetFileName(path)} in OneDrive");
         }
 
+        // While the file is made, a progress bar says so.
+        await GoAsync("");
+        var release = new TaskCompletionSource();
+        await page.RouteAsync("**/export/json", async route =>
+        {
+            await release.Task;
+            await route.ContinueAsync();
+        });
+        await ExportAsync("Export JSON", "Folder …");
+        var busy = page.Locator(".header-busy progress");
+        await busy.WaitForAsync();
+        Check(await message.CountAsync() == 0, "a progress bar shows that a file is being saved");
+        release.SetResult();
+        await message.WaitForAsync();
+        await CheckAsync(async () => await busy.CountAsync() == 0, "and goes away when it is saved");
+        await page.UnrouteAsync("**/export/json");
+
         await GoAsync("");
         expectedErrors.Add("/export/json");
         await page.RouteAsync("**/export/json", route => route.FulfillAsync(new() { Status = 500 }));

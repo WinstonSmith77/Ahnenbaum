@@ -31,7 +31,11 @@ else
 
     @if (loading)
     {
-        <p>@L["Loading …"]</p>
+        <Busy Text="@L["Reading the file …"]" />
+    }
+    @if (restoring)
+    {
+        <Busy Text="@L["Restoring …"]" />
     }
     @if (error is not null)
     {
@@ -157,6 +161,8 @@ else
         loading = true;
         try
         {
+            // Lets the page show the progress bar before work that may not pause by itself.
+            await Task.Yield();
             (found, error) = await Backup.InspectAsync(path);
         }
         finally
@@ -194,6 +200,7 @@ else
         restoring = true;
         try
         {
+            await Task.Yield();
             await History.ReplaceAllAsync(async () =>
             {
                 (restored, previous, error) = await Backup.RestoreAsync(path);

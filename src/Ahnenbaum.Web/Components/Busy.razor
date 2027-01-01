@@ -1,0 +1,8 @@
+@* Shown while something takes a while; how long is not known, so the bar only moves. *@
+<p class="busy @Class" role="status"><span>@Text</span> <progress aria-label="@Text"></progress></p>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    [Parameter] public string? Class { get; set; }
+}

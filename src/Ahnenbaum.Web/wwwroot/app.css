@@ -53,6 +53,10 @@ section { margin-top: 2rem; }
 .header .menu summary::after { color: inherit; }
 .header .menu-items { left: 0; right: auto; }
 .header:has(.header-message) { flex-wrap: wrap; row-gap: .5rem; }
+.busy { display: flex; align-items: center; gap: .75rem; }
+.busy progress { accent-color: var(--accent); }
+.header:has(.header-busy) { flex-wrap: wrap; row-gap: .5rem; }
+.header-busy { order: 2; width: 100%; margin: 0; color: var(--text); }
 .header-message { order: 2; width: 100%; margin: 0; display: flex; justify-content: space-between; gap: 1rem; color: var(--text); }
 .header-message.error { background: var(--surface); padding: .5rem .75rem; border-radius: 6px; color: var(--danger); }
 .header-message span { overflow-wrap: anywhere; }

@@ -526,4 +526,16 @@
   <data name="Please check the date of the photo. Write it like 12 Mar 1987, Mar 1987, 1987, about 1987, before 1987 or between 1980 and 1990." xml:space="preserve">
     <value>Kontrollér fotoets dato. Skriv den f.eks. sådan: 12. marts 1987, marts 1987, 1987, omkring 1987, før 1987 eller mellem 1980 og 1990.</value>
   </data>
+  <data name="Reading the file …" xml:space="preserve">
+    <value>Filen læses …</value>
+  </data>
+  <data name="Importing …" xml:space="preserve">
+    <value>Importerer …</value>
+  </data>
+  <data name="Restoring …" xml:space="preserve">
+    <value>Gendanner …</value>
+  </data>
+  <data name="Saving {0} …" xml:space="preserve">
+    <value>Gemmer {0} …</value>
+  </data>
 </root>
