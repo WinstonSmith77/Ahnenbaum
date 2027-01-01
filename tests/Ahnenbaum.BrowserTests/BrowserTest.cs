@@ -29,6 +29,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     /// <summary>
     /// Runs the groups at the same time, each with an app and a database of its own. Within a group the order matters:
     /// Escape needs the marriage of the spouse check, and the export has the father and the nickname in it.
+    /// The longest groups come first, so that none of them is left to run alone at the end.
     /// </summary>
     /// <param name="only">Part of the name of the groups to run, to try out a change quickly; all without it.</param>
     public static async Task<int> RunAsync(string? only = null)
@@ -47,26 +48,6 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.MarriagePhotoAsync(anna, ben);
                 await test.InlineMarriageAsync(anna, ben);
             }),
-            RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
-            {
-                await test.TabsAsync(ben);
-                await test.PhotoAsync(ben);
-                await test.PhotoDropAsync(ben);
-                await test.LargePhotoAsync(ben);
-            }),
-            RunGroupAsync(browser, "Missing places", (test, _, _) => test.MissingPlacesAsync()),
-            RunGroupAsync(browser, "Map", (test, anna, ben) => test.MapAsync(anna, ben)),
-            RunGroupAsync(browser, "Parents, nicknames, export and import", async (test, anna, ben) =>
-            {
-                await test.NewParentAsync(ben);
-                await test.UntouchedInlineFormAsync();
-                await test.FamilyPartAsync(ben);
-                await test.NobodySelectedAsync(ben);
-                await test.NicknameAsync(anna, ben);
-                await test.ExportAndImportAsync();
-            }),
-            RunGroupAsync(browser, "Nothing lost on Save", (test, anna, ben) => test.NothingLostAsync(anna, ben)),
-            RunGroupAsync(browser, "Unreadable files and both parents", (test, _, ben) => test.KeepsFormAsync(ben)),
             RunGroupAsync(browser, "Language, list, zoom, undo and deletion", async (test, anna, ben) =>
             {
                 await test.LanguageAsync(ben);
@@ -75,8 +56,33 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.DeleteAndUndoAsync(anna, ben);
                 await test.NoSuchPageAsync();
             }),
+            RunGroupAsync(browser, "Tabs and photos", async (test, _, ben) =>
+            {
+                await test.TabsAsync(ben);
+                await test.PhotoAsync(ben);
+                await test.PhotoDropAsync(ben);
+                await test.LargePhotoAsync(ben);
+            }),
+            RunGroupAsync(browser, "Parents, nicknames, export and import", async (test, anna, ben) =>
+            {
+                await test.NewParentAsync(ben);
+                await test.UntouchedInlineFormAsync();
+                await test.NicknameAsync(anna, ben);
+                await test.ExportAndImportAsync();
+            }),
+            RunGroupAsync(browser, "Nothing lost on Save", (test, anna, ben) => test.NothingLostAsync(anna, ben)),
             RunGroupAsync(browser, "First start", (test, _, _) => test.FirstStartAsync()),
+            RunGroupAsync(browser, "Who is shown in the tree", async (test, _, ben) =>
+            {
+                // Both need the father.
+                await test.NewParentAsync(ben);
+                await test.FamilyPartAsync(ben);
+                await test.NobodySelectedAsync(ben);
+            }),
             RunGroupAsync(browser, "Razor helper", (test, _, _) => test.RazorHelperAsync()),
+            RunGroupAsync(browser, "Map", (test, anna, ben) => test.MapAsync(anna, ben)),
+            RunGroupAsync(browser, "Unreadable files and both parents", (test, _, ben) => test.KeepsFormAsync(ben)),
+            RunGroupAsync(browser, "Missing places", (test, _, _) => test.MissingPlacesAsync()),
             RunGroupAsync(browser, "Refused save and addresses", (test, anna, ben) => test.RefusedSaveAsync(anna, ben)),
             RunGroupAsync(browser, "Failed save", (test, anna, ben) => test.FailedSaveAsync(anna, ben)));
 

@@ -82,18 +82,22 @@ public sealed class TestApp : IAsyncDisposable
 
         // Never the real one: tests must not ask OpenStreetMap for anything.
         var map = new FakeMapService(new Uri($"http://localhost:{FreePort()}/"));
+        // As "dotnet run --no-build" with the launch profile "http" does, which would take several seconds of processor time more for each app.
+        var project = Path.Combine(root, "src", "Ahnenbaum.Web");
+        // The folder is named after the version of .NET, the same as that of this program.
+        var framework = Path.GetFileName(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
         var start = new ProcessStartInfo("dotnet")
         {
-            WorkingDirectory = root,
+            WorkingDirectory = project,
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
         foreach (var argument in new[]
         {
-            "run", "--project", Path.Combine("src", "Ahnenbaum.Web"), "--launch-profile", "http", "--no-build", "--",
+            Path.Combine(project, "bin", "Debug", framework, "Ahnenbaum.Web.dll"),
             "--urls", url.ToString().TrimEnd('/'),
-            // The launch profile turns it on, which would change the tooltips that the checks and pictures rely on.
+            // Off unless asked for, as it changes the tooltips that the checks and pictures rely on.
             $"--razorHelper={razorHelper}",
             $"--Database:Path={Path.Combine(directory, database)}",
             $"--Backup:OneDrivePath={Path.Combine(directory, "onedrive")}",
@@ -103,6 +107,11 @@ public sealed class TestApp : IAsyncDisposable
         {
             start.ArgumentList.Add(argument);
         }
+
+        start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+        // Many apps run at the same time, each for a short while only: less memory and less work for the compiler at run time.
+        start.Environment["DOTNET_gcServer"] = "0";
+        start.Environment["DOTNET_TieredPGO"] = "0";
 
         var process = Process.Start(start) ?? throw new InvalidOperationException("The app could not be started.");
         var app = new TestApp(process, map, directory, url);
@@ -253,7 +262,8 @@ public sealed class TestApp : IAsyncDisposable
     private async Task WaitUntilUpAsync()
     {
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
-        for (var i = 0; i < 60; i++)
+        var watch = Stopwatch.StartNew();
+        while (watch.Elapsed < TimeSpan.FromSeconds(60))
         {
             if (process.HasExited)
             {
@@ -273,7 +283,7 @@ public sealed class TestApp : IAsyncDisposable
                 // Not listening yet.
             }
 
-            await Task.Delay(1000);
+            await Task.Delay(200);
         }
 
         throw new TimeoutException($"The app did not answer at {Url}.");
