@@ -4,6 +4,7 @@
 @inject LastView LastView
 @inject UiStyle Style
 @inject IJSRuntime JS
+@inject IConfiguration Configuration
 
 <header class="header">
     <a class="brand" href="">🌳 Ahnenbaum</a>
@@ -15,7 +16,7 @@
     </nav>
     <ImportExportMenu />
     <UndoButtons Moved="() => dataVersion++" />
-    <span class="version">v@(AppVersion.Current)</span>
+    <span class="version">@if (Configuration.GetValue<bool>("razorHelper")) {<span class="razor-helper">razorHelper</span>} v@(AppVersion.Current)</span>
     <details class="menu style-picker">
         <summary>@L["Style"]</summary>
         <div class="menu-items">

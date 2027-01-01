@@ -72,7 +72,8 @@ public sealed class TestApp : IAsyncDisposable
     }
 
     /// <param name="database">The path of the database in the temporary directory.</param>
-    public static async Task<TestApp> StartAsync(string database = "test.abdb")
+    /// <param name="razorHelper">Whether tooltips name the .razor files.</param>
+    public static async Task<TestApp> StartAsync(string database = "test.abdb", bool razorHelper = false)
     {
         var root = RepositoryRoot();
         var directory = Path.Combine(Path.GetTempPath(), $"{FolderPrefix}{Guid.NewGuid():N}");
@@ -92,6 +93,8 @@ public sealed class TestApp : IAsyncDisposable
         {
             "run", "--project", Path.Combine("src", "Ahnenbaum.Web"), "--launch-profile", "http", "--no-build", "--",
             "--urls", url.ToString().TrimEnd('/'),
+            // The launch profile turns it on, which would change the tooltips that the checks and pictures rely on.
+            $"--razorHelper={razorHelper}",
             $"--Database:Path={Path.Combine(directory, database)}",
             $"--Backup:OneDrivePath={Path.Combine(directory, "onedrive")}",
             $"--Map:SearchUrl={map.Url}search",

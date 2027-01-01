@@ -200,6 +200,8 @@ input, select, textarea {
 .actions label.checkbox { display: inline-flex; align-items: center; gap: .4rem; }
 .view-options { display: flex; flex-direction: column; gap: .15rem; margin-right: .5rem; }
 .view-options select { margin-bottom: .2rem; }
+.view-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: .75rem; }
+.view-row select { margin-right: -.25rem; }
 .view-options .not-now { visibility: hidden; }
 .look-menu summary { cursor: pointer; }
 .look-menu label { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .45rem .7rem; white-space: nowrap; }
@@ -316,6 +318,7 @@ span.jubilee {
 
 /* Style and language picker */
 .header .version { margin-left: auto; font-size: .8rem; opacity: .8; }
+.header .razor-helper { border: 1px solid currentColor; border-radius: 4px; padding: 0 .4rem; margin-right: .5rem; }
 .header .language, .header .style-picker { order: 0; margin-left: 0; font-size: .9rem; }
 .header .language summary, .header .style-picker summary { opacity: 1; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.4); border-radius: 6px; }
 .header .language .menu-items, .header .style-picker .menu-items { left: auto; right: 0; }

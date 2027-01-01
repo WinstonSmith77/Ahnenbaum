@@ -35,6 +35,8 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
   No headless browser or test app may stay behind: `TestApp` stops its apps also when a run is interrupted, and the next run removes what a killed one left.
   After browser tests or screenshots, check that none of those started for them is still running, and stop only these (VS Code has a `--headless` process of its own).
 - For C# code, prefer the language server (LSP tool) over text search to find definitions and usages; it also finds usages in `.razor` files.
+- The setting `razorHelper` (off by default, on in the launch profiles) adds the name of the `.razor` file to the tooltip of every element.
+  A component with a `.razor.css` of its own needs its scope `rz-<name>` in the project file.
 - Code is in English. The UI is translated: English (default), German and Danish.
   Texts go through `IStringLocalizer<SharedResource>` (`@L["English text"]` in components); the English text is the key,
   German and Danish live in `src/Ahnenbaum.Web/Resources/SharedResource.de.resx` and `SharedResource.da.resx`. `SharedResource.en.resx` only has the few keys that say more than the English text
@@ -71,6 +73,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 ## Working together
 
 - Talk to the user in English.
+- Search with ripgrep (`rg`, or the Grep tool), not `grep`.
 - `README.md` has a German and a Danish translation, `README.de.md` and `README.da.md`: change all three together. Their pictures are in `docs/pictures`, in each language, and show only made-up people.
 - Take and check these pictures only as a step of `/check`, not after each change or before a commit: that takes too long. `ReadmePictures.cs` imports the made-up family
   `tests/Ahnenbaum.BrowserTests/Pictures/family.json` and hides the version number, so a file only changes if the look did. Look at the changed ones before committing.

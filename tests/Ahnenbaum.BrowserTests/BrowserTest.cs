@@ -76,6 +76,7 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
                 await test.NoSuchPageAsync();
             }),
             RunGroupAsync(browser, "First start", (test, _, _) => test.FirstStartAsync()),
+            RunGroupAsync(browser, "Razor helper", (test, _, _) => test.RazorHelperAsync()),
             RunGroupAsync(browser, "Refused save and addresses", (test, anna, ben) => test.RefusedSaveAsync(anna, ben)),
             RunGroupAsync(browser, "Failed save", (test, anna, ben) => test.FailedSaveAsync(anna, ben)));
 
