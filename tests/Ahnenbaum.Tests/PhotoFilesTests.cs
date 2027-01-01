@@ -10,6 +10,16 @@ public sealed class PhotoFilesTests : IDisposable
 
     public void Dispose() => Directory.Delete(directory, recursive: true);
 
+    [Fact]
+    public async Task Reads_only_the_start_of_a_photo_and_nothing_if_its_file_is_missing()
+    {
+        await File.WriteAllBytesAsync(Path.Combine(directory, "max.jpg"), [1, 2, 3]);
+
+        Assert.Equal([1, 2], await PhotoFiles.ReadHeadAsync(directory, "max.jpg", 2));
+        Assert.Equal([1, 2, 3], await PhotoFiles.ReadHeadAsync(directory, "max.jpg", 9));
+        Assert.Null(await PhotoFiles.ReadHeadAsync(directory, "gone.jpg", 9));
+    }
+
     [Theory]
     [InlineData("family.abdb")]
     [InlineData("family.sqlite")]

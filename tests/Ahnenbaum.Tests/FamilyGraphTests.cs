@@ -330,6 +330,19 @@ public class FamilyGraphTests
 
         Assert.Contains(layout.Rings, r => !r.SideBySide);
         Assert.All(layout.Rings, r => Assert.True(r.Y >= 14));
+        Assert.All(layout.Rings.Where(r => !r.SideBySide), r => Assert.True(r.Y < layout.Cards.Min(c => c.Y)));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Someone_married_twice_stands_between_both_spouses(int root)
+    {
+        var layout = FamilyGraph.Build([P(1), P(2), P(3)], [M(1, 1, 2), M(2, 1, 3)], root);
+
+        Assert.Equal(1, layout.Cards.OrderBy(c => c.X).ElementAt(1).Person.Id);
+        Assert.All(layout.Rings, r => Assert.True(r.SideBySide));
     }
 
     [Fact]

@@ -29,6 +29,23 @@ public class GedcomExporterTests
     }
 
     [Fact]
+    public void Leaves_out_births_and_deaths_nothing_is_known_about() =>
+        Assert.DoesNotContain(Export(P(1)), l => l.StartsWith("1 BIRT", StringComparison.Ordinal) || l.StartsWith("1 DEAT", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData(Sex.Female, Sex.Male)]
+    [InlineData(Sex.Female, Sex.Unknown)]
+    [InlineData(Sex.Unknown, Sex.Male)]
+    public void The_husband_of_a_couple_without_children_follows_from_their_sex(Sex first, Sex second)
+    {
+        var (one, two) = (P(1), P(2));
+        (one.Sex, two.Sex) = (first, second);
+        var lines = GedcomExporter.Export([one, two], [new Marriage { Id = 1, Person1Id = 1, Person2Id = 2 }]).Split("\r\n");
+
+        Assert.Equal(["1 HUSB @I2@", "1 WIFE @I1@", "1 MARR Y"], Record(lines, "0 @F1@ FAM"));
+    }
+
+    [Fact]
     public void Writes_all_data_of_a_person()
     {
         var lines = Export(new Person

@@ -75,6 +75,11 @@ public class GenealogyDateTests
     [Theory]
     [InlineData("AFT 9999")]
     [InlineData("BEF 001")]
+    [InlineData("0000")]
+    [InlineData("MAR 0000")]
+    [InlineData("ABT 0000")]
+    [InlineData("31 FEB 1850")]
+    [InlineData("0 MAR 1850")]
     public void Dates_outside_the_calendar_have_no_range(string stored) =>
         Assert.Equal((null, null), GenealogyDate.Range(stored));
 

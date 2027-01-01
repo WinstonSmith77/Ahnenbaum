@@ -343,6 +343,18 @@ public sealed class JsonDumpTests : IDisposable
         Assert.Equal("The file contains invalid data and was not imported.",
             await ReadError($$"""{"format":"ahnenbaum","version":2,"people":[{{people}}]}"""));
 
+    [Fact]
+    public async Task An_invalid_dump_never_replaces_the_data()
+    {
+        await Add(target.People, "Jane");
+
+        // Nobody is in it who could be the member.
+        await Assert.ThrowsAsync<ArgumentException>(() => target.Dumps.ImportAsync(new JsonDump { Groups = [new(1, "Family")], GroupMembers = [new(1, 7)] }));
+
+        Assert.Equal("Jane", Assert.Single(await target.People.GetAllAsync()).FirstName);
+        Assert.Empty(Directory.GetFiles(directory, "*.before-Import-*"));
+    }
+
     [Theory]
     [InlineData("birthDate", Person.MaxDateLength)]
     [InlineData("deathDate", Person.MaxDateLength)]
