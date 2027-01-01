@@ -1,4 +1,4 @@
-# Claude Code status line: model | folder | git branch | context used | weekday, date and time; below it a quote
+# Claude Code status line: model | folder | git branch | location | CPU and RAM used | weekday, date and time; below it a quote
 [Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
@@ -31,17 +31,6 @@ try {
 $data = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $esc = [char]27
 $parts = @()
-
-function Format-Tokens([long]$Count) {
-    $culture = [cultureinfo]::InvariantCulture
-    if ($Count -ge 999500) {
-        return ($Count / 1000000).ToString('0.#', $culture) + 'M'
-    }
-    if ($Count -ge 1000) {
-        return ($Count / 1000).ToString('0', $culture) + 'k'
-    }
-    return "$Count"
-}
 
 if ($data.model.display_name) {
     $parts += "$esc[36m$($data.model.display_name)$esc[0m"
@@ -88,21 +77,31 @@ if ($location) {
     $parts += "$esc[34m$location$esc[0m"
 }
 
-$used = $data.context_window.used_percentage
-if ($null -ne $used) {
-    $text = "Context: $([math]::Round($used))% used"
-
-    # Tokens in the context: the same input tokens the percentage is based on
-    $usage = $data.context_window.current_usage
-    if ($usage) {
-        $tokens = $usage.input_tokens + $usage.cache_creation_input_tokens + $usage.cache_read_input_tokens
-        $text += " ($(Format-Tokens $tokens)"
-        if ($data.context_window.context_window_size) {
-            $text += " / $(Format-Tokens $data.context_window.context_window_size)"
-        }
-        $text += " tokens)"
+# Load of the whole computer, not only of Claude Code: percent of all processor cores, and memory in GB
+try {
+    if ($IsWindows) {
+        $cpu = (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'" -ErrorAction Stop).PercentProcessorTime
+        $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+        # Both in KB
+        $total = $os.TotalVisibleMemorySize * 1KB
+        $used = $total - $os.FreePhysicalMemory * 1KB
+    } elseif ($IsMacOS) {
+        # Each process counts in percent of one core
+        $cpu = (ps -A -o '%cpu=' | ForEach-Object { [double]::Parse($_, [cultureinfo]::InvariantCulture) } | Measure-Object -Sum).Sum / [Environment]::ProcessorCount
+        $total = [double](sysctl -n hw.memsize)
+        # In use as the Activity Monitor counts it, roughly: active, wired and compressed pages
+        $vm = vm_stat
+        $pageSize = [double][regex]::Match($vm[0], 'page size of (\d+)').Groups[1].Value
+        $pages = $vm | Select-String '^Pages (active|wired down|occupied by compressor):\s+(\d+)' | ForEach-Object { [double]$_.Matches[0].Groups[2].Value }
+        $used = ($pages | Measure-Object -Sum).Sum * $pageSize
     }
-    $parts += "$esc[33m$text$esc[0m"
+    if ($total) {
+        $culture = [cultureinfo]::InvariantCulture
+        $parts += "$esc[33mCPU: $([math]::Round($cpu))%$esc[0m"
+        $parts += "$esc[33mRAM: $(($used / 1GB).ToString('0.0', $culture)) / $(($total / 1GB).ToString('0', $culture)) GB$esc[0m"
+    }
+} catch {
+    # Not readable: the rest of the line is shown anyway.
 }
 
 # Plan limits: Claude Code reports a 5-hour and a 7-day window (only for subscribers, after the first reply)
