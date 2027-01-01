@@ -63,7 +63,6 @@
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Einen Ordner wählen und die Datei dort speichern</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Mit „+ Neue Person …“ legst du jemanden an, der noch nicht erfasst ist.</value></data>
   <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klicke auf eine Person, um ihre Familie in die Mitte zu stellen. Gestrichelte Linien kennzeichnen Scheidungen.</value></data>
-  <data name="Click a person in the tree first: this depends on who is selected." xml:space="preserve"><value>Klicke zuerst auf eine Person im Baum: Das hängt davon ab, wer ausgewählt ist.</value></data>
   <data name="Click to select nobody, double-click to edit." xml:space="preserve"><value>Klick: Auswahl aufheben, Doppelklick: bearbeiten.</value></data>
   <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klick: Familie anzeigen, Doppelklick: bearbeiten.</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>

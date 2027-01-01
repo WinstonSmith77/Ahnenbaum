@@ -43,8 +43,8 @@ paths:
   The "In-laws" checkbox hides the families of people who married in, but not these spouses themselves (`FamilyGraph.WithoutInLaws`), and fits the tree again.
   A dropdown (`FamilyPart`) chooses "Whole family", "Ancestors only" (the person with their parents, grandparents and so on, `FamilyGraph.OnlyAncestors`)
   or "Offspring only" (with their children, grandchildren and so on, without the spouses, `FamilyGraph.OnlyChildren`); "In-laws" is disabled for the last two.
-  A second dropdown (`AncestorSide`), visible only with "Ancestors only" (its place stays empty otherwise), limits these to "Maternal only" (the mother with all her ancestors), "Paternal only" or "Both sides"; the choice is kept while another part is shown.
-  The checkbox "Other spouses" below it (`FamilyViewOptions.ShowOtherSpouses`, off at first) also shows whom these ancestors married besides the other parent, without those spouses' families
+  A second dropdown (`AncestorSide`) beside it, only there with "Ancestors only", limits these to "Maternal only" (the mother with all her ancestors), "Paternal only" or "Both sides"; the choice is kept while another part is shown.
+  The checkbox "Other spouses" beside it (`FamilyViewOptions.ShowOtherSpouses`, off at first) also shows whom these ancestors married besides the other parent, without those spouses' families
   (never another ancestor, so that with one side the other parent stays left out); the text above the tree counts them apart.
   "Relationship" labels each card with the relationship to the selected person and its degree, e.g. "Uncle · 3" (`Services/Kinship.cs`; the names are resource keys).
   Grandparents are keys like "Mother's father", for Danish only (farfar, farmor, morfar, mormor); English and German say grandfather and grandmother. The list of ancestors does the same (`Pedigree.Relationship`).
@@ -58,7 +58,7 @@ paths:
   Each marriage line carries two golden rings (`GraphRing`, with a gradient as shine; grey and struck through after a divorce) with the marriage as tooltip.
   Parents without a recorded marriage are joined by a plain line in the color of the child lines, without rings, so that the line to their children does not start in an empty gap.
 - A click on a card selects the person, a click on the selected one selects nobody (its link is `/family`). The selected card (`.graph-card.root`) is tinted, with a thick frame and a glow. Without a selected person the choices that depend on one (part, side, "In-laws", "Relationship")
-  are disabled and do not apply, but `FamilyViewOptions` keeps them for the next person (`Family.Part`, `HideInLaws`, `ShowRelations` are what applies).
+  are hidden (their row keeps its space) and do not apply, but `FamilyViewOptions` keeps them for the next person (`Family.Part`, `HideInLaws`, `ShowRelations` are what applies).
 - The page `/map` ("Map" in the title bar, next to "Family tree"; `Pages/Map.razor`) shows the places of the births, marriages and deaths of everyone on a map, whoever is selected in the tree and whatever its filters hide. Its button "Tree" returns to the tree as it was (`LastView.TreeAmong`; with nobody selected if that person is gone, or after an import or restore; a session cookie keeps the person, so that this also works after loading the map again). The map itself is `Components/FamilyMap.razor`, drawn by `wwwroot/family-map.js`
   with Leaflet, whose files are in `wwwroot/leaflet`: a marker with their number per place, listed after a click (a name there opens the page of the person; `Services/MapPlaces.cs`). Nothing connects the places: the user wants no lines or arrows between them.
   The checkboxes "Births", "Marriages" and "Deaths" choose the places (`FamilyViewOptions.MapKinds`). Only places shown are looked up.

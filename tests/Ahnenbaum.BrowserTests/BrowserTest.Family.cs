@@ -80,6 +80,8 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await part.IsDisabledAsync() && await part.InputValueAsync() == "Everyone" && await page.GetByLabel("In-laws").IsDisabledAsync()
             && await relationship.IsDisabledAsync() && !await relationship.IsCheckedAsync() && await page.Locator(".relation").CountAsync() == 0,
             "and what depends on a selected person is off");
+        await CheckAsync(async () => !await part.IsVisibleAsync() && !await relationship.IsVisibleAsync() && (await page.Locator(".view-row").BoundingBoxAsync())?.Height > 0,
+            "and hidden, with its space kept");
 
         await page.Locator($".graph-card[data-edit-url='person/{ben}/edit']").ClickAsync();
         await CheckAsync(async () => await selected.CountAsync() == 1 && await part.InputValueAsync() == "Children" && await relationship.IsCheckedAsync(), "a click selects Ben, with the choices made before");

@@ -198,11 +198,13 @@ input, select, textarea {
 .small-link { font-size: .85rem; margin-left: .4rem; }
 .facts dd > .small-link { margin-left: 0; }
 .actions label.checkbox { display: inline-flex; align-items: center; gap: .4rem; }
-.view-options { display: flex; flex-direction: column; gap: .15rem; margin-right: .5rem; }
+/* Two rows, both ending at the right: who is shown, and below it zoom, look and print. */
+.actions.family-actions { flex-direction: column; align-items: flex-end; }
+.view-options { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
 .view-options select { margin-bottom: .2rem; }
 .view-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: .75rem; }
 .view-row select { margin-right: -.25rem; }
-.view-options .not-now { visibility: hidden; }
+.view-row.not-now { visibility: hidden; }
 .look-menu summary { cursor: pointer; }
 .look-menu label { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .45rem .7rem; white-space: nowrap; }
 .look-menu input[type=range] { width: 12rem; padding: 0; accent-color: var(--accent); }

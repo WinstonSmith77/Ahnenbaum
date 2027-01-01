@@ -29,22 +29,18 @@ public sealed partial class BrowserTest
         await other.Locator("h1").HoverAsync();
         await CheckAsync(async () => !string.IsNullOrEmpty(await import.GetAttributeAsync("title")), "and its own tooltip is back once the mouse has left");
 
-        // Also dropdowns and checkboxes, which are disabled while nobody is selected in the tree.
+        // Also dropdowns and checkboxes, which only show with someone selected in the tree.
         var helped = new BrowserTest(other, app.Url, app.Directory);
         var anna = await helped.NewPersonAsync("Anna", "Female");
         var names = new HashSet<string>();
-        foreach (var (address, state) in new[] { ("family", "disabled"), ($"family/{anna}", "enabled") })
+        await helped.GoAsync($"family/{anna}");
+        foreach (var label in new[] { "Which people are shown", "In-laws", "Relationship" })
         {
-            await helped.GoAsync(address);
-            foreach (var label in new[] { "Which people are shown", "In-laws", "Relationship" })
-            {
-                var control = other.GetByLabel(label, new() { Exact = true });
-                await control.HoverAsync(new() { Force = true });
-                var title = await box.InnerTextAsync();
-                Check(ElementName().IsMatch(title) && title.StartsWith("Family:", StringComparison.Ordinal),
-                    $"the tooltip of the {state} '{label}' names it ({title})");
-                names.Add(title);
-            }
+            var control = other.GetByLabel(label, new() { Exact = true });
+            await control.HoverAsync(new() { Force = true });
+            var title = await box.InnerTextAsync();
+            Check(ElementName().IsMatch(title) && title.StartsWith("Family:", StringComparison.Ordinal), $"the tooltip of '{label}' names it ({title})");
+            names.Add(title);
         }
 
         Check(names.Count == 3, "each of them has a name of its own");

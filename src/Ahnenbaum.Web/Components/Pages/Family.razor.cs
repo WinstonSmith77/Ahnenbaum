@@ -62,9 +62,6 @@ public partial class Family
 
     private bool ShowRelations => root is not null && Options.ShowRelations;
 
-    /// <summary>The tooltip of the choices that are off because nobody is selected.</summary>
-    private string SelectFirst => L["Click a person in the tree first: this depends on who is selected."];
-
     private Task ChoosePartAsync(FamilyPart part)
     {
         Options.Part = part;
