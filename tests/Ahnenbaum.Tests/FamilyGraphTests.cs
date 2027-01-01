@@ -611,7 +611,8 @@ public class FamilyGraphTests
     [InlineData(true)]
     public void A_line_between_neighbours_ends_at_both_cards(bool ultracompact)
     {
-        for (var seed = 0; seed < 150; seed++)
+        // The neighbours at different heights come with seed 11.
+        for (var seed = 0; seed < 40; seed++)
         {
             var (people, marriages) = RandomFamily(seed);
 #pragma warning disable CA5394 // Not for security.

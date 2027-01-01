@@ -30,12 +30,11 @@ public sealed partial class BrowserTest
         };
         """;
 
-    private async Task ExportAndImportAsync()
+    private async Task ExportFilesAsync()
     {
         var oneDrive = Path.Combine(directory, "onedrive");
         var message = page.Locator(".header-message");
         await GoAsync("");
-        var people = await page.Locator("table tbody tr").CountAsync();
 
         await page.EvaluateAsync("window.__cancel = true");
         await ExportAsync("Export JSON", "Folder …");
@@ -43,7 +42,6 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await message.CountAsync() == 0, "a cancelled save dialog leaves no message");
         await page.EvaluateAsync("window.__cancel = false");
 
-        var files = new Dictionary<string, string>();
         foreach (var (export, extension) in new[] { ("Export GEDCOM", ".ged"), ("Export JSON", ".json"), ("Database backup", ".zip") })
         {
             await GoAsync("");
@@ -53,8 +51,6 @@ public sealed partial class BrowserTest
             var data = Convert.FromBase64String(await page.EvaluateAsync<string>("window.__saved.data"));
             await CheckAsync(async () => name.EndsWith(extension, StringComparison.Ordinal) && data.Length > 0 && (await message.InnerTextAsync()).Contains(name, StringComparison.Ordinal),
                 $"'{export}' saves {name} in the chosen folder ({data.Length} bytes)");
-            files[extension] = Path.Combine(directory, name);
-            await File.WriteAllBytesAsync(files[extension], data);
 
             await GoAsync("");
             await ExportAsync(export, "OneDrive");
@@ -97,6 +93,24 @@ public sealed partial class BrowserTest
         await page.EvaluateAsync("delete window.showSaveFilePicker");
         var download = await page.RunAndWaitForDownloadAsync(() => ExportAsync("Export JSON", "Folder …"));
         Check(download.SuggestedFilename.EndsWith(".json", StringComparison.Ordinal), "without such a dialog the file is downloaded");
+    }
+
+    /// <summary>Brings back the files that the app exports, from a folder and from OneDrive, and refuses others.</summary>
+    private async Task ImportFilesAsync()
+    {
+        var files = new Dictionary<string, string>();
+        using (var http = new HttpClient())
+        {
+            foreach (var (export, extension) in new[] { ("json", ".json"), ("database", ".zip") })
+            {
+                files[extension] = Path.Combine(directory, "exported" + extension);
+                await File.WriteAllBytesAsync(files[extension], await http.GetByteArrayAsync(new Uri(baseUrl, $"export/{export}")));
+                File.Copy(files[extension], Path.Combine(directory, "onedrive", "ahnenbaum" + extension));
+            }
+        }
+
+        await GoAsync("");
+        var people = await page.Locator("table tbody tr").CountAsync();
 
         // Each time a person more than in the file, who is gone again afterwards.
         foreach (var (url, file, action) in new[] { ("import", files[".json"], "Replace all data"), ("restore", files[".zip"], "Restore") })
