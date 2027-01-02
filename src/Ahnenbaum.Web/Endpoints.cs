@@ -44,9 +44,14 @@ public static class Endpoints
             $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.zip"));
     }
 
-    /// <summary>The guide for users, which exists only in German. The desktop version opens the file itself instead.</summary>
-    public static void MapGuide(this WebApplication app) =>
-        app.MapGet("/anleitung.pdf", () => Results.File(Path.Combine(AppContext.BaseDirectory, "Anleitung.pdf"), "application/pdf"));
+    /// <summary>The guide for users in each language. The desktop version opens the files themselves instead.</summary>
+    public static void MapGuide(this WebApplication app)
+    {
+        foreach (var file in Localization.Guides.Values)
+        {
+            app.MapGet($"/{file}", () => Results.File(Path.Combine(AppContext.BaseDirectory, file), "application/pdf"));
+        }
+    }
 
     public static void MapLanguagePicker(this WebApplication app)
     {

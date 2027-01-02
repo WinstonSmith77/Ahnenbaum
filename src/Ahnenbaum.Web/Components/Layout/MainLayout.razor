@@ -17,11 +17,7 @@
     <ImportExportMenu />
     <UndoButtons Moved="() => dataVersion++" />
     <span class="version">@if (Configuration.GetValue<bool>("razorHelper")) {<span class="razor-helper">razorHelper</span>} v@(AppVersion.Current)</span>
-    @* The guide exists only in German. *@
-    @if (Localization.Current == "de")
-    {
-        <nav class="help"><a href="anleitung.pdf" target="_blank" title="@L["Open the guide (PDF)"]">@L["Help"]</a></nav>
-    }
+    <nav class="help"><a href="@Localization.Guides[Localization.Current]" target="_blank" title="@L["Open the guide (PDF)"]">@L["Help"]</a></nav>
     <details class="menu style-picker">
         <summary>@L["Style"]</summary>
         <div class="menu-items">

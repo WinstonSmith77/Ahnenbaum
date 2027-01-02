@@ -34,7 +34,7 @@ create a package in `artifacts/electron` that runs without .NET installed. This 
 - macOS (Apple Silicon): unpack the `.tar.gz`, move `Ahnenbaum.app` to Applications, run `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` once, then double-click it.
 
 It opens in a window of its own (Electron); closing the window ends it.
-While the UI is in German, the button "Hilfe" in the title bar opens a step-by-step guide for beginners (`docs/Anleitung.pdf`, in German only).
+The button "Help" in the title bar opens a [step-by-step guide for beginners](docs/Guide.pdf) in the language of the UI.
 
 ## Features
 

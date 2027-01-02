@@ -23,9 +23,12 @@ function fail(message) {
     app.exit(1);
 }
 
-/** Opens the German guide in the program for PDF files. */
-async function openGuide() {
-    const guide = path.join(process.resourcesPath, 'server', 'Anleitung.pdf');
+// The guide in each language (Localization.Guides).
+const guides = ['Guide.pdf', 'Anleitung.pdf', 'Vejledning.pdf'];
+
+/** Opens one of the guides in the program for PDF files. */
+async function openGuide(file) {
+    const guide = path.join(process.resourcesPath, 'server', file);
     if (process.env.AHNENBAUM_HIDDEN) {
         console.log(`Guide ${existsSync(guide) ? 'found' : 'missing'}: ${guide}`);
         return;
@@ -85,8 +88,10 @@ function openWindow(url) {
         // The source of the map, which has to be named with a link; it opens in the browser.
         if (details.url === 'https://www.openstreetmap.org/copyright') {
             shell.openExternal(details.url);
-        } else if (details.url === `${url}/anleitung.pdf`) {
-            openGuide();
+        }
+        const guide = guides.find(file => details.url === `${url}/${file}`);
+        if (guide) {
+            openGuide(guide);
         }
         return { action: 'deny' };
     });

@@ -40,9 +40,11 @@
     <EmbeddedResource Include="Data/DatabaseDescription.md" LogicalName="DatabaseDescription.md" />
   </ItemGroup>
 
-  <!-- The German guide, next to the program: the button "Hilfe" opens it (Endpoints.MapGuide, and electron/main.js in the desktop version). -->
+  <!-- The guide in each language (Localization.Guides), next to the program: the button "Help" opens it (Endpoints.MapGuide, and electron/main.js in the desktop version). -->
   <ItemGroup>
     <None Include="..\..\docs\Anleitung.pdf" Link="Anleitung.pdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\docs\Vejledning.pdf" Link="Vejledning.pdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\docs\Guide.pdf" Link="Guide.pdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <PropertyGroup>

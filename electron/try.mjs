@@ -91,13 +91,14 @@ try {
         return fields > 1 && document.styleSheets.length > 0;
     })()`));
 
-    // The button for the guide is only there in German.
-    await evaluate(`location.href = '${address}/culture/set?culture=de&redirectUri=/'`);
-    await until('the button "Hilfe" opens the guide', async () => {
-        await evaluate(`document.querySelector('.help a').click()`);
-        await wait(300);
-        return /^Guide found: /m.test(log);
-    });
+    for (const [culture, guide] of [['en', 'Guide.pdf'], ['da', 'Vejledning.pdf'], ['de', 'Anleitung.pdf']]) {
+        await evaluate(`location.href = '${address}/culture/set?culture=${culture}&redirectUri=/'`);
+        await until(`the button "Help" opens ${guide}`, async () => {
+            await evaluate(`document.querySelector('.help a').click()`);
+            await wait(300);
+            return log.split(/\r?\n/).some(line => line.startsWith('Guide found: ') && line.endsWith(guide));
+        });
+    }
 
     const second = spawn(program, [], { env, stdio: 'ignore' });
     try {

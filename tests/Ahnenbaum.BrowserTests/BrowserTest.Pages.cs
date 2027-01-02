@@ -17,16 +17,23 @@ public sealed partial class BrowserTest
         }
 
         var help = page.Locator(".header .help a");
+        async Task CheckGuideAsync(string file)
+        {
+            await CheckAsync(async () => await help.GetAttributeAsync("href") == file, $"it opens {file}");
+            var guide = await page.APIRequest.GetAsync(new Uri(baseUrl, file).ToString());
+            Check(guide.Headers["content-type"] == "application/pdf" && !guide.Headers.ContainsKey("content-disposition") && (await guide.BodyAsync()).AsSpan().StartsWith("%PDF"u8),
+                $"{file} is shown by the browser and not downloaded");
+        }
+
         await GoAsync("");
-        Check(await help.CountAsync() == 0, "in English there is no button for the guide, which exists only in German");
+        Check(await help.InnerTextAsync() == "Help", "the button 'Help' is there in English too");
+        await CheckGuideAsync("Guide.pdf");
         await ChooseAsync("de");
         await CheckAsync(async () => await page.Locator("h1").InnerTextAsync() == "Personen", "the language picker shows the page in German");
         await CheckAsync(async () => await help.InnerTextAsync() == "Hilfe" && await help.GetAttributeAsync("target") == "_blank", "with the button 'Hilfe', which opens a tab of its own");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("(h => Math.abs(h('.style-picker').left - h('.help').right) < 30 && h('.help').left > innerWidth / 2)(s => document.querySelector('.header ' + s).getBoundingClientRect())"),
             "at the right, next to the menu for the style");
-        var guide = await page.APIRequest.GetAsync(new Uri(baseUrl, await help.GetAttributeAsync("href")).ToString());
-        Check(guide.Headers["content-type"] == "application/pdf" && !guide.Headers.ContainsKey("content-disposition") && (await guide.BodyAsync()).AsSpan().StartsWith("%PDF"u8),
-            "for the guide, shown by the browser and not downloaded");
+        await CheckGuideAsync("Anleitung.pdf");
         // The longest texts with the widest letters, right above and below the width where the title bar gets a second line (app.css).
         await page.EvaluateAsync("document.documentElement.dataset.style = 'gothic'");
         foreach (var width in new[] { 1000, 1200, 1201 })
@@ -46,6 +53,8 @@ public sealed partial class BrowserTest
         await ChooseAsync("da");
         await CheckAsync(async () => page.Url.EndsWith($"/person/{ben}", StringComparison.Ordinal) && await page.Locator(".facts").GetByText("omkring 1850").CountAsync() == 1,
             "another language keeps the page and shows the same date in Danish");
+        Check(await help.InnerTextAsync() == "Hjælp", "the button for the guide is there in Danish too");
+        await CheckGuideAsync("Vejledning.pdf");
         await ChooseAsync("en");
         await CheckAsync(async () => await page.Locator(".facts").GetByText("about 1850").CountAsync() == 1, "and English is back");
     }

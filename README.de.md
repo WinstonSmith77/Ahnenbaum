@@ -34,7 +34,7 @@ in `artifacts/electron` ein Paket, das ohne installiertes .NET läuft. Dafür is
 - macOS (Apple Silicon): die `.tar.gz`-Datei entpacken, `Ahnenbaum.app` in die Programme verschieben, einmal `xattr -dr com.apple.quarantine /Applications/Ahnenbaum.app` ausführen, dann doppelklicken.
 
 Sie öffnet sich in einem eigenen Fenster (Electron); das Schließen des Fensters beendet sie.
-Ist die Oberfläche auf Deutsch, öffnet der Knopf „Hilfe“ in der Titelleiste eine Schritt-für-Schritt-Anleitung für Einsteiger (`docs/Anleitung.pdf`, nur auf Deutsch).
+Der Knopf „Hilfe“ in der Titelleiste öffnet eine [Schritt-für-Schritt-Anleitung für Einsteiger](docs/Anleitung.pdf) in der Sprache der Oberfläche.
 
 ## Funktionen
 

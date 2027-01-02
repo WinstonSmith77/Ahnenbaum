@@ -13,6 +13,14 @@ public static class Localization
         ("da", "Dansk", "flags/dk.svg"),
     ];
 
+    /// <summary>The guide for users in each language (docs/*.pdf), a file next to the program.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Guides = new Dictionary<string, string>
+    {
+        ["en"] = "Guide.pdf",
+        ["de"] = "Anleitung.pdf",
+        ["da"] = "Vejledning.pdf",
+    };
+
     public static string[] Cultures => Languages.Select(l => l.Culture).ToArray();
 
     public static string Current => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
