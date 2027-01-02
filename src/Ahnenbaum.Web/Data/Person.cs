@@ -56,7 +56,7 @@ public class Person
     }
 
     /// <summary>The levels of the fields as they are stored: an empty field has nothing to doubt.</summary>
-    public FieldCertainties CleanCertainty() => new()
+    private FieldCertainties CleanCertainty() => new()
     {
         LastName = LastNameId is null ? default : Certainty.LastName,
         BirthName = BirthNameId is null ? default : Certainty.BirthName,

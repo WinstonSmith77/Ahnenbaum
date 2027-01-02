@@ -11,7 +11,7 @@ namespace Ahnenbaum.Web.Services;
 /// </summary>
 public sealed class PlaceFinder(IDbContextFactory<FamilyTreeDbContext> dbFactory, HttpClient http, string? searchUrl = null, TimeSpan? pause = null) : IDisposable
 {
-    public const string DefaultSearchUrl = "https://nominatim.openstreetmap.org/search";
+    private const string DefaultSearchUrl = "https://nominatim.openstreetmap.org/search";
 
     // Nominatim allows one request per second: https://operations.osmfoundation.org/policies/nominatim/
     private readonly TimeSpan pause = pause ?? TimeSpan.FromSeconds(1.1);

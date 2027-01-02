@@ -25,8 +25,8 @@ public static partial class FamilyGraph
     /// <summary>A couple or single card, or the lines of families that overlap, with the room it needs from left to right.</summary>
     private sealed class Block(double left, double right, double height, bool isLines)
     {
-        public double Left { get; set; } = left;
-        public double Right { get; set; } = right;
+        public double Left { get; } = left;
+        public double Right { get; } = right;
         public double Height { get; } = height;
         public bool IsLines { get; } = isLines;
         public double Top { get; set; }

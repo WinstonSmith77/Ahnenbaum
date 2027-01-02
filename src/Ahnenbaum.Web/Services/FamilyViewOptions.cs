@@ -70,7 +70,7 @@ public class FamilyViewOptions
     public const int MaxRoundness = 200;
 
     public const int MinLineWidth = 1;
-    public const int DefaultLineWidth = 5;
+    private const int DefaultLineWidth = 5;
     public const int MaxLineWidth = 10;
 
     public bool HideInLaws { get; set; }

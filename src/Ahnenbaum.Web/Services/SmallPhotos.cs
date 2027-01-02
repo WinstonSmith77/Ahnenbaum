@@ -10,8 +10,8 @@ namespace Ahnenbaum.Web.Services;
 public sealed class SmallPhotos : IDisposable
 {
     /// <summary>A small photo covers this area: enough for the large pictures of the hover box (288 × 360) on a screen with two pixels per point.</summary>
-    public const int Width = 600;
-    public const int Height = 750;
+    private const int Width = 600;
+    private const int Height = 750;
     private const int Quality = 85;
 
     private readonly ConcurrentDictionary<string, Lazy<Task<byte[]?>>> photos = new(StringComparer.Ordinal);

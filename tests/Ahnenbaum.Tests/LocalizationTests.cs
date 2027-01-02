@@ -54,7 +54,7 @@ public partial class LocalizationTests
     /// The texts looked up in <paramref name="code"/>: L["…"], L[n == 1 ? "…" : "…", n] and Count(n, "…", "…"), without those of calls inside them,
     /// which are found on their own, and without texts compared with (== "…").
     /// </summary>
-    internal static IEnumerable<string> LookedUp(string code)
+    private static IEnumerable<string> LookedUp(string code)
     {
         foreach (Match call in LocalizerCall().Matches(code))
         {

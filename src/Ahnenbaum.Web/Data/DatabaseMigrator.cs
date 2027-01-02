@@ -77,7 +77,7 @@ public static class DatabaseMigrator
     /// Unclear dates are left as they are; the start page lists them. Runs at every start, but only changes
     /// something (after a backup, e.g. "ahnenbaum.before-NormalizeDates-2026-12-21-153000.abdb") when there are dates to convert.
     /// </summary>
-    public static int NormalizeDates(FamilyTreeDbContext db)
+    private static int NormalizeDates(FamilyTreeDbContext db)
     {
         var changes = 0;
         var people = db.People.ToList();

@@ -6,7 +6,7 @@ namespace Ahnenbaum.Web.Services;
 public sealed record WeddingJubilee(int Years, string Name, string CssClass)
 {
     /// <summary>Whether the marriage certainly lasted at least a year longer than the jubilee.</summary>
-    public bool Exceeded { get; init; }
+    private bool Exceeded { get; init; }
 
     /// <summary>The text of the badge: "50", or "50+" when the marriage lasted longer.</summary>
     public string Label => Exceeded ? $"{Years}+" : $"{Years}";

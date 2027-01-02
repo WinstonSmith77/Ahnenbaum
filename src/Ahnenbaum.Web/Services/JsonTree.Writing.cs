@@ -8,7 +8,7 @@ public static partial class JsonTree
 {
     public static byte[] Write(JsonDump dump) => JsonSerializer.SerializeToUtf8Bytes(ToFile(dump), Options);
 
-    public static TreeFile ToFile(JsonDump dump)
+    private static TreeFile ToFile(JsonDump dump)
     {
         var names = dump.LastNames.ToDictionary(n => n.Id, n => n.Name);
         var people = dump.People.ToDictionary(p => p.Id);

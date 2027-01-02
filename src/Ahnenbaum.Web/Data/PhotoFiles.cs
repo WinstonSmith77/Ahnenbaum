@@ -20,7 +20,7 @@ public static class PhotoFiles
     public static string? FolderOf(DbContext db) => FolderNextTo(new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource);
 
     /// <summary>The folder of the photos for the database file at <paramref name="databasePath"/>.</summary>
-    public static string? FolderNextTo(string? databasePath) =>
+    private static string? FolderNextTo(string? databasePath) =>
         string.IsNullOrEmpty(databasePath) || databasePath == ":memory:"
             ? null
             : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(databasePath))!, FolderName);

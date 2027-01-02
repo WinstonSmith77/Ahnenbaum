@@ -47,7 +47,7 @@ public static partial class JsonTree
     /// a key used twice, or a pointer to a key that is not in the file.
     /// Everything else (an empty first name, for example) is checked on the flat lists.
     /// </summary>
-    public static JsonDump? FromFile(TreeFile file)
+    private static JsonDump? FromFile(TreeFile file)
     {
         if (file.People is null)
         {

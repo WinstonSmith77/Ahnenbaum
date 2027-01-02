@@ -15,8 +15,8 @@ namespace Ahnenbaum.Web.Services;
 /// </summary>
 public static partial class JsonTree
 {
-    public const string FormatName = "ahnenbaum";
-    public const int CurrentVersion = 9;
+    private const string FormatName = "ahnenbaum";
+    private const int CurrentVersion = 9;
 
     /// <summary>
     /// Files since version 2 can be imported: that one had all first names in one text ("firstName"),
@@ -25,7 +25,7 @@ public static partial class JsonTree
     /// </summary>
     private const int OldestVersion = 2;
 
-    public record TreeFile
+    private sealed record TreeFile
     {
         public string? Format { get; init; }
         public int Version { get; init; }
@@ -35,7 +35,7 @@ public static partial class JsonTree
     }
 
     /// <summary>A person, or with <see cref="Ref"/> only a pointer to the person with that <see cref="Key"/>.</summary>
-    public record Node
+    private sealed record Node
     {
         public int? Ref { get; init; }
         public int? Key { get; init; }
@@ -76,9 +76,9 @@ public static partial class JsonTree
     }
 
     /// <summary>A marriage; <see cref="Spouse"/> is the key of the other spouse.</summary>
-    public record MarriageNode(int Spouse, string? Date, string? Place, bool Divorced, string? DivorceDate, List<Photo>? Photos = null);
+    private sealed record MarriageNode(int Spouse, string? Date, string? Place, bool Divorced, string? DivorceDate, List<Photo>? Photos = null);
 
-    public record Photo(DateTime UpdatedAt, byte[] Data, string? Date = null);
+    private sealed record Photo(DateTime UpdatedAt, byte[] Data, string? Date = null);
 
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {

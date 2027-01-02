@@ -317,7 +317,7 @@ public class BackupService(IDbContextFactory<FamilyTreeDbContext> factory, IConf
     }
 
     /// <summary>The OneDrive folder: the setting "Backup:OneDrivePath", else where Windows or macOS keep it.</summary>
-    public string? FindOneDrive()
+    private string? FindOneDrive()
     {
         if (configuration["Backup:OneDrivePath"] is { } configured)
         {
