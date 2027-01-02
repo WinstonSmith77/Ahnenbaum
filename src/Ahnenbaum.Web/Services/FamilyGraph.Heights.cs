@@ -160,7 +160,7 @@ public static partial class FamilyGraph
             }
 
             if (Enumerable.Range(i + 1, blocks.Count - i - 1).Min(j => Gap(i, j) is double gap ? blocks[j].Top - blocks[i].Height - gap : (double?)null) is double lowest
-                && (blocks[i].IsLines || blocks[i].Ids.Exists(id => links.Below[id].Any())))
+                && (blocks[i].IsLines || blocks[i].Ids.Exists(links.Below.ContainsKey)))
             {
                 blocks[i].Top = lowest;
             }

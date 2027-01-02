@@ -17,8 +17,9 @@ public static partial class FamilyGraph
     /// </summary>
     private sealed record Links(Dictionary<int, List<int>> Above, Dictionary<string, List<int>> Trunks)
     {
-        public ILookup<int, int> Below { get; } =
-            Above.SelectMany(a => a.Value.Distinct().Select(above => (above, a.Key))).ToLookup(l => l.above, l => l.Key);
+        /// <summary>Only those who have someone below them.</summary>
+        public Dictionary<int, List<int>> Below { get; } =
+            Above.SelectMany(a => a.Value.Distinct().Select(above => (above, a.Key))).GroupBy(l => l.above, l => l.Key).ToDictionary(g => g.Key, g => g.ToList());
     }
 
     private static bool IsTrunk(int id) => id < 0;

@@ -159,12 +159,6 @@ public static partial class FamilyGraph
         return result;
     }
 
-    private static double? Average(IEnumerable<double> values)
-    {
-        var list = values.ToList();
-        return list.Count == 0 ? null : list.Average();
-    }
-
     /// <summary>
     /// Finds an order of the rows with short lines, and the left edge of everyone.
     /// <paramref name="pull"/> (0 to 1) draws all families to the middle of the tree, which makes it less wide, but the lines less straight.
@@ -182,11 +176,27 @@ public static partial class FamilyGraph
         /// <summary>About how many cards are arranged in all tries together, so that a very large family does not take long.</summary>
         private const int PeopleArranged = 4000;
 
+        // Used again by each call of Place, which would otherwise make them anew for every row.
+        private readonly List<(List<int> Cluster, double? Center, double Weight, int Index)> sorted = [];
+        private readonly List<double> offsets = [];
+        private readonly List<(double Shift, double Weight, int Count)> blocks = [];
+
         private double Width(int id) => IsTrunk(id) ? 0 : cardWidth;
+
+        private double WidthOf(List<int> cluster)
+        {
+            var width = 0.0;
+            foreach (var id in cluster)
+            {
+                width += Width(id);
+            }
+
+            return width + (cluster.Count - 1) * HorizontalGap;
+        }
 
         /// <summary>The width of a row without spare room.</summary>
         private double WidthOf(List<List<int>> row) =>
-            row.Sum(cluster => cluster.Sum(Width) + (cluster.Count - 1) * HorizontalGap) + row.Zip(row.Skip(1), Gap).Sum();
+            row.Sum(WidthOf) + row.Zip(row.Skip(1), Gap).Sum();
 
         /// <summary>The room between two clusters that are side by side.</summary>
         private static double Gap(List<int> left, List<int> right) => IsTrunk(left[0]) || IsTrunk(right[0]) ? TrunkGap : HorizontalGap;
@@ -244,7 +254,7 @@ public static partial class FamilyGraph
                 {
                     foreach (var cluster in rows[r])
                     {
-                        if (cluster.Count > 1 && ParentsCenter([cluster[0]], x) > ParentsCenter([cluster[^1]], x))
+                        if (cluster.Count > 1 && Center(links.Above[cluster[0]], x) > Center(links.Above[cluster[^1]], x))
                         {
                             cluster.Reverse();
                         }
@@ -304,7 +314,11 @@ public static partial class FamilyGraph
 
             Straighten(rows, x);
 
-            double? RelativesCenter(List<int> cluster) => Average(new[] { ParentsCenter(cluster, x), ChildrenCenter(cluster, x) }.OfType<double>());
+            double? RelativesCenter(List<int> cluster)
+            {
+                var (parents, children) = (ParentsCenter(cluster, x), ChildrenCenter(cluster, x));
+                return parents is double p && children is double c ? (p + c) / 2 : parents ?? children;
+            }
         }
 
         /// <summary>
@@ -326,7 +340,7 @@ public static partial class FamilyGraph
                             continue;
                         }
 
-                        var to = links.Below[id].Select(c => x[c] + Width(c) / 2).ToList();
+                        var to = links.Below[id].ConvertAll(c => x[c] + Width(c) / 2);
                         var wanted = Math.Clamp(x[id], Math.Min(from, to.Min()), Math.Max(from, to.Max()));
                         var least = i > 0 ? x[row[i - 1][^1]] + Width(row[i - 1][^1]) + TrunkGap : double.MinValue;
                         var most = i + 1 < row.Count ? x[row[i + 1][0]] - TrunkGap : double.MaxValue;
@@ -338,14 +352,76 @@ public static partial class FamilyGraph
         }
 
         // The middle of the cards, not their left edges: otherwise each pass moves the families sideways, away from those without such relatives.
-        private double? ParentsCenter(List<int> cluster, Dictionary<int, double> x) => Average(cluster.SelectMany(id => links.Above[id].Select(p => x[p] + Width(p) / 2)));
+        // These run hundreds of thousands of times for a tree, so they add up without making lists.
+        private double? ParentsCenter(List<int> cluster, Dictionary<int, double> x)
+        {
+            var (sum, count) = (0.0, 0);
+            foreach (var id in cluster)
+            {
+                foreach (var parent in links.Above[id])
+                {
+                    sum += MiddleOf(parent, x, cardWidth);
+                    count++;
+                }
+            }
 
-        private double? ChildrenCenter(List<int> cluster, Dictionary<int, double> x) =>
-            Average(cluster.SelectMany(id => links.Below[id]).Distinct().Select(c => x[c] + Width(c) / 2));
+            return count == 0 ? null : sum / count;
+        }
+
+        private double? ChildrenCenter(List<int> cluster, Dictionary<int, double> x)
+        {
+            var (sum, count) = (0.0, 0);
+            for (var i = 0; i < cluster.Count; i++)
+            {
+                if (!links.Below.TryGetValue(cluster[i], out var children))
+                {
+                    continue;
+                }
+
+                foreach (var child in children)
+                {
+                    // A child of two partners counts once.
+                    if (i == 0 || !HasParentAmong(child, cluster, i))
+                    {
+                        sum += MiddleOf(child, x, cardWidth);
+                        count++;
+                    }
+                }
+            }
+
+            return count == 0 ? null : sum / count;
+        }
+
+        /// <summary>Whether one of the first <paramref name="count"/> people of the cluster is a parent of the child.</summary>
+        private bool HasParentAmong(int child, List<int> cluster, int count)
+        {
+            var parents = links.Above[child];
+            for (var i = 0; i < count; i++)
+            {
+                if (parents.Contains(cluster[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The average middle of these cards, or null without any.</summary>
+        private double? Center(List<int> ids, Dictionary<int, double> x)
+        {
+            var sum = 0.0;
+            foreach (var id in ids)
+            {
+                sum += MiddleOf(id, x, cardWidth);
+            }
+
+            return ids.Count == 0 ? null : sum / ids.Count;
+        }
 
         /// <summary>The width of the tree, how far all children are to the side of their parents, and whether siblings changed sides.</summary>
         private double Cost(List<List<List<int>>> rows, Dictionary<int, double> x) => x.Values.Max() - x.Values.Min()
-            + links.Above.Sum(l => Average(l.Value.Select(id => x[id] + Width(id) / 2)) is double parents ? Math.Abs(parents - x[l.Key] - Width(l.Key) / 2) : 0)
+            + links.Above.Sum(l => Center(l.Value, x) is double parents ? Math.Abs(parents - x[l.Key] - Width(l.Key) / 2) : 0)
             + (siblings?.Count(rows, x).Turned ?? 0) * TurnedSiblings * cardWidth;
 
         /// <summary>
@@ -359,28 +435,31 @@ public static partial class FamilyGraph
         {
             // Those without a wish hardly count, so that they make room for the others.
             const double NoWish = .01;
-            var sorted = row
-                .Select((cluster, i) =>
+            sorted.Clear();
+            for (var i = 0; i < row.Count; i++)
+            {
+                var wish = desiredCenter(row[i]);
+                sorted.Add((row[i], wish ?? (row[i].TrueForAll(x.ContainsKey) ? Center(row[i], x) : null), wish is null ? NoWish : 1, i));
+            }
+
+            if (!keepOrder)
+            {
+                sorted.Sort(static (a, b) => (a.Center ?? double.MaxValue).CompareTo(b.Center ?? double.MaxValue) is var order and not 0 ? order : a.Index.CompareTo(b.Index));
+                for (var i = 0; i < sorted.Count; i++)
                 {
-                    var wish = desiredCenter(cluster);
-                    var current = cluster.All(x.ContainsKey) ? cluster.Average(id => x[id] + Width(id) / 2) : (double?)null;
-                    return (Cluster: cluster, Center: wish ?? current, Weight: wish is null ? NoWish : 1, Index: i);
-                })
-                .OrderBy(t => keepOrder ? 0 : t.Center ?? double.MaxValue)
-                .ThenBy(t => t.Index)
-                .ToList();
-            row.Clear();
-            row.AddRange(sorted.Select(t => t.Cluster));
+                    row[i] = sorted[i].Cluster;
+                }
+            }
 
             // Side by side without spare room, each cluster starts at its offset. How far it is moved from there must not get smaller from left to right,
             // or they overlap: neighbours for whom it would are joined into a block, moved by the average of what they want.
-            var offsets = new List<double>();
-            var blocks = new List<(double Shift, double Weight, int Count)>();
+            offsets.Clear();
+            blocks.Clear();
             var offset = 0.0;
             for (var i = 0; i < sorted.Count; i++)
             {
                 var (cluster, center, weight, _) = sorted[i];
-                var width = cluster.Sum(Width) + (cluster.Count - 1) * HorizontalGap;
+                var width = WidthOf(cluster);
                 var block = (Shift: center is double c ? c - width / 2 - offset : blocks.Count > 0 ? blocks[^1].Shift : 0, Weight: weight, Count: 1);
                 while (blocks.Count > 0 && blocks[^1].Shift >= block.Shift)
                 {
@@ -396,12 +475,17 @@ public static partial class FamilyGraph
             }
 
             // Limited alike, the shifts still do not get smaller from left to right.
-            var shifts = blocks.SelectMany(b => Enumerable.Repeat(bounds is var (left, right) ? Math.Clamp(b.Shift, left, Math.Max(left, right - offset)) : b.Shift, b.Count));
-            foreach (var ((cluster, start), shift) in row.Zip(offsets).Zip(shifts))
+            var next = 0;
+            foreach (var block in blocks)
             {
-                for (var i = 0; i < cluster.Count; i++)
+                var shift = bounds is var (left, right) ? Math.Clamp(block.Shift, left, Math.Max(left, right - offset)) : block.Shift;
+                for (var last = next + block.Count; next < last; next++)
                 {
-                    x[cluster[i]] = start + shift + i * (cardWidth + HorizontalGap);
+                    var cluster = row[next];
+                    for (var i = 0; i < cluster.Count; i++)
+                    {
+                        x[cluster[i]] = offsets[next] + shift + i * (cardWidth + HorizontalGap);
+                    }
                 }
             }
         }
