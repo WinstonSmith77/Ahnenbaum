@@ -114,6 +114,10 @@ public sealed partial class BrowserTest
             [...document.querySelectorAll('.form label, .form select, .form textarea, .form input:not([type=file])')]
                 .every(e => getComputedStyle(e).fontFamily.includes('Unifraktur') && parseFloat(getComputedStyle(e).fontSize) > 16)
             """), "the form is in blackletter, larger than usual");
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("""
+            [...document.querySelectorAll('body *')].filter(e => [...e.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim()) && !e.closest('script, style, .razor-helper'))
+                .every(e => getComputedStyle(e).fontFamily.startsWith('UnifrakturMaguntia') || getComputedStyle(e).fontFamily.startsWith('"UnifrakturMaguntia'))
+            """), "and so are all other texts");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("document.fonts.ready.then(() => [...document.fonts].some(f => f.family.includes('Unifraktur') && f.status === 'loaded'))"),
             "its blackletter font is loaded from the app");
         await CheckAsync(async () => await page.EvaluateAsync<bool>("""
