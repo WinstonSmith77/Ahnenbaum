@@ -126,6 +126,13 @@ public static partial class FamilyGraph
         return people.Where(p => shown.Contains(p.Id)).ToList();
     }
 
+    /// <summary>The person with all their ancestors and all their descendants, without siblings and without spouses who are neither.</summary>
+    public static List<Person> OnlyAncestorsAndChildren(IReadOnlyCollection<Person> people, int rootId)
+    {
+        var shown = OnlyAncestors(people, rootId).Concat(OnlyChildren(people, rootId)).Select(p => p.Id).ToHashSet();
+        return people.Where(p => shown.Contains(p.Id)).ToList();
+    }
+
     /// <summary>
     /// The person's blood relatives (their ancestors and all descendants of those) and the partners of these,
     /// but not the partners' own families.

@@ -45,8 +45,8 @@ Ist die Oberfläche auf Deutsch, öffnet der Knopf „Hilfe“ in der Titelleist
 - Die Startseite nennt Angaben, die nicht zusammenpassen, z. B. ein Kind, das vor seiner Mutter geboren ist.
 - Ein Assistent über der Personenliste fragt fehlende Orte nacheinander ab.
 - Die Personenseite listet alle Vorfahren auf, nummeriert nach der Ahnentafel (Kekulé).
-- Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren (beider Seiten oder einer, auf Wunsch mit ihren weiteren Ehepartnern) oder nur die Kinder und Enkel zeigen,
-  Verwandtschaftsbeziehungen beschriften („Onkel · 3“), den Baum normal (eine Zeile je Generation), kompakt (Voreinstellung) oder ultrakompakt zeichnen, Hochzeitsjubiläen markieren, zoomen, den Baum mit der Maus verschieben und drucken.
+- Die Familienansicht zeigt alle Verwandten als Baum. Sie kann Schwiegerfamilien ausblenden, nur die Vorfahren (beider Seiten oder einer, auf Wunsch mit ihren weiteren Ehepartnern), nur die Kinder und Enkel oder beides zeigen,
+  Verwandtschaftsbeziehungen beschriften („Onkel · 3“), den Baum normal (eine Zeile je Generation), kompakt (Voreinstellung) oder ultrakompakt zeichnen, Hochzeitsjubiläen markieren, die längste Ehe nennen, zoomen, den Baum mit der Maus verschieben und drucken.
 - Eine Karte zeigt, wo alle geboren sind, geheiratet haben und gestorben sind.
 - Gruppen geben Personen Spitznamen, z. B. nennen die Enkel Hans „Opa“.
 - Gespeicherte Änderungen lassen sich rückgängig machen und wiederholen (Strg/⌘ + Z).

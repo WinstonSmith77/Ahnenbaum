@@ -201,6 +201,9 @@
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Ingen af dem hører til en svigerfamilie, så alle vises.</value></data>
   <data name="Not found" xml:space="preserve"><value>Ikke fundet</value></data>
   <data name="Notes" xml:space="preserve"><value>Noter</value></data>
+  <data name="Ancestors and offspring only" xml:space="preserve"><value>Kun forfædre og efterkommere</value></data>
+  <data name="No parents or children are recorded, so only this person is shown." xml:space="preserve"><value>Der er hverken registreret forældre eller børn, så kun denne person vises.</value></data>
+  <data name="Only the ancestors and the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Kun forfædrene og børn, børnebørn osv. vises: {0}.</value></data>
   <data name="Offspring only" xml:space="preserve"><value>Kun efterkommere</value></data>
   <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Kun forfædrene vises: {0}.</value></data>
   <data name="Only the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Kun børn, børnebørn osv. vises: {0}.</value></data>
@@ -275,7 +278,7 @@
   <data name="Show the family tree, at first with nobody selected" xml:space="preserve"><value>Vis stamtræet, i første omgang uden en valgt person</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Vis, hvordan alle er beslægtet med {0}, med slægtskabsgrad</value></data>
   <data name="Show people" xml:space="preserve"><value>Vis personer</value></data>
-  <data name="Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on" xml:space="preserve"><value>Vis hele familien til {0}, kun forældre, bedsteforældre osv. eller kun børn, børnebørn osv.</value></data>
+  <data name="Show the whole family of {0}, only the parents, grandparents and so on, only the children, grandchildren and so on, or both of these" xml:space="preserve"><value>Vis hele familien til {0}, kun forældre, bedsteforældre osv., kun børn, børnebørn osv. eller begge dele</value></data>
   <data name="Sibling" xml:space="preserve"><value>Søskende</value></data>
   <data name="Sibling-in-law" xml:space="preserve"><value>Svoger eller svigerinde</value></data>
   <data name="Sister" xml:space="preserve"><value>Søster</value></data>
@@ -390,6 +393,14 @@
   <data name="{0} KB" xml:space="preserve"><value>{0} KB</value></data>
   <data name="{0} MB" xml:space="preserve"><value>{0} MB</value></data>
   <data name="{0} of {1} people" xml:space="preserve"><value>{0} af {1} personer</value></data>
+  <data name="Longest marriage: {0} ({1})" xml:space="preserve"><value>Længste ægteskab: {0} ({1})</value></data>
+  <data name="Married for {0}" xml:space="preserve"><value>Gift i {0}</value></data>
+  <data name="Age: {0}" xml:space="preserve"><value>Alder: {0}</value></data>
+  <data name="Age at death: {0}" xml:space="preserve"><value>Alder ved død: {0}</value></data>
+  <data name="approximately {0}" xml:space="preserve"><value>cirka {0}</value></data>
+  <data name="less than a year" xml:space="preserve"><value>under et år</value></data>
+  <data name="{0} year" xml:space="preserve"><value>{0} år</value></data>
+  <data name="{0} years" xml:space="preserve"><value>{0} år</value></data>
   <data name="{0} people" xml:space="preserve"><value>{0} personer</value></data>
   <data name="{0} people are not connected." xml:space="preserve"><value>{0} personer er ikke forbundet.</value></data>
   <data name="{0} person" xml:space="preserve"><value>{0} person</value></data>

@@ -58,6 +58,15 @@ public class WeddingJubileeTests
         Assert.Equal(25, Years("1 MAY 1900", death1: "1927", divorced: true, divorce: "1960"));
     }
 
+    [Theory]
+    [InlineData("1 MAY 1900", "30 APR 1907", 6)]
+    [InlineData("1900", "1907", 6)] // perhaps 7
+    [InlineData("1900", "1900", 0)]
+    [InlineData("1900", null, null)] // dead, but nobody knows since when
+    [InlineData(null, "1907", null)]
+    public void Counts_the_full_years_also_below_the_first_jubilee(string? wedding, string? death, int? expected) =>
+        Assert.Equal(expected, WeddingJubilee.YearsMarried(new Marriage { Date = wedding }, new Person { DeathDate = death }, new Person { DeathDate = "1950" }, Today));
+
     [Fact]
     public void An_unknown_death_gives_no_jubilee()
     {

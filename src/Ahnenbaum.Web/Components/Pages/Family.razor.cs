@@ -169,6 +169,7 @@ public partial class Family
     private List<Person> ShownPeople(int rootId) =>
         Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId, Options.Side, Options.ShowOtherSpouses ? marriages : null)
         : Part == FamilyPart.Children ? FamilyGraph.OnlyChildren(people, rootId)
+        : Part == FamilyPart.AncestorsAndChildren ? FamilyGraph.OnlyAncestorsAndChildren(people, rootId)
         : HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
         : people;
 
@@ -187,18 +188,36 @@ public partial class Family
     /// <summary>Tells the zoom what is shown and how, so that it is fitted again when that changes.</summary>
     private string Filter => Options.Layout switch { TreeLayout.Compact => "compact ", TreeLayout.Ultracompact => "ultracompact ", _ => "" } + PartShown;
 
-    private string PartShown => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side} {Options.ShowOtherSpouses}" : Part == FamilyPart.Children ? "children" : HideInLaws ? "without in-laws" : "";
+    private string PartShown => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side} {Options.ShowOtherSpouses}" : Part == FamilyPart.Children ? "children" : Part == FamilyPart.AncestorsAndChildren ? "ancestors and children" : HideInLaws ? "without in-laws" : "";
 
     private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 
     private WeddingJubilee? Jubilee(Marriage m) =>
         byId.TryGetValue(m.Person1Id, out var a) && byId.TryGetValue(m.Person2Id, out var b) ? PersonHoverText.Jubilee(m, a, b) : null;
 
-    /// <summary>The tooltip of the rings: e.g. "married 1878 in Springfield", the jubilee and the divorce.</summary>
+    /// <summary>The couple shown who were married longest, or all of them if several were equally long; null if that is known of none.</summary>
+    private string? LongestMarriage
+    {
+        get
+        {
+            var longest = layout.Rings.Select(r => r.Marriage)
+                .GroupBy(YearsMarried, m => PersonText.Couple(byId[m.Person1Id], byId[m.Person2Id]))
+                .MaxBy(g => g.Key);
+            return longest is null or { Key: 0 } ? null
+                : L["Longest marriage: {0} ({1})", string.Join(", ", longest), L.Count(longest.Key, "{0} year", "{0} years")].Value;
+        }
+    }
+
+    /// <summary>In full years, as far as certain; 0 if it is not known.</summary>
+    private int YearsMarried(Marriage m) =>
+        WeddingJubilee.YearsMarried(m, byId[m.Person1Id], byId[m.Person2Id], DateOnly.FromDateTime(DateTime.Today)) ?? 0;
+
+    /// <summary>The tooltip of the rings: e.g. "married 1878 in Springfield", the jubilee and the divorce, and on a line of its own how long they were married.</summary>
     private string RingText(Marriage m, WeddingJubilee? jubilee)
     {
         var text = PersonHoverText.MarriageText(m, L, jubilee);
-        return text.Length > 0 ? text : L["Married"];
+        var years = YearsMarried(m);
+        return (text.Length > 0 ? text : L["Married"].Value) + (years > 0 ? $"\n{L["Married for {0}", L.Count(years, "{0} year", "{0} years")]}" : "");
     }
 
     /// <summary>The form of the marriage, opened by a double click on the rings (tree-clicks.js): from the side of the selected person, if it is theirs.</summary>

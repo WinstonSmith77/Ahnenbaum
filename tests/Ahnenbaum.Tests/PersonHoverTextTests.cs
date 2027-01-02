@@ -74,6 +74,7 @@ public sealed class PersonHoverTextTests : IDisposable
             Max Doe née Miller
             * 12 March 1850 in Springfield
             † 1920
+            Age at death: approximately 70 years
             ⚭ Ann Smith (married 1875, divorced 1880)
             ⚭ Eve Brown
             Farmer. Moved to the city.

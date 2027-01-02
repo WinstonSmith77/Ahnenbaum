@@ -32,10 +32,11 @@ else
             @* All of these depend on the selected person: without one they are hidden, with their space kept, and the choices stay for the next one. *@
             <div class="view-row @(root is null ? "not-now" : null)">
                 <select @bind:get="Part" @bind:set="ChoosePartAsync" disabled="@(root is null)" aria-label="@L["Which people are shown"]"
-                        title="@(root is null ? null : L["Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on", root.FullName].Value)">
+                        title="@(root is null ? null : L["Show the whole family of {0}, only the parents, grandparents and so on, only the children, grandchildren and so on, or both of these", root.FullName].Value)">
                     <option value="@FamilyPart.Everyone">@L["Whole family"]</option>
                     <option value="@FamilyPart.Ancestors">@L["Ancestors only"]</option>
                     <option value="@FamilyPart.Children">@L["Offspring only"]</option>
+                    <option value="@FamilyPart.AncestorsAndChildren">@L["Ancestors and offspring only"]</option>
                 </select>
                 @if (Part == FamilyPart.Ancestors)
                 {
@@ -75,6 +76,10 @@ else
             else if (Part == FamilyPart.Children)
             {
                 <span>@(" " + (layout.Cards.Count == 1 ? L["No children are recorded, so only this person is shown."] : L["Only the children, grandchildren and so on are shown: {0}.", L.Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
+            }
+            else if (Part == FamilyPart.AncestorsAndChildren)
+            {
+                <span>@(" " + (layout.Cards.Count == 1 ? L["No parents or children are recorded, so only this person is shown."] : L["Only the ancestors and the children, grandchildren and so on are shown: {0}.", L.Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
             }
             else if (HideInLaws)
             {
@@ -235,6 +240,10 @@ else
             }
         </div>
     </div>
+    @if (LongestMarriage is { } longest)
+    {
+        <p class="muted statistics">@longest</p>
+    }
     <p class="muted no-print">@L["Click a person to centre the family on them. Dashed lines mark divorces."]</p>
     <p class="muted print-only">@L["Printed on {0}", DateTime.Now.ToString("d")] – Ahnenbaum</p>
     </div>

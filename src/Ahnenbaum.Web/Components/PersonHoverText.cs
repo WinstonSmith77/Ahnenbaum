@@ -13,7 +13,7 @@ public static class PersonHoverText
 
     /// <summary>
     /// What is shown when hovering over a person in a tree, one fact per line: name and birth name,
-    /// <paramref name="relation"/> (to the selected person, e.g. "Uncle · 3"), birth, death,
+    /// <paramref name="relation"/> (to the selected person, e.g. "Uncle · 3"), birth, death, age,
     /// what is not sure about these, marriages, the beginning of the notes, and last <paramref name="hint"/> (what a click does).
     /// </summary>
     public static string Build(Person p, IEnumerable<Marriage> marriages, IReadOnlyDictionary<int, Person> people,
@@ -38,6 +38,11 @@ public static class PersonHoverText
         if (death.Length > 0)
         {
             lines.Add($"† {death}");
+        }
+
+        if (PersonAge.Of(p, DateOnly.FromDateTime(DateTime.Today)) is { } age)
+        {
+            lines.Add(AgeText(age, L));
         }
 
         if (CertaintyText.Uncertain(p, L) is { Count: > 0 } uncertain)
@@ -75,6 +80,13 @@ public static class PersonHoverText
     /// <summary>E.g. "* 12 March 1850 in Springfield", only the date or the place if the other one is missing, or null without both.</summary>
     public static string? BirthText(Person p, IStringLocalizer L) =>
         PersonText.DateAndPlace(p.BirthDate, p.BirthPlace, L) is { Length: > 0 } birth ? $"* {birth}" : null;
+
+    /// <summary>E.g. "Age: 76 years" or "Age at death: approximately 40 years".</summary>
+    private static string AgeText(PersonAge age, IStringLocalizer L)
+    {
+        var years = age.Years == 0 ? L["less than a year"].Value : L.Count(age.Years, "{0} year", "{0} years");
+        return L[age.AtDeath ? "Age at death: {0}" : "Age: {0}", age.About ? L["approximately {0}", years].Value : years];
+    }
 
     /// <summary>When a photo was taken, for showing: the entered date, else what its file says; null if neither.</summary>
     public static string? PhotoDay(PhotoInfo photo) =>

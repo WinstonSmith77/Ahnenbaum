@@ -13,6 +13,9 @@ public enum FamilyPart
 
     /// <summary>The person with their children, grandchildren and so on.</summary>
     Children,
+
+    /// <summary>The person with all of these: parents, grandparents and so on, and children, grandchildren and so on.</summary>
+    AncestorsAndChildren,
 }
 
 /// <summary>Which ancestors <see cref="FamilyPart.Ancestors"/> shows.</summary>
@@ -52,6 +55,7 @@ public class FamilyViewOptions
     private const string RelationsShown = "relations";
     private const string AncestorsOnly = "ancestors-only";
     private const string ChildrenOnly = "children-only";
+    private const string DirectLineOnly = "direct-line-only";
     private const string MaternalOnly = "maternal-only";
     private const string PaternalOnly = "paternal-only";
     private const string OtherSpousesShown = "other-spouses";
@@ -120,7 +124,7 @@ public class FamilyViewOptions
         HideBirths ? BirthsHidden : null,
         HideMarriages ? MarriagesHidden : null,
         HideDeaths ? DeathsHidden : null,
-        Part switch { FamilyPart.Ancestors => AncestorsOnly, FamilyPart.Children => ChildrenOnly, _ => null },
+        Part switch { FamilyPart.Ancestors => AncestorsOnly, FamilyPart.Children => ChildrenOnly, FamilyPart.AncestorsAndChildren => DirectLineOnly, _ => null },
         Side switch { AncestorSide.Maternal => MaternalOnly, AncestorSide.Paternal => PaternalOnly, _ => null },
         Roundness != DefaultRoundness ? string.Create(CultureInfo.InvariantCulture, $"{RoundnessIs}{Roundness}") : null,
         LineWidth != DefaultLineWidth ? string.Create(CultureInfo.InvariantCulture, $"{LineWidthIs}{LineWidth}") : null,
@@ -141,6 +145,7 @@ public class FamilyViewOptions
         HideDeaths = words.Contains(DeathsHidden);
         Part = words.Contains(AncestorsOnly) ? FamilyPart.Ancestors
             : words.Contains(ChildrenOnly) ? FamilyPart.Children
+            : words.Contains(DirectLineOnly) ? FamilyPart.AncestorsAndChildren
             : FamilyPart.Everyone;
         Side = words.Contains(MaternalOnly) ? AncestorSide.Maternal
             : words.Contains(PaternalOnly) ? AncestorSide.Paternal

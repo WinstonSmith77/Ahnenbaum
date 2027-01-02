@@ -41,8 +41,9 @@ paths:
   The lines to the children stay in the gap between the rows, so that they cross no card, and have straight vertical ends. The slider "Line Sharpness" (shows the opposite of `FamilyViewOptions.Roundness`, 0 to 200)
   turns them from right angles into S-shaped curves (100, the default) and further into softer ones, but never moves the cards (`FamilyGraph.Bend`; `Curve` for people who are not right below each other). Round lines are cubic B-splines (`FamilyGraph.Half`): neither their direction nor their curvature may jump at a joint (checked by `FamilyGraphTests`).
   The "In-laws" checkbox hides the families of people who married in, but not these spouses themselves (`FamilyGraph.WithoutInLaws`), and fits the tree again.
-  A dropdown (`FamilyPart`) chooses "Whole family", "Ancestors only" (the person with their parents, grandparents and so on, `FamilyGraph.OnlyAncestors`)
-  or "Offspring only" (with their children, grandchildren and so on, without the spouses, `FamilyGraph.OnlyChildren`); "In-laws" is disabled for the last two.
+  A dropdown (`FamilyPart`) chooses "Whole family", "Ancestors only" (the person with their parents, grandparents and so on, `FamilyGraph.OnlyAncestors`),
+  "Offspring only" (with their children, grandchildren and so on, without the spouses, `FamilyGraph.OnlyChildren`)
+  or "Ancestors and offspring only" (both, always with both sides and without siblings and other spouses, `FamilyGraph.OnlyAncestorsAndChildren`); "In-laws" is only enabled for the whole family.
   A second dropdown (`AncestorSide`) beside it, only there with "Ancestors only", limits these to "Maternal only" (the mother with all her ancestors), "Paternal only" or "Both sides"; choosing another part sets it back to both.
   The checkbox "Other spouses" beside it (`FamilyViewOptions.ShowOtherSpouses`, off at first) also shows whom these ancestors married besides the other parent, without those spouses' families
   (never another ancestor, so that with one side the other parent stays left out); the text above the tree counts them apart.
@@ -70,12 +71,13 @@ paths:
 - The family view zooms (`Components/ZoomControls.razor`, `wwwroot/zoom.js`: buttons, Fit, Ctrl/⌘ + wheel, pinch); the level is a CSS variable on `<html>`
   (`--zoom-family`), so re-rendering never resets it. The tree is fitted into the window whenever it opens, so no level is kept. Printing ignores the zoom.
 - While the tree is larger than its window it can be dragged with the mouse, also from a card (`wwwroot/pan.js`, which scrolls `.graph-scroll`); from 5 px on it is a drag, and the click after it is swallowed before `tree-clicks.js` sees it.
-- In the family view hovering over a person shows the relationship to the selected one (also while "Relationship" is off), birth, death, marriages and the start of the notes (`Components/PersonHoverText.cs`).
+- In the family view hovering over a person shows the relationship to the selected one (also while "Relationship" is off), birth, death, the age now or at death (`Services/PersonAge.cs`: "approximately" if the dates leave it open, missing if they say too little), marriages and the start of the notes (`Components/PersonHoverText.cs`).
   These texts, those of the rings and of the pictures are in `data-hover`, shown large by `wwwroot/hover-text.js`: the size of a `title` tooltip cannot be changed.
 - In the family view a double click on a person opens their edit form: cards carry `data-edit-url`,
   handled by `wwwroot/tree-clicks.js`, which delays the single click briefly to tell the two apart. A double click on the rings opens the form of the marriage in the same way.
 - Wedding jubilees (`Services/WeddingJubilee.cs`: 25, 30, 40, 50, 60, 65, 70, 75 years): the highest one reached before the first death, a divorce
   or today, as a colored badge ("50", or "50+" if the marriage lasted longer) at the rings and on the person page, and in the marriage texts. Vague dates count only as far as certain
   (`GenealogyDate.Range`); with an unknown end (undated divorce, or without a divorce a spouse who must be dead without a date) none is shown.
+- A line below the tree (`Family.LongestMarriage`, `.statistics`) names the longest marriage among the couples shown, in full years as far as certain (`WeddingJubilee.YearsMarried`, the same rules as for the jubilees); it is missing if that is known of none. The hover text of the rings tells the same number for their couple.
 - The person page lists the ancestors as a table; the only tree is the family view.
 - Ancestors are numbered by the Ahnentafel (Kekulé) system (`Services/Pedigree.cs`).

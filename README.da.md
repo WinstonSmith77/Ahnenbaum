@@ -45,8 +45,8 @@ Når brugerfladen er på tysk, åbner knappen “Hilfe” i titellinjen en trin 
 - Startsiden viser oplysninger, der ikke passer sammen, f.eks. et barn, der er født før sin mor.
 - En assistent over personlisten spørger om manglende steder ét ad gangen.
 - Personsiden viser alle aner i en liste, nummereret efter Kekulés system.
-- Familievisningen tegner alle, der er forbundet med personen, som et træ. Den kan skjule svigerfamilier, vise kun forfædrene (på begge sider eller den ene, om ønsket med deres andre ægtefæller) eller kun børn og børnebørn,
-  angive slægtskab (“Onkel · 3”), tegne træet normalt (en række for hver generation), kompakt (standard) eller ultrakompakt, markere bryllupsjubilæer, zoome, flytte træet med musen og udskrive.
+- Familievisningen tegner alle, der er forbundet med personen, som et træ. Den kan skjule svigerfamilier, vise kun forfædrene (på begge sider eller den ene, om ønsket med deres andre ægtefæller), kun børn og børnebørn eller begge dele,
+  angive slægtskab (“Onkel · 3”), tegne træet normalt (en række for hver generation), kompakt (standard) eller ultrakompakt, markere bryllupsjubilæer, nævne det længste ægteskab, zoome, flytte træet med musen og udskrive.
 - Et kort viser, hvor alle er født, gift og døde.
 - Grupper giver personer kælenavne, f.eks. kalder børnebørnene Hans “Bedste”.
 - Gemte ændringer kan fortrydes og gentages (Ctrl/⌘ + Z).

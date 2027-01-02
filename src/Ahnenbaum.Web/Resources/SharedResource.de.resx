@@ -201,6 +201,9 @@
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Niemand davon gehört zu einer Schwiegerfamilie, daher werden alle angezeigt.</value></data>
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
+  <data name="Ancestors and offspring only" xml:space="preserve"><value>Nur Vorfahren und Nachkommen</value></data>
+  <data name="No parents or children are recorded, so only this person is shown." xml:space="preserve"><value>Es sind weder Eltern noch Kinder erfasst, daher wird nur diese Person angezeigt.</value></data>
+  <data name="Only the ancestors and the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Nur die Vorfahren und die Kinder, Enkel usw. werden angezeigt: {0}.</value></data>
   <data name="Offspring only" xml:space="preserve"><value>Nur Nachkommen</value></data>
   <data name="Only the ancestors are shown: {0}." xml:space="preserve"><value>Nur die Vorfahren werden angezeigt: {0}.</value></data>
   <data name="Only the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Nur die Kinder, Enkel usw. werden angezeigt: {0}.</value></data>
@@ -275,7 +278,7 @@
   <data name="Show the family tree, at first with nobody selected" xml:space="preserve"><value>Den Familienbaum anzeigen, zunächst ohne ausgewählte Person</value></data>
   <data name="Show how everyone is related to {0}, with the degree of relationship" xml:space="preserve"><value>Zeigen, wie alle mit {0} verwandt sind, mit dem Verwandtschaftsgrad</value></data>
   <data name="Show people" xml:space="preserve"><value>Personen anzeigen</value></data>
-  <data name="Show the whole family of {0}, only the parents, grandparents and so on, or only the children, grandchildren and so on" xml:space="preserve"><value>Die ganze Familie von {0} zeigen, nur die Eltern, Großeltern usw. oder nur die Kinder, Enkel usw.</value></data>
+  <data name="Show the whole family of {0}, only the parents, grandparents and so on, only the children, grandchildren and so on, or both of these" xml:space="preserve"><value>Die ganze Familie von {0} zeigen, nur die Eltern, Großeltern usw., nur die Kinder, Enkel usw. oder diese beiden</value></data>
   <data name="Sibling" xml:space="preserve"><value>Geschwister</value></data>
   <data name="Sibling-in-law" xml:space="preserve"><value>Schwager oder Schwägerin</value></data>
   <data name="Sister" xml:space="preserve"><value>Schwester</value></data>
@@ -390,6 +393,14 @@
   <data name="{0} KB" xml:space="preserve"><value>{0} KB</value></data>
   <data name="{0} MB" xml:space="preserve"><value>{0} MB</value></data>
   <data name="{0} of {1} people" xml:space="preserve"><value>{0} von {1} Personen</value></data>
+  <data name="Longest marriage: {0} ({1})" xml:space="preserve"><value>Längste Ehe: {0} ({1})</value></data>
+  <data name="Married for {0}" xml:space="preserve"><value>{0} verheiratet</value></data>
+  <data name="Age: {0}" xml:space="preserve"><value>Alter: {0}</value></data>
+  <data name="Age at death: {0}" xml:space="preserve"><value>Alter beim Tod: {0}</value></data>
+  <data name="approximately {0}" xml:space="preserve"><value>etwa {0}</value></data>
+  <data name="less than a year" xml:space="preserve"><value>unter einem Jahr</value></data>
+  <data name="{0} year" xml:space="preserve"><value>{0} Jahr</value></data>
+  <data name="{0} years" xml:space="preserve"><value>{0} Jahre</value></data>
   <data name="{0} people" xml:space="preserve"><value>{0} Personen</value></data>
   <data name="{0} people are not connected." xml:space="preserve"><value>{0} Personen sind nicht verbunden.</value></data>
   <data name="{0} person" xml:space="preserve"><value>{0} Person</value></data>

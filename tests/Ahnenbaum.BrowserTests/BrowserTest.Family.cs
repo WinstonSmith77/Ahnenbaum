@@ -187,6 +187,14 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await side.InputValueAsync() == "Paternal" && await cards.CountAsync() == 2, "'Paternal only' shows him, also after loading the page again");
         await side.SelectOptionAsync("Both sides");
         await SettleAsync();
+        await part.SelectOptionAsync("Ancestors and offspring only");
+        await SettleAsync();
+        await page.ReloadAsync();
+        await ReadyAsync();
+        await CheckAsync(async () => await part.InputValueAsync() == "AncestorsAndChildren" && await cards.CountAsync() == 2 && await inLaws.IsDisabledAsync() && !await side.IsVisibleAsync()
+            && await page.GetByText("Only the ancestors and the children").IsVisibleAsync(), "'Ancestors and offspring only' shows the father, without a choice of the side, also after loading the page again");
+        await part.SelectOptionAsync("Ancestors only");
+        await SettleAsync();
 
         await cards.Filter(new() { HasTextString = "Carl" }).ClickAsync();
         await page.Locator(".graph-card.root", new() { HasTextString = "Carl" }).WaitForAsync();

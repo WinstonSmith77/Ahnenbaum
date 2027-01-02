@@ -22,6 +22,7 @@ public class FamilyViewOptionsTests
     [InlineData(false, true, FamilyPart.Everyone)]
     [InlineData(false, false, FamilyPart.Ancestors)]
     [InlineData(false, false, FamilyPart.Children)]
+    [InlineData(false, false, FamilyPart.AncestorsAndChildren)]
     [InlineData(true, true, FamilyPart.Ancestors)]
     [InlineData(true, true, FamilyPart.Children)]
     public void Survives_being_saved_and_loaded(bool hideInLaws, bool showRelations, FamilyPart part)

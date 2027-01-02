@@ -123,6 +123,24 @@ public class FamilyGraphTests
         Assert.Equal(expected, FamilyGraph.Build(shown, Marriages, root).Cards.Select(c => c.Person.Id).Order());
     }
 
+    [Theory]
+    [InlineData(3, new[] { 1, 2, 3, 6 })] // Without the wife 4 and her parent 5.
+    [InlineData(4, new[] { 4, 5, 6 })]
+    [InlineData(1, new[] { 1, 3, 6 })] // Without the wife 2.
+    [InlineData(7, new[] { 7 })]
+    [InlineData(99, new int[0])]
+    public void Shows_only_ancestors_and_children(int root, int[] expected)
+    {
+        var shown = FamilyGraph.OnlyAncestorsAndChildren(People, root);
+
+        Assert.Equal(expected, shown.Select(p => p.Id).Order());
+        Assert.Equal(expected, FamilyGraph.Build(shown, Marriages, root).Cards.Select(c => c.Person.Id).Order());
+    }
+
+    [Fact]
+    public void Only_ancestors_and_children_leaves_out_siblings() =>
+        Assert.Equal([1, 2, 4], FamilyGraph.OnlyAncestorsAndChildren([P(1), P(2, 1), P(3, 1), P(4, 2), P(5, 3)], 2).Select(p => p.Id).Order());
+
     [Fact]
     public void Only_children_leaves_out_the_other_parent_and_survives_a_loop() =>
         Assert.Equal([1, 2], FamilyGraph.OnlyChildren([P(1, 2), P(2, 1, 3), P(3)], 1).Select(p => p.Id).Order());

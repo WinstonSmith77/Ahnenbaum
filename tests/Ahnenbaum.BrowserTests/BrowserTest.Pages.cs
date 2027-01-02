@@ -234,6 +234,22 @@ public sealed partial class BrowserTest
             """), "in the style 'Rainbow' the title can be read on paper, and the tree has no frame");
         await page.EvaluateAsync("document.documentElement.dataset.style = 'standard'; void 0");
         await page.EmulateMediaAsync(new() { Media = Media.Screen });
+
+        var statistics = page.Locator(".statistics");
+        await CheckAsync(async () => await statistics.CountAsync() == 0, "without a date of marriage nothing is said about the longest one");
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Date of marriage").FillAsync("1 May 1990");
+        await page.GetByLabel("Divorced").CheckAsync();
+        await SettleAsync();
+        await page.GetByLabel("Date of divorce").FillAsync("1 June 1999");
+        await SaveAsync(ben);
+        await GoAsync($"family/{ben}");
+        await CheckAsync(async () => await statistics.InnerTextAsync() is "Longest marriage: Ben Miller & Anna (9 years)" or "Longest marriage: Anna & Ben Miller (9 years)", "a line below the tree names the longest marriage");
+        await CheckAsync(async () => (await page.Locator(".ring").GetAttributeAsync("data-hover"))!.StartsWith("married 1 May 1990, divorced 1 June 1999\nMarried for 9 years\n", StringComparison.Ordinal), "the hover text of the rings tells how long they were married");
+        await page.GetByLabel("Which people are shown").SelectOptionAsync("Ancestors");
+        await CheckAsync(async () => await statistics.CountAsync() == 0, "but only among the people shown");
+        await page.GetByLabel("Which people are shown").SelectOptionAsync("Everyone");
+        await OptionsSavedAsync("");
     }
 
     /// <summary>Dragging the enlarged tree with the mouse, which starts on a card here: it must not open the person, but a click still does.</summary>

@@ -23,18 +23,20 @@ public sealed record WeddingJubilee(int Years, string Name, string CssClass)
         new(75, "crown jewel wedding", "crown"),
     ];
 
-    /// <summary>Older people without a date of death are taken as dead at an unknown time.</summary>
-    private const int LongestLife = 110;
-
-    /// <summary>The same for people without a date of birth: this many years after the wedding.</summary>
+    /// <summary>Like <see cref="PersonAge.LongestLife"/>, for people without a date of birth: this many years after the wedding.</summary>
     private const int LongestMarriage = 85;
 
+    /// <summary>The highest jubilee the couple reached; null when none was reached or the end of the marriage is unknown.</summary>
+    public static WeddingJubilee? Of(Marriage marriage, Person spouse1, Person spouse2, DateOnly today) =>
+        YearsMarried(marriage, spouse1, spouse2, today) is { } years && All.LastOrDefault(j => j.Years <= years) is { } reached
+            ? reached with { Exceeded = years > reached.Years }
+            : null;
+
     /// <summary>
-    /// The highest jubilee the couple reached: before the first of them died, before a divorce, or until today.
-    /// Vague dates count only as far as they are certain ("1900" may be January or December);
-    /// null when no jubilee was reached or the end of the marriage is unknown.
+    /// The full years the marriage certainly lasted: until the first of them died, until a divorce, or until today.
+    /// Vague dates count only as far as they are certain ("1900" may be January or December); null when the wedding or the end is unknown.
     /// </summary>
-    public static WeddingJubilee? Of(Marriage marriage, Person spouse1, Person spouse2, DateOnly today)
+    public static int? YearsMarried(Marriage marriage, Person spouse1, Person spouse2, DateOnly today)
     {
         if (GenealogyDate.Range(marriage.Date).Latest is not { } wedding)
         {
@@ -62,7 +64,7 @@ public sealed record WeddingJubilee(int Years, string Name, string CssClass)
             years--;
         }
 
-        return All.LastOrDefault(j => j.Years <= years) is { } reached ? reached with { Exceeded = years > reached.Years } : null;
+        return Math.Max(years, 0);
 
         bool EndsAt(DateOnly? date)
         {
@@ -88,7 +90,7 @@ public sealed record WeddingJubilee(int Years, string Name, string CssClass)
         }
 
         return GenealogyDate.Range(p.BirthDate).Latest is { } birth
-            ? birth.Year + LongestLife < today.Year
+            ? birth.Year + PersonAge.LongestLife < today.Year
             : wedding.Year + LongestMarriage < today.Year;
     }
 }
