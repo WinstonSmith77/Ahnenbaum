@@ -62,7 +62,7 @@
   <data name="Choose a backup (zip file) made by Ahnenbaum. Restoring it replaces the whole database." xml:space="preserve"><value>Vælg en sikkerhedskopi (zip-fil) fra Ahnenbaum. Gendannelsen erstatter hele databasen.</value></data>
   <data name="Choose a folder and save the file there" xml:space="preserve"><value>Vælg en mappe, og gem filen der</value></data>
   <data name="Choose “+ New person…” to add someone not recorded yet." xml:space="preserve"><value>Vælg “+ Ny person …” for at tilføje en, der ikke er registreret endnu.</value></data>
-  <data name="Click a person to centre the family on them. Dashed lines mark divorces." xml:space="preserve"><value>Klik på en person for at sætte vedkommendes familie i midten. Stiplede linjer markerer skilsmisser.</value></data>
+  <data name="Click a person to centre the family on them." xml:space="preserve"><value>Klik på en person for at sætte vedkommendes familie i midten.</value></data>
   <data name="Click to select nobody, double-click to edit." xml:space="preserve"><value>Klik: ophæv valget, dobbeltklik: rediger.</value></data>
   <data name="Click to show their family, double-click to edit." xml:space="preserve"><value>Klik: vis familien, dobbeltklik: rediger.</value></data>
   <data name="Close" xml:space="preserve"><value>Luk</value></data>
