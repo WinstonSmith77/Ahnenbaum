@@ -199,6 +199,9 @@ public sealed partial class BrowserTest
 
         await DragAsync(".photo-drop legend", "dragover", "dated.jpg");
         await CheckAsync(async () => await box.EvaluateAsync<bool>("b => b.classList.contains('drop-over')"), "the photo box is highlighted while photos are over it");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'gothic'; void 0");
+        await CheckAsync(async () => await box.EvaluateAsync<bool>("b => getComputedStyle(b).backgroundColor === 'rgb(236, 216, 178)'"), "in the color of the chosen style");
+        await page.EvaluateAsync("document.documentElement.dataset.style = 'standard'; void 0");
         Check(await DragAsync("h1", "drop", "dated.jpg"), "a drop next to the photo box does not leave the form");
         await SettleAsync();
         await CheckAsync(async () => await listed.CountAsync() == 0 && IsEditPage(), "and adds nothing");

@@ -104,6 +104,8 @@
             url("ornaments/quatrefoil.svg") no-repeat left 2px bottom 2px / 14px,
             url("ornaments/quatrefoil.svg") no-repeat right 2px bottom 2px / 14px, var(--surface);
     }
+    /* While photos are held over it; the ornaments stay. */
+    [data-style="gothic"] .photo-drop.drop-over { background-color: var(--accent-light); }
 }
 /* An oak branch in the lower right corner of the window: only there and in wide windows, as texts would cross it elsewhere.
    The family tree has branches of its own. */

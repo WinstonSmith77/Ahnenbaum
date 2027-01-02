@@ -383,7 +383,7 @@ span.jubilee {
 .portrait-thumb { padding: 0; border: 2px solid transparent; border-radius: 4px; background: none; cursor: pointer; line-height: 0; }
 .portrait-thumb.shown { border-color: var(--gold); }
 .portrait-thumb img { width: 48px; height: 60px; object-fit: cover; border-radius: 3px; }
-.photo-drop.drop-over { outline: 3px dashed var(--accent); outline-offset: -3px; background: #eef4ec; }
+.photo-drop.drop-over { outline: 3px dashed var(--accent); outline-offset: -3px; background: var(--accent-light); }
 .drop-hint { margin: 0 0 .4rem; }
 .photo-list { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: .6rem; }
 .photo-item { display: flex; flex-direction: column; align-items: center; gap: .25rem; }

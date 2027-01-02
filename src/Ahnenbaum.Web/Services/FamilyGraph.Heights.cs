@@ -17,9 +17,9 @@ public static partial class FamilyGraph
     /// <summary>
     /// The lines of a family from one row to a lower one: from the middle of the couple, the single parent or a trunk to the children there, and to the next trunk.
     /// </summary>
-    private sealed record FamilyPart(string Key, int Row, List<int> Parents, double StartX, List<int> Ends);
+    private sealed record FamilyLines(string Key, int Row, List<int> Parents, double StartX, List<int> Ends);
 
-    /// <summary>The top edges of all cards, and the room between top and bottom for each <see cref="FamilyPart"/>.</summary>
+    /// <summary>The top edges of all cards, and the room between top and bottom for each <see cref="FamilyLines"/>.</summary>
     private sealed record Heights(Dictionary<int, double> Y, Dictionary<(string Key, int Row), (double Top, double Bottom)> Rooms);
 
     /// <summary>A couple or single card, or the lines of families that overlap, with the room it needs from left to right.</summary>
@@ -31,7 +31,7 @@ public static partial class FamilyGraph
         public bool IsLines { get; } = isLines;
         public double Top { get; set; }
         public List<int> Ids { get; init; } = [];
-        public List<FamilyPart> Parts { get; init; } = [];
+        public List<FamilyLines> Parts { get; init; } = [];
 
         /// <summary>How far above the cards of the block it starts: room for the arc between spouses who are not side by side.</summary>
         public double Above { get; init; }
@@ -47,10 +47,10 @@ public static partial class FamilyGraph
     /// The lines of all children who are below their parents, if these are side by side, by family and row.
     /// The others are <c>Loose</c>: each parent has a line of their own to them, wherever they are.
     /// </summary>
-    private static (List<FamilyPart> Parts, List<(Person Child, List<int> Parents)> Loose) FamilyParts(Dictionary<int, Person> byId,
+    private static (List<FamilyLines> Parts, List<(Person Child, List<int> Parents)> Loose) FamilyParts(Dictionary<int, Person> byId,
         Dictionary<int, (int Row, int Position)> places, Dictionary<string, List<int>> trunks, Dictionary<int, double> x, double cardWidth)
     {
-        var parts = new Dictionary<(string Key, int Row), FamilyPart>();
+        var parts = new Dictionary<(string Key, int Row), FamilyLines>();
         var loose = new List<(Person, List<int>)>();
         foreach (var child in byId.Values)
         {
@@ -73,12 +73,12 @@ public static partial class FamilyGraph
 
             if (!parts.ContainsKey((key, row + 1)))
             {
-                var part = new FamilyPart(key, row + 1, parents, parents.Average(p => MiddleOf(p, x, cardWidth)), []);
+                var part = new FamilyLines(key, row + 1, parents, parents.Average(p => MiddleOf(p, x, cardWidth)), []);
                 parts[(key, part.Row)] = part;
                 foreach (var id in trunk)
                 {
                     part.Ends.Add(id);
-                    part = new FamilyPart(key, part.Row + 1, parents, x[id], []);
+                    part = new FamilyLines(key, part.Row + 1, parents, x[id], []);
                     parts[(key, part.Row)] = part;
                 }
             }

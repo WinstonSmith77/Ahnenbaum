@@ -151,7 +151,7 @@
   <data name="Imported {0} people, {1} marriages and {2} photos." xml:space="preserve"><value>{0} Personen, {1} Ehen und {2} Fotos importiert.</value></data>
   <data name="In-laws" xml:space="preserve"><value>Schwiegerfamilien</value></data>
   <data name="Drag photos here or choose them:" xml:space="preserve"><value>Fotos hierher ziehen oder auswählen:</value></data>
-  <data name="JPEG images, ideally at most 5 MB each. They are stored when you save." xml:space="preserve"><value>JPEG-Bilder, am besten von je höchstens 5 MB. Sie werden beim Speichern gespeichert.</value></data>
+  <data name="JPEG images, ideally at most 5 MB each. They are stored when you save." xml:space="preserve"><value>JPEG-Bilder, am besten von je höchstens 5 MB. Sie werden erst mit „Speichern“ übernommen.</value></data>
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Last name" xml:space="preserve"><value>Nachname</value></data>
   <data name="Life dates" xml:space="preserve"><value>Lebensdaten</value></data>
