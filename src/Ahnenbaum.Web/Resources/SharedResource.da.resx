@@ -36,7 +36,7 @@
   <data name="Normal: a row for each generation. Compact: people may leave their row, so that the tree is shown larger. Ultracompact: the cards also move up or down on their own." xml:space="preserve"><value>Normal: en række for hver generation. Kompakt: personer må forlade deres række, så træet vises større. Ultrakompakt: kortene rykker også op eller ned hver for sig.</value></data>
   <data name="Compact" xml:space="preserve"><value>Kompakt</value></data>
   <data name="Which ancestors are shown" xml:space="preserve"><value>Hvilke forfædre der vises</value></data>
-  <data name="With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Ved “Kun forfædre”: vis kun moren med hendes forfædre, kun faren med hans eller begge</value></data>
+  <data name="Show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Vis kun moren med hendes forfædre, kun faren med hans eller begge</value></data>
   <data name="Maternal only" xml:space="preserve"><value>Kun mors side</value></data>
   <data name="Paternal only" xml:space="preserve"><value>Kun fars side</value></data>
   <data name="Both sides" xml:space="preserve"><value>Begge</value></data>
@@ -201,7 +201,7 @@
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Ingen af dem hører til en svigerfamilie, så alle vises.</value></data>
   <data name="Not found" xml:space="preserve"><value>Ikke fundet</value></data>
   <data name="Notes" xml:space="preserve"><value>Noter</value></data>
-  <data name="Ancestors and offspring only" xml:space="preserve"><value>Kun forfædre og efterkommere</value></data>
+  <data name="Ancestors and offspring" xml:space="preserve"><value>Forfædre og efterkommere</value></data>
   <data name="No parents or children are recorded, so only this person is shown." xml:space="preserve"><value>Der er hverken registreret forældre eller børn, så kun denne person vises.</value></data>
   <data name="Only the ancestors and the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Kun forfædrene og børn, børnebørn osv. vises: {0}.</value></data>
   <data name="Offspring only" xml:space="preserve"><value>Kun efterkommere</value></data>
@@ -393,6 +393,14 @@
   <data name="{0} KB" xml:space="preserve"><value>{0} KB</value></data>
   <data name="{0} MB" xml:space="preserve"><value>{0} MB</value></data>
   <data name="{0} of {1} people" xml:space="preserve"><value>{0} af {1} personer</value></data>
+  <data name="No mother and no children are recorded, so only this person is shown." xml:space="preserve"><value>Der er hverken registreret en mor eller børn, så kun denne person vises.</value></data>
+  <data name="No father and no children are recorded, so only this person is shown." xml:space="preserve"><value>Der er hverken registreret en far eller børn, så kun denne person vises.</value></data>
+  <data name="Only the mother with her ancestors and the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Kun moren med hendes forfædre og børn, børnebørn osv. vises: {0}.</value></data>
+  <data name="Only the father with his ancestors and the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Kun faren med hans forfædre og børn, børnebørn osv. vises: {0}.</value></data>
+  <data name="Longest life span of the women: {0}" xml:space="preserve"><value>Længste levetid blandt kvinderne: {0}</value></data>
+  <data name="Longest life span of the men: {0}" xml:space="preserve"><value>Længste levetid blandt mændene: {0}</value></data>
+  <data name="Ten Golden Years" xml:space="preserve"><value>Ti gyldne år</value></data>
+  <data name="A glass of beer marks men who outlived their wife by at least ten years, an Aperol Spritz women who outlived their husband" xml:space="preserve"><value>En øl markerer mænd, der har overlevet deres hustru med mindst ti år, en Aperol Spritz kvinder, der har overlevet deres mand lige så længe</value></data>
   <data name="Longest marriage: {0} ({1})" xml:space="preserve"><value>Længste ægteskab: {0} ({1})</value></data>
   <data name="Married for {0}" xml:space="preserve"><value>Gift i {0}</value></data>
   <data name="Age: {0}" xml:space="preserve"><value>Alder: {0}</value></data>

@@ -137,6 +137,13 @@ public class FamilyGraphTests
         Assert.Equal(expected, FamilyGraph.Build(shown, Marriages, root).Cards.Select(c => c.Person.Id).Order());
     }
 
+    [Theory]
+    [InlineData(AncestorSide.Maternal, new[] { 1, 3, 4, 5 })]
+    [InlineData(AncestorSide.Paternal, new[] { 1, 2, 5 })]
+    [InlineData(AncestorSide.Both, new[] { 1, 2, 3, 4, 5 })]
+    public void Limits_the_ancestors_to_one_side_but_keeps_the_children(AncestorSide side, int[] expected) =>
+        Assert.Equal(expected, FamilyGraph.OnlyAncestorsAndChildren([P(1, 2, 3), P(2), P(3, 4), P(4), P(5, 1)], 1, side).Select(p => p.Id).Order());
+
     [Fact]
     public void Only_ancestors_and_children_leaves_out_siblings() =>
         Assert.Equal([1, 2, 4], FamilyGraph.OnlyAncestorsAndChildren([P(1), P(2, 1), P(3, 1), P(4, 2), P(5, 3)], 2).Select(p => p.Id).Order());

@@ -18,7 +18,7 @@ public enum FamilyPart
     AncestorsAndChildren,
 }
 
-/// <summary>Which ancestors <see cref="FamilyPart.Ancestors"/> shows.</summary>
+/// <summary>Which ancestors <see cref="FamilyPart.Ancestors"/> and <see cref="FamilyPart.AncestorsAndChildren"/> show.</summary>
 public enum AncestorSide
 {
     Both,
@@ -53,6 +53,7 @@ public class FamilyViewOptions
 
     private const string InLawsHidden = "in-laws-hidden";
     private const string RelationsShown = "relations";
+    private const string GoldenYearsShown = "golden-years";
     private const string AncestorsOnly = "ancestors-only";
     private const string ChildrenOnly = "children-only";
     private const string DirectLineOnly = "direct-line-only";
@@ -63,7 +64,7 @@ public class FamilyViewOptions
     private const string MarriagesHidden = "marriages-hidden";
     private const string DeathsHidden = "deaths-hidden";
     private const string GenerationRows = "generation-rows";
-    private const string FreeHeights = "extra-compact";
+    private const string CompactRows = "compact";
     private const string RoundnessIs = "roundness-";
     private const string LineWidthIs = "line-width-";
 
@@ -82,7 +83,7 @@ public class FamilyViewOptions
     /// <summary>Which people are shown; <see cref="HideInLaws"/> only makes a difference for <see cref="FamilyPart.Everyone"/>.</summary>
     public FamilyPart Part { get; set; }
 
-    /// <summary>Only makes a difference for <see cref="FamilyPart.Ancestors"/>; choosing another part sets it back to both.</summary>
+    /// <summary>Only makes a difference for the parts with ancestors; choosing another part sets it back to both.</summary>
     public AncestorSide Side { get; set; }
 
     /// <summary>Only for <see cref="FamilyPart.Ancestors"/>: whether the ancestors' other spouses are shown too; kept for the next time.</summary>
@@ -91,7 +92,10 @@ public class FamilyViewOptions
     /// <summary>Whether each card says how the person is related to the selected one.</summary>
     public bool ShowRelations { get; set; }
 
-    public TreeLayout Layout { get; set; } = TreeLayout.Compact;
+    /// <summary>Whether a glass marks those who outlived their spouse by ten years (<see cref="Services.GoldenYears"/>).</summary>
+    public bool ShowGoldenYears { get; set; }
+
+    public TreeLayout Layout { get; set; } = TreeLayout.Ultracompact;
 
     // Which places the map does not show.
     public bool HideBirths { get; set; }
@@ -119,8 +123,9 @@ public class FamilyViewOptions
     {
         HideInLaws ? InLawsHidden : null,
         ShowRelations ? RelationsShown : null,
+        ShowGoldenYears ? GoldenYearsShown : null,
         ShowOtherSpouses ? OtherSpousesShown : null,
-        Layout switch { TreeLayout.Normal => GenerationRows, TreeLayout.Ultracompact => FreeHeights, _ => null },
+        Layout switch { TreeLayout.Normal => GenerationRows, TreeLayout.Compact => CompactRows, _ => null },
         HideBirths ? BirthsHidden : null,
         HideMarriages ? MarriagesHidden : null,
         HideDeaths ? DeathsHidden : null,
@@ -136,10 +141,11 @@ public class FamilyViewOptions
         var words = (cookie ?? "").Split('.');
         HideInLaws = words.Contains(InLawsHidden);
         ShowRelations = words.Contains(RelationsShown);
+        ShowGoldenYears = words.Contains(GoldenYearsShown);
         ShowOtherSpouses = words.Contains(OtherSpousesShown);
         Layout = words.Contains(GenerationRows) ? TreeLayout.Normal
-            : words.Contains(FreeHeights) ? TreeLayout.Ultracompact
-            : TreeLayout.Compact;
+            : words.Contains(CompactRows) ? TreeLayout.Compact
+            : TreeLayout.Ultracompact;
         HideBirths = words.Contains(BirthsHidden);
         HideMarriages = words.Contains(MarriagesHidden);
         HideDeaths = words.Contains(DeathsHidden);

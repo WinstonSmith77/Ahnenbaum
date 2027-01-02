@@ -126,10 +126,11 @@ public static partial class FamilyGraph
         return people.Where(p => shown.Contains(p.Id)).ToList();
     }
 
-    /// <summary>The person with all their ancestors and all their descendants, without siblings and without spouses who are neither.</summary>
-    public static List<Person> OnlyAncestorsAndChildren(IReadOnlyCollection<Person> people, int rootId)
+    /// <summary>The person with all their ancestors and all their descendants, without siblings and without spouses who are neither;
+    /// of the ancestors only those of one <paramref name="side"/>, if wanted.</summary>
+    public static List<Person> OnlyAncestorsAndChildren(IReadOnlyCollection<Person> people, int rootId, AncestorSide side = AncestorSide.Both)
     {
-        var shown = OnlyAncestors(people, rootId).Concat(OnlyChildren(people, rootId)).Select(p => p.Id).ToHashSet();
+        var shown = OnlyAncestors(people, rootId, side).Concat(OnlyChildren(people, rootId)).Select(p => p.Id).ToHashSet();
         return people.Where(p => shown.Contains(p.Id)).ToList();
     }
 

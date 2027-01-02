@@ -256,8 +256,36 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await statistics.InnerTextAsync() is "Longest marriage: Ben Miller & Anna (9 years)" or "Longest marriage: Anna & Ben Miller (9 years)", "a line below the tree names the longest marriage");
         await CheckAsync(async () => (await page.Locator(".ring").GetAttributeAsync("data-hover"))!.StartsWith("married 1 May 1990, divorced 1 June 1999\nMarried for 9 years\n", StringComparison.Ordinal), "the hover text of the rings tells how long they were married");
         await page.GetByLabel("Which people are shown").SelectOptionAsync("Ancestors");
-        await CheckAsync(async () => await statistics.CountAsync() == 0, "but only among the people shown");
+        await CheckAsync(async () => await page.Locator(".graph-card").CountAsync() == 1 && await statistics.CountAsync() == 1, "also if the view leaves out the spouse");
         await page.GetByLabel("Which people are shown").SelectOptionAsync("Everyone");
+        await OptionsSavedAsync("");
+
+        await GoAsync($"person/{anna}/edit");
+        await page.GetByLabel("Date of birth").First.FillAsync("1 May 1935");
+        await page.GetByLabel("Date of death").First.FillAsync("1 May 2000");
+        await SaveAsync(anna);
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Divorced").UncheckAsync();
+        await page.GetByLabel("Date of death").First.FillAsync("");
+        await page.GetByLabel("Date of birth").First.FillAsync($"1 January {DateTime.Today.Year - 50}");
+        await SaveAsync(ben);
+        await GoAsync($"family/{ben}");
+        await CheckAsync(async () => await statistics.GetByText("men: Ben Miller (50 years)").CountAsync() == 1, "the longest life span is also that of a living man, without a †");
+        await GoAsync($"person/{ben}/edit");
+        await page.GetByLabel("Date of birth").First.FillAsync("1 May 1930");
+        await page.GetByLabel("Date of death").First.FillAsync("2 May 2010");
+        await SaveAsync(ben);
+        await GoAsync($"family/{ben}");
+        await CheckAsync(async () => await statistics.GetByText("Longest life span of the men: Ben Miller † (80 years)").CountAsync() == 1
+            && await statistics.GetByText("Longest life span of the women: Anna").CountAsync() == 1, "the line tells which man and which woman lived longest, and marks the dead");
+        var glasses = page.Locator(".golden-years");
+        await CheckAsync(async () => await glasses.CountAsync() == 0, "the 'Ten Golden Years' are off at first");
+        await page.Locator(".look-menu summary").ClickAsync();
+        await page.GetByLabel("Ten Golden Years").CheckAsync();
+        await CheckAsync(async () => await glasses.CountAsync() == 1 && await page.Locator(".graph-card.root .golden-years").EvaluateAsync<bool>("i => i.src.endsWith('/beer.svg') && i.naturalWidth > 0"),
+            "then a beer marks the man who outlived his wife by ten years");
+        await OptionsSavedAsync("golden-years");
+        await page.GetByLabel("Ten Golden Years").UncheckAsync();
         await OptionsSavedAsync("");
     }
 

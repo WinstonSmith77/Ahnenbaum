@@ -82,10 +82,13 @@ public static class PersonHoverText
         PersonText.DateAndPlace(p.BirthDate, p.BirthPlace, L) is { Length: > 0 } birth ? $"* {birth}" : null;
 
     /// <summary>E.g. "Age: 76 years" or "Age at death: approximately 40 years".</summary>
-    private static string AgeText(PersonAge age, IStringLocalizer L)
+    private static string AgeText(PersonAge age, IStringLocalizer L) => L[age.AtDeath ? "Age at death: {0}" : "Age: {0}", YearsText(age, L)];
+
+    /// <summary>E.g. "76 years" or "approximately 40 years".</summary>
+    public static string YearsText(PersonAge age, IStringLocalizer L)
     {
         var years = age.Years == 0 ? L["less than a year"].Value : L.Count(age.Years, "{0} year", "{0} years");
-        return L[age.AtDeath ? "Age at death: {0}" : "Age: {0}", age.About ? L["approximately {0}", years].Value : years];
+        return age.About ? L["approximately {0}", years] : years;
     }
 
     /// <summary>When a photo was taken, for showing: the entered date, else what its file says; null if neither.</summary>

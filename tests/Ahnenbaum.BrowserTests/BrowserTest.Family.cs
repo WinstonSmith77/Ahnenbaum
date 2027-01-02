@@ -187,12 +187,15 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await side.InputValueAsync() == "Paternal" && await cards.CountAsync() == 2, "'Paternal only' shows him, also after loading the page again");
         await side.SelectOptionAsync("Both sides");
         await SettleAsync();
-        await part.SelectOptionAsync("Ancestors and offspring only");
+        await part.SelectOptionAsync("Ancestors and offspring");
         await SettleAsync();
         await page.ReloadAsync();
         await ReadyAsync();
-        await CheckAsync(async () => await part.InputValueAsync() == "AncestorsAndChildren" && await cards.CountAsync() == 2 && await inLaws.IsDisabledAsync() && !await side.IsVisibleAsync()
-            && await page.GetByText("Only the ancestors and the children").IsVisibleAsync(), "'Ancestors and offspring only' shows the father, without a choice of the side, also after loading the page again");
+        await CheckAsync(async () => await part.InputValueAsync() == "AncestorsAndChildren" && await cards.CountAsync() == 2 && await inLaws.IsDisabledAsync() && await side.InputValueAsync() == "Both"
+            && await page.GetByText("Only the ancestors and the children").IsVisibleAsync(), "'Ancestors and offspring' shows the father, at first with both sides, also after loading the page again");
+        await side.SelectOptionAsync("Maternal only");
+        await SettleAsync();
+        await CheckAsync(async () => await cards.CountAsync() == 1 && await page.GetByText("No mother and no children are recorded").IsVisibleAsync(), "and lets choose the side too");
         await part.SelectOptionAsync("Ancestors only");
         await SettleAsync();
 
@@ -247,7 +250,7 @@ public sealed partial class BrowserTest
 
         var layout = page.GetByLabel("Layout", new() { Exact = true });
         var shown = await cards.CountAsync();
-        await CheckAsync(async () => await layout.InputValueAsync() == "Compact", "the tree is compact at the start");
+        await CheckAsync(async () => await layout.InputValueAsync() == "Ultracompact", "the tree is ultracompact at the start");
         await layout.SelectOptionAsync("Normal");
         // Kept in a cookie once the tree is laid out, which takes a while on a busy computer.
         await page.WaitForFunctionAsync("document.cookie.includes('generation-rows')");
@@ -256,17 +259,17 @@ public sealed partial class BrowserTest
         await CheckAsync(async () => await layout.InputValueAsync() == "Normal" && await cards.CountAsync() == shown && await line.CountAsync() == 1,
             "'Normal' shows the same people, also when the page is loaded again");
         await menu.ClickAsync();
-        await layout.SelectOptionAsync("Compact");
-        await SettleAsync();
-        await CheckAsync(async () => await page.Locator(".graph").GetAttributeAsync("style") == size, "and with 'Compact' the tree is as before");
         await layout.SelectOptionAsync("Ultracompact");
-        await page.WaitForFunctionAsync("document.cookie.includes('extra-compact')");
+        await SettleAsync();
+        await CheckAsync(async () => await page.Locator(".graph").GetAttributeAsync("style") == size, "and with 'Ultracompact' the tree is as before");
+        await layout.SelectOptionAsync("Compact");
+        await page.WaitForFunctionAsync("document.cookie.split(/[=.; ]/).includes('compact')");
         await page.ReloadAsync();
         await ReadyAsync();
-        await CheckAsync(async () => await layout.InputValueAsync() == "Ultracompact" && await cards.CountAsync() == shown && await line.CountAsync() == 1,
-            "'Ultracompact' shows the same people, also when the page is loaded again");
+        await CheckAsync(async () => await layout.InputValueAsync() == "Compact" && await cards.CountAsync() == shown && await line.CountAsync() == 1,
+            "'Compact' shows the same people, also when the page is loaded again");
         await menu.ClickAsync();
-        await layout.SelectOptionAsync("Compact");
+        await layout.SelectOptionAsync("Ultracompact");
         await SettleAsync();
 
         var width = page.GetByLabel("Line Width", new() { Exact = true });

@@ -36,7 +36,7 @@
   <data name="Normal: a row for each generation. Compact: people may leave their row, so that the tree is shown larger. Ultracompact: the cards also move up or down on their own." xml:space="preserve"><value>Normal: eine Zeile je Generation. Kompakt: Personen dürfen ihre Zeile verlassen, damit der Baum größer zu sehen ist. Ultrakompakt: Die Karten rücken auch einzeln nach oben oder unten.</value></data>
   <data name="Compact" xml:space="preserve"><value>Kompakt</value></data>
   <data name="Which ancestors are shown" xml:space="preserve"><value>Welche Vorfahren gezeigt werden</value></data>
-  <data name="With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Bei „Nur Vorfahren“: nur die Mutter mit ihren Vorfahren, nur den Vater mit seinen oder beide zeigen</value></data>
+  <data name="Show only the mother with her ancestors, only the father with his, or both" xml:space="preserve"><value>Nur die Mutter mit ihren Vorfahren, nur den Vater mit seinen oder beide zeigen</value></data>
   <data name="Maternal only" xml:space="preserve"><value>Nur mütterlich</value></data>
   <data name="Paternal only" xml:space="preserve"><value>Nur väterlich</value></data>
   <data name="Both sides" xml:space="preserve"><value>Beide</value></data>
@@ -201,7 +201,7 @@
   <data name="None of them are in-laws, so everyone is shown." xml:space="preserve"><value>Niemand davon gehört zu einer Schwiegerfamilie, daher werden alle angezeigt.</value></data>
   <data name="Not found" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
-  <data name="Ancestors and offspring only" xml:space="preserve"><value>Nur Vorfahren und Nachkommen</value></data>
+  <data name="Ancestors and offspring" xml:space="preserve"><value>Vorfahren und Nachkommen</value></data>
   <data name="No parents or children are recorded, so only this person is shown." xml:space="preserve"><value>Es sind weder Eltern noch Kinder erfasst, daher wird nur diese Person angezeigt.</value></data>
   <data name="Only the ancestors and the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Nur die Vorfahren und die Kinder, Enkel usw. werden angezeigt: {0}.</value></data>
   <data name="Offspring only" xml:space="preserve"><value>Nur Nachkommen</value></data>
@@ -393,6 +393,14 @@
   <data name="{0} KB" xml:space="preserve"><value>{0} KB</value></data>
   <data name="{0} MB" xml:space="preserve"><value>{0} MB</value></data>
   <data name="{0} of {1} people" xml:space="preserve"><value>{0} von {1} Personen</value></data>
+  <data name="No mother and no children are recorded, so only this person is shown." xml:space="preserve"><value>Es sind weder Mutter noch Kinder erfasst, daher wird nur diese Person angezeigt.</value></data>
+  <data name="No father and no children are recorded, so only this person is shown." xml:space="preserve"><value>Es sind weder Vater noch Kinder erfasst, daher wird nur diese Person angezeigt.</value></data>
+  <data name="Only the mother with her ancestors and the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Nur die Mutter mit ihren Vorfahren und die Kinder, Enkel usw. werden angezeigt: {0}.</value></data>
+  <data name="Only the father with his ancestors and the children, grandchildren and so on are shown: {0}." xml:space="preserve"><value>Nur der Vater mit seinen Vorfahren und die Kinder, Enkel usw. werden angezeigt: {0}.</value></data>
+  <data name="Longest life span of the women: {0}" xml:space="preserve"><value>Längste Lebensspanne der Frauen: {0}</value></data>
+  <data name="Longest life span of the men: {0}" xml:space="preserve"><value>Längste Lebensspanne der Männer: {0}</value></data>
+  <data name="Ten Golden Years" xml:space="preserve"><value>Zehn Goldene Jahre</value></data>
+  <data name="A glass of beer marks men who outlived their wife by at least ten years, an Aperol Spritz women who outlived their husband" xml:space="preserve"><value>Ein Bier kennzeichnet Männer, die ihre Frau um mindestens zehn Jahre überlebt haben, ein Aperol Spritz Frauen, die ihren Mann so lange überlebt haben</value></data>
   <data name="Longest marriage: {0} ({1})" xml:space="preserve"><value>Längste Ehe: {0} ({1})</value></data>
   <data name="Married for {0}" xml:space="preserve"><value>{0} verheiratet</value></data>
   <data name="Age: {0}" xml:space="preserve"><value>Alter: {0}</value></data>

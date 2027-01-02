@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 34">
+  <!-- An Aperol Spritz: a round wine glass with ice, a straw and a slice of orange. -->
+  <path d="M10 15 15.500 1.500" stroke="#2f7d4f" stroke-width="1.700" stroke-linecap="round"/>
+  <path d="M3.800 9.500C3 17 6.500 21.500 12 21.500S21 17 20.200 9.500z" fill="#ff6a1f"/>
+  <rect x="6.500" y="11" width="4.600" height="4.600" rx=".9" transform="rotate(-14 9 13)" fill="#ffc39a"/>
+  <rect x="11.500" y="14" width="4.300" height="4.300" rx=".9" transform="rotate(18 13.600 16)" fill="#ffc39a"/>
+  <path d="M4.600 5C3 14.500 5.500 21.500 12 21.500S21 14.500 19.400 5M12 21.500V31M7 32h10" fill="none" stroke="#7a5a50" stroke-width="1.100" stroke-linecap="round"/>
+  <circle cx="18.800" cy="7" r="4.300" fill="#ffb02e" stroke="#e8720c" stroke-width="1.200"/>
+  <path d="M18.800 3.800v6.400M16 5.400l5.600 3.200M21.600 5.400 16 8.600" stroke="#fff1c9" stroke-width=".8"/>
+</svg>

@@ -19,18 +19,7 @@ public sealed record PersonAge(int Years, bool About, bool AtDeath)
             return null;
         }
 
-        var dead = !string.IsNullOrWhiteSpace(person.DeathDate) || !string.IsNullOrWhiteSpace(person.DeathPlace);
-        var (firstEnd, lastEnd) = (today, today);
-        if (dead)
-        {
-            if (GenealogyDate.Range(person.DeathDate) is not ({ } firstDeath, { } lastDeath))
-            {
-                return null;
-            }
-
-            (firstEnd, lastEnd) = (firstDeath, lastDeath);
-        }
-        else if (lastBirth.Year + LongestLife < today.Year)
+        if (LivedUntil(person, today) is not ({ } firstEnd, { } lastEnd))
         {
             return null;
         }
@@ -42,11 +31,19 @@ public sealed record PersonAge(int Years, bool About, bool AtDeath)
             return null;
         }
 
-        return new((least + most + 1) / 2, least != most || GenealogyDate.IsVague(person.BirthDate) || GenealogyDate.IsVague(person.DeathDate), dead);
+        return new((least + most + 1) / 2, least != most || GenealogyDate.IsVague(person.BirthDate) || GenealogyDate.IsVague(person.DeathDate), IsDead(person));
     }
 
+    /// <summary>The earliest and the latest possible day of their death, or today for the living; null when somebody must be dead but nobody knows since when.</summary>
+    public static (DateOnly? First, DateOnly? Last)? LivedUntil(Person person, DateOnly today) =>
+        IsDead(person) ? GenealogyDate.Range(person.DeathDate)
+        : GenealogyDate.Range(person.BirthDate).Latest is { } birth && birth.Year + LongestLife >= today.Year ? (today, today)
+        : null;
+
+    private static bool IsDead(Person person) => !string.IsNullOrWhiteSpace(person.DeathDate) || !string.IsNullOrWhiteSpace(person.DeathPlace);
+
     /// <summary>The birthdays from one day to another.</summary>
-    private static int FullYears(DateOnly from, DateOnly to)
+    public static int FullYears(DateOnly from, DateOnly to)
     {
         var years = to.Year - from.Year;
         return years > 0 && from.AddYears(years) > to ? years - 1 : years;

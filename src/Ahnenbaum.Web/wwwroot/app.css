@@ -282,6 +282,8 @@ span.jubilee {
     border: 1px solid var(--accent); border-radius: 1rem; background: var(--accent-light); color: var(--accent);
     print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
+/* The glass for the "Ten Golden Years", on the upper right corner of the card, where no line starts. */
+.graph-card .golden-years { position: absolute; right: -.35rem; top: -1rem; width: 24px; height: 34px; }
 /* A miniature photo, almost as high as the card (its width is also in FamilyGraph.CardWidthFor), shown --grow times as large in a box while the mouse is on it (hover-text.js). */
 .graph-card.with-photo { flex-direction: row; justify-content: flex-start; align-items: center; gap: .45rem; padding-left: .35rem; }
 .graph-card .thumb-box { --grow: 4.5; flex: none; width: 64px; height: 80px; }
@@ -411,7 +413,7 @@ body:has(.family-page) { display: flex; flex-direction: column; height: 100vh; h
 .family-page .graph-scroll { flex: 1 1 0; min-height: 320px; max-height: none; }
 .family-page .graph { margin: 0 auto; }
 /* Right above the hint, so that the tree loses little room. */
-.family-page .statistics { margin: .6rem 0 -.6rem; }
+.family-page .statistics { display: flex; flex-wrap: wrap; column-gap: 2rem; margin: .6rem 0 -.6rem; }
 .family-page > p:last-of-type { margin-bottom: 0; }
 
 /* The map of the places (FamilyMap.razor, family-map.js), as large as the tree. Leaflet's own layers stay below the menus. */

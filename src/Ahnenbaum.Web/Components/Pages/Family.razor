@@ -36,16 +36,19 @@ else
                     <option value="@FamilyPart.Everyone">@L["Whole family"]</option>
                     <option value="@FamilyPart.Ancestors">@L["Ancestors only"]</option>
                     <option value="@FamilyPart.Children">@L["Offspring only"]</option>
-                    <option value="@FamilyPart.AncestorsAndChildren">@L["Ancestors and offspring only"]</option>
+                    <option value="@FamilyPart.AncestorsAndChildren">@L["Ancestors and offspring"]</option>
                 </select>
-                @if (Part == FamilyPart.Ancestors)
+                @if (Part is FamilyPart.Ancestors or FamilyPart.AncestorsAndChildren)
                 {
                     <select @bind="Options.Side" @bind:after="FilterChangedAsync" aria-label="@L["Which ancestors are shown"]"
-                            title="@L["With 'Ancestors only': show only the mother with her ancestors, only the father with his, or both"]">
+                            title="@L["Show only the mother with her ancestors, only the father with his, or both"]">
                         <option value="@AncestorSide.Maternal">@L["Maternal only"]</option>
                         <option value="@AncestorSide.Paternal">@L["Paternal only"]</option>
                         <option value="@AncestorSide.Both">@L["Both sides"]</option>
                     </select>
+                }
+                @if (Part == FamilyPart.Ancestors)
+                {
                     <label class="checkbox" title="@L["Also show whom the ancestors married besides the other parent"]">
                         <input type="checkbox" @bind="Options.ShowOtherSpouses" @bind:after="FilterChangedAsync" /> @L["Other spouses"]
                     </label>
@@ -79,7 +82,7 @@ else
             }
             else if (Part == FamilyPart.AncestorsAndChildren)
             {
-                <span>@(" " + (layout.Cards.Count == 1 ? L["No parents or children are recorded, so only this person is shown."] : L["Only the ancestors and the children, grandchildren and so on are shown: {0}.", L.Count(layout.Cards.Count - 1, "{0} person", "{0} people")]))</span>
+                <span>@(" " + AncestorsAndChildrenText(layout.Cards.Count - 1))</span>
             }
             else if (HideInLaws)
             {
@@ -120,6 +123,10 @@ else
                     <label>
                         @L["Line Width"]
                         <input type="range" min="@FamilyViewOptions.MinLineWidth" max="@FamilyViewOptions.MaxLineWidth" @bind="Options.LineWidth" @bind:event="oninput" @onchange="SaveOptionsAsync" />
+                    </label>
+                    <label title="@L["A glass of beer marks men who outlived their wife by at least ten years, an Aperol Spritz women who outlived their husband"]">
+                        @L["Ten Golden Years"]
+                        <input type="checkbox" @bind="Options.ShowGoldenYears" @bind:after="SaveOptionsAsync" />
                     </label>
                 </div>
             </details>
@@ -225,6 +232,10 @@ else
                     {
                         <span class="relation">@relation</span>
                     }
+                    @if (Options.ShowGoldenYears && GoldenYearsGlass(card.Person) is { } glass)
+                    {
+                        <img class="golden-years" src="golden-years/@(glass).svg" alt="@L["Ten Golden Years"]" />
+                    }
                     <span class="text">
                         <span class="name @CertaintyText.CssClass(CardNameLevel(card.Person))">@CardName(card.Person)</span>
                         @foreach (var (text, level) in SmallNames(card.Person))
@@ -240,9 +251,14 @@ else
             }
         </div>
     </div>
-    @if (LongestMarriage is { } longest)
+    @if (Statistics is { Count: > 0 } statistics)
     {
-        <p class="muted statistics">@longest</p>
+        <p class="muted statistics">
+            @foreach (var text in statistics)
+            {
+                <span>@text</span>
+            }
+        </p>
     }
     <p class="muted no-print">@L["Click a person to centre the family on them. Dashed lines mark divorces."]</p>
     <p class="muted print-only">@L["Printed on {0}", DateTime.Now.ToString("d")] – Ahnenbaum</p>

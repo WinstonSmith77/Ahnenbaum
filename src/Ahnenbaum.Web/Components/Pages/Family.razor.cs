@@ -65,7 +65,7 @@ public partial class Family
     private Task ChoosePartAsync(FamilyPart part)
     {
         Options.Part = part;
-        // "Ancestors only" always starts with both sides.
+        // The parts with ancestors always start with both sides.
         Options.Side = AncestorSide.Both;
         return FilterChangedAsync();
     }
@@ -169,7 +169,7 @@ public partial class Family
     private List<Person> ShownPeople(int rootId) =>
         Part == FamilyPart.Ancestors ? FamilyGraph.OnlyAncestors(people, rootId, Options.Side, Options.ShowOtherSpouses ? marriages : null)
         : Part == FamilyPart.Children ? FamilyGraph.OnlyChildren(people, rootId)
-        : Part == FamilyPart.AncestorsAndChildren ? FamilyGraph.OnlyAncestorsAndChildren(people, rootId)
+        : Part == FamilyPart.AncestorsAndChildren ? FamilyGraph.OnlyAncestorsAndChildren(people, rootId, Options.Side)
         : HideInLaws ? FamilyGraph.WithoutInLaws(people, marriages, rootId)
         : people;
 
@@ -185,28 +185,61 @@ public partial class Family
         };
     }
 
+    /// <summary>The same for the ancestors together with the children, grandchildren and so on.</summary>
+    private string AncestorsAndChildrenText(int count)
+    {
+        var people = L.Count(count, "{0} person", "{0} people");
+        return Options.Side switch
+        {
+            AncestorSide.Maternal => count == 0 ? L["No mother and no children are recorded, so only this person is shown."] : L["Only the mother with her ancestors and the children, grandchildren and so on are shown: {0}.", people],
+            AncestorSide.Paternal => count == 0 ? L["No father and no children are recorded, so only this person is shown."] : L["Only the father with his ancestors and the children, grandchildren and so on are shown: {0}.", people],
+            _ => count == 0 ? L["No parents or children are recorded, so only this person is shown."] : L["Only the ancestors and the children, grandchildren and so on are shown: {0}.", people],
+        };
+    }
+
     /// <summary>Tells the zoom what is shown and how, so that it is fitted again when that changes.</summary>
     private string Filter => Options.Layout switch { TreeLayout.Compact => "compact ", TreeLayout.Ultracompact => "ultracompact ", _ => "" } + PartShown;
 
-    private string PartShown => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side} {Options.ShowOtherSpouses}" : Part == FamilyPart.Children ? "children" : Part == FamilyPart.AncestorsAndChildren ? "ancestors and children" : HideInLaws ? "without in-laws" : "";
+    private string PartShown => Part == FamilyPart.Ancestors ? $"ancestors {Options.Side} {Options.ShowOtherSpouses}" : Part == FamilyPart.Children ? "children" : Part == FamilyPart.AncestorsAndChildren ? $"ancestors and children {Options.Side}" : HideInLaws ? "without in-laws" : "";
 
     private static string Num(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 
     private WeddingJubilee? Jubilee(Marriage m) =>
         byId.TryGetValue(m.Person1Id, out var a) && byId.TryGetValue(m.Person2Id, out var b) ? PersonHoverText.Jubilee(m, a, b) : null;
 
-    /// <summary>The couple shown who were married longest, or all of them if several were equally long; null if that is known of none.</summary>
+    /// <summary>What is said about the people shown below the tree, as far as it is known.</summary>
+    private List<string> Statistics => [.. new[] { LongestMarriage, LongestLife(Sex.Female, "Longest life span of the women: {0}"), LongestLife(Sex.Male, "Longest life span of the men: {0}") }.OfType<string>()];
+
+    /// <summary>
+    /// The longest marriage of anyone shown, also if the view leaves out their spouse, or all of them if several were equally long; null if that is known of none.
+    /// </summary>
     private string? LongestMarriage
     {
         get
         {
-            var longest = layout.Rings.Select(r => r.Marriage)
+            var shown = layout.Cards.Select(c => c.Person.Id).ToHashSet();
+            var longest = marriages.Where(m => shown.Contains(m.Person1Id) || shown.Contains(m.Person2Id))
                 .GroupBy(YearsMarried, m => PersonText.Couple(byId[m.Person1Id], byId[m.Person2Id]))
                 .MaxBy(g => g.Key);
             return longest is null or { Key: 0 } ? null
                 : L["Longest marriage: {0} ({1})", string.Join(", ", longest), L.Count(longest.Key, "{0} year", "{0} years")].Value;
         }
     }
+
+    /// <summary>Who of the women or men shown got oldest, or is by now, or all of them if several are equally old, the dead with a †; null if that is known of none.</summary>
+    private string? LongestLife(Sex sex, string text)
+    {
+        var oldest = layout.Cards.Where(c => c.Person.Sex == sex).Select(c => (c.Person, Age: PersonAge.Of(c.Person, DateOnly.FromDateTime(DateTime.Today))))
+            .Where(t => t.Age is not null)
+            .GroupBy(t => t.Age!.Years, t => $"{t.Person.FullName}{(t.Age!.AtDeath ? " †" : "")} ({PersonHoverText.YearsText(t.Age!, L)})")
+            .MaxBy(g => g.Key);
+        return oldest is null ? null : L[text, string.Join(", ", oldest)].Value;
+    }
+
+    /// <summary>The picture for somebody who outlived their spouse by ten years; null for the others, and if their sex is not known.</summary>
+    private string? GoldenYearsGlass(Person p) =>
+        p.Sex is not (Sex.Male or Sex.Female) || !GoldenYears.Has(p, marriages, byId, DateOnly.FromDateTime(DateTime.Today)) ? null
+        : p.Sex == Sex.Male ? "beer" : "spritz";
 
     /// <summary>In full years, as far as certain; 0 if it is not known.</summary>
     private int YearsMarried(Marriage m) =>

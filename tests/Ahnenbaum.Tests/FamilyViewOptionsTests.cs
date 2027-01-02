@@ -36,6 +36,18 @@ public class FamilyViewOptionsTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Keeps_whether_the_golden_years_are_shown(bool shown)
+    {
+        var loaded = new FamilyViewOptions { ShowGoldenYears = !shown };
+        loaded.Load(new FamilyViewOptions { ShowGoldenYears = shown }.Save());
+
+        Assert.Equal(shown, loaded.ShowGoldenYears);
+        Assert.False(new FamilyViewOptions().ShowGoldenYears);
+    }
+
+    [Theory]
     [InlineData(TreeLayout.Normal)]
     [InlineData(TreeLayout.Compact)]
     [InlineData(TreeLayout.Ultracompact)]
@@ -128,13 +140,13 @@ public class FamilyViewOptionsTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("something else")]
-    public void Starts_with_everyone_in_a_compact_tree(string? cookie)
+    public void Starts_with_everyone_in_an_ultracompact_tree(string? cookie)
     {
         var options = new FamilyViewOptions();
-        Assert.Equal(TreeLayout.Compact, options.Layout);
+        Assert.Equal(TreeLayout.Ultracompact, options.Layout);
         options.Load(cookie);
 
-        Assert.Equal(TreeLayout.Compact, options.Layout);
+        Assert.Equal(TreeLayout.Ultracompact, options.Layout);
         Assert.False(options.HideInLaws);
         Assert.False(options.ShowRelations);
         Assert.Equal(FamilyPart.Everyone, options.Part);
