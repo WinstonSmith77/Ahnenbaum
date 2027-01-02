@@ -34,6 +34,23 @@ public sealed class PhotoNamesTests : IDisposable
         Assert.Equal(["Anna_Doe.jpg", "Anna_Doe_2.jpg"], db.Photos.OrderBy(p => p.Position).Select(p => p.SavedName));
     }
 
+    /// <summary>The new name runs into the extension of the file, which once kept the app from starting.</summary>
+    [Theory]
+    [InlineData("Doe.j")]
+    [InlineData("Doe.jpg")]
+    public async Task A_new_name_that_looks_like_the_old_file_name_is_followed(string lastName)
+    {
+        var folder = Path.Combine(directory, PhotoFiles.FolderName);
+        await PhotoFiles.WriteAsync(folder, "Anna_Doe.jpg", [0xFF, 0xD8, 0xFF, 1]);
+        using var db = TestFactory.Migrated(Path.Combine(directory, "family.abdb")).CreateDbContext();
+        db.People.Add(new Person { Id = 1, FirstName = "Anna", LastName = new LastName { Name = lastName } });
+        db.Photos.Add(new PersonPhoto { PersonId = 1, SavedName = "Anna_Doe.jpg" });
+        await db.SaveChangesAsync();
+
+        Assert.Equal(1, await PhotoNames.ApplyAsync(db));
+        Assert.Equal($"Anna_{lastName}.jpg", db.Photos.Single().SavedName);
+    }
+
     [Fact]
     public async Task A_file_that_cannot_be_copied_keeps_its_name()
     {

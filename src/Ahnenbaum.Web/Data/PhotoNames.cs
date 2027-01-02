@@ -81,7 +81,7 @@ public static class PhotoNames
         && File.ReadAllBytes(file).AsSpan().SequenceEqual(File.ReadAllBytes(source));
 
     private static bool Fits(string? fileName, string name) =>
-        fileName is not null && fileName.StartsWith(name, StringComparison.Ordinal) && fileName[name.Length..^4] is var index
+        Path.GetFileNameWithoutExtension(fileName) is { } own && own.StartsWith(name, StringComparison.Ordinal) && own[name.Length..] is var index
         && (index.Length == 0 || index[0] == '_' && index.Length > 1 && index[1..].All(char.IsAsciiDigit));
 
     /// <summary>
