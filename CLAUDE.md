@@ -12,6 +12,7 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 - `family-view.md`: the tree, its options, zoom, hover texts, printing, wedding jubilees
 - `import-export.md`: JSON, GEDCOM, database backup and restore, OneDrive
 - `desktop.md`: Electron, packages, releases on GitHub
+- `guide.md`: the German guide for users, `docs/Anleitung.pdf`
 
 ## Commands
 
