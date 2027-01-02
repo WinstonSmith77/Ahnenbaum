@@ -21,6 +21,9 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
 
     private readonly StringBuilder output = new();
 
+    /// <summary>Since the last check, so that each one is printed with the time of its own steps.</summary>
+    private readonly Stopwatch sinceLastCheck = Stopwatch.StartNew();
+
     /// <summary>Parts of the errors that the checks cause on purpose. Any other error in the log of the app or in the browser fails the group.</summary>
     private readonly List<string> expectedErrors = [];
     private int checks;
@@ -223,7 +226,8 @@ public sealed partial class BrowserTest(IPage page, Uri baseUrl, string director
     private void Check(bool ok, string what)
     {
         checks++;
-        output.Append(ok ? "PASS  " : "FAIL  ").AppendLine(what);
+        output.AppendLine(CultureInfo.InvariantCulture, $"{(ok ? "PASS" : "FAIL")} {sinceLastCheck.Elapsed.TotalSeconds,6:0.00} s  {what}");
+        sinceLastCheck.Restart();
         if (!ok)
         {
             failures++;
