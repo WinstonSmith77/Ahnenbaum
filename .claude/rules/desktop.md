@@ -17,5 +17,6 @@ paths:
   On GitHub the workflow `.github/workflows/release.yml` (started by hand under Actions) runs all tests, does the same on Windows and macOS and puts both packages into a draft release, or a published one with its checkbox.
   The build property `DesktopApp` sets the switch `Ahnenbaum.Desktop` (`DesktopApp.IsEnabled`); without it nothing of this runs in the .NET program.
   `electron/main.js` starts that program. `Services/DesktopApp.cs` listens on a free port of 127.0.0.1, prints the address (`TellAddress`) and ends when its standard input does, that is with Electron.
+  The guide (`docs/Anleitung.pdf`) lies next to that program; `main.js` opens it in the program for PDF files when the button "Hilfe" asks for a window with `/anleitung.pdf`.
   `Services/DesktopFolder.cs`: `error.txt`, `running.lock` (locked by the running app; a second start only passes on its address) and `running.txt` (its address) in the folder for local app data;
   the browser data of Electron is in `electron` there. Setting for tests: `Desktop:Folder`. The icon is drawn in `icon.svg`; `icon.ico`, `icon.icns` and `wwwroot/icon.png` are made from it.

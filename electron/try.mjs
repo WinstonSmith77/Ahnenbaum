@@ -1,5 +1,5 @@
 // Unpacks the package for this computer made by package.mjs and tries it out with a temporary database and an invisible window:
-// the page is shown and answers, a second start leaves it alone, and closing the window ends everything.
+// the page is shown and answers, the guide is there, a second start leaves it alone, and closing the window ends everything.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -91,6 +91,14 @@ try {
         return fields > 1 && document.styleSheets.length > 0;
     })()`));
 
+    // The button for the guide is only there in German.
+    await evaluate(`location.href = '${address}/culture/set?culture=de&redirectUri=/'`);
+    await until('the button "Hilfe" opens the guide', async () => {
+        await evaluate(`document.querySelector('.help a').click()`);
+        await wait(300);
+        return /^Guide found: /m.test(log);
+    });
+
     const second = spawn(program, [], { env, stdio: 'ignore' });
     try {
         await until('a second start ends by itself', () => ended(second), { seconds: 15 });
@@ -104,7 +112,7 @@ try {
     await fetch(`http://127.0.0.1:${port}/json/close/${page.id}`);
     await until('closing the window ends the app', () => ended(app), { seconds: 15, mayEnd: true });
     await until('the .NET program ends too', () => fetch(address).then(() => false, () => true), { seconds: 15, mayEnd: true });
-    console.log('Tried out: the window shows the app and its buttons work, a second start leaves it alone, and closing the window ends the app.');
+    console.log('Tried out: the window shows the app and its buttons work, also that of the guide, a second start leaves it alone, and closing the window ends the app.');
 } catch (error) {
     const reason = path.join(temp, 'desktop', 'error.txt');
     console.error(`FAILED: ${error.message}\n${log.slice(-2000)}${existsSync(reason) ? readFileSync(reason, 'utf8') : ''}`);

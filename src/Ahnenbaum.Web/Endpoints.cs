@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Localization;
 
 namespace Ahnenbaum.Web;
 
-/// <summary>What the app answers besides its pages: photos, exported files and the choice of the language.</summary>
+/// <summary>What the app answers besides its pages: photos, exported files, the guide and the choice of the language.</summary>
 public static class Endpoints
 {
     public static void MapPhotos(this WebApplication app)
@@ -43,6 +43,10 @@ public static class Endpoints
             "application/zip",
             $"ahnenbaum-{DateTime.Now:yyyy-MM-dd}.zip"));
     }
+
+    /// <summary>The guide for users, which exists only in German. The desktop version opens the file itself instead.</summary>
+    public static void MapGuide(this WebApplication app) =>
+        app.MapGet("/anleitung.pdf", () => Results.File(Path.Combine(AppContext.BaseDirectory, "Anleitung.pdf"), "application/pdf"));
 
     public static void MapLanguagePicker(this WebApplication app)
     {

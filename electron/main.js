@@ -1,8 +1,9 @@
 // Starts the standalone Ahnenbaum (the .NET program in Resources/server) and shows it in a window; closing the window ends both.
 // For tests: the environment variables Database__Path and Backup__OneDrivePath are read by the .NET program,
-// Desktop__Folder moves its settings and those of the window, AHNENBAUM_HIDDEN=1 keeps the window invisible.
+// Desktop__Folder moves its settings and those of the window, AHNENBAUM_HIDDEN=1 keeps the window invisible and only looks for the guide.
 const { app, BrowserWindow, dialog, Menu, session, shell } = require('electron');
 const { spawn } = require('node:child_process');
+const { existsSync } = require('node:fs');
 const path = require('node:path');
 
 const windows = process.platform === 'win32';
@@ -20,6 +21,19 @@ function fail(message) {
         dialog.showErrorBox('Ahnenbaum', message);
     }
     app.exit(1);
+}
+
+/** Opens the German guide in the program for PDF files. */
+async function openGuide() {
+    const guide = path.join(process.resourcesPath, 'server', 'Anleitung.pdf');
+    if (process.env.AHNENBAUM_HIDDEN) {
+        console.log(`Guide ${existsSync(guide) ? 'found' : 'missing'}: ${guide}`);
+        return;
+    }
+    const error = await shell.openPath(guide);
+    if (error) {
+        dialog.showErrorBox('Ahnenbaum', `${guide}\n\n${error}`);
+    }
 }
 
 /** Starts the .NET program and returns its address. */
@@ -71,6 +85,8 @@ function openWindow(url) {
         // The source of the map, which has to be named with a link; it opens in the browser.
         if (details.url === 'https://www.openstreetmap.org/copyright') {
             shell.openExternal(details.url);
+        } else if (details.url === `${url}/anleitung.pdf`) {
+            openGuide();
         }
         return { action: 'deny' };
     });

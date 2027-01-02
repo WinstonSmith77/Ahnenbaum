@@ -8,6 +8,7 @@ paths:
 
 - `docs/Anleitung.pdf` explains the desktop version to older people who rarely use a computer: a tutorial with a made-up family, pages to look things up, and a cheat sheet.
   It exists only in German. Never edit the PDF itself: it is printed from `scripts/anleitung/anleitung.html`.
+- The build copies it next to the program, also into the desktop packages. The button "Hilfe" in the title bar (`MainLayout.razor`, only while the UI is German) opens it: `/anleitung.pdf` (`Endpoints.MapGuide`) in a tab of its own, in the desktop version the file itself.
 - `scripts/anleitung` is ignored by git, so it exists only on the computer where the guide was made. If it is missing, ask the user before writing it anew.
 - Make it again from the repository root, after `dotnet build` (needs Chrome):
   `dotnet run --project scripts/anleitung -- bilder "$PWD"` takes the pictures (`bilder/*.png`), `dotnet run --project scripts/anleitung -- pdf "$PWD"` prints the PDF.

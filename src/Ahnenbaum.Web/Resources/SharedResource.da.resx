@@ -152,6 +152,8 @@
   <data name="In-laws" xml:space="preserve"><value>Svigerfamilier</value></data>
   <data name="Drag photos here or choose them:" xml:space="preserve"><value>Træk fotos hertil, eller vælg dem:</value></data>
   <data name="JPEG images, ideally at most 5 MB each. They are stored when you save." xml:space="preserve"><value>JPEG-billeder, helst højst 5 MB hver. De bliver lagret, når du gemmer.</value></data>
+  <data name="Help" xml:space="preserve"><value>Hjælp</value></data>
+  <data name="Open the guide (PDF)" xml:space="preserve"><value>Åbn vejledningen (PDF)</value></data>
   <data name="Language" xml:space="preserve"><value>Sprog</value></data>
   <data name="Last name" xml:space="preserve"><value>Efternavn</value></data>
   <data name="Life dates" xml:space="preserve"><value>Levetid</value></data>

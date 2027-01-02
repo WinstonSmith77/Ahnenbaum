@@ -118,6 +118,7 @@ app.UseHttpsRedirection();
 app.MapStaticAssets();
 app.MapPhotos();
 app.MapExports();
+app.MapGuide();
 app.MapLanguagePicker();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

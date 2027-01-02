@@ -16,9 +16,17 @@ public sealed partial class BrowserTest
             await ReadyAsync();
         }
 
+        var help = page.Locator(".header .help a");
         await GoAsync("");
+        Check(await help.CountAsync() == 0, "in English there is no button for the guide, which exists only in German");
         await ChooseAsync("de");
         await CheckAsync(async () => await page.Locator("h1").InnerTextAsync() == "Personen", "the language picker shows the page in German");
+        await CheckAsync(async () => await help.InnerTextAsync() == "Hilfe" && await help.GetAttributeAsync("target") == "_blank", "with the button 'Hilfe', which opens a tab of its own");
+        await CheckAsync(async () => await page.EvaluateAsync<bool>("(h => Math.abs(h('.style-picker').left - h('.help').right) < 30 && h('.help').left > innerWidth / 2)(s => document.querySelector('.header ' + s).getBoundingClientRect())"),
+            "at the right, next to the menu for the style");
+        var guide = await page.APIRequest.GetAsync(new Uri(baseUrl, await help.GetAttributeAsync("href")).ToString());
+        Check(guide.Headers["content-type"] == "application/pdf" && !guide.Headers.ContainsKey("content-disposition") && (await guide.BodyAsync()).AsSpan().StartsWith("%PDF"u8),
+            "for the guide, shown by the browser and not downloaded");
         // The longest texts with the widest letters, right above and below the width where the title bar gets a second line (app.css).
         await page.EvaluateAsync("document.documentElement.dataset.style = 'gothic'");
         foreach (var width in new[] { 1000, 1200, 1201 })

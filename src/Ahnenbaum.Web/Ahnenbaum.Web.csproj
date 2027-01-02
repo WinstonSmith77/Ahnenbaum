@@ -40,6 +40,11 @@
     <EmbeddedResource Include="Data/DatabaseDescription.md" LogicalName="DatabaseDescription.md" />
   </ItemGroup>
 
+  <!-- The German guide, next to the program: the button "Hilfe" opens it (Endpoints.MapGuide, and electron/main.js in the desktop version). -->
+  <ItemGroup>
+    <None Include="..\..\docs\Anleitung.pdf" Link="Anleitung.pdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
   <PropertyGroup>
     <!-- Made from icon.svg, like icon.icns (for macOS) and wwwroot/icon.png. -->
     <ApplicationIcon>icon.ico</ApplicationIcon>

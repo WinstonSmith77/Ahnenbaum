@@ -49,6 +49,11 @@ section { margin-top: 2rem; }
     .header .menu, .header .undo-buttons { order: 1; }
 }
 @media (min-width: 1201px) { .header .menu { margin-left: -.5rem; } }
+@media (min-width: 1201px) and (max-width: 1350px) {
+    /* The button for the guide still has to fit on the line. */
+    .header:has(.help) { column-gap: .8rem; }
+    .header:has(.help) nav { gap: .4rem; }
+}
 .header .menu summary { cursor: pointer; }
 .header .menu summary::after { color: inherit; }
 .header .menu-items { left: 0; right: auto; }
@@ -323,11 +328,11 @@ span.jubilee {
 .toast.error { background: var(--danger); animation-duration: 8s; }
 @keyframes toast { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 
-/* Style and language picker */
+/* Button for the guide, style and language picker */
 .header .version { margin-left: auto; font-size: .8rem; opacity: .8; }
 .header .razor-helper { border: 1px solid currentColor; border-radius: 4px; padding: 0 .4rem; margin-right: .5rem; }
-.header .language, .header .style-picker { order: 0; margin-left: 0; font-size: .9rem; }
-.header .language summary, .header .style-picker summary { opacity: 1; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.4); border-radius: 6px; }
+.header .language, .header .style-picker, .header .help { order: 0; margin-left: 0; font-size: .9rem; }
+.header .language summary, .header .style-picker summary, .header .help a { opacity: 1; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.4); border-radius: 6px; }
 .header .language .menu-items, .header .style-picker .menu-items { left: auto; right: 0; }
 .language img { width: 1.35em; height: .9em; margin-right: .45em; vertical-align: -.08em; border-radius: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
 .language button[aria-current], .style-picker button[aria-current] { font-weight: 600; }
