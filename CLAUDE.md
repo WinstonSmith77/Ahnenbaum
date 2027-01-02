@@ -54,6 +54,9 @@ The rest is in `.claude/rules/`. Each file is loaded when files of its area are 
 - All .NET analyzers and the code style rules run in every build (`Directory.Build.props`); `.editorconfig` lists the rules that are off, with the reason.
   The build has no warnings: fix new ones, or switch a rule off there only with a reason.
   Bodies of `if`, `else`, loops and `using (…)` always get curly braces; the build checks this only in `.cs` files (IDE0011), so mind it in `.razor` files.
+- Give everything in C# the smallest scope that works: `private` if only its own class uses it (also constants and nested types, which are then `sealed`), no setter if nothing sets it.
+  No analyzer checks this for `public` members. Look for uses in the `.razor` files and the tests too.
+  These stay `public`: component parameters, `[JSInvokable]` methods, properties that EF Core or JSON reads and writes (the types for JSON may be private), test classes and test methods. Classes that are not nested may be `public` (CA1515 is off).
 - Version `<major>.<minor>.<number of commits>`: the build counts the commits (`SetVersionFromCommits` in `Ahnenbaum.Web.csproj`), so every commit
   increases it without editing a file; only `VersionMajorMinor` is changed by hand (it was 1.0 up to 1.0.66, then 0.0). Shown in the title bar (`Services/AppVersion.cs`).
   A build made before a commit still shows the old number.
